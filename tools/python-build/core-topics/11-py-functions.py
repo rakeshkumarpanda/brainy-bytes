@@ -162,39 +162,68 @@ print(type(shout), shout.__name__)
 ''')
 
 K.lesson('idea', 'What a function is', f'''
+<h3>The button on the coffee machine</h3>
+<p>In the office there is a machine with a button that says &ldquo;cappuccino&rdquo;. Behind it a great deal happens: beans are ground, water is heated, milk is frothed, everything in the right order and in the right amount. You do not have to know any of it. You press the button. Tomorrow somebody can install a better grinder, and you press the same button.</p>
+<p>A function is such a button that you build yourself. Once you write down what should happen and give it a name. After that a single word is enough, as often as you like.</p>
 {src('Python 3.14 tutorial section 4.8, language reference section 8.7, PCEP-30-02 sections 4.1 and 4.2 and PCAP-31-03.')}
 {wwh('A <b>function</b> is a named block of code that does one job. You define it once with <b>def</b> and then <b>call</b> it by name as often as you like, giving it different inputs each time.',
      'Without functions you copy the same lines again and again. When there is a bug, you must fix every copy, and the program becomes long and hard to read. A function lets you write the job once, give it a clear name, test it alone and reuse it everywhere. This idea is called DRY: do not repeat yourself.',
      'def name(parameters): followed by an indented body creates a function object and binds it to the name. A call name(arguments) gives each parameter a value, runs the body, and the call itself becomes the value after <b>return</b>.')}
-{scene('a recipe card', '<p>A recipe card for "masala tea" says: take water, milk, tea leaves and sugar, then boil, add, strain. The card is the function definition. Making tea for 2 people or 10 people with less sugar is a call with different arguments. You do not rewrite the card each time, and if you improve the recipe, every future cup gets better.</p>')}
 {run('basic')}
+<p>The word <code>def</code> begins the construction. Then come the name, brackets and a colon, and everything that belongs to it is indented. While Python reads these lines, nothing happens yet. No &ldquo;Hello&rdquo; appears. A button has been built, nobody has pressed it. Only <code>greet("Asha")</code> presses it.</p>
+<p>With <code>area</code> there is something new: <code>return</code>. The function calculates and hands over the result. 20 comes back and is given the name room. In the last line it is used twice in one calculation. Python replaces each call by its result, 20 plus 9, and only then adds up.</p>
 {note('A <b>parameter</b> is the name in the def line (name, width). An <b>argument</b> is the value you pass in the call ("Asha", 4). Exams use both words, so learn the difference.', 'exam')}
+{scene('a recipe card', '<p>A recipe card for "masala tea" says: take water, milk, tea leaves and sugar, then boil, add, strain. The card is the function definition. Making tea for 2 people or 10 people with less sugar is a call with different arguments. You do not rewrite the card each time, and if you improve the recipe, every future cup gets better.</p>')}
+<h3>Three good reasons that have nothing to do with laziness</h3>
+<p>Shorter programs are the obvious advantage. There are two others that matter more. A mistake has only one address. If the tax is calculated in eleven places, then after a change in the law it will be wrong in one of the eleven for years. And a function has a name. <code>price_with_tax(100)</code> tells the reader what is going on. Three lines with percentages do not.</p>
 ''', kw=['function', 'def', 'call', 'parameter', 'argument', 'DRY', 'reuse'])
 
 K.lesson('ret', 'return, print and None', f'''
+<h3>Shouting out or handing over</h3>
+<p>You ask someone in the next room for the time. In the first case he shouts &ldquo;Half past three!&rdquo; across the room. You have heard it. But if you want to do something with it, you have to remember it yourself. In the second case he comes over and puts a slip of paper with &ldquo;15:30&rdquo; into your hand. You can keep it, pass it on or stick it on the fridge.</p>
+<p><code>print</code> shouts. <code>return</code> hands over the slip.</p>
 {run('ret')}
+<p>Both functions double the number 5. <code>show_double</code> shouts 10 across the screen, and its slip is empty. That is why a contains None afterwards. <code>double</code> says nothing and hands over 10, and b contains it.</p>
+<p>If in your programs a None appears where a number should be, this is the first thing to look for. Somebody has written <code>print</code> where <code>return</code> was meant.</p>
 {versus('print inside a function or return', ['', 'print(x)', 'return x'], [
     ['What it does', 'Shows x on the screen', 'Gives x back to the code that called the function'],
     ['Can the caller use the value', 'No, it is gone', 'Yes: store it, add it, pass it on'],
     ['The call evaluates to', 'None', 'x'],
     ['Stops the function', 'No', 'Yes, at once']],
     'functions should usually return results and let the caller decide whether to print them. That makes them reusable and testable.')}
+<h3>Return is also an exit</h3>
+<p>With the marks something else can be seen. As soon as a <code>return</code> is reached, the function is over. That is why no <code>elif</code> is needed. Whoever has 95 is already outside with an A and never sees the second question.</p>
+<p>And with <code>min_max</code> two values come back, on one tray, as you know it from the tuples.</p>
 {note('A function with no return, or with a bare return, gives back <b>None</b>. That is why a = show_double(5) printed 10 but left a as None.', 'exam')}
 ''', kw=['return', 'None', 'print vs return', 'early return', 'return multiple values'])
 
 K.lesson('args', 'Positional, keyword and default arguments', f'''
+<h3>Ordering at the snack bar</h3>
+<p>&ldquo;One large one with onions, to take away.&rdquo; At a snack bar everybody knows which word means what. But if you order by phone, you say: &ldquo;Size large. Onions yes. Take away yes.&rdquo; It takes longer, but nothing can be mixed up.</p>
+<p>A function can be called in both ways. What you hand over is assigned to the parameters, the names in the first line. Either by place or by name.</p>
 {run('args')}
+<p>The first two lines go by place. The first value is the name, the second the age. If you leave out the city, the default value applies, Pune. In the third line everything is named, and so the order does not matter at all. In the fourth it is mixed: first by place, then by name.</p>
+<p>Mixed the other way round is not allowed. After &ldquo;size large&rdquo; you cannot simply say &ldquo;yes&rdquo; and hope that everybody knows what it refers to.</p>
 {table(['Kind of argument', 'Example call', 'Rule'], [
     ['Positional', 'describe("Ravi", 23)', 'Matched by position, left to right'],
     ['Keyword', 'describe(age=30, name="Meera")', 'Matched by name, any order'],
     ['Mixed', 'describe("John", city="Goa", age=40)', 'All positional arguments must come before any keyword argument'],
     ['Default value', 'def describe(..., city="Pune")', 'Used when the caller gives nothing for that parameter']])}
+<h3>When names are worth it</h3>
+<p><code>describe("Ravi", 23)</code> is understandable. What about <code>create_account("Ravi", True, False, True)</code>? Nobody can know what the three answers mean without looking it up. <code>create_account("Ravi", newsletter=True, admin=False, active=True)</code> can be read by everybody. A rule of thumb: with yes and no answers, always use the name.</p>
 {note('describe(name="Sara", 25) is a SyntaxError: a positional argument may not follow a keyword argument. Python refuses to even start the program.', 'exam')}
 ''', kw=['positional argument', 'keyword argument', 'default parameter', 'mixed arguments', 'SyntaxError'])
 
 K.lesson('star', '*args, **kwargs, keyword-only and positional-only', f'''
+<h3>The bus with folding seats</h3>
+<p>Some functions do not know how many guests are coming. <code>print</code> takes one value or twenty. For this there is a star: it means &ldquo;everybody who is left over sits down back here&rdquo;.</p>
 {viz('pyargs')}
+<p>Follow the example. The call is <code>1, 5, 6, 7, c=3, e=9</code>. 1 and 5 sit down on the named seats a and b. For 6 and 7 there is no seat left, so they go together onto the back seat called args. c and d stand behind the star, and they can only be reached by name. c gets its 3, d was not mentioned and keeps its 4. For e there is no seat at all, and so it goes into the luggage net with its name, into kw.</p>
 {run('star')}
+<p>In the output you see what arrives inside. <code>numbers</code> is a tuple, even if it is empty. <code>details</code> is a dictionary. What the names are after the stars does not matter, args and kwargs are just custom.</p>
+<h3>A bare star as a barrier</h3>
+<p><code>def order(item, *, qty=1, gift=False)</code> has a star without a name. It collects nothing. It is a barrier: everything after it must be named. Somebody who writes <code>order("pen", 3, True)</code> gets an error, and that is intentional, because in half a year nobody would know what True was.</p>
+<p>The slash in <code>power</code> is the counterpart. Everything before it may only be given by place. That is chosen when the names are without meaning or when you want to be free to rename them later.</p>
 {table(['In the def line', 'Meaning', 'Inside the function it is'], [
     ['a', 'Positional or keyword', 'The value'],
     ['a=1', 'Optional, with a default', 'The value or the default'],
@@ -206,37 +235,67 @@ K.lesson('star', '*args, **kwargs, keyword-only and positional-only', f'''
 ''', kw=['*args', '**kwargs', 'keyword-only', 'positional-only', 'varargs', 'slash', 'star'])
 
 K.lesson('unpackcall', 'Spreading lists and dicts into a call', f'''
+<h3>Tipping the box out onto the table</h3>
+<p>In the first line of a function a star collects. In a call it does exactly the opposite: it tips out.</p>
+<p>You have a box with three things, and the function wants to have three separate things and not a box. Then you put a star in front of the box.</p>
 {run('unpackcall')}
+<p><code>move(*point, 40)</code> turns the list with 3 and 7 into two individual values, and 40 comes after them. With two stars a dictionary is tipped out, and the labels are matched to the names of the parameters. That is why it does not matter that speed is at the front there.</p>
+<p>The last line is handy: <code>print(*numbers, sep=" | ")</code> prints the elements of a list without square brackets.</p>
 {note('In a def line, * and ** <b>collect</b> arguments. In a call, * and ** <b>spread</b> a list or dict out into separate arguments. Same symbols, opposite jobs.', 'exam')}
 ''', kw=['argument unpacking', 'star in call', 'double star', 'spread'])
 
 K.lesson('mutdef', 'The mutable default trap', f'''
+<h3>The shared lunch box</h3>
+<p>At a kindergarten there is a rule: whoever has not brought a lunch box gets one from the cupboard. On the first day Pia gets the box from the cupboard and puts an apple in. On the second day Emil has forgotten his. He gets a box from the cupboard, opens it, and there is an apple in it. There was only one box in the cupboard, and nobody had emptied it.</p>
+<p>This is the most famous trap in Python.</p>
 {run('mutdef')}
+<p>The default value <code>bag=[]</code> is made only once, namely when Python reads the <code>def</code> line. From then on it lies in the cupboard. The first call puts in &ldquo;pen&rdquo;. The second gets the same list and adds &ldquo;ink&rdquo;. In the output there are suddenly two things in it, although nobody handed over a list.</p>
+<p>The last line opens the cupboard: <code>__defaults__</code> shows the default value, and there are two things in it.</p>
+<p>The remedy is a small detour. As a default one takes None, which means &ldquo;nothing brought along&rdquo;. Inside the function one then makes a new box each time.</p>
 {wwh('A default value is worked out <b>once</b>, when the def line runs, and kept in the function object (func.__defaults__).',
      'For numbers, strings and None this never matters, because they cannot change. For a list or dict it does: every call that uses the default shares the same object, so changes pile up from one call to the next.',
      'Use None as the default and create a new list inside the function. This is one of the most common Python bugs, and a favourite interview question.')}
+<p>Remember the rule in this form: a default value must be something that cannot change. Numbers, texts, None and tuples are harmless. Lists, dictionaries and sets are not.</p>
 ''', kw=['mutable default argument', '__defaults__', 'None default', 'common bug'])
 
 K.lesson('doc', 'Docstrings and type hints', f'''
+<h3>The label on the medicine bottle</h3>
+<p>On a medicine bottle there is a label: what it is for, how much, how often. Without the label the contents are the same but useless, because nobody dares to take it.</p>
+<p>A function can carry a label. It is a text directly under the first line, in three quotation marks, and it is called a docstring. In addition you can write next to each parameter what sort of value should come in.</p>
 {run('doc')}
+<p>Without the docstring one question would remain open: is the height given in centimetres or metres? With 175 instead of 1.75 the result would be ten thousand times too small. A single sentence prevents that. Editors show this text as soon as you type the name of the function.</p>
+<p>The details after the colons, <code>weight_kg: float</code>, are called type hints. Python stores them and does not check them. If you hand over a text, no guard comes. They are for people and for tools that read your code before it runs.</p>
 {note('A <b>docstring</b> is a string on the first line of the body. help(bmi) and editors show it. <b>Type hints</b> such as height_m: float and -&gt; float tell readers and tools like mypy what you expect, but Python itself does not check them when the program runs (Advanced 3.1).', 'tip')}
 ''', kw=['docstring', 'help', 'type hints', 'annotations', '__doc__', 'mypy'])
 
 K.lesson('objects', 'Functions are objects too', f'''
+<h3>Lending someone your recipe</h3>
+<p>You can cook a cake and give it away. You can also give away the recipe. These are two different things. With brackets, <code>shout("hi")</code>, the cake is made. Without brackets, <code>shout</code>, you hold the recipe in your hand and can pass it on.</p>
 {run('objects')}
+<p>In the first part the function receives a second name. No new button, just a second label, exactly as with every other object.</p>
+<p>In the second part a function is handed over to another function. <code>apply_twice</code> does not know what it is applying. It only knows: do it twice. With <code>whisper</code> the second time adds three more dots, so there are six in the output. With &ldquo;times 3&rdquo; the 2 becomes a 6 and then an 18.</p>
+<p>In the third part functions lie in a dictionary, behind labels. That is the way to build a menu. The user chooses &ldquo;soft&rdquo;, and the right button is fetched. A long <code>elif</code> chain disappears with it.</p>
 {note('A function name is just a variable that holds a function object. You can give it another name, store it in a list or dict, and pass it to another function. Functions that take or return functions are called <b>higher-order functions</b>. Core 4.3 uses this with sorted, map, filter and closures.', 'tip')}
+<h3>Where you have already used this</h3>
+<p>With <code>sorted(words, key=len)</code> you handed over a recipe. You wrote <code>len</code> and not <code>len()</code>. Sorting then calls it for each word itself.</p>
 ''', kw=['first-class function', 'function object', 'higher-order function', 'callback', 'lambda preview'])
 
 K.lesson('versus', 'Kinds of reusable code compared', f'''
+<h3>Four sizes of reuse</h3>
+<p>A sentence can be copied. A recipe can be written down. A cookbook can be put on the shelf. And one can take a cook with them who has their own ingredients. The same steps exist in programs.</p>
 {versus('Ways to reuse code', ['', 'Copy and paste', 'Function', 'Method (Core 6.1)', 'Module (Core 5.2)'], [
     ['Defined with', 'Nothing', 'def', 'def inside a class', 'a .py file'],
     ['Fix a bug in', 'Every copy', 'One place', 'One place', 'One place'],
     ['Called as', '', 'name(args)', 'obj.name(args)', 'module.name(args)'],
     ['Best for', 'Never', 'One job', 'A job tied to an object', 'Sharing many functions between programs']],
     'as soon as you write the same few lines twice, turn them into a function.')}
+<p>For now functions are enough. As soon as several functions always work on the same data, a class suggests itself, and as soon as several files need the same functions, you make a module. Both come later in this section.</p>
 ''', kw=['function vs method', 'module', 'reuse', 'refactoring'])
 
 K.lesson('maths', 'Functions in maths and in code', f'''
+<h3>Machines one after the other</h3>
+<p>At school you had f(x) = x squared. You put a number in at the top, and at the bottom a number comes out. For the same number the same one always comes out. This is where the word function comes from.</p>
+<p>Two such machines can be put one behind the other. The output of the first falls into the second. <code>len(str(1000))</code> first makes the text &ldquo;1000&rdquo; out of the number and then counts 4 characters. This is how one finds out in Python how many digits a number has.</p>
 {fxs(fx('A function maps each input to one output', 'f: X &rarr; Y, x &#8614; f(x)', 'area(width, height) maps each pair of numbers to one number.', key=True),
      fx('Composition', '(f &#8728; g)(x) = f(g(x))', 'apply_twice(f, x) is f(f(x)). len(str(n)) is len &#8728; str.', key=True),
      fx('Idempotent function', 'f(f(x)) = f(x)', 'abs, str.strip and sorted are idempotent: doing them twice changes nothing more.'),
@@ -247,10 +306,14 @@ K.lesson('maths', 'Functions in maths and in code', f'''
     'Inner call: f(2) = 6.',
     'Outer call: f(6) = 18.',
     eq('(f &#8728; f)(2) = 18')])}
+<p>Work from the inside to the outside, as with brackets. Whoever begins outside gets confused, because the outer machine still has nothing to process.</p>
 {deep('Pure functions', '<p>A <b>pure</b> function gives the same output for the same input and changes nothing outside itself: no printing, no changing global variables or arguments. area and double are pure, add_bad is not. Pure functions are easy to test, to cache (Core 4.2) and to run in parallel (Advanced 5.1), which is why functional programming prefers them.</p>')}
+<h3>Why pure functions are so popular</h3>
+<p>A function that depends only on what you give it, and that changes nothing outside, can be tested in one line. You do not have to prepare anything and do not have to clear up afterwards. A function that sometimes reads a file, sometimes the time and sometimes a variable from outside gives a different answer every day. Try to separate the two: calculate in one function, read and print in another.</p>
 ''', kw=['mathematical function', 'composition', 'idempotent', 'pure function', 'side effects'])
 
 K.lesson('levels', 'From beginner to expert', f'''
+<h3>From the button to the frame</h3>
 {ladder(
     '<p>def makes a function, a call runs it, and return gives a value back. A function without return gives None.</p>',
     '<p>Arguments can be positional or keyword, and parameters can have defaults. *args collects extra positional arguments into a tuple and **kwargs collects extra keyword arguments into a dict.</p>',
@@ -259,7 +322,17 @@ K.lesson('levels', 'From beginner to expert', f'''
 {grow('Write a function with parameters, call it and return a value.',
       'Use keyword and default arguments, *args and **kwargs, and return several values as a tuple.',
       'Design clean signatures with / and *, explain the mutable default trap, and use functions as objects.')}
+<h3>A second example: the ticket desk of the open-air cinema</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
 {scene('the API of a payment app', '<p>A payment function might be pay(amount, /, *, to, note="", notify=True). amount must be passed by position, the receiver must be named (to="Asha") so nobody swaps the two numbers by mistake, and note and notify are optional. Good signatures prevent costly mistakes before the code even runs.</p>')}
+<p>On a meadow near Szentendre in Hungary films are shown in summer. Bence and his sister Réka write the program for the desk. In the first version everything stands in one long piece. The calculation of the price appears three times: for the evening ticket, for the family ticket and for the season ticket.</p>
+<p>In July the discount for students is raised from 20 to 25 percent. Bence changes it in two places. The third he overlooks. For a week students with a season ticket pay too much, until somebody does the maths. Réka makes a function out of it: <code>price(base, *, student=False, child=False)</code>. There is only one place left. She has put the star in on purpose, so that nobody writes <code>price(1800, True)</code>, because at the desk it was impossible to tell whether True meant the student or the child.</p>
+<p>The first version of the function printed the price. When Bence wanted to add up the takings in the evening, he got <code>TypeError</code>, because he had added None and None. The function had shouted and not handed over anything. They changed <code>print</code> to <code>return</code>, and the printing now happens in a second function that does nothing else.</p>
+<p>Then they wanted to remember which seats a group had booked: <code>def book(seat, seats=[])</code>. On the first evening it was perfect. On the second evening the first group was given all the seats of yesterday as well. The lunch box had not been emptied. With None as a default value it was over.</p>
+<p>At the end there are seven small functions, none longer than ten lines. When their cousin helps out in August, she reads only the names and the seven sentences underneath, and she can do the job.</p>
+<h3>What you should take with you</h3>
+<ul><li><code>def</code> builds the button, the brackets press it.</li><li><code>return</code> hands over, <code>print</code> only shows. Without <code>return</code> you get None.</li><li>Hand over by place when it is clear, by name when it could be mixed up.</li><li>A star collects in the first line and tips out in a call.</li><li>Never use a list or a dictionary as a default value. Take None and build it inside.</li><li>A function without brackets is a thing that one can pass on.</li></ul>
+<p>Something for today: choose something you do every day, for example locking up the flat. Give it a name, and write down what it needs (parameters) and what is there afterwards (return). If you cannot find a short name, it is probably two functions.</p>
 ''', kw=['beginner', 'expert', 'frame', 'inspect.signature', 'API design'])
 
 lc(1342, 'Number of Steps to Reduce a Number to Zero', 'number-of-steps-to-reduce-a-number-to-zero', 'e', 'Loop inside a function', 'While num &gt; 0: halve it if even, else take away 1. Count the steps and return the count.', r'''
@@ -347,6 +420,7 @@ def count_vowel_strings(n):
 K.lesson('leetcode', 'LeetCode practice', leet(), kw=['LeetCode', 'helper function', 'build array', 'shuffle the array', 'count sorted vowel strings'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<h3>The chapter in short</h3>
 {recap([
     '<b>def</b> name(parameters): defines a function. name(arguments) calls it.',
     '<b>return</b> sends a value back and leaves the function. No return means the call gives None.',
