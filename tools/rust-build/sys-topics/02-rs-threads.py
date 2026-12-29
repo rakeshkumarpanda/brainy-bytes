@@ -171,41 +171,90 @@ fn main() {
 ''')
 
 K.lesson('why', 'Threads: doing several things at once', f'''
-{talk('A thread is a path of execution inside your program. Your main function runs on the main thread. Spawning another thread lets two things happen at the same time, on different processor cores, like two cooks in one kitchen. This makes programs faster, but it brings new bugs: race conditions where the result depends on timing, deadlocks where two threads wait for each other forever, and bugs that only appear sometimes. Rust’s ownership rules catch many of these when you compile, which the Rust team calls fearless concurrency.')}
+<h3>Two pans on the stove</h3>
+<p>Whoever cooks alone puts the water on and cuts the vegetables while it heats up. That is not twice as fast, but nobody stands beside the pot and waits. If a second person comes along, one can cut and the other can wash up at the same time. That is really twice.</p>
+<p>A thread is a second pair of hands in the same kitchen. It works through its own list, and it can reach the same cupboards. Up to now your programs had only one, the main thread. It begins at the top of <code>main</code> and goes to the end.</p>
+<p>There are two reasons for a second. Something has to wait, for a file or for an answer from the network, and in the meantime something else is supposed to go on. Or there is so much to calculate that several cores should work on it. The processor in your computer probably has 8 of them or more, and a program with one thread uses one.</p>
 {run('spawn')}
+<h3>Two voices in one conversation</h3>
+<p>One thread counts to 5, the main one to 3, and each makes a tiny pause after every line. In the output they alternate, but not neatly. Whose turn it is, the operating system decides, and it decides differently each time.</p>
+<p>This is the first big change in thinking. In a program with one thread you can say which line runs after which. With two you cannot say that any more. You can only say which things must in any case have happened before others.</p>
 {note('The output above is one real run. Run it again and the lines interleave differently, because the operating system decides which thread runs when. Without join, main could finish first and the spawned thread would be stopped halfway.', 'warn')}
+<h3>What join is for</h3>
+<p><code>join</code> waits until the other one has finished. Without this line the main thread would come to its end after three numbers, and with it the whole program would end, including the second thread in the middle of a word. In a kitchen this would be the person who locks the door and switches the light off while somebody is still washing up.</p>
+<p><code>join</code> also gives back whether everything went well. If the other thread has crashed, there is an <code>Err</code> there. The rest of the program keeps running. A crash in one thread does not tear the others down with it.</p>
+<h3>What a thread costs</h3>
+<p>To start one takes about 10 to 50 millionths of a second, and each one gets a tray of its own, 2 megabytes by default. The memory is only really used when something is put there, but still: 20 threads are nothing, 1,000 are possible, 100,000 are a bad idea. For many thousand waiting jobs there is a different way, and it comes in the chapter on async.</p>
+<p>If a job takes 5 millionths of a second and starting the thread 20, you have lost. So only hand over portions that are worth the way, from about a thousandth of a second upwards.</p>
 ''', kw=['thread', 'thread::spawn', 'JoinHandle', 'join', 'concurrency', 'race condition', 'deadlock'])
 
 K.lesson('move', 'move closures and returning values', f'''
-{talk('A spawned thread might keep running after the function that started it has returned. So the compiler will not let it borrow local variables, they could be gone by then. Writing move before the closure gives the thread ownership of what it uses. The thread can also return a value, and join hands that value back, wrapped in a Result in case the thread panicked.')}
+<h3>Travelling with your own copy of the map</h3>
+<p>Somebody goes hiking and you stay in the valley. If they ask for the map, you can say &ldquo;it is on the table here&rdquo;. That is of no use on the mountain. And if you then leave and clear the table, there is not even a map in the valley any more. So they have to take it with them.</p>
 {run('nomove')}
 {compiler('error E0373: closure may outlive the current function, but it borrows v, which is owned by the current function. The help line suggests: to force the closure to take ownership of v, use the move keyword.')}
+<h3>What the compiler is worried about</h3>
+<p>The thread only wants to print the list, so it borrows it. But how long will it be running. Nobody can say that. <code>main</code> could be finished before, and the list would be given back. Then the thread would be reading memory that belongs to somebody else.</p>
+<p>You may object: but there is a <code>join</code> further down, so it cannot happen. You are right, but the sign of <code>spawn</code> does not know that. It only says: whatever you give me has to be able to stand on its own, however long it takes. In the message this is called "outlive <code>'static</code>".</p>
+<p>In other languages this program would run. Nearly always it would even be correct. Once in ten thousand runs it would print nonsense, and somebody would search for a week.</p>
 {run('move')}
+<h3>Taking it along and bringing something back</h3>
+<p>With <code>move</code> the list belongs to the thread. It adds up 1, 2 and 3, prints it, and its last expression is 60. <code>join</code> hands over this 60. So a thread is a function that begins immediately and whose answer you fetch later.</p>
+<p>Afterwards you cannot use <code>v</code> in main any more. If you still need it, make a copy before: <code>let v2 = v.clone();</code>. Or you use what comes in the next section.</p>
 ''', kw=['move', 'E0373', 'thread return value', 'join Result'])
 
 K.lesson('scope', 'Scoped threads', f'''
-{talk('Sometimes you want threads that only borrow data, like two helpers each adding up half of a list. thread scope, stable since Rust 1 point 63 in August 2022, makes this safe. Every thread spawned inside the scope is joined automatically before the scope ends, so the compiler knows the borrowed data outlives them. No move and no cloning needed.')}
+<h3>Everyone back at the bus at five</h3>
+<p>On a school trip the class splits up into groups. One goes to the museum, the other one to the market. The teacher says: &ldquo;At five everyone is back at the bus, and it does not leave before that.&rdquo; So the groups may use the tickets that the teacher has in the bag. It is certain that the teacher will still be there.</p>
+<p><code>thread::scope</code> is this agreement. All threads that are started within it are finished at the end of the block, and the compiler knows this. That is why they may borrow.</p>
 {run('scope')}
+<h3>Splitting up six marks</h3>
+<p>The list is cut in the middle, without copying anything, just two views. One thread adds up 91, 78 and 85, that is 254. The other one adds 62, 99 and 70, that is 231. Together 485. After that the list still belongs to us.</p>
+<p>With six numbers this is of course slower than doing it alone. With 100 million numbers it looks different. One core needs about 50 thousandths of a second for it, four need about 13, and the start is not noticeable.</p>
 {versus('spawn or scope', ['', 'thread::spawn', 'thread::scope'], [
     ['Can borrow local data', 'No, needs move or Arc', 'Yes'],
     ['Joined', 'When you call join (or never)', 'Automatically at the end of the scope'],
     ['Closure needs', 'A static lifetime: owns everything', 'Only lives as long as the scope'],
     ['Good for', 'Background work, servers', 'Splitting one job across cores'],
 ], 'For big data parallel jobs the Rayon crate builds on the same idea: <code>v.par_iter().sum()</code>.')}
+<h3>How far this can go</h3>
+<p>If you have four cores, you will not get four times. A part of every task can only be done one after the other, such as the splitting and the putting together. If this is a tenth, then with four cores you get to a little over three times: 0.1 plus 0.9 divided by 4 is 0.325, and 1 divided by 0.325 is 3.08. Even with a thousand cores you never get past ten. It is therefore worth looking at the part that cannot be shared out before you buy a larger computer.</p>
+<p>For lists there is a package called <code>rayon</code>, with which you write <code>par_iter()</code> instead of <code>iter()</code>, and it takes care of the splitting. In most cases this is what you will use. But now you know what it does.</p>
 ''', kw=['thread::scope', 'scoped threads', 'Rust 1.63', 'available_parallelism', 'Rayon'])
 
 K.lesson('chan', 'Message passing with channels', f'''
-{talk('One safe way for threads to cooperate is to send each other messages instead of sharing memory, like passing notes. A channel has two ends: a sender, tx, and a receiver, rx. mpsc means multiple producer, single consumer, so you can clone the sender for many threads, but only one place receives. Sending moves the value into the channel, so the sending thread cannot touch it any more.')}
+<h3>The pneumatic post</h3>
+<p>In some old department stores there are tubes on the wall. The cashier puts the money in a capsule, a hiss, and the capsule is in the office on the third floor. The cashier does not have it any more. The office has it now. Nobody has to run, and nobody has to be careful that two people reach into the same drawer.</p>
+<p>A channel is such a tube. It has an end for putting in, <code>tx</code>, and one for taking out, <code>rx</code>. The name of the module <code>mpsc</code> means &ldquo;multiple producer, single consumer&rdquo;: many may put in, one takes out.</p>
 {run('channel')}
+<h3>Four words, one after the other</h3>
+<p>The thread sends four words with a small pause each time. The main thread goes through <code>rx</code> with a loop as if it were a list. If nothing is there, it waits. When the sender has gone, the loop ends by itself. For this nobody had to send an &ldquo;end&rdquo; or count along.</p>
 {run('sendmove')}
 {compiler('error E0382: borrow of moved value: val. send took ownership of val, so it cannot be printed afterwards. This rule stops one thread changing data that another thread is already reading.')}
+<h3>What is sent is gone</h3>
+<p>After sending, this thread wants to look at the word again. The compiler does not allow it. The capsule is on its way. Perhaps the other one has already opened it, changed it or thrown it away.</p>
+<p>It is the normal rule of moving, nothing special for threads. But here you see what it was made for. Two threads that are working on the same thing at the same time cannot come about in this way at all.</p>
 {viz('rschan')}
+<h3>Playing with the order</h3>
+<p>In the animation several threads send at the same time. Change the run number and look at the order in which things arrive. It is different each time. Two things are always the same: nothing gets lost, and the messages of one sender stay in their order among themselves.</p>
+<p>Set it to three threads and watch the end closely. The loop does not stop when the first sender is finished. It stops when the last one is.</p>
 {run('multi')}
+<h3>The line that everyone forgets</h3>
+<p>Two threads each send three messages, six in all, neatly mixed. Every thread has received its own sender by <code>clone</code>. But <code>main</code> still has the original. If that were not thrown away with <code>drop(tx)</code>, the loop would wait for ever, since there would still be somebody who might send something.</p>
+<p>If your program prints everything correctly and then does not end, look for this line first. It is by far the most common reason.</p>
 ''', kw=['channel', 'mpsc', 'tx', 'rx', 'send', 'recv', 'multiple producers', 'message passing'])
 
 K.lesson('bounded', 'Bounded channels and timeouts', f'''
-{talk('An ordinary channel can grow without limit. If the producer is much faster than the consumer, memory fills up. sync channel with a number sets a limit, and send waits while the queue is full. This is called back pressure, and it keeps a fast producer in step with a slow consumer. recv timeout stops waiting after a while, and try recv checks without waiting at all.')}
+<h3>The counter with two places</h3>
+<p>In a sandwich shop one person makes sandwiches, and another one hands them out. Between them is a counter with room for two plates. If it is full, the first one has to wait. That looks like wasted time. But without this limit, fifty sandwiches would be standing there at midday that nobody wants any more.</p>
+<p>A normal channel has no limit. If the sender is faster than the receiver, the queue grows until the memory is full. <code>sync_channel(2)</code> has room for two.</p>
 {run('bounded')}
+<h3>Following the two</h3>
+<p>Jobs 1 and 2 get into the queue at once. For the third there is no room, and the sender stops. After a short while the receiver begins and takes one out, and then the third one can move up. From there they go in step.</p>
+<p>The exact order of the lines may be different when you run it. What always holds is that there are never more than two waiting.</p>
+<p>This braking has its own name, back pressure. It is one of the most important ideas for anything that runs for a long time. If something comes in faster than it can be dealt with, somebody has to be told. Either the sender waits, or it is turned away. Whoever does neither has chosen the third possibility, namely to crash later.</p>
+<h3>How large should the queue be</h3>
+<p>Suppose the receiver manages 200 jobs per second, and now and then there comes a burst of 100. With 100 places nobody has to wait, and the last one of the burst is finished after half a second. With 10,000 places somebody at the end of the queue would wait 50 seconds, and by then nobody is interested in the answer any more. Therefore calculate it from the waiting time: how long may somebody wait, times how many per second. Here half a second times 200, thus 100.</p>
 {table(['Call', 'When the queue is empty', 'When the queue is full'], [
     ['<code>rx.recv()</code>', 'Waits', 'Not applicable'],
     ['<code>rx.try_recv()</code>', 'Returns Err(Empty) at once', 'Not applicable'],
@@ -213,14 +262,32 @@ K.lesson('bounded', 'Bounded channels and timeouts', f'''
     ['<code>tx.send(v)</code> on channel()', 'Not applicable', 'Never full'],
     ['<code>tx.send(v)</code> on sync_channel(n)', 'Not applicable', 'Waits for space'],
 ])}
+<h3>Not waiting for ever</h3>
+<p><code>recv</code> waits until something comes. If the other side hangs, you hang too. <code>recv_timeout</code> gives up after a time and says so. In the example the receiver waits for a tenth of a second at the most. If nothing comes, it assumes that work is over for the day.</p>
+<p>In anything that runs unattended, there should be a time limit on every wait. This way a problem becomes a line in the log, and not a program that nobody notices has been standing still since Tuesday.</p>
+<h3>Building a small team</h3>
+<p>From these parts you can already build something that is used in many programs. Four workers, one queue with jobs, one with results. As a channel only has one receiver, the workers share it with a lock, which comes in the next chapter, or you take the package <code>crossbeam-channel</code>, where many may take out.</p>
+<p>The fixed number is the point. If 5,000 photos are to be made smaller, do not start 5,000 threads. Start as many as you have cores and let them fetch one after another. At 80 thousandths of a second per photo and 8 workers, this takes 50 seconds. Alone it would be nearly seven minutes.</p>
+<h3>A second example: the photo evening at the mountain rescue</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>Gian works as a volunteer with the mountain rescue in Pontresina in Switzerland. After each exercise, the people send in their photos, on a good weekend 900 pictures of 12 megabytes each. They are to be made smaller, turned the right way round and given a date.</p>
+<p>The first program takes one picture after another. 0.4 seconds per picture, that is six minutes. That is bearable. Then somebody reads that threads are faster, and starts one for each picture. The computer has 8 cores and 16 gigabytes of memory. 900 pictures unpacked are 36 megabytes each, together 32 gigabytes. After a few seconds the computer no longer reacts to anything.</p>
+<p>The third version has eight workers and a queue with 16 places. One thread reads the file names and puts them in the queue. If it is full, the thread waits. Never are there more than 8 pictures unpacked at the same time, thus less than 300 megabytes. The whole thing takes 50 seconds.</p>
+<p>Then a detail comes up. The finished pictures arrive in a colourful order, and in the album the ascent comes after the summit. At first they consider making the workers wait for each other. This would take away the benefit. The solution is a number that travels with each picture. At the end one sorts by it. That takes less than a thousandth of a second.</p>
+<p>And one evening the program does not finish. All 900 are done, and still it stands there. Gian&rsquo;s colleague needs half an hour to find that the thread with the file names was still holding on to a sender for the results that it did not need at all. A single <code>drop</code>, and the evening was saved.</p>
+<h3>Where you stand</h3>
 {ladder(
     '<p>A thread runs code at the same time as main. spawn starts one, join waits for it.</p>',
     '<p>move gives the thread ownership. join returns its result. thread::scope lets threads borrow safely. Channels pass owned messages between threads.</p>',
     '<p>Clone tx for many producers and drop the last one to end the receiver loop. sync_channel adds back pressure. recv_timeout and try_recv avoid waiting forever.</p>',
     '<p>The std mpsc channel is built on the crossbeam design since Rust 1.67. For many consumers use crossbeam-channel or flume, and in async code tokio::sync::mpsc.</p>')}
+<h3>A wrong belief: more threads make every program faster</h3>
+<p>If a program is waiting for the network, then threads help up to the point where the other side is overloaded. If it is calculating, they help up to the number of cores. After that they take each other&rsquo;s place, and it gets slower.</p>
+<p>And many programs are slow because of something that has nothing to do with this: a loop within a loop, a list instead of a map, a file that is read a thousand times. Measure first. A program that does the wrong thing only does it faster with eight threads.</p>
 ''', kw=['sync_channel', 'back pressure', 'recv_timeout', 'try_recv', 'bounded channel', 'crossbeam'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<p>Something for today: write down what you did this morning between getting up and leaving the house. Mark what could have been done by a second person at the same time and what had to wait for something else. The longest chain of things that depend on each other is the shortest time that it could take, even with ten helpers.</p>
 {recap([
     '<b>thread::spawn</b> runs a closure on a new thread. <b>join</b> waits and returns its value.',
     '<b>move</b> closures give threads ownership. Borrowing locals in spawn is E0373.',
