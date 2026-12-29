@@ -149,11 +149,16 @@ print(plan("SELECT * FROM books WHERE id = 2"))            # the primary key is 
 ''')
 
 K.lesson('idea', 'Databases and SQL from Python', f'''
+<h3>The librarian and the heap of books</h3>
+<p>Imagine two libraries. In the first the books lie on a large heap. If you want one, you look at every single book until you find it. If somebody brings one back, they throw it on top. If two people rummage at the same time, they get in each other&rsquo;s way.</p>
+<p>In the second there is a librarian at a desk. You do not go to the shelves yourself. You say what you want: &ldquo;All the books about birds published since 2010, the newest first.&rdquo; How they find them, in which catalogue they look and which corridor they walk along, is not your concern. They also take care that no book is lent out twice at the same time, and refuse to accept one that has no title.</p>
+<p>A JSON or CSV file is the heap. A database is the library with the librarian. And the language in which you speak to the librarian is called SQL.</p>
 {src('Python 3.14 documentation of sqlite3 and the SQLite documentation.')}
 {wwh('A <b>database</b> stores data in <b>tables</b>: rows of records with named columns, like a strict spreadsheet. You ask it questions in <b>SQL</b> (Structured Query Language). <b>SQLite</b> is a complete SQL database in one file, and Python ships with the <b>sqlite3</b> module to use it, so there is nothing to install.',
      'A JSON or CSV file must be read completely, changed in memory and written back completely. Two programs writing at once can destroy it, a crash halfway leaves half a file, and finding one record among millions means reading them all.',
      'The database reads and writes only the pages it needs, finds rows fast with <b>indexes</b>, checks rules such as "balance may not be negative", and groups changes into <b>transactions</b> that are saved completely or not at all. SQL says WHAT you want and the database works out HOW to get it.')}
 {viz('pysql')}
+<p>There are three cases to choose from. Begin with the order in which a SELECT really runs, because that explains most of the odd error messages. The other two, about placeholders and about a transaction that is rolled back, belong to the later sections. Come back up here for them.</p>
 {versus('Where to keep data', ['', 'JSON or CSV file', 'SQLite (sqlite3)', 'PostgreSQL or MySQL', 'pandas DataFrame'], [
     ['Setup', 'None', 'None, one file', 'A server to install and run', 'pip install pandas'],
     ['Find one record in a million', 'Read everything', 'Milliseconds with an index', 'Milliseconds with an index', 'Fast, but all data in memory'],
@@ -162,10 +167,16 @@ K.lesson('idea', 'Databases and SQL from Python', f'''
     ['Rules on the data', 'None', 'Types, NOT NULL, UNIQUE, CHECK, foreign keys', 'The same and more', 'Only in your code'],
     ['Typical use', 'Small settings and exports', 'Apps, phones, browsers, tests, prototypes', 'Web sites with many users', 'Analysis and reports']],
     'SQLite for one program or a small site, PostgreSQL for a web app with many users at once, pandas for analysis. The SQL you learn here works in all of them with small changes.')}
+<h3>A database without a server</h3>
+<p>Usually one thinks of a database as a large machine in a cellar. SQLite is different. It is an entire database in a single file, and it comes with Python. There is nothing to install and nothing to start. It sits in every smartphone, in the browsers, in aeroplanes, and it is probably the most widely used database in the world. Everything you learn here about SQL holds almost word for word for PostgreSQL and MySQL too.</p>
 ''', kw=['database', 'table', 'row', 'column', 'SQL', 'SQLite', 'sqlite3', 'index', 'transaction', 'PostgreSQL'])
 
 K.lesson('first', 'Connect, execute, commit, fetch', f'''
+<h3>Opening, asking, confirming, closing</h3>
 {run('first_db')}
+<p>Read the program like a visit to an office.</p>
+<ul><li><code>connect</code> opens the door. If the file does not exist yet, it is created.</li><li><code>execute</code> hands in a form. <code>CREATE TABLE</code> sets up a new cabinet with labelled drawers: a number, a name that must not be missing, a price.</li><li><code>INSERT</code> puts something in. <code>lastrowid</code> tells you the number it was given.</li><li><code>commit</code> is the stamp. Without it none of this holds.</li><li>Then the program closes the connection and opens it again. The data is still there. That is the difference from everything that only lies in memory.</li></ul>
+<p><code>fetchone</code> fetches one row, <code>fetchall</code> all the remaining ones. That is why only the cake is in the second line. The tea had already been fetched. You can also simply write a loop over it, and with large results that is best, because only one row at a time then lies in memory.</p>
 {table(['Step', 'Code', 'Meaning'], [
     ['Open', 'conn = sqlite3.connect("shop.db")', 'Opens the file, or makes it. ":memory:" gives a database in memory only.'],
     ['Cursor', 'cur = conn.cursor()', 'An object that runs SQL and walks through results. conn.execute() makes one for you.'],
@@ -174,11 +185,20 @@ K.lesson('first', 'Connect, execute, commit, fetch', f'''
     ['Read', 'fetchone(), fetchall(), fetchmany(n), for row in cur', 'Rows come back as tuples.'],
     ['Close', 'conn.close()', 'Frees the file. Uncommitted changes are thrown away.']])}
 {note('The most common beginner bug: INSERT works, the program ends, and the data is gone. You forgot conn.commit(). Using "with conn:" commits for you.', 'exam')}
+<p>Nearly everybody runs into this once. The program runs without an error, one is pleased, and the next day the table is empty. The form was filled in but not stamped.</p>
 {note('SQL types in SQLite are flexible: INTEGER, REAL, TEXT, BLOB and NULL. Python int, float, str, bytes and None map to them. Store dates as ISO text such as "2026-11-07", because the automatic date converters are deprecated since Python 3.12.', 'tip')}
 ''', kw=['connect', 'cursor', 'execute', 'commit', 'fetchone', 'fetchall', 'fetchmany', 'close', ':memory:', 'lastrowid', 'types'])
 
 K.lesson('sql', 'SQL in one lesson: SELECT, WHERE, JOIN, GROUP BY', f'''
+<h3>How to ask a good question</h3>
+<p>In SQL you do not describe the way but the result. You do not say &ldquo;go through all the customers, look at the town, note down the name&rdquo;. You say: &ldquo;The names of the customers from Paris, sorted.&rdquo;</p>
 {run('queries')}
+<p>There are two tables. In one there are customers, in the other orders. In the orders there is not the name but only the number of the customer. That is intentional. If Ann moves house or marries, it is changed in one place, and all her orders are right immediately.</p>
+<p>Let us look at the four questions.</p>
+<p>The first filters. <code>WHERE city = 'Paris'</code> lets through only those who live there.</p>
+<p>The second groups. All those with the same town are put on one pile, and then the piles are counted. Oslo 1, Paris 2, Rome 1.</p>
+<p>The third joins. <code>JOIN ... ON o.customer_id = c.id</code> puts each order next to the customer it belongs to. This is like matching the coats in a cloakroom to the numbers on the tickets. After that it is sorted by amount, and only the first two are wanted.</p>
+<p>The fourth uses everything together. <code>LEFT JOIN</code> also keeps customers without an order. Di has bought nothing, and she is there nevertheless, with 0. With an ordinary JOIN she would have disappeared without a word. If a report ever shows fewer customers than you have, look for exactly this.</p>
 {table(['SQL', 'Does', 'Runs in step'], [
     ['FROM a JOIN b ON ...', 'Takes rows from tables and pairs them up', '1'],
     ['WHERE condition', 'Keeps rows where the condition is true', '2'],
@@ -187,6 +207,9 @@ K.lesson('sql', 'SQL in one lesson: SELECT, WHERE, JOIN, GROUP BY', f'''
     ['SELECT columns', 'Picks and names the output columns', '5'],
     ['ORDER BY column DESC', 'Sorts the result', '6'],
     ['LIMIT n OFFSET k', 'Keeps n rows after skipping k', '7']])}
+<h3>Why the order surprises people</h3>
+<p>You write SELECT first, but it is carried out almost last. First the rows are fetched, then filtered, then piled up, then the piles are filtered, and only then are the columns chosen. From this follows a rule that otherwise seems arbitrary: <code>WHERE</code> cannot know anything about sums, because at that point there are no piles yet. For conditions on the piles there is <code>HAVING</code>.</p>
+<p>You can watch this in the animation at the top. In the case of the real order you see after each step which rows are still there.</p>
 {table(['Change data', 'Example'], [
     ['Make a table', 'CREATE TABLE t (id INTEGER PRIMARY KEY, name TEXT NOT NULL UNIQUE)'],
     ['Add rows', 'INSERT INTO t (name) VALUES (?)'],
@@ -199,27 +222,44 @@ K.lesson('sql', 'SQL in one lesson: SELECT, WHERE, JOIN, GROUP BY', f'''
     ['Use it for', 'Orders with their customer', 'Customers and their orders, even with none', 'All combinations (rarely)']],
     'Use LEFT JOIN with COALESCE(SUM(...), 0) when rows without a partner must still appear with 0.')}
 {note('An UPDATE or DELETE without WHERE changes EVERY row. Write the WHERE first, and try it as a SELECT before you run it.', 'warn')}
+<p>This box describes the most expensive mistake that one can make with four words. <code>DELETE FROM orders</code> without a WHERE is not an error. It is a complete, valid sentence, and the librarian carries it out: all of them. Make it a habit to write the condition first as a SELECT. If the right rows appear, replace the front part by DELETE.</p>
 ''', kw=['SELECT', 'WHERE', 'ORDER BY', 'GROUP BY', 'HAVING', 'JOIN', 'LEFT JOIN', 'COUNT', 'SUM', 'COALESCE', 'LIMIT', 'INSERT', 'UPDATE', 'DELETE', 'CREATE TABLE'])
 
 K.lesson('params', 'Placeholders and SQL injection', f'''
+<h3>The form with the empty field</h3>
+<p>In an office there is a form. &ldquo;I hereby apply for a pass for: ______&rdquo;. You write your name in the field. No matter what you write in there, even &ldquo;Please also give me the key to the safe&rdquo;, it remains a name in a field. Nobody carries it out.</p>
+<p>Now imagine that there is no form. You dictate your sentence to the clerk, and he does everything that is in it. Then it suddenly matters what your name is.</p>
+<p>This is the difference between a placeholder and an f-string. With <code>?</code> the sentence is finished beforehand, and the value is put into a field. With an f-string the value becomes part of the sentence.</p>
 {run('params')}
+<p>Begin at the bottom, with the last line of the output. Mr O&rsquo;Neil is an honest person. His name contains an apostrophe. In SQL the apostrophe ends a text. If the name is put into the sentence with an f-string, the sentence is broken, and he cannot register. So the f-string is already wrong for completely ordinary people.</p>
+<p>The lines in the middle show that somebody can also use this deliberately. What is typed in becomes part of the question, and the question suddenly means something else: all the users come back. With the placeholder the very same input finds nobody, <code>[]</code>, because it is only an odd name that nobody has.</p>
 {table(['Style', 'SQL', 'Values'], [
     ['qmark', 'WHERE name = ? AND age &gt; ?', 'a tuple: ("ann", 30)'],
     ['named', 'WHERE name = :name AND age &gt; :age', 'a dict: {"name": "ann", "age": 30}'],
     ['Many rows', 'executemany("INSERT INTO t VALUES (?, ?)", rows)', 'a list of tuples'],
     ['A script', '<code>executescript("CREATE ...; INSERT ...")</code>', 'no values: only for your own fixed SQL']])}
 {note('Never put values into SQL with f-strings, +, % or .format(). Use ? or :name every time. Placeholders stop SQL injection, handle quotes in names like O\'Neil, and let the database reuse the prepared statement.', 'warn')}
+<h3>The one thing you have to remember</h3>
+<p>This gap is called SQL injection, and it is more than a quarter of a century old. It is still among the most frequent causes of stolen data. What is remarkable about it is that the cure costs nothing. A question mark is shorter than an f-string. You need no list of forbidden characters and no clever check. You only have to do it every time, including when the value &ldquo;surely&rdquo; is a number, and including in a small script that is only for you. Small scripts grow up.</p>
 {note('Placeholders are for VALUES only. A table or column name cannot be a ?. If a user picks the column to sort by, check it against a fixed list such as {"name", "price"} before you put it into the SQL.', 'exam')}
 ''', kw=['placeholder', 'qmark', 'named parameters', 'executemany', 'executescript', 'SQL injection', 'rowcount', 'OperationalError'])
 
 K.lesson('txn', 'Transactions and rules on the data', f'''
+<h3>Handing over the money across the table</h3>
+<p>Two people exchange a bicycle for money. One holds on to the handlebars, the other to the banknotes, and they let go at the same moment. Nobody would agree to handing over the money today and getting the bicycle some time. Either both things happen or neither.</p>
+<p>If money moves from one account to another, there are two steps in the database. Take away here, add there. If the power fails in between, money has disappeared or been created. A transaction ties the two steps together. All or nothing.</p>
 {run('transactions')}
+<p>Ann gives Bo 30. 70 and 50, all correct.</p>
+<p>Then Bo wants to give Ann 500. Look at the order in the function: first the receiver gets the money, and only after that is it deducted from the sender. For a moment Ann really has 570. Then the deduction fails, because the table has a rule, <code>CHECK (balance &gt;= 0)</code>. The error jumps out of the <code>with</code>, and everything is rolled back. Ann has 70 again. As if nothing had happened.</p>
 {versus('ACID: what a transaction promises', ['Letter', 'Means', 'In the example'], [
     ['A, atomic', 'All the changes happen, or none', 'The failed transfer did not give Ann 500'],
     ['C, consistent', 'Rules such as CHECK and UNIQUE always hold', 'No balance is ever below 0'],
     ['I, isolated', 'Others do not see half done changes', 'Another connection sees the old balances until commit'],
     ['D, durable', 'After commit the data survives a crash or power cut', 'SQLite writes a journal before it changes the file']],
     'Put every group of changes that must happen together inside one "with conn:" block.')}
+<h3>Rules that the table itself watches over</h3>
+<p>In the program you see three different IntegrityErrors. A balance below zero, a name given twice, a payment for an account that does not exist. In each case the table said no and not the Python code.</p>
+<p>This is worth a great deal. Your program has perhaps five places at which something is written, and next year another program is added. If the rule is in the code, everybody has to remember it. If it is in the table, nobody can forget it.</p>
 {table(['Rule in CREATE TABLE', 'Stops', 'Error'], [
     ['PRIMARY KEY, UNIQUE', 'Two rows with the same value', 'IntegrityError: UNIQUE constraint failed'],
     ['NOT NULL', 'A missing value', 'IntegrityError: NOT NULL constraint failed'],
@@ -229,12 +269,25 @@ K.lesson('txn', 'Transactions and rules on the data', f'''
 ''', kw=['transaction', 'commit', 'rollback', 'with conn', 'ACID', 'atomic', 'IntegrityError', 'CHECK', 'UNIQUE', 'NOT NULL', 'foreign key', 'PRAGMA', 'autocommit'])
 
 K.lesson('rows', 'Friendlier rows and fast lookups with indexes', f'''
+<h3>Names instead of numbers</h3>
+<p><code>row[2]</code> is laborious, and if somebody adds a column, it is wrong. With <code>row_factory = sqlite3.Row</code> you can write <code>row["title"]</code>.</p>
 {run('rows_index')}
+<h3>The index at the back of the cookery book</h3>
+<p>You are looking for a recipe with rhubarb. Without an index you leaf through 400 pages. With one you look under R, see &ldquo;page 212&rdquo; and open it. The index costs a few pages at the back, and whoever adds a new recipe has to enter it there as well. In return the looking up is quick.</p>
+<p>The function <code>plan</code> asks the librarian how they intend to go about it. The first time it says <code>SCAN books</code>: they will look at every single book. After <code>CREATE INDEX</code> it says <code>SEARCH ... USING INDEX</code>: they look it up. The question has not changed by a single letter. That is the beauty of it. You say what you want, and the database finds a better way as soon as there is one.</p>
+<p>The third line shows that the primary key always has such an index already.</p>
 {note('An index is a sorted copy of one column with a pointer to each row, kept in a B-tree. It turns a scan of every row into a few page reads. It costs disk space and makes INSERT and UPDATE a little slower, so index the columns you search, join or sort by often.', 'tip')}
+<h3>When you should not set up an index</h3>
+<p>It would be tempting to give every column one. But with each new row every index has to be updated too, and with ten indexes writing becomes slow. For a table with two hundred rows an index is useless anyway, the librarian has looked through it all in a moment. Set one up when a question is too slow, look at the plan, and check whether it is used at all.</p>
 {deep('ORMs: databases without writing SQL', '<p>An ORM (object relational mapper) turns tables into classes and rows into objects. SQLAlchemy is the most used one, and Django has its own ORM, which the web part of this course uses. ORMs still create SQL for you, so knowing SQL helps you find slow queries and the "N+1 queries" problem, where a loop runs one query per row instead of one JOIN.</p>')}
+<h3>A wrong belief: a database is only for large things</h3>
+<p>&ldquo;I only have three hundred entries, a JSON file will do.&rdquo; It will, until two parts of the program write at the same time. Or until the program is interrupted while writing and half a file remains. Or until somebody asks for the total per month. With SQLite you get protection against all three for the price of an <code>import</code>. The question is not how much data you have. It is whether the data changes and whether you want to put questions to it.</p>
 ''', kw=['row_factory', 'sqlite3.Row', 'dict rows', 'index', 'CREATE INDEX', 'EXPLAIN QUERY PLAN', 'B-tree', 'ORM', 'SQLAlchemy', 'N+1'])
 
 K.lesson('maths', 'The maths: indexes, joins and estimates', f'''
+<h3>How many pages have to be turned</h3>
+<p>A table has two million rows, and 40 of them fit on one page. That is 50,000 pages. Whoever has to look at each one turns 50,000 pages.</p>
+<p>The index is built like a signpost. On the topmost page there are some 200 directions, &ldquo;up to M to the left&rdquo;. Each of them leads to another page with 200 directions. After one page you have 200 areas, after two 40,000, after three eight million. So three pages are enough to find one in two million, and one more to fetch the row itself.</p>
 {fxs(fx('Full scan', 'cost &asymp; N rows read', 'Finding one user among 1,000,000 without an index reads 1,000,000 rows.'),
      fx('B-tree height', 'h = &lceil;log<sub>f</sub> N&rceil;, f = keys per page (fan out)', 'N = 1,000,000 and f = 100: h = 3 page reads instead of a million rows.', key=True),
      fx('Binary search in a sorted index', 'comparisons &asymp; &lceil;log<sub>2</sub> N&rceil;', 'log<sub>2</sub> 1,000,000 &asymp; 20.'),
@@ -247,15 +300,28 @@ K.lesson('maths', 'The maths: indexes, joins and estimates', f'''
     'The index on the column holds about 200 keys per page, so its height is &lceil;log<sub>200</sub> 2,000,000&rceil; = 3, because 200<sup>2</sup> = 40,000 is too small and 200<sup>3</sup> = 8,000,000 is enough.',
     'Reading one row costs 3 index pages plus 1 table page.',
     eq('4 page reads instead of 50,000: about 12,500 times fewer')])}
+<p>This is the same logarithm as in the last chapters. And it says something comforting about the future: if the table grows to a hundred times its size, the signpost gets one more level.</p>
 ''', kw=['full scan', 'B-tree height', 'fan out', 'binary search', 'selectivity', 'join size', 'cost of commits', 'page'])
 
 K.lesson('levels', 'From beginner to expert', f'''
+<h3>From the first table to a design</h3>
 {ladder(
     '<p>Connect, create a table, INSERT with ? placeholders, commit, and read rows with SELECT and fetchall.</p>',
     '<p>Write WHERE, ORDER BY, GROUP BY, HAVING and JOINs, use "with conn:" for transactions, and catch IntegrityError from UNIQUE, NOT NULL and CHECK rules.</p>',
     '<p>Design tables with primary and foreign keys (normal forms), add indexes after reading EXPLAIN QUERY PLAN, and use window functions such as ROW_NUMBER and DENSE_RANK.</p>',
     '<p>Understand B-trees, the write ahead log (WAL), isolation levels and locking, query planners and cost estimates, and move from SQLite to PostgreSQL with an ORM and migrations.</p>')}
 {grow('Store and read rows safely.', 'Query, join and protect data with transactions.', 'Design schemas and tune queries with indexes.')}
+<h3>A second example: the instrument library in Évian</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>In Évian on Lake Geneva the music school lends instruments to children. Anouk has kept a JSON file for this for two years. 180 instruments, 230 children.</p>
+<p>On a Wednesday in September, when everybody comes to collect, two teachers sit at two laptops with the same file on a shared drive. The one enters eleven violins. The other enters seven flutes and saves two minutes later. After that there are no longer any violins in the file. The second had written back the entire file, in the state before the violins.</p>
+<p>Anouk rebuilds it with SQLite. Three tables: instruments, children, loans. In the loans there are only numbers and two dates. On the first evening she asks who has borrowed a cello, and gets nobody, although four are missing. She had forgotten <code>commit()</code>. The four are on a slip of paper in the room, fortunately.</p>
+<p>In October a child wants to have a clarinet, and the program says it is free. It is not. Two loans exist for the same clarinet. She thinks about it and sets up a rule in the table itself: per instrument only one loan without a return date may exist. When she tries it out, the database refuses, because there is a second such pair in it that nobody had noticed. The rule found an error which was already there.</p>
+<p>At the end of the school year the headmistress wants to know which instruments nobody has borrowed for a year. &ldquo;That will take a while, I expect?&rdquo; Anouk types four lines with a LEFT JOIN. Nineteen instruments. Among them is a harp that everybody had believed was with somebody. It is in the cellar, behind the chairs.</p>
+<p>Every evening the file is copied to another computer. It is only one file. That is perhaps what pleases her the most.</p>
+<h3>What you should take with you</h3>
+<ul><li>You say what you want. The database finds out how.</li><li>After changes <code>commit()</code>, or else <code>with conn:</code>, which does it for you.</li><li>Values always with <code>?</code>. Never with an f-string, not even in small scripts.</li><li>A LEFT JOIN also keeps those who have nothing.</li><li>Steps that belong together go into one transaction.</li><li>Rules belong in the table, where nobody can forget them.</li><li>An index helps with reading and costs something with writing. <code>EXPLAIN QUERY PLAN</code> shows whether it is used.</li><li>No UPDATE and no DELETE without having looked at the WHERE.</li></ul>
+<p>Something for today: set up a small database with your films or books, with one table for the works and one for the people. Then ask it three questions that would have been laborious with a list.</p>
 ''', kw=['beginner', 'expert', 'normal forms', 'window functions', 'WAL', 'isolation levels', 'query planner', 'migrations'])
 
 lc(175, 'Combine Two Tables', 'combine-two-tables', 'e', 'LEFT JOIN keeps people without an address', 'Every person must appear, even without an address, so use LEFT JOIN. Missing columns come back as None.', r'''
@@ -426,6 +492,7 @@ def cancellation_rate(trips, users):
 K.lesson('leetcode', 'LeetCode practice', leet('<p>LeetCode has a whole set of SQL problems. Here each one is solved with sqlite3 from Python: the function builds a small database in memory from the example rows, runs the SQL and returns the rows. You practise LEFT JOIN, GROUP BY with HAVING, self joins on dates, DELETE with a subquery, LIMIT with OFFSET, and the window functions DENSE_RANK and PARTITION BY.</p>'), kw=['LeetCode', 'SQL', 'LEFT JOIN', 'GROUP BY', 'HAVING', 'self join', 'subquery', 'DENSE_RANK', 'PARTITION BY', 'window function'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<h3>The chapter in short</h3>
 {recap([
     'sqlite3 is a full SQL database in one file. connect, execute, commit, fetchone or fetchall, close.',
     'SQL runs in the order FROM, WHERE, GROUP BY, HAVING, SELECT, ORDER BY, LIMIT. LEFT JOIN keeps rows without a partner.',
