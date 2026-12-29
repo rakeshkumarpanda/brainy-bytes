@@ -3,7 +3,7 @@
 // Two kinds of picture, and every picture says which kind it is in its corner:
 //   term-*  Real terminal output. The text comes word for word from captures.json, made by capture.py.
 //   ui-*    Illustrated mockups of claude.ai, Claude Desktop and a Claude Code session. They follow the menu
-//           names in the Claude Help Center and Claude Code docs (October 2026) but are drawn, not captured,
+//           names in the Claude Help Center and Claude Code docs (October and December 2026) but are drawn, not captured,
 //           because those screens need a signed in account. Real screens may look a little different.
 //
 // Usage:  node tools/claude-build/shots/render.mjs        (needs the playwright package, as in tools/js-build)
