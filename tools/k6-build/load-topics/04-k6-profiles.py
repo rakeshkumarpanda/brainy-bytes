@@ -13,13 +13,24 @@ from k6kit import k6, challenge, conf
 K = Kit()
 
 K.lesson('idea', 'One script, many shapes of load', f'''
-{talk('In Foundations 1.2 you met the test types: smoke, average load, stress, spike, soak and breakpoint. Now you write them. The good news is that the script does not change. Only the shape of the load changes, and in k6 that shape is a list of stages or an executor. Keep the user journey in one file and put each profile in its own scenario or config, so the same journey runs as a smoke test on every commit and as a stress test before a big sale.')}
+<h3>One song, many volumes</h3>
+<p>A band rehearses a song. In the living room they play it softly, with two people listening. In the club it is louder. At the festival there are 20,000 people, and it is so loud that one feels it in one&rsquo;s stomach. It is always the same song, the same notes, the same words. Only one knob is being turned.</p>
+<p>In the first section you got to know six kinds of test: smoke, average load, stress, spike, soak and breakpoint. Now you are going to write them. The good news is the one from the band. The song remains the same. What a visitor does, opening the menu, searching, ordering, is written down once. Only the volume is described anew each time.</p>
+<p>In k6 this volume is a list of stages. &ldquo;Within two minutes to 50. Stay for ten minutes. Within two minutes to 0.&rdquo; With three such lines you have described a test.</p>
 {viz('k6stages')}
+<h3>Drawing with numbers</h3>
+<p>In the animation you type the stages in exactly the same way as on the command line: 2m:50, 10m:50, 2m:0. Duration, colon, target. It draws the line and calculates. 14 minutes in total, and at the top 50 users.</p>
+<p>Go through the four suggestions, and look only at the shape. The first is a table. The second is a staircase with two steps. The third is a needle on a flat piece of land. The fourth is a slope without a top. Then type in your own. What does 1m:10, 1m:50, 1m:10, 1m:50, 1m:10 look like? A comb. This is a test for a system that has to cope with a rush every hour, for example a page that everybody opens at the beginning of each lesson.</p>
 {fx('Length of a stages profile', eq('test length = sum of stage durations + graceful stop'), 'VU seconds, the area under the line, tell you how much work the profile asks for.', key=True)}
+<h3>The area is the work</h3>
+<p>The animation also gives you the user seconds. This is the area under the line. It looks like a number for mathematicians, but it answers a very practical question: how much will come together? If one round takes about 5 seconds and the area is 36,000, then there will be about 7,200 rounds. If each one creates an order, there will be 7,200 orders in the test database tomorrow. It is good to know this before and not after.</p>
+<p>And it helps with the question of whether your own computer can manage it. The height of the line says how many users have to be alive at the same time. The area says how much data comes together. The first fills the memory, the second fills the hard disk.</p>
 ''', kw=['load profile', 'test types in k6', 'stages', 'same script different shape'])
 
 K.lesson('smoke', 'Smoke test: does it work at all', f'''
-{talk('A smoke test is a tiny run, like switching on a new fan before summer to check it spins. The docs suggest 2 to 5 VUs for 30 seconds to 3 minutes, or just a few iterations. It checks that the script is right and the system answers correctly before you spend time on a bigger test. Run it on every change.')}
+<h3>Switching on the fan in April</h3>
+<p>Before the summer you get the fan out of the cellar. You put in the plug, switch it on for five seconds, see that it is turning, and switch it off again. You do not let it run for a whole night. You only want to know whether it is still alive. If it is broken, there are still six weeks to buy a new one.</p>
+<p>A smoke test is these five seconds. Two or three users, a few rounds, and strict rules.</p>
 {k6('prof-smoke', 'A smoke test: 2 VUs, a few iterations, strict checks', """
 import http from 'k6/http';
 import { check } from 'k6';
@@ -38,10 +49,18 @@ export default function () {
   check(res, { 'status 200': (r) => r.status === 200, 'has dosa': (r) => r.body.includes('Dosa') });
 }
 """, cut='summary', expect="✓ 'rate==1'")}
+<h3>Why the rules are so strict here</h3>
+<p>Look at the two rules. checks: rate==1, all of them, without exception. http_req_failed: rate==0, not a single one. In a large test this would be unwise. Here it is right. With two users there is no crowd, no overload, no bad luck. If one of six requests goes wrong, something is broken.</p>
+<p>Notice what is missing: a rule on time. This is on purpose. Two users say nothing about whether it is quick enough under load. And in the first requests the server is still cold. In the output the slowest took 13.35 milliseconds and the median 8.46. If you set a tight limit there, the test would go red now and then for no reason, and after a week nobody would take it seriously any more.</p>
+<p>In the check there are two questions, the status and whether the word &ldquo;Dosa&rdquo; is in there. The second one is worth more than the first. It makes sure that a real menu came and not a friendly error page.</p>
+<h3>How often</h3>
+<p>With each change, automatically. It takes seconds. And always before every large test. Many people have started a test with 500 users for one hour, gone to lunch, and found out on their return that the address was wrong. The five seconds before it would have saved them the hour. Make a habit of it that you do not think about, like looking over your shoulder before changing lanes.</p>
 ''', kw=['smoke test', 'smoke test k6', 'few VUs', 'every commit'])
 
 K.lesson('average', 'Average load: a normal busy day', f'''
-{talk('An average load test copies a normal day at its usual busy level. The docs give three rules. Ramp up over about 5 to 15 percent of the test. Hold the plateau at least five times longer than the ramp up. Ramp down in about the same time as the ramp up. A real run would be minutes long, for example 5 minutes up, 30 minutes at 100 users, 5 minutes down. Below, the same shape runs in seconds so you can see it.')}
+<h3>An ordinary Thursday in the canteen</h3>
+<p>If you want to know whether the canteen is large enough, do not go there at three in the afternoon, and not on the day of the summer party either. Go there on an ordinary Thursday at half past twelve. And stay for longer than two minutes. In the first two minutes there is no queue. It only forms at twenty to one. At one you see whether it becomes shorter again or whether it keeps growing.</p>
+<p>The average load test needs three things for this: a gentle beginning, a long middle, a gentle end.</p>
 {k6('prof-avg', 'Average load, shrunk to 6 seconds', """
 import http from 'k6/http';
 import { sleep } from 'k6';
@@ -60,16 +79,29 @@ export default function () {
   sleep(0.5);
 }
 """, cut='summary', expect="✓ 'p(95)<200'")}
+<h3>The three rules of proportion</h3>
+<p>The k6 documentation gives you numbers that you can remember. The ramp up is 5 to 15 per cent of the whole. The middle lasts at least five times as long as the ramp up. The end takes about as long as the beginning.</p>
+<p>Why five times? Because many problems only show up when everything is running evenly. At the beginning the number of users is still changing. If the response time rises there, you do not know whether this comes from the additional users or from something else. Only in the flat middle is everything constant. If the time rises there, although nothing is changing, then something is filling up. This is a completely different kind of finding, and you only get it if you stay for long enough.</p>
+<p>In the script the whole thing has been shrunk to six seconds, so that you can watch it. One second up, four seconds of flat ground, one second down. In a real test this would be 5 minutes, 30 minutes, 5 minutes with 100 users.</p>
+<h3>Reading the result</h3>
+<p>53 rounds. Calculate the area: up 2.5, middle 20, down 2.5, together 25 user seconds. One round takes 0.51 seconds. 25 ÷ 0.51 = 49, plus the last ones that are still finished. It fits.</p>
+<p>p(95) is 9.33 with a limit of 200. The test is green. Now be honest: what does this limit tell you? If the cafe became ten times slower tomorrow, 93 milliseconds, the test would still be green. With a limit of 20 it would notice this. A limit that is far away is comfortable, and it does not protect you from anything. Look at your own numbers after the first three runs, and pull the limit closer.</p>
 {note('You can also give stages on the command line with -s or --stage, for example k6 run -s 5m:100 -s 30m:100 -s 5m:0 script.js. Flags win over the script, so one script can be run with any shape.', 'tip')}
 ''', kw=['average load test', 'ramp up', 'plateau', 'ramp down', '-s flag'])
 
 K.lesson('stress', 'Stress and spike: more than normal, and suddenly', f'''
-{talk('A stress test asks what happens on the busiest day of the year, like the last day to file income tax. The load goes above average, often 50 to 100 percent higher, though the docs say there is no fixed number, and the ramps are longer. A spike test asks what happens when a famous singer’s concert tickets open. The load jumps very fast to a very high level, stays a short time or not at all, and drops. Both are only a change of stages.')}
+<h3>The last day for the tax return</h3>
+<p>At the tax office on an ordinary day there are 200 people. On the last day of the deadline there are 380. They come in the morning, it does not let up, and at six in the evening there is still a queue. It is a long, hard day. If the office gets through it with everybody tired but everybody served, it has passed.</p>
+<p>And then there is the concert. At ten o&rsquo;clock on the dot the tickets go on sale. At 9:59 there is nobody there, at 10:00 and three seconds 50,000. At 10:20 it is over, sold out, empty again.</p>
+<p>The first is a stress test, the second is a spike. You already know the difference from the first section. Now you see that in the script it is only made up of numbers.</p>
 {table(['Type', 'Example stages from the docs', 'What you learn'], [
     ['Stress', '10m to 200, 30m at 200, 5m to 0', 'how the system behaves above normal load'],
     ['Spike', '2m to 2000, 1m to 0', 'whether it survives a sudden rush and recovers'],
     ['Soak', '5m to 100, 8h at 100, 5m to 0', 'memory leaks and slow drift over hours (3, 4, 8, 12, 24, 48 to 72)'],
     ['Breakpoint', '2h to 20000, no plateau', 'where it finally breaks, best with ramping-arrival-rate']])}
+<h3>Reading the lines in the table</h3>
+<p>Look at the second column as if they were sentences. &ldquo;10m to 200, 30m at 200, 5m to 0.&rdquo; Climb slowly for ten minutes, stay for half an hour, then down again. With stress the ramp up is longer than with an average test. You are going higher, and on the way you want to see where it begins to groan.</p>
+<p>&ldquo;2m to 2000, 1m to 0.&rdquo; No staying. Whoever got a ticket leaves, and whoever did not leaves too. With a spike the most interesting moment often comes afterwards. Does the system recover? Are the response times two minutes later as they were before? Some systems survive the wave and remain broken after it, since a queue has built up inside that nobody works off any more. So always add a few minutes with a normal load at the end, and look at whether it becomes calm again.</p>
 {k6('prof-spike', 'A spike in seconds: 2 users, then 30, then back', """
 import http from 'k6/http';
 
@@ -89,10 +121,17 @@ export default function () {
   http.get('http://localhost:3333/api/heavy');       ## 6 cooks: the queue grows during the spike
 }
 """, fail=True, exit=99, cut='summary', expect='p(95)<150', why='At 2 users every dish takes about 60 ms. At 30 users the kitchen queue grows and p(95) jumps far above the limit. A spike test shows this in seconds.')}
+<h3>The needle in the kitchen</h3>
+<p>In the script there are two users at first, then 30 within one second, then two again. The dishes are heavy, 60 milliseconds each, and there are six cooks. You already know the arithmetic: 30 ÷ 100 = 0.3 seconds.</p>
+<p>In the report: the quickest 60.05, the median 299.39, p(95) 302.15. The limit was 150. Red.</p>
+<p>Notice how narrow the range is. The median and the 95th percentile are almost the same. This is the handwriting of a queue in which everyone waits for the same length of time. If instead the median were 60 and p(95) 3,000, it would be something else: most get through, and a few are stuck somewhere. The first says, &ldquo;Too few cooks.&rdquo; The second says, &ldquo;Somewhere something is locked.&rdquo; You can already see from the shape of the numbers in which direction you should go on looking.</p>
+<p>And there was no error, 0 per cent. The cafe is patient. A real server has a limit for how many may stand in line. When it is reached, it sends people away with 503. This looks worse in the report and is often better for everybody. Whoever is told at once, &ldquo;Too full, please come back in five minutes,&rdquo; is less angry than someone who waits for 30 seconds and then gets nothing.</p>
 ''', kw=['stress test', 'spike test', 'soak test', 'breakpoint test', 'stages examples'])
 
 K.lesson('break', 'Breakpoint: find the limit, then stop', f'''
-{talk('A breakpoint test keeps raising the load until something gives way. The docs recommend ramping-arrival-rate because it keeps raising requests per second even as the system slows. Add abortOnFail so the test stops as soon as the limit is clear, which protects shared environments and saves time. Never run this against production without a plan agreed by the team.')}
+<h3>The bridge before it is opened</h3>
+<p>Before a large bridge is opened, engineers sometimes drive lorries onto it, loaded with sand, one after the other. At each step they measure how much it bends. They do not wait until it breaks. They stop when it bends more than was calculated. This is the point that they wanted to know.</p>
+<p>A breakpoint test is the row of lorries. The load rises and rises, and at the first clear sign it stops.</p>
 {k6('prof-break', 'Raise requests per second until p(95) passes 150 ms', """
 import http from 'k6/http';
 
@@ -114,10 +153,21 @@ export default function () {
   http.get('http://localhost:3333/api/heavy');
 }
 """, fail=True, exit=99, cut='summary', expect='p(95)<150', why='The test was planned for 10 seconds but stops once p(95) crosses 150 ms. The iterations per second just before that point is the practical limit, close to the 100 per second the kitchen can cook.')}
+<h3>Why it is built like this</h3>
+<p>The plan is ramping-arrival-rate, from 10 to 200 per second. It has to be this one. With a fixed number of users the load would become smaller by itself when the server gets slower, and you would never get over the edge.</p>
+<p>There is only one stage, and it has no end at the top. And in the rule it says abortOnFail with a grace period of two seconds.</p>
+<p>Now to the report. The test lasted about 8 seconds instead of 10. 579 dishes were finished, 72.4 per second on average. The median is 69 milliseconds, so more than half of the guests hardly noticed anything. But p(95) is 435. This is what a curve looks like that was flat for a long time and then went up steeply.</p>
+<p>When exactly did it tip over? The rate rises by 19 per second each second. It begins at 10. At 4.7 seconds it is at 100, and this is the limit of the kitchen. From then on more come than can be cooked. The rule allowed 150 milliseconds and looked at p(95) of all measurements since the beginning. The many quick ones from the first seconds hold this number down for a while. This is why the test went on for another three seconds.</p>
+<p>This is an important detail for your own tests. The 95th percentile over the whole test is sluggish. It notices the end of the world with a delay. If you want to know exactly where the edge was, do not look at the summary but at the curve over time. How to get such a curve is shown in the section on results.</p>
+<h3>What you do with the number</h3>
+<p>You write down a sentence: &ldquo;On 12 March, with version 2.4, the ordering held up to about 100 per second. After that the queue grew.&rdquo; Then you put your busiest day next to it. If that was 40, you have two and a half times as much room. If it was 95, then you should begin to work today.</p>
+<p>And repeat the test after every larger change. The number in itself is interesting. Whether it is getting larger or smaller is more interesting.</p>
 ''', kw=['breakpoint test', 'capacity limit', 'abortOnFail', 'ramping-arrival-rate'])
 
 K.lesson('config', 'Keeping several profiles in one project', f'''
-{talk('Teams usually keep one journey and switch the profile from outside. One easy way is an environment variable that picks the stages. Another is several scenarios with --scenario. A third is one JSON config file per profile used with --config. All three keep the journey in one place.')}
+<h3>The drawer with the settings</h3>
+<p>At home there is a heating system with a small wheel. Holiday, night, day, party. Behind each word there are ten settings. Nobody adjusts ten things when they go on holiday. You turn the wheel to &ldquo;holiday&rdquo;.</p>
+<p>A team that tests regularly needs such a wheel. One journey, and next to it smoke, average, stress. If you have to change lines in the script each time, there will be mistakes. Somebody forgets to change them back, and then the smoke test runs with 200 users at every small change.</p>
 {k6('prof-env', 'Pick the profile with -e PROFILE', """
 import http from 'k6/http';
 import { sleep } from 'k6';
@@ -137,6 +187,9 @@ export default function () {
   sleep(0.5);
 }
 """, env={'PROFILE': 'average'}, expect='5 max VUs')}
+<h3>The wheel in the script</h3>
+<p>At the top is an object with three entries, one for each position of the wheel. In the options there is only one line: <code>PROFILES[__ENV.PROFILE || 'smoke']</code>. From outside you say -e PROFILE=average, and the right shape is taken. If you say nothing, it is smoke, the smallest. This is the right way round. Whoever forgets something should cause a small test and not a large one.</p>
+<p>In the output it says &ldquo;5 max VUs&rdquo;, so the wheel was set to average. By the way, look at the line with the response time: median 8.83, and the slowest 524.6. One single request out of 41 took half a second. Such an outlier happens on a computer on which other things are running as well. If you had made a rule of max<500, the test would have been red because of it. This is why one does not make rules with max.</p>
 {conf('stress.json, used with k6 run --config stress.json journey.js', """
 {
   "stages": [
@@ -146,10 +199,15 @@ export default function () {
   ],
   "thresholds": { "http_req_duration": ["p(95)<500"] }
 }""", 'json')}
+<h3>Three ways, and when to take which</h3>
+<p>The second way is a file per profile. It is started with --config stress.json. This has the advantage that somebody who does not know any JavaScript can also change the numbers. The disadvantage: if there are also stages in the script, they are stronger than the file, as you know from the chapter on options. So when using this way, the script must not contain any stages.</p>
+<p>The third way is several scenarios in one file, and choosing with --scenario. This is good if the profiles differ not only in the numbers but also in the executor, for example a breakpoint test with an arrival rate.</p>
+<p>For a small team the first way is best. Everything is in one file, and one sees at a glance what there is.</p>
 {note('Remember the order from Getting started 4.2: a config file is weaker than the script options, so leave stages out of the script when you use a config file for them.', 'warn')}
 ''', kw=['profiles per environment', '__ENV PROFILE', '--config profile', 'one journey many profiles'])
 
 K.lesson('levels', 'From beginner to expert', f'''
+<h3>Where you stand</h3>
 {ladder(
     '<p>Write a smoke test and an average load test with stages.</p>',
     '<p>Write stress, spike and soak shapes and follow the ramp rules from the docs.</p>',
@@ -176,10 +234,16 @@ export const options = {
   ],
   thresholds: { http_req_duration: ['p(95)<200'] },
 };""")}
+<h3>A hint for the exercise</h3>
+<p>Draw the shape on paper first. Really, with a pencil. Then write a number at each corner: at what time, how many users. The stages are the lines between the corners. If you do it the other way round, first the numbers and then the picture, you will nearly always have one stage too few.</p>
 {grow('Write a smoke and a load test.', 'Shape every test type.', 'Plan a full test calendar from one journey.')}
+<h3>A wrong belief</h3>
+<p>&ldquo;We take the profile from the documentation, 5 minutes up, 30 minutes at 100, 5 minutes down.&rdquo; These numbers are an example and not a recommendation. 100 users can be ten times as many as you will ever have, or a tenth of them. The shape is worth copying. The height has to come from your own records, and the length from how long it takes with you until everything is running evenly. If you copy the height, you have measured carefully whether your shop is suited to the visitors of somebody else.</p>
 ''', kw=['beginner to expert', 'challenge', 'test plan'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<p>Take four events from your surroundings, and draw their shape: a football match with 5,000 spectators, a bakery on a Sunday, a night at the emergency room, a motorway before the holidays. Give each drawing its name, average, stress, spike or soak. Then write the stages for one of them in the short form, for example 30m:200, 90m:200, 10m:0.</p>
+<p>Type them into the animation, and compare its line with your drawing. If they look the same, you can from now on turn any story that somebody tells you into a load test. This is a skill that is worth more than knowing all the options by heart.</p>
 {recap([
     '<b>Smoke</b>: 2 to 5 VUs, 30 s to 3 min or a few iterations. Run on every change.',
     '<b>Average load</b>: ramp 5 to 15 percent of the test, plateau at least 5 times the ramp, ramp down about as long.',
