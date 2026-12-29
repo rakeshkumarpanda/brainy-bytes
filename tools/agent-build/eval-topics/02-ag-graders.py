@@ -201,6 +201,14 @@ K.lesson('calibrate', 'Calibrate the judge against people', f'''
 <p>Or you see that the judge is too kind when the answer is long. Then write it down: &ldquo;Length is not an advantage.&rdquo;</p>
 <p>And if a question remains vague, take it apart. Not, &ldquo;Is it helpful?&rdquo; but, &ldquo;Does it name the next step?&rdquo; and, &ldquo;Does it contain a date?&rdquo; Two questions with yes and no are easier to judge than one on a scale of five.</p>
 <p>After that measure again. With other examples, not with the same ones. Otherwise you have only learned the 100 by heart.</p>
+<h3>Where the 0.58 comes from</h3>
+<p>The chance value looks as if it had fallen from the sky, so let us work it out by hand. In the program ten answers were judged. The people said &ldquo;pass&rdquo; seven times, and the judge also said &ldquo;pass&rdquo; seven times.</p>
+<p>Imagine that both had not read anything at all but had only drawn slips out of a hat in which there are seven with &ldquo;pass&rdquo; and three with &ldquo;fail&rdquo;. How often would they agree by accident?</p>
+<p>Both draw &ldquo;pass&rdquo;: 0.7 × 0.7 = 0.49</p>
+<p>Both draw &ldquo;fail&rdquo;: 0.3 × 0.3 = 0.09</p>
+<p>Together: 0.49 + 0.09 = 0.58</p>
+<p>So 58 per cent agreement without anybody having read a single word. Now it is clear why the 80 per cent is less impressive than it sounds.</p>
+<p>And try it with the extreme case. If 95 of 100 answers are good, then the chance value is 0.95 × 0.95 + 0.05 × 0.05 = 0.905. Whoever proudly reports 92 per cent agreement there has a kappa of (0.92 − 0.905) ÷ (1 − 0.905) = 0.16. Practically nothing. This is why your sample for calibrating should contain plenty of bad answers. If you take 50 at random and 48 of them are good, you learn nothing about whether the judge recognises the bad ones.</p>
 ''', kw=['calibration', 'agreement', 'Cohen kappa', 'human labels'])
 
 K.lesson('robust', 'Making judge output safe to use', f'''
