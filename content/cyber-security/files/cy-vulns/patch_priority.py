@@ -25,7 +25,7 @@ def priority(cvss, epss, kev, exposed):
 
 def deadline(cvss, kev):
     if kev:
-        return "fix within 14 days (BOD 22-01 style)"
+        return "fix within 14 days (KEV listed)"
     if cvss >= 9:
         return "fix within 15 days"
     if cvss >= 7:
