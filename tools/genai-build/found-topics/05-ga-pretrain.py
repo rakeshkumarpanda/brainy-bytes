@@ -123,6 +123,10 @@ K.lesson('data', 'The data: where it comes from and how it is cleaned', f'''
 <p>There is no neutral sieve. A careful team therefore writes down what it threw out and why. In 2024 the people from Hugging Face did this with their collection FineWeb, step by step, for everybody to read. For most of the well-known models we do not know it.</p>
 <p>And the question of who all this belongs to is not settled. Authors, newspapers and artists are fighting about it in court. If you use such a model in a company, somebody should have thought about this once.</p>
 {note('A model only knows what was in its data up to a date, its knowledge cutoff. Ask it about later events and it may guess. Retrieval and tools fix this.', 'warn')}
+<h3>A calculation about the sieve</h3>
+<p>Let us see what is left over. Somebody begins with 100 trillion tokens from the web. Pulling out the main text takes away the menus and the advertising: 40 are left. Duplicates: 20 are left. Quality: 6. Harmful things and private data: 5.5. So 95% has gone.</p>
+<p>Then something else is mixed in: code, books, scientific papers, mathematics. They perhaps make up only a fifth, but they are read several times, since they are valuable. It is like with a diet. It is not the amount that counts but the mixture. Too much code, and the model writes letters that sound like instructions. Too little, and it cannot count brackets.</p>
+<p>These numbers are invented, in order to show the order of magnitude. The real mixtures are among the best kept secrets of the companies. Two models with the same size and the same design can be very different, only because of what was on their plate.</p>
 ''', kw=['training data', 'Common Crawl', 'deduplication', 'MinHash', 'quality filtering', 'FineWeb', 'data mix', 'knowledge cutoff', 'PII'])
 
 K.lesson('scale', 'Scaling laws: bigger, but balanced', f'''
@@ -147,6 +151,9 @@ K.lesson('scale', 'Scaling laws: bigger, but balanced', f'''
 <p>286 is far more than 20. Was Meta not able to calculate? They were. The 20 answers the question, &ldquo;How do I get the best model for my training budget?&rdquo; But a model is trained once and then used for years, millions of times a day. A smaller one is cheaper with each single use. So one makes it smaller than would be ideal and has it read for longer. One pays more once in order to pay less every day. Like with a well insulated house.</p>
 <p>The laws are called scaling laws. They do not come from a theory. Somebody measured and drew a line through the points. So far the line has held. Nobody can guarantee that it will go on for ever.</p>
 {note('Modern open models often train far beyond 20 tokens per parameter, for example Llama 2 7B saw about 286 tokens per parameter. Over training costs more up front but gives a smaller model that is cheaper to run for millions of users.', 'tip')}
+<h3>What the penalty points do not tell you</h3>
+<p>From 1.992 to 1.974 does not sound like much. Is it worth millions? Curiously, yes. A tiny drop in the penalty points, averaged over all the words, can mean that a model suddenly manages tasks at which it failed before. Most of the words in a text are easy anyway. The small drop comes from the few difficult ones, and it is precisely these on which it depends whether a calculation is right.</p>
+<p>But the points do not tell you which tasks these will be. Nobody can say beforehand, &ldquo;With ten times as much it will be able to play chess.&rdquo; One builds it, and then one looks. This is why each new model is tested for weeks before it is released, for good abilities and for dangerous ones.</p>
 ''', kw=['scaling laws', 'Kaplan 2020', 'Chinchilla', 'compute optimal', '20 tokens per parameter', 'C = 6ND', 'FLOPs', 'Gopher', 'over training'])
 
 K.lesson('cost', 'What it costs to train', f'''
