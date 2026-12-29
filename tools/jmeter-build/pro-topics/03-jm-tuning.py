@@ -85,7 +85,7 @@ K.lesson('measured', 'Real measurements: what costs what', f'''
 {table(['Run', 'Samples', 'Results file bytes', 'Bytes per sample', 'Peak memory MB', 'CPU seconds'], [[str(x) for x in r] for r in MEASURED])}
 <h3>Six rows, read slowly</h3>
 <p>The first is the normal case: 2,196 samples, 98 bytes each, 196 MB, 4.2 seconds of processor time.</p>
-<p>XML: 229 bytes. More than double. The number of samples is the same, so with so few users it does not yet get any slower. But the file grows.</p>
+<p>XML: 229 bytes. More than double. The number of samples is the same, so with ten users it does not get any slower yet. But the file grows, and the processor had a bit more to do as well, 4.9 seconds.</p>
 <p>XML with the content of the answers: 322. And this was a tiny page of about a hundred characters. With a real page of 100 KB it would not be 322 but over 100,000 bytes each.</p>
 <p>Five checks and a View Results Tree: 98 bytes as before, but 5.2 seconds in place of 4.2. One second more of work for the same 2,171 samples, about a quarter. With ten users nobody notices. With a thousand it is the quarter that you are short of.</p>
 <p>100 waiting users: 204 MB. 1,000 waiting users: 416 MB. So 900 more users cost 212 MB. This is the most useful line of all.</p>
@@ -98,6 +98,10 @@ K.lesson('measured', 'Real measurements: what costs what', f'''
 <p>With 1 GB of heap, of which one uses 75%, so 768 MB: 768 minus 180 leaves 588, divided by 0.24 gives about 2,500 users. With 2 GB 5,754, with 4 GB 12,275.</p>
 <p>Do not copy these numbers. They are for a plan with one small page. Copy the way: measure with 100, measure with 1,000, subtract, divide. This takes five minutes and gives you the number for your plan.</p>
 {note('These numbers are for a light plan with tiny responses. Your plan will be different. Measure your own with a short run of 100 and 1000 threads before the big test, the same way.', 'tip')}
+<h3>What the processor says about a single request</h3>
+<p>You can get a second useful number out of the table. In the first row there were 2,196 samples and 4.2 seconds of processor time. But a good part of it is only the starting of Java, which costs about the same each time, whether the test is small or large.</p>
+<p>So take the last two rows, in the same way as with the memory. 5,435 samples cost 8.5 seconds, 541 cost 4.2. The difference: 4,894 samples and 4.3 seconds. This is about 0.9 ms per sample.</p>
+<p>Now you can calculate in advance. One core has 1,000 ms per second. At 0.9 ms each, it manages about 1,100 requests per second, four cores about 4,400, and with 75% of that you are at 3,300. A plan with long scripts may need 5 ms each, and then it is only 600. Put your own number into the animation at &ldquo;CPU ms per sample&rdquo;, and you get your own answer.</p>
 ''', kw=['CSV', 'XML', 'response data', 'memory per thread', 'measurement'])
 
 K.lesson('lean', 'A lean plan and lean results', f'''
@@ -121,6 +125,10 @@ K.lesson('lean', 'A lean plan and lean results', f'''
 <p>It says what is to be written into the results. Format CSV. No contents of the answers. No headers. Yes to the time, the name, the code, success, the bytes, the number of threads. This is what the report needs, and nothing more.</p>
 <p>Write it into user.properties and not into jmeter.properties. The latter belongs to the makers and is overwritten with each new version. The first is yours.</p>
 {see('jmeter', 'jm-groovy', 'Groovy and the script cache', 'Data 2.1: why inline ${} compiles a new script each time.')}
+<h3>Before and after</h3>
+<p>Do not just believe that a plan has become leaner. Measure it. Run the old one for one minute with 50 users and note down three numbers from the task manager: processor, memory, size of the results file. Then switch off one thing, and run it again.</p>
+<p>You will be surprised, and in both directions. Some things that everybody complains about bring hardly anything. And then there is the one innocent-looking element, a script that reads a file afresh for each user, or a check with a complicated regular expression over a page of 2 MB, and it alone eats up half the processor.</p>
+<p>Write the three numbers next to each version. Three lines in a notebook, and next year you will still know why the checks were taken out.</p>
 ''', kw=['best practices', 'listeners', 'CSV output', 'user.properties', 'Groovy', 'BeanShell', 'assertions'])
 
 K.lesson('jvm', 'Java memory and garbage collection', f'''
