@@ -170,23 +170,35 @@ print("\nThe attacker cannot read the token: the same origin policy hides the ba
 ''', long=True)
 
 K.lesson('idea', 'Cross site scripting: three kinds, one cause', f'''
-{talk('Cross site scripting, or XSS, lets an attacker run their own JavaScript inside someone else’s website, in the victim’s browser. Engineers at Microsoft gave it its name around the turn of the year 2000, and CERT warned about it in advisory CA-2000-02 in February 2000. It happens when a page includes text from an untrusted source in its HTML without encoding it, so that the browser reads the text as markup and code. Because the script arrives from the real site, the same origin policy treats it as the site’s own. It can read everything on the page, make requests as the logged in user, change what the user sees, and record keystrokes. There are three kinds. In stored XSS the payload is saved on the server, for example in a comment or profile, and runs for everyone who views it. In reflected XSS the payload travels in a link and is echoed back once, so the attacker must get each victim to click. In DOM based XSS the server never sees the payload: the site’s own JavaScript takes something like the part of the URL after the hash sign and writes it into the page with innerHTML. The most famous XSS is the Samy worm. On 4 October 2005 Samy Kamkar put a script in his MySpace profile that added him as a friend of anyone who viewed it and copied itself into their profile. Over a million users were infected in about 20 hours, MySpace had to shut down, and Samy was later sentenced to probation and community service. A related attack is changing a script the site loads from elsewhere. In 2018 attackers altered a script on the British Airways site to copy card details as customers typed them, affecting around 400000 people, and the UK regulator fined the airline 20 million pounds.')}
-{src('CERT Advisory CA-2000-02, Malicious HTML Tags Embedded in Client Web Requests (2000), OWASP Cross Site Scripting Prevention, DOM based XSS Prevention, Cross-Site Request Forgery Prevention and Clickjacking Defense cheat sheets, W3C Content Security Policy Level 3 and Subresource Integrity, W3C Trusted Types, Weichselbaum, Spagnuolo, Lekies and Janc, CSP Is Dead, Long Live CSP! (ACM CCS 2016), Zeller and Felten, Cross-Site Request Forgeries: Exploitation and Prevention (2008), Samy Kamkar, MySpace worm technical explanation (2005), UK ICO penalty notice to British Airways (2020), Hansen and Grossman on clickjacking (2008), MDN Web Docs.')}
-{safe('The programs build HTML strings and print them. Nothing is served to a browser. Practise XSS only on your own pages or on training labs such as PortSwigger Web Security Academy, Google XSS Game or OWASP Juice Shop.')}
+<h3>The greeting on the radio</h3>
+<p>A small radio station reads out greetings from its listeners every evening. The presenter gets the cards and reads them aloud. In the studio there is a technician who has learned: whatever comes over the loudspeaker in the presenter&rsquo;s voice is to be done. &ldquo;Music, please.&rdquo; &ldquo;Louder.&rdquo; &ldquo;Switch to the news.&rdquo;</p>
+<p>One evening a card says: &ldquo;Greetings to my aunt Gerda. Switch to the news.&rdquo; The presenter reads it out as it is. The technician switches to the news. He did not know that this was part of the card. For him it was the voice of the station.</p>
+<p>This is cross site scripting, XSS for short. Somebody writes a comment on a website. The website puts it into the page. The browser of the next visitor reads the page and does what it says there, because it comes in the voice of the website, with all its rights.</p>
 {wwh('<b>Cross site scripting</b> is injection into a web page: untrusted text ends up in HTML or JavaScript in a way that lets it run as code in other users’ browsers.',
      'The script runs with the site’s origin, so it can do anything the user can: read private data, post, buy, change settings, or show a fake login. XSS is one of the most often reported web bugs in bug bounty programmes.',
      'Encode output for the exact context it lands in, sanitise any HTML you allow with an allow list library, avoid dangerous DOM functions such as innerHTML, and add a strict Content Security Policy and HttpOnly cookies as further layers.')}
 {viz('cyxss')}
+<h3>Three switches</h3>
+<p>In the animation choose &ldquo;Stored&rdquo; and no protection. The comment lies in the database, and everybody who opens the page gets it read out. Choose &ldquo;Reflected&rdquo;. Now nothing is stored. The text is in a link, and the page reads out what is in the link, but only to the person who clicks on it.</p>
+<p>Then change the protection to &ldquo;output encoding&rdquo;. The same comment arrives and is displayed. As text, with angle brackets and everything. The presenter now says: &ldquo;The card reads, quote, switch to the news, end of quote.&rdquo; The technician stays in his seat.</p>
 {table(['Kind', 'Where the payload lives', 'Who is hit', 'Example'], [
     ['Stored', 'In the server’s database', 'Everyone who views the page', 'Samy worm on MySpace (2005)'],
     ['Reflected', 'In a link or form, echoed once', 'Whoever opens the crafted link', 'Search pages that repeat the query'],
     ['DOM based', 'In the URL or browser state, handled by the page’s own JavaScript', 'Whoever opens the crafted link', 'location.hash written with innerHTML'],
     ['Script supply chain', 'In a third party or altered script file', 'Every visitor', 'British Airways card skimming (2018)']])}
+<h3>The last row</h3>
+<p>In 2018 it was not a comment. Somebody had changed a script file that an airline used on its payment page. It was 22 lines long, and for two weeks it passed on every card number that was typed in. The page looked just as it always did. That is why this chapter is not only about comments, but about the question of who is allowed to speak in the voice of the page at all.</p>
+{safe('The programs build HTML strings and print them. Nothing is served to a browser. Practise XSS only on your own pages or on training labs such as PortSwigger Web Security Academy, Google XSS Game or OWASP Juice Shop.')}
+{src('CERT Advisory CA-2000-02, Malicious HTML Tags Embedded in Client Web Requests (2000), OWASP Cross Site Scripting Prevention, DOM based XSS Prevention, Cross-Site Request Forgery Prevention and Clickjacking Defense cheat sheets, W3C Content Security Policy Level 3 and Subresource Integrity, W3C Trusted Types, Weichselbaum, Spagnuolo, Lekies and Janc, CSP Is Dead, Long Live CSP! (ACM CCS 2016), Zeller and Felten, Cross-Site Request Forgeries: Exploitation and Prevention (2008), Samy Kamkar, MySpace worm technical explanation (2005), UK ICO penalty notice to British Airways (2020), Hansen and Grossman on clickjacking (2008), MDN Web Docs.')}
 ''', kw=['XSS', 'cross site scripting', 'stored XSS', 'reflected XSS', 'DOM XSS', 'Samy worm', 'MySpace', 'British Airways', 'Magecart', 'CERT CA-2000-02', 'JavaScript', 'same origin'])
 
 K.lesson('encoding', 'Output encoding: the right escape for each context', f'''
-{talk('The main defence against XSS is output encoding, and the key idea is that the right encoding depends on where the text lands. Inside normal HTML text, the characters less than, greater than and ampersand must become entities such as <code>&amp;lt;</code>, so the browser shows them instead of opening a tag. Inside an HTML attribute the value must also be quoted and its quote characters encoded, or the attacker can close the attribute and add an event handler such as onmouseover. Inside a JavaScript string, HTML entities do not help, because the JavaScript parser does not decode them. Here the safe way is to produce a proper JavaScript string, for example with json.dumps, and also make the less than sign harmless so that a closing script tag inside the string cannot end the script block early. Inside a URL attribute such as href, encoding is not enough: a link to javascript:steal() is perfectly well encoded and still runs when clicked, so the scheme must be checked against an allow list of http and https. Getting all of this right by hand is hard, which is why modern template engines and frameworks encode automatically. Jinja2 with autoescape, Django templates, React and Angular all escape by default. XSS creeps back in through escape hatches with names that warn you, such as the safe filter, mark_safe, or dangerouslySetInnerHTML.')}
-{run('xss_contexts')}
+<h3>The stop sign in the museum</h3>
+<p>In a transport museum there is a stop sign in a glass case. Nobody stops in front of it. The same sign at the crossroads, and everybody brakes. The sign is the same. What is different is where it is standing.</p>
+<p>In HTML the angle bracket is such a sign. <code>&lt;b&gt;</code> means &ldquo;from here on, bold&rdquo;. If you want to show an angle bracket and not use it, you have to put it in a glass case. You write <code>&amp;lt;</code> for it. The browser sees the glass case, shows an angle bracket and does nothing.</p>
+{fxs(fx('Escaping rule for HTML text', '&amp; &rarr; <code>&amp;amp;</code>, &lt; &rarr; <code>&amp;lt;</code>, &gt; &rarr; <code>&amp;gt;</code>, " &rarr; <code>&amp;quot;</code>, \' &rarr; <code>&amp;#x27;</code>', 'Python html.escape does all five with quote=True. Escape &amp; first, or you double escape the others.', key=True))}
+<h3>Not every glass case fits everywhere</h3>
+<p>This is the point at which most people go wrong. They have learned one glass case and use it everywhere. But a page consists of several rooms with different rules. In the text there is one rule. In a field with quotation marks there is another one. Inside a piece of JavaScript yet another one. And with an address for a link there is no glass case at all.</p>
 {table(['Context', 'Example', 'Encode with', 'Watch out for'], [
     ['HTML body', '&lt;p&gt;Hello NAME&lt;/p&gt;', 'html.escape: &amp; &lt; &gt; to entities', 'Template filters that turn escaping off'],
     ['HTML attribute', '&lt;input value="NAME"&gt;', 'html.escape(quote=True), always quote', 'Unquoted attributes, event handler attributes'],
@@ -194,12 +206,28 @@ K.lesson('encoding', 'Output encoding: the right escape for each context', f'''
     ['URL in href or src', '&lt;a href="URL"&gt;', 'Scheme allow list, then attribute encoding', 'javascript: and data: URLs'],
     ['URL query value', '/search?q=VALUE', 'urllib.parse.quote', 'Double decoding'],
     ['CSS', 'style="color: VALUE"', 'Avoid user input in CSS', 'expression() in old IE, url()']])}
-{fxs(fx('Escaping rule for HTML text', '&amp; &rarr; <code>&amp;amp;</code>, &lt; &rarr; <code>&amp;lt;</code>, &gt; &rarr; <code>&amp;gt;</code>, " &rarr; <code>&amp;quot;</code>, \' &rarr; <code>&amp;#x27;</code>', 'Python html.escape does all five with quote=True. Escape &amp; first, or you double escape the others.', key=True))}
+{run('xss_contexts')}
+<h3>Four rooms, one card</h3>
+<p>The program takes one single strange name and puts it in four places. Under each number there is first the wrong and then the right version. In room 1 the brackets are put under glass. In room 2 the quotation marks as well, otherwise the name would climb out of the field, just like Mr D&rsquo;Angelo in the last chapter. In room 3 a different kind of glass is needed, because JavaScript does not know the HTML one.</p>
+<p>Room 4 is the treacherous one. In a link there is an address, and an address can also be an order. Everything is under glass, and still something happens as soon as somebody clicks on it. Here only a question helps: does it begin with <code>http</code> or <code>https</code>? If not, there will be no link. The safe version only shows a hash sign.</p>
+<h3>Why you should not do this by hand</h3>
+<p>A normal website has hundreds of such places. If you have to think each time, you will forget it once. Modern tools for building pages put everything under glass automatically. The dangerous places are then those where somebody switched it off on purpose. They often have names that warn you, with &ldquo;dangerously&rdquo; or &ldquo;unsafe&rdquo; in them. Search your code for these words.</p>
 ''', kw=['output encoding', 'escaping', 'html.escape', 'context', 'HTML attribute', 'JavaScript string', 'javascript: URL', 'autoescape', 'Jinja2', 'React', 'dangerouslySetInnerHTML', 'mark_safe'])
 
 K.lesson('sanitise', 'Allowing some HTML, and DOM based XSS', f'''
-{talk('Some sites must accept a little HTML, such as bold and italic in comments or formatted text from a rich editor. Encoding everything would break that, so the HTML has to be sanitised. Blocklists, which try to remove dangerous things such as the word script, fail again and again. Removing script once from scr-script-ipt leaves script behind. Payloads need no script tag at all: an image with a broken source and an onerror handler, an SVG with onload, or a link with a javascript URL all run code. Browsers also repair broken HTML in surprising ways, which has defeated many clever filters. The reliable approach is an allow list parser: parse the HTML properly, keep only known safe tags and attributes, encode all text, and drop everything else. Use a maintained library, such as DOMPurify in the browser or nh3 in Python, because the edge cases are endless. DOM based XSS needs its own attention because the server may never see the payload. The page’s own JavaScript reads from a source an attacker controls, such as location.hash, document.referrer or a message from another window, and writes it to a sink that parses HTML or runs code, such as innerHTML, document.write, eval or setTimeout with a string. The safe versions are textContent instead of innerHTML and real functions instead of strings. Browsers based on Chromium also support Trusted Types since 2020, which, when turned on by a CSP directive, makes the dangerous sinks refuse plain strings, so every write must go through a reviewed policy.')}
+<h3>The packed lunch rule</h3>
+<p>A kindergarten does not want sweets in the lunch boxes. At first there is a letter: &ldquo;Please no chocolate.&rdquo; The next day there are gummy bears. &ldquo;No chocolate and no gummy bears.&rdquo; Then chocolate cream on bread. Then muesli bars that are chocolate bars in reality. After four weeks the letter has two pages, and there is still something sweet in the boxes.</p>
+<p>Then somebody writes a new one: &ldquo;Please give your child: bread, cheese, fruit, vegetables, water.&rdquo; One line. Everything else stays at home, including things nobody has thought of yet.</p>
+<p>Some websites want to allow visitors a little formatting, bold and italics. So they cannot simply put everything under glass. They have to decide what may stay. And there are two ways again: a list of what is forbidden, or a list of what is allowed.</p>
 {run('sanitiser')}
+<h3>Read it line by line</h3>
+<p>For each input there are two results. &ldquo;Blocklist&rdquo; is the letter with the two pages. It deletes one word. With the first, harmless comment both do the same. After that the forbidden list fails, again and again. In the third input deleting is even what puts the dangerous word together in the first place. In the fourth to sixth there is no forbidden word at all.</p>
+<p>&ldquo;Allowlist&rdquo; knows four things: bold, italics, and two relatives of theirs. Everything else is thrown out. In some lines nothing is left at all. That is all right. It was not lunch.</p>
+<h3>Take a finished one</h3>
+<p>The last line of the output is the advice of everybody who has ever tried it themselves. Browsers repair broken HTML, and each a little differently. What was harmless before the repair can be dangerous afterwards. There are libraries on which people have been working for more than ten years only for this. Take one of these.</p>
+{note('Sanitise once, at output, with a maintained library and its default safe settings. Sanitising on input and then editing the text later is a common way to reintroduce XSS.')}
+<h3>If the server never sees it</h3>
+<p>There is a third kind of XSS, in which the greeting card is not sent to the station at all. The page itself, in your browser, reads something out of the address line and writes it into the page. The server does not notice anything and therefore cannot check anything.</p>
 {table(['Dangerous DOM sink', 'Safer alternative'], [
     ['element.innerHTML = text', 'element.textContent = text'],
     ['document.write(text)', 'createElement and textContent'],
@@ -207,16 +235,24 @@ K.lesson('sanitise', 'Allowing some HTML, and DOM based XSS', f'''
     ['setTimeout("code", 100)', 'setTimeout(function, 100)'],
     ['a.href = userUrl', 'Check the URL scheme first'],
     ['jQuery $(userText)', 'Build elements explicitly, insert text with .text()']])}
-{note('Sanitise once, at output, with a maintained library and its default safe settings. Sanitising on input and then editing the text later is a common way to reintroduce XSS.')}
+<p>On the left there are the ways in which a page says: &ldquo;Read this out and do what it says.&rdquo; On the right there are those that say: &ldquo;Show this.&rdquo; In most cases it is the change of a single word, <code>textContent</code> instead of <code>innerHTML</code>.</p>
 ''', kw=['HTML sanitiser', 'allow list', 'blocklist', 'DOMPurify', 'nh3', 'onerror', 'DOM XSS', 'source and sink', 'innerHTML', 'textContent', 'eval', 'Trusted Types'])
 
 K.lesson('csp', 'Content Security Policy and Subresource Integrity', f'''
-{talk('Content Security Policy is a response header that tells the browser which scripts, styles, images and frames a page may load and run. It was proposed at Mozilla in 2009 and first shipped in Firefox 4 in 2011, and CSP Level 3 is the current version. Its main job in security is to be a second line of defence against XSS: even if an attacker manages to inject a script tag, the browser will not run it unless the policy allows it. Early policies listed allowed hosts, but in 2016 a Google team led by Lukas Weichselbaum studied about 26000 real policies and found that almost 95 percent could be bypassed, mostly because they allowed unsafe-inline, which permits every inline script, or listed large hosts such as public CDNs that also serve scripts an attacker can abuse. They recommended strict CSP instead. The server generates a fresh random value, a nonce, for every response, puts it in the header and on each of its own script tags, and the browser runs only scripts with that nonce. The strict-dynamic keyword lets those trusted scripts load others, which keeps real sites working. Policies should be rolled out first with the Report-Only header, which logs violations without blocking. Subresource Integrity handles a different risk: a library loaded from another server being changed, as in the British Airways case. The script tag carries a hash of the expected file, such as integrity="sha384-…", and the browser refuses the file if its hash differs.')}
+<h3>The colour of the day</h3>
+<p>At a big theatre there is a lot of coming and going behind the stage. Stagehands, musicians, deliveries. Anybody can say &ldquo;I belong here.&rdquo; So each morning the stage manager draws a colour, and all those who belong get a ribbon in this colour. Today it is violet. Whoever has no violet ribbon is not allowed to touch anything, no matter how convincing they are. Tomorrow it is a different one.</p>
+<p>This is the idea of the Content Security Policy. The server says to the browser along with each page: "Only those scripts may do anything today that have the ribbon <code>r4nd0mN0nc3</code>." If somebody did get a greeting card into the page after all, it has no ribbon. It stands there and does nothing.</p>
 {viz('cycsp')}
+<h3>Three rules for the door</h3>
+<p>&ldquo;With &rsquo;unsafe-inline&rsquo;&rdquo; says: everybody who is standing backstage may work. This is a rule, it is written on a sign at the door, and it does not stop anybody. In the animation the smuggled in script runs as well.</p>
+<p>&ldquo;Host allow list&rdquo; says: only people from these companies. Better. But a big company has thousands of employees, and you do not know them all.</p>
+<p>&ldquo;Strict&rdquo; is the ribbon. Two run, two do not, and it is the right two.</p>
 {run('csp_check')}
+<h3>The sum in the box</h3>
 {fxs(fx('Nonce guessing', 'P(guess) = 2<sup>&minus;b</sup> per try, b = nonce bits', 'A 128 bit random nonce: 2<sup>&minus;128</sup>. A fixed nonce reused on every page is worthless once seen.', key=True),
      fx('Hash source', "'sha256-' + base64(SHA-256(exact script text))", 'Any change, even one space, changes the hash and blocks the script.'),
      fx('SRI', 'integrity = "sha384-" + base64(SHA-384(file))', 'A changed library file fails the check and does not run.', key=True))}
+<p>If the ribbon has 128 bits, nobody can guess it. But it has to be new for every single page. If somebody gets the idea of always using the same one, because that is easier, then on the second day everyone at the entrance has a violet ribbon.</p>
 {table(['Directive', 'What it controls', 'Strict choice'], [
     ['script-src', 'Where scripts may come from', "'nonce-RANDOM' 'strict-dynamic'"],
     ['object-src', 'Plugins such as Flash', "'none'"],
@@ -224,34 +260,57 @@ K.lesson('csp', 'Content Security Policy and Subresource Integrity', f'''
     ['frame-ancestors', 'Who may frame this page', "'self' or 'none'"],
     ['report-to / report-uri', 'Where to send violation reports', 'A logging endpoint'],
     ['require-trusted-types-for', 'Forces Trusted Types for DOM sinks', "'script'"]])}
+<h3>The seal on the delivery</h3>
+<p>The third formula in the box is about the story with the airline. You use a file from somebody else. On the day on which you looked at it, it was fine. How do you notice that somebody has changed it since? You make a fingerprint and write it down next to it. The browser fetches the file, makes the fingerprint itself and compares. One changed character, and it is not run.</p>
+<h3>Listen first, then lock</h3>
+<p>If you introduce such a rule on a page that has been growing for ten years, half of it will stop working. That is why there is a trial mode. The browser does not lock anything yet, but it reports what it would have locked. For two weeks you read the reports, and then you know which old counters and forgotten buttons there still are. Only then do you lock.</p>
 ''', kw=['Content Security Policy', 'CSP', 'nonce', 'strict-dynamic', 'unsafe-inline', 'Report-Only', 'CSP Level 3', 'Weichselbaum', 'Subresource Integrity', 'SRI', 'hash source', 'frame-ancestors'])
 
 K.lesson('csrf', 'Cross site request forgery', f'''
-{talk('Cross site request forgery, CSRF, abuses the fact that a browser attaches a site’s cookies to every request it sends to that site, no matter which page started the request. If you are logged in to your bank and visit an evil page, that page can contain a hidden form that posts a transfer to the bank, submitted automatically by a line of script. Your browser adds your bank cookie, and a bank that checks only the cookie performs the transfer. The attacker never sees your cookie or the bank’s reply, and does not need to, because the damage is the action itself. In 2008 William Zeller and Edward Felten at Princeton showed working CSRF attacks against ING Direct, where they could open accounts and move money, and against YouTube, The New York Times and MetaFilter. The classic defence is a CSRF token: a secret value the server puts in each of its forms and checks on submission. The evil page cannot read the bank’s pages, thanks to the same origin policy, so it cannot know the token. Tokens can be random values stored in the session, or HMAC values computed from the session id with a server key, so nothing extra has to be stored. The modern layer is the SameSite cookie attribute. With Lax, which Chrome made the default in 2020, cookies are not sent on cross site POST requests or background requests, which stops the classic attack. Checking the Origin header on state changing requests is a third, simple layer. All of them assume one rule: requests that change something must never use GET.')}
+<h3>The post on the hall table</h3>
+<p>In a big household there is a messenger. Every morning he takes the letters that are lying on the hall table and carries them to where they belong. If one is for the bank, he shows his pass there: &ldquo;I come from the house of the Lindners.&rdquo; The bank carries out what is in the letter.</p>
+<p>One day a visitor puts a letter of his own on the hall table. &ldquo;To the bank: please transfer 5000 to me.&rdquo; The messenger does not look at who put it there. He takes it, shows his pass, and the money is gone. The visitor never had the pass in his hand. He did not need it.</p>
+<p>The messenger is your browser. It shows your cookie with each request to the bank, no matter which page the request came from.</p>
 {viz('cycsrf')}
+<h3>The visitor&rsquo;s page</h3>
+<p>You are logged in to the bank and open a second page, perhaps from an advertisement. On it there is an invisible form, already filled in, and it sends itself off. The bank looks at the cookie. It is genuine. It carries out the transfer.</p>
+<p>Now choose &ldquo;CSRF token in every form&rdquo;. The bank prints a random number into each of its forms. Only whoever really fetched the form from the bank has this number. The visitor writes his letter on his own paper. There is no number on it. The bank throws it away.</p>
+<p>And why can he not simply go and get a form with a number? Because the cleaner from the chapter before last does not tell him what is on the bank&rsquo;s pages.</p>
 {run('csrf_token')}
+<h3>Four lines, two columns</h3>
+<p>On the left there is always the genuine form, and it works in all four rows. That is important, as a protection that annoys the honest ones is switched off after a week. On the right there is the forged one. In the first row the 5000 go away. In the second the number is missing. In the third and fourth the messenger did not bring his pass at all: this is <code>SameSite=Lax</code>, the rule &ldquo;only show the pass if the letter comes from our own house&rdquo;.</p>
 {fxs(fx('HMAC CSRF token', 'token = HMAC(server key, session id)', 'Nothing to store: recompute on submit and compare with hmac.compare_digest.', key=True),
      fx('Guessing a token', 'P = 2<sup>&minus;b</sup> per try', 'A 128 bit token: no practical chance. A token of 6 digits: 1 in 10<sup>6</sup>, too weak.'))}
+<p>Browsers have been using this rule by default for some years. Still use both. There are old browsers, there are exceptions, and there are cases in which the strange page is a relative of your own.</p>
 {attack([
     ['Hidden auto submitting form to a state changing URL', 'CSRF token checked on every POST, PUT and DELETE'],
     ['Cross site request carrying the session cookie', 'SameSite=Lax or Strict on session cookies'],
     ['State change through a GET link or image tag', 'Never change state with GET'],
     ['Request from an unexpected site', 'Check the Origin or Referer header on the server'],
     ['Stealing the token with XSS', 'Fix XSS first: any XSS defeats CSRF defences']])}
+<h3>The first row but two</h3>
+<p>&ldquo;Never change state with GET.&rdquo; This means: an address that you only look at must not trigger anything. A link &ldquo;Delete everything&rdquo; which deletes when it is called up is also called up by a search engine, by a preview, by a browser that loads pages in advance. This has happened, and nobody was attacking anybody.</p>
 ''', kw=['CSRF', 'cross site request forgery', 'CSRF token', 'synchroniser token', 'HMAC token', 'SameSite', 'Origin header', 'Zeller and Felten', 'ING Direct', 'GET versus POST'])
 
 K.lesson('clickjacking', 'Clickjacking and framing', f'''
-{talk('Clickjacking was named in 2008 by Robert Hansen and Jeremiah Grossman. The attacker loads the victim site in an invisible frame on top of an innocent looking page, and lines up a button on the real site, such as Delete account or Allow camera, under something the user wants to click, such as Play video. The user thinks they clicked the game, but the click lands on the real site, where they are logged in. Variants have tricked people into liking pages, changing privacy settings and approving payments. The fix is to tell the browser who may frame your pages. The old header X-Frame-Options, with values DENY or SAMEORIGIN, still works in all browsers. The modern way is the CSP directive frame-ancestors, which can list exact allowed parent origins. Sensitive actions should also ask for confirmation, such as typing a password or a code, which a single hidden click cannot provide.')}
+<h3>The carbon paper under the raffle ticket</h3>
+<p>At a stall somebody lets you fill in a raffle ticket. Name, signature, thank you. Under the ticket there was a sheet of carbon paper, and under that a contract. You saw the ticket. Your signature is on the contract.</p>
+<p>On the web you can put pages on top of each other and make one of them invisible. On top you see &ldquo;Play video&rdquo;. Underneath, exactly at this spot, there is the button &ldquo;Allow camera&rdquo; of a page on which you are logged in. You click on the video. The click goes through.</p>
 {table(['Header', 'Value', 'Effect'], [
     ['X-Frame-Options', 'DENY', 'No site may frame the page'],
     ['X-Frame-Options', 'SAMEORIGIN', 'Only the same origin may frame it'],
     ['Content-Security-Policy', "frame-ancestors 'none'", 'Like DENY, the modern way'],
     ['Content-Security-Policy', 'frame-ancestors https://partner.example', 'Only that partner may frame it']])}
+<h3>The table underneath</h3>
+<p>You cannot stop somebody from using carbon paper. But the contract can say: &ldquo;I do not let myself be placed under anything.&rdquo; This is what these headers do. The browser then simply does not display the page inside another one. One line in the configuration, and the subject is finished.</p>
+<p>And for things that really are important a second step helps: &ldquo;Please type in your password once more.&rdquo; You cannot do this by mistake with a click on a video.</p>
 {note('Old JavaScript frame busting code, which tried to break out of frames, was bypassed in many ways and should not be relied on. Use the headers.')}
 ''', kw=['clickjacking', 'UI redressing', 'X-Frame-Options', 'frame-ancestors', 'iframe', 'Hansen', 'Grossman', 'frame busting'])
 
 K.lesson('versus', 'XSS and CSRF compared', f'''
-{talk('XSS and CSRF are often confused because both involve another site and a logged in user. The difference is where the attacker’s code runs. In XSS the attacker’s script runs inside the victim site, so it can read and do everything. In CSRF the attacker’s page stays on its own site and can only send blind requests that ride on the victim’s cookies. That is why XSS is more serious, and why an XSS bug defeats CSRF tokens: a script inside the site can simply read the token.')}
+<h3>Whose voice is it</h3>
+<p>Three names, all of them have to do with strange pages, and in exams they are mixed up all the time. One question helps: where is the attacker?</p>
+<p>With XSS he is inside the house and speaks with its voice. He can see and do everything. With CSRF he is outside and only puts a letter on the hall table. He sees nothing. With clickjacking he is also outside and guides your hand.</p>
 {versus('XSS versus CSRF versus clickjacking', ['', 'XSS', 'CSRF', 'Clickjacking'], [
     ['Attacker code runs', 'Inside the victim site', 'On the attacker’s site', 'On the attacker’s site'],
     ['Can read victim data', 'Yes', 'No, blind requests only', 'No'],
@@ -259,10 +318,12 @@ K.lesson('versus', 'XSS and CSRF compared', f'''
     ['Main defence', 'Output encoding, sanitising, strict CSP', 'CSRF tokens, SameSite, no GET changes', 'frame-ancestors, X-Frame-Options'],
     ['Famous case', 'Samy worm 2005', 'ING Direct 2008', 'Facebook likejacking around 2010']],
     'Fix XSS first, because it breaks the other defences. Then add tokens and SameSite for CSRF, and framing headers for clickjacking.')}
+<p>That is why the last sentence is right: first XSS. Whoever is in the house can also read the numbers on the forms. All the other protections assume that nobody is inside.</p>
 ''', kw=['comparison', 'XSS versus CSRF', 'clickjacking', 'defence in depth'])
 
 K.lesson('levels', 'From beginner to expert', f'''
-{talk('A beginner knows not to click strange links while logged in to important sites. A college student can find and fix stored, reflected and DOM XSS in lab code, write a strict CSP and explain CSRF tokens. A professional reviews templates for escape hatches, deploys CSP with reporting, and tests with Burp Suite. Researchers study mutation XSS caused by browser parsing quirks, script gadgets in frameworks that bypass CSP, and new browser defences such as Trusted Types and sanitiser APIs.')}
+<h3>The prompter</h3>
+<p>A young prompter at first only reads along. Then she notices when somebody leaves out a line. Later she hears from the breathing that somebody is about to forget something. And in the end she knows the play better than those who are standing on the stage.</p>
 {ladder(
     '<p>Be careful with links and pop ups while logged in, keep the browser updated, and log out of banking sites when done.</p>',
     '<p>Three kinds of XSS, context aware encoding, allow list sanitising, DOM sources and sinks, strict CSP with nonces, SRI, CSRF tokens and SameSite, framing headers.</p>',
@@ -271,9 +332,24 @@ K.lesson('levels', 'From beginner to expert', f'''
 {grow('Explain why a site must not show users’ text as code.',
       'Encode, sanitise and set CSP and CSRF defences in lab code.',
       'Audit real apps and keep defences working at scale.')}
+<p>Between the second and the third rung lies practice on a page of your own. Switch on the trial mode, look at the reports, and be surprised at who is talking on your page.</p>
 ''', kw=['beginner', 'expert', 'mutation XSS', 'script gadgets', 'DOM Invader', 'Sanitizer API'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<h3>A second example: the embroidery group in Funchal</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>On the island of Madeira a group of women sells embroidered tablecloths. On their website there is a guest book, in which customers from all over the world write. One Monday the page looks strange. The guest book stops in the middle. Under an entry from Canada there is nothing any more, no footer, no prices, no telephone number.</p>
+<p>Teresa, who looks after the page, reads the last entry: &ldquo;I <3 your tablecloths!&rdquo; It is meant as a heart, the angle bracket and the three. Her son Nuno, who is studying, grins at first, then he does not any more. The browser took the bracket for the beginning of an order and swallowed everything that came after it.</p>
+<p>&ldquo;If a heart can break the page,&rdquo; he says, &ldquo;what else can somebody write in there?&rdquo; On the same page there is the order form with the addresses.</p>
+<p>They repair it in three steps. First: everything that comes from the guest book is put under glass. The template system that they use can do that, but somebody had written a small word behind the entry years ago, &ldquo;raw&rdquo;, so that a smiley would be shown. They delete the word. The heart from Canada appears, as an angle bracket and a three, just as it was meant.</p>
+<p>Second: they switch on the trial mode. In one week there are reports about five scripts. Three of them they know. One is a visitor counter from a company that no longer exists. Its address belongs to somebody else today. For nine years a stranger could have changed what their page does. They throw it out.</p>
+<p>Third: for the script of the map they write down a fingerprint. Two months later the map is suddenly gone, as the provider had changed the file. Teresa is annoyed for a moment. Then she looks at what changed, finds that it is harmless, and enters the new fingerprint. &ldquo;It is like checking the change,&rdquo; she says. &ldquo;It is right almost every time.&rdquo;</p>
+<h3>A wrong belief: &ldquo;There is nothing to steal on our page&rdquo;</h3>
+<p>A small club, a guest book, no money. But whoever lets their script run on your page does not get your tablecloths. He gets your visitors. He can show them a login window that looks like yours, and many people use the same password everywhere. He can use their browser for something else. And they trust the page because they know you.</p>
+<p>The most famous case is a harmless one. In 2005 somebody wrote a few lines into his profile page that made every visitor his friend and copied themselves on to their profile. After about 20 hours he had more than a million friends, and the network had to be switched off. There was nothing to steal there either.</p>
+<h3>What you should take with you</h3>
+<ul><li>XSS: a stranger&rsquo;s text is read out in the voice of your page.</li><li>Showing instead of doing: a glass case around the sign. And each room needs its own glass case.</li><li>A list of what is allowed, never one of what is forbidden.</li><li>A ribbon in the colour of the day: even what did get in may not do anything.</li><li>A letter on the hall table is not proof that it comes from the house. That is what the number on the form is for.</li><li>Somebody else&rsquo;s file gets a fingerprint.</li></ul>
+<p>Something for today: write a comment or a name with a small heart, <code>&lt;3</code>, on a page of your own. If the heart appears as you typed it, the page puts things under glass. If something is missing afterwards, you know where to look. And only on your own page, please.</p>
 {recap([
     '<b>XSS</b>: untrusted text read as code in other users’ browsers, with the site’s origin. Stored, reflected, DOM based. Samy worm 2005, British Airways 2018.',
     '<b>Encoding</b>: depends on context. HTML text, attribute (quoted), JavaScript string (json.dumps), URL (scheme allow list). Frameworks escape by default.',
