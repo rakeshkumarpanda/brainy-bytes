@@ -242,6 +242,10 @@ K.lesson('match', 'match and case: pattern matching', f'''
     ['Guard', 'The pattern plus a condition', 'case int(n) if n &gt; 0:']])}
 {note('A plain name in a case is a capture, not a comparison. case RED: catches everything and binds it to RED. To compare with a constant, use a dotted name such as case Color.RED:.', 'warn')}
 {flow('python', 'cf-switch')}
+<h3>Turning a condition round to see it better</h3>
+<p>Sometimes there is a condition in front of you with two <code>not</code> and three <code>and</code>, and your head begins to spin. Then there are two tools.</p>
+<p>The first: give the parts names. <code>is_adult = age &gt;= 18</code>, <code>has_ticket = ticket is not None</code>. After that it says <code>if is_adult and has_ticket</code>, and one can read it like a sentence.</p>
+<p>The second: turn it round. &ldquo;Not (rain and cold)&rdquo; is the same as &ldquo;no rain or no cold&rdquo;. And becomes or, and each part gets a <code>not</code>. This rule bears the name of the mathematician Augustus De Morgan, and you use it without noticing: &ldquo;You may only stay at home if you are ill and have a note&rdquo; means that you have to come as soon as one of the two is missing. If you are not sure whether you have turned it round correctly, write down the four possible cases and go through both versions. It takes one minute.</p>
 ''', kw=['match', 'case', 'pattern matching', 'structural pattern matching', 'capture pattern', 'wildcard', 'guard', 'sequence pattern', 'mapping pattern', 'PEP 634'])
 
 K.lesson('maths', 'The maths: boolean algebra', f'''
