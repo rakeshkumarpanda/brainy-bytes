@@ -367,7 +367,7 @@ K.lesson('advanced', 'Associated types, operators and supertraits', f'''
 {run('assoc')}
 <h3>Two licences with a blank</h3>
 <p>(1, 0) plus (2, 3) is (3, 3). In the block there is <code>type Output = Point;</code>. This is a blank in the licence: when adding, something comes out, and here it is filled in what. For points it is a point. With a date plus a number of days it would be a date again.</p>
-<p><code>Iterator</code> has such a blank too, <code>Item</code>: what do I hand out. The countdown hands out numbers and counts from 5 to 1. It only had to learn a single ability, <code>next</code>, and got around 70 others for free, among them the <code>collect</code> in the last line. The next but one chapter is about nothing else.</p>
+<p><code>Iterator</code> has such a blank too, <code>Item</code>: what do I hand out. The countdown hands out numbers and counts from 5 to 1. It only had to learn a single ability, <code>next</code>, and got dozens of others for free, among them the <code>collect</code> in the last line. A whole chapter further on is about nothing else.</p>
 {run('orphan')}
 {compiler('error E0117: only traits defined in the current crate can be implemented for types defined outside of the crate. Display and Vec both come from std. The fix is the newtype pattern below.')}
 <h3>Who may issue a licence</h3>
