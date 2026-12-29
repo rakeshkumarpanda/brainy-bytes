@@ -29,7 +29,7 @@ print("survivors:", rows, cols)
 K.lesson('why', 'Why we may eliminate again and again', f'''
 <h3>Crossing out and looking again</h3>
 <p>Do you know puzzles in which one has to find a number in each box, and each number may only occur once per row? You find one box, fill it in, and suddenly another box is clear that was completely open before. The first find has made the second one possible. You go round and round until there is nothing left.</p>
-<p>The same thing works with games. In the last chapter we crossed out what is dominated. But as soon as a row is gone, the table is smaller. And in a smaller table something can be dominated that was not so before, because the one case that had saved it no longer exists. So: cross out, look again, cross out, look again. In English this is called *iterated elimination of strictly dominated strategies*, IESDS for short.</p>
+<p>The same thing works with games. In the last chapter we crossed out what is dominated. But as soon as a row is gone, the table is smaller. And in a smaller table something can be dominated that was not so before, because the one case that had saved it no longer exists. So: cross out, look again, cross out, look again. The full name is iterated elimination of strictly dominated strategies, IESDS for short. Iterated only means: again and again.</p>
 <h3>What one has to know about the others</h3>
 <p>For the first crossing out I only need to be sensible myself. For the second I need something more.</p>
 {table(['Layer', 'Reasoning on the slide 11 game'], [
