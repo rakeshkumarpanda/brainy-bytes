@@ -150,6 +150,10 @@ K.lesson('techniques', 'Core hunting techniques', f'''
 <h3>What happens at the wrong time</h3>
 <p>09:15, <code>it_ravi</code>, normal. 14:40, <code>it_meena</code>, normal. 03:02 and 03:05, <code>svc_backup</code>, twice. The backup works at night, that is right. But it copies files. It does not use tools for administrators. So two things are wrong about it, and one alone would perhaps not have been noticed.</p>
 <p>Notice how these four questions fit together. Rare, new, punctual, at the wrong time. If something appears in two of the lists, then you have a lead. If it is in three, then you ring somebody up.</p>
+<h3>One line, followed to its end</h3>
+<p>What does one actually do with such a line? Take the web server that opened a command line. The hunter does not stop at &ldquo;rare&rdquo;. They ask the next question, and then the next.</p>
+<p>What was typed into this command line? It was a command that shows the name of the computer. An administrator knows the name of their own server, so they would not ask. When was it? On Sunday at 04:12. What happened at the web server a minute before? A file was uploaded, through the form for job applications. And after that? Nothing more for two days.</p>
+<p>After four questions the odd line has turned into a story with a beginning, a time and an open end. Now it is no longer a hunt. Now it is an incident, and it is handed over to the people from the next but one chapter. If on the other hand the answer to the first question had been, &ldquo;The command clears the cache, it belongs to the new version,&rdquo; then the hunter would have written this down as well, and the line would never have cost anybody any time again.</p>
 ''', kw=['stacking', 'long tail', 'first seen', 'time of day', 'beaconing', 'regularity', 'coefficient of variation', 'parent child', 'relationship analysis', 'outliers'])
 
 K.lesson('tools', 'Hunting tools and queries', f'''
@@ -184,6 +188,9 @@ K.lesson('outcomes', 'Turning hunts into lasting improvements', f'''
     ['HMM3 Innovative', 'Creates new hunting procedures'],
     ['HMM4 Leading', 'Automates successful hunts into detections']])}
 <p>Most companies are at 0 or 1, and this is no disgrace. The jump from 1 to 2 costs no money. Take a procedure that somebody else has written down, follow it, and note what came out. Two hours, once a month. After a year this is twelve hunts, and nobody will understand any more why it was ever done differently.</p>
+<h3>What belongs in the notebook</h3>
+<p>A hunt that nobody wrote down did not take place. Five lines are enough. The sentence with &ldquo;suppose&rdquo;. Where I looked, and over what period of time. What I asked. What came out of it. And what follows from it, even if it is only, &ldquo;Nothing, but the logs from the branch in Pune are missing.&rdquo;</p>
+<p>After a year you leaf through it and see something that no single hunt showed you. In seven of twelve hunts there is the remark that data was missing from the same place. So the most important step for the coming year is not a thirteenth hunt. It is a cable to this one place.</p>
 ''', kw=['hunt outcomes', 'detection rules', 'hygiene', 'visibility gaps', 'baseline', 'Hunting Maturity Model', 'HMM', 'metrics'])
 
 K.lesson('detect', 'Hunting ideas mapped to ATT&CK', f'''
@@ -217,6 +224,8 @@ K.lesson('setup', 'Setting it up: a first hunt in your lab', f'''
 <h3>What makes it difficult</h3>
 <p>In the laboratory you put the task there yourself, so you know that it is there. Even so it is not easy. You will find 30 other regular things, and with each of them you will ask yourself what it is. This is precisely the work. At the end of the two hours you know 30 things about your computer that you did not know before.</p>
 <p>Many people stop after the first find. Do not. Whoever comes in one way usually lays out a second one for themselves.</p>
+<h3>Why two hours and not two days</h3>
+<p>The time limit in the plan looks strange. If one is on the trail of something, then surely one should go on. If you have a trail, then yes, and then it is no longer a hunt. The limit is meant for the other case, in which there is no trail and one simply cannot stop, since somewhere there might still be something. In this state people sit until late in the evening, get tired and overlook what is lying in front of them. Set an alarm clock. When it rings, write down the five lines, and next month take a different sentence.</p>
 ''', kw=['setup', 'first hunt', 'hunt plan', 'stacking', 'osqueryi', 'scheduled task', 'lab'])
 
 K.lesson('teams', 'Red, Blue and Purple in hunting', f'''
