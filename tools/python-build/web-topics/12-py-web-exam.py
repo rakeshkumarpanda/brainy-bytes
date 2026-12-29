@@ -449,6 +449,10 @@ K.lesson('bugs', 'Find the bugs', f'''
 <h3>How somebody experienced reads</h3>
 <p>They do not read from the top to the bottom. They look for the places where something comes in and where something goes out. Every <code>request.</code> is a door through which strangers come. Every <code>execute</code> and every <code>requests.get</code> is a door behind which something can go wrong. In between there is seldom anything dangerous.</p>
 <p>And notice how the feedback is written. Not &ldquo;that&rsquo;s insecure&rdquo;. Every point says what is there, what can happen, and what should stand there instead. In this form nobody takes offence, and the other person has learned something. Practise that too. In an interview they pay at least as much attention to how you say it as to what you find.</p>
+<h3>Writing down a fault so that it gets repaired</h3>
+<p>Finding a fault is half the work. The other half is telling somebody. &ldquo;The order page is insecure&rdquo; will lie around for weeks, because nobody knows what to do with it. A good report has four parts, and it fits on a postcard.</p>
+<p>What did I do? "Logged in as Ben, opened <code>/orders/1041</code>.&ldquo; What did I expect? &rdquo;404, because the order belongs to Ann.&ldquo; What happened? &rdquo;200, with Ann&rsquo;s address.&ldquo; What do I suggest? &rdquo;Filter by the owner in the query and add a test with a second user."</p>
+<p>Whoever reads that can begin immediately. Nobody feels attacked, because it says nothing about the person who wrote it. In companies people who write reports of this kind are extremely popular, and it can be learned in one afternoon.</p>
 ''', kw=['find the bug', 'code review', 'SECRET_KEY', 'BOLA', 'SQL injection', 'mass assignment', 'timeout', 'debug mode'])
 
 K.lesson('traps', 'The traps in one table', f'''
