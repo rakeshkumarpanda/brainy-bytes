@@ -104,11 +104,17 @@ print("the exact numbers depend on the machine that built this page")
 ''', long=True)
 
 K.lesson('what', 'What ONNX Runtime is', f'''
-{talk('ONNX Runtime, often written ORT, is the engine from Microsoft that reads an ONNX file and runs it. It is free and open source, and it runs on Windows, Linux, macOS, Android, iOS and in web browsers. Microsoft uses it inside Office, Bing and Windows itself. Version 1.32.0 came out on 13 November 2026, and new versions arrive every few months. You use it in three steps: create a session from the model file, which loads and optimises the graph once, then call run as many times as you like with your input, and read the outputs.')}
+<h3>The player for the record</h3>
+<p>You own a record. As long as it lies in the cupboard, you hear nothing. You need a player. A good one plays every record, no matter from which company, and it is available for the living room, for the car and for on the way.</p>
+<p>An ONNX file is the record. ONNX Runtime, ORT for short, is the player. It is from Microsoft, it costs nothing, and the source code is open. It runs on Windows, Linux, macOS, Android, iOS and in the browser. Version 1.32.0 came out on 13 November 2026, and a new one appears every few months.</p>
 {wwh('ONNX Runtime is a cross platform engine that loads an ONNX model, optimises the graph and runs it on the best hardware it can use.',
      'One engine covers servers, PCs, phones and browsers, and it can hand parts of the graph to GPUs and NPUs through execution providers.',
      'pip install onnxruntime, then InferenceSession(path, providers=[...]) and session.run(None, inputs).')}
+<h3>Three steps, always the same</h3>
 {run('session')}
+<p>Whatever language you use, it is always the same three steps. First: open a session with the file. Second: call run with an input. Third: read the result.</p>
+<p>The first step is the expensive one. The file is read, the graph is checked, tidied up and prepared for this device. This can take from a few milliseconds to several seconds. The second is cheap and can be done a million times. From this comes the most frequent mistake of beginners: they create the session anew for every picture. This is like buying a new player for each song. Create it once when the app starts and keep it.</p>
+<p>Look at the output. The input is called x and has the shape &ldquo;batch, 4&rdquo;. The output is called p. You need these names, since run expects a dictionary: {{&ldquo;x&rdquo;: your numbers}}. If you do not know the names, ask the session, as is done here. Then come two rows with three probabilities each, and each row adds up to 1. So two inputs went in at the same time, and two answers came out.</p>
 {table(['Language or platform', 'Package'], [
     ['Python', 'pip install onnxruntime (CPU), onnxruntime-gpu (NVIDIA)'],
     ['C, C++', 'Release archives on GitHub, or vcpkg'],
@@ -117,11 +123,20 @@ K.lesson('what', 'What ONNX Runtime is', f'''
     ['iOS (Swift, Objective C)', 'CocoaPods onnxruntime-objc or onnxruntime-c'],
     ['JavaScript', 'npm onnxruntime-web (browser), onnxruntime-node, onnxruntime-react-native'],
     ['Language models', 'onnxruntime-genai (version 0.20.0), with a generate loop and KV cache built in']])}
+<p>The table shows how wide the choice is. Take note of the last line. For language models there is a separate package, since with them one has to run the model again for every word and keep the notebook, the KV cache. The normal package would leave you to do all this yourself.</p>
+<h3>Why not simply PyTorch</h3>
+<p>One can also run a model in PyTorch. But PyTorch was built for training. It is hundreds of megabytes in size, needs Python and carries everything with it that is needed for learning. On a telephone nobody wants this. ORT can only run models, and it does that quickly and in a few megabytes.</p>
 ''', kw=['ONNX Runtime', 'ORT', 'InferenceSession', 'session.run', 'get_inputs', 'onnxruntime-genai', 'packages'])
 
 K.lesson('providers', 'Execution providers', f'''
-{talk('A device may have a CPU, a GPU and an NPU. ORT talks to each through an execution provider, or EP. When you create a session you list providers in order of preference. ORT then walks the graph and asks the first provider which nodes it can run. Those nodes go to it, often grouped into one big piece. Whatever is left goes to the next provider, and the CPU provider catches everything at the end, because it supports every operator. Each switch between providers may copy data between memories, so a graph cut into many small pieces can be slower than running it all on the CPU.')}
+<h3>Who takes on which job</h3>
+<p>A building site has three workers. The plumber is very fast, but does only pipes. The electrician is fast too, and does only cables. The general worker can do everything, and slowly. The foreman goes through the list of jobs. For every job they first ask the specialists. If nobody can do it, it goes to the general worker.</p>
+<p>In a telephone there are likewise three: the NPU, the GPU and the CPU. ORT is the foreman. The connection to each worker is called an execution provider, EP for short. You give a list in the order that you would like: first the NPU, then the CPU. ORT goes through the graph and asks the first one for every node, &ldquo;Can you do this?&rdquo; What it can do, it gets. The rest goes to the next. The CPU is always at the end and can do everything.</p>
 {viz('eaep')}
+<h3>Why handing over is expensive</h3>
+<p>This sounds perfect, and yet it has a catch. The plumber has finished their part and has to carry the result over to the general worker. Then the general worker carries theirs back. Each of these trips takes time.</p>
+<p>The animation calculates it. 10 nodes, and the older NPU can do 6 of them. But these 6 are not next to one another. There are 4 pieces and 3 handovers. The bill: 6 nodes at 0.5 are 3 milliseconds, 4 nodes at 2 are 8, and 3 handovers at 1 are 3. Together 14. The CPU alone would need 20. So it was worth it, but much less than one had hoped. Take away a few more nodes from the NPU, and it would not be worth it any more.</p>
+<p>Now the second suggestion, an NPU that knows more. The third is the most interesting. The last step, NonMaxSuppression, sorts out double hits. NPUs hardly ever know it. So one takes it out of the model and writes it as a few lines in the app. Now the NPU has everything in one piece. A small change of this kind often brings more than a new telephone.</p>
 {table(['Execution provider', 'Hardware', 'Where'], [
     ['CPU (default)', 'Any CPU', 'Everywhere'],
     ['XNNPACK', 'Arm and x86 CPUs, tuned for mobile', 'Android, iOS, web'],
@@ -132,24 +147,41 @@ K.lesson('providers', 'Execution providers', f'''
     ['CoreML', 'Apple Neural Engine, GPU, CPU', 'iOS, macOS'],
     ['NNAPI', 'Android accelerators (Android deprecated NNAPI in version 15)', 'Older Android'],
     ['WebGPU', 'The GPU through the browser or natively', 'Web, desktop']])}
+<h3>How do you know what is really happening</h3>
+<p>ORT does not complain if the NPU cannot do something. It quietly gives it to the CPU. This is friendly and dangerous. You think that you are using the NPU, and in reality 90 per cent is running on the CPU.</p>
+<p>So have a look. If you turn on the detailed log when creating the session, it says for every node who gets it. Do this for each new model and each new telephone. And as a check: if there is no difference in speed between &ldquo;NPU first&rdquo; and &ldquo;only CPU&rdquo;, then the NPU is not doing anything.</p>
 {note('Windows ML, generally available since 23 September 2025, ships ONNX Runtime with Windows and downloads the right execution provider for each PC, such as QNN, OpenVINO or the AMD Vitis AI provider, so apps do not have to bundle them.', 'tip')}
 {gotcha('Asking for a provider that is not installed. ORT then quietly uses the CPU. Always print session.get_providers() after creating the session to see what you really got.')}
 ''', kw=['execution provider', 'EP', 'providers list', 'fallback', 'partitioning', 'QNN', 'CoreML', 'TensorRT', 'OpenVINO', 'XNNPACK', 'DirectML', 'WebGPU', 'Windows ML'])
 
 K.lesson('optimise', 'Graph optimisations and session options', f'''
-{talk('When a session is created, ORT rewrites the graph. Basic optimisations remove useless nodes and fold constants. Extended ones fuse common patterns, such as Conv with BatchNorm and Relu, or the many small nodes of attention and layer norm in transformers. Layout optimisations change how image tensors are stored in memory so the CPU reads them faster. You can save the optimised graph with optimized_model_filepath, so a phone does not redo the work at every start. Other session options control threads: intra_op_num_threads sets how many threads one operator may use. On a phone, two to four threads on the big cores is often faster and cooler than using every core.')}
+<h3>Reading the recipe before cooking</h3>
+<p>A good cook reads the recipe through to the end first. &ldquo;Chop the onions. Heat the oil. Chop the garlic.&rdquo; They immediately see that they can chop onions and garlic together. Somebody who only ever reads one line at a time runs back and forth.</p>
+<p>ORT does this when you open the session. In the last chapter you saw how a graph becomes smaller. Here you decide how far it may go.</p>
 {local('levels', 'It needs onnx and onnxruntime from your lab.')}
+<p>The program has three steps: Conv, BatchNormalization, Relu. With optimising switched off, all three remain. At the basic level the normalisation is folded into the weights, and there are two. At the extended one Relu goes in too, and there is only one, FusedConv. In each case it says &ldquo;same answer: True&rdquo;. So nothing about the result was changed, only the way to it.</p>
 {table(['Level', 'What it does'], [
     ['ORT_DISABLE_ALL', 'Runs the graph exactly as written. Useful for debugging'],
     ['ORT_ENABLE_BASIC', 'Constant folding, removing redundant nodes, simple fusions such as Conv with BatchNorm'],
     ['ORT_ENABLE_EXTENDED', 'Bigger fusions such as attention, GELU and layer norm'],
     ['ORT_ENABLE_LAYOUT', 'Memory layout changes for faster CPU kernels'],
     ['ORT_ENABLE_ALL', 'All of the above (the default)']])}
+<p>By default everything is switched on. So why should you know the other levels? For two reasons. If a result looks strange, switch everything off. If it is right then, a fusion is to blame, and you can report it. And for telephones: extended fusions can create steps that only the CPU knows. If you then want to use an NPU, it has less to do. So for an NPU the basic level is sometimes better.</p>
+<h3>Threads: more cooks do not always help</h3>
+<p>A second setting is the number of threads. How many cores may work on one step at the same time? One thinks: as many as there are. On a telephone this is usually wrong.</p>
+<p>There are, say, two fast cores and six economical ones. If you divide the work into eight equal parts, the two fast ones are finished after 2 milliseconds and wait for the slow ones that need 6. With only two threads each of the fast ones does half, and everything is ready after 4. In addition the other six stay free for the rest of the telephone, and it does not get as hot. So try 1, 2 and 4, and take the best. This takes five minutes and often brings 30 per cent.</p>
+<p>And one more useful thing: you can store the tidied graph as a file. Then the telephone does not have to do the tidying each time the app is opened. With large models this shortens the start considerably.</p>
 ''', kw=['graph optimisation level', 'SessionOptions', 'optimized_model_filepath', 'fusion', 'intra_op_num_threads', 'threads', 'layout optimisation'])
 
 K.lesson('measure', 'Measuring speed honestly', f'''
-{talk('The first run of a session is slow, because memory is allocated and kernels are prepared. If you time only one run you measure the setup, not the model. So warm up with a few runs, then time hundreds of runs and report the median and a high percentile such as the 90th or 99th, because users notice the slow moments. Keep the device in the same state: plugged in or not, screen on, and not hot from the last test, since phones slow down when they get warm. ORT can also write a profile of every node with enable_profiling, which shows where the time goes.')}
+<h3>The cold engine</h3>
+<p>If you want to know how fast a car goes, you do not measure the time from putting in the key to the first corner. The engine is cold, the seat has to be adjusted. You warm it up and then drive several rounds.</p>
+<p>With models it is the same. In the first run memory is requested, tables are calculated, programs are loaded.</p>
 {local('bench', 'It needs onnx and onnxruntime. Your numbers will differ from the ones built into this page.')}
+<p>Look at the numbers. The first run needs 0.281 milliseconds. The median of the others is 0.0098. This is 29 times less. If you had measured only once, you would have reported a completely wrong number. And if you take the mean of 10 runs including the first, you get about 0.037, almost four times too much.</p>
+<h3>Three numbers instead of one</h3>
+<p>The median says: half of all runs were faster than this. It is the usual case. The 90th percentile says: nine out of ten were faster. The 99th: 99 out of 100. Here they are 0.0098, 0.0103 and 0.0168.</p>
+<p>Why does one need the last one? Suppose that your app processes 30 pictures per second. One in 100 being slow means one roughly every three seconds. A stutter every three seconds is something that everybody sees. A user does not feel the median. They feel the stutter.</p>
 {steps('A fair latency test', [
     'Fix the input shape and the number of threads.',
     'Create the session once, outside the timed loop.',
@@ -157,20 +189,31 @@ K.lesson('measure', 'Measuring speed honestly', f'''
     'Time a few hundred runs one by one.',
     'Report the median and the 90th or 99th percentile, and the device and settings.',
     'Repeat after the device cools down to check the numbers hold.'])}
+<h3>What falsifies the result</h3>
+<p>Four things distort every measurement on telephones. The heat: after two minutes of full load the chip slows down. So measure once cold and once after five minutes. The battery: many telephones save when it is low. Other apps: a download in the background takes cores away. And the build: a test version of the app can be several times slower than the finished one.</p>
+<p>So always write down with the number: which device, which version, which provider, how many threads, how warm. A number without this information is worth nothing after a week, not even for yourself.</p>
+<p>If it is too slow, switch on the profile. ORT then writes down for every node how long it took. Nearly always it turns out that two or three nodes use up most of the time. Then you know where to begin, and you do not have to guess.</p>
 {see('edge-ai', 'ea-bench', 'Benchmarking on real devices', 'Deploying on devices 3.2 measures latency, memory and energy on phones and boards.')}
 ''', kw=['latency', 'warm up', 'median', 'percentile', 'p99', 'profiling', 'enable_profiling', 'thermal throttling'])
 
 K.lesson('mobile', 'ORT on phones: the ORT format and small builds', f'''
-{talk('On a phone every megabyte of app size counts. ORT has its own file format, the ORT format, made with a script that ships with the Python package: python -m onnxruntime.tools.convert_onnx_models_to_ort model.onnx. It writes model.ort with the graph already optimised, so loading is faster and needs less memory, plus a second version that also stores runtime optimisations. The same script writes a config file that lists the operators your models use. With that list you can build a reduced ORT that only contains those operators, which can make the library several times smaller. The ready made mobile packages for Android and iOS also include the XNNPACK, NNAPI, CoreML and QNN providers where they apply.')}
+<h3>Travelling light</h3>
+<p>For a weekend you do not pack all your clothes. You look at the weather forecast and take what you need.</p>
+<p>The complete ORT contains programs for many hundreds of kinds of steps. Your model perhaps uses twelve. On a server nobody minds. In an app each megabyte counts, since people on a slow connection cancel a large download, and each app in the store shows its size.</p>
 {term(['$ python -m onnxruntime.tools.convert_onnx_models_to_ort model.onnx', 'Converting optimized ONNX model model.onnx to ORT format model model.with_runtime_opt.ort', 'Converted 1/1 models successfully.', '...', 'Created config in model.required_operators.with_runtime_opt.config', '$ ls', 'model.onnx  model.ort  model.required_operators.config', 'model.required_operators.with_runtime_opt.config  model.with_runtime_opt.ort'], 'Converting the digits model from this subject (real output, shortened)')}
+<p>The tool in this listing does two things. It converts your model into ORT&rsquo;s own format, model.ort. In it the graph is already tidied up, so it loads faster and needs less memory. And it writes a list of which steps your model uses. This is the small file ending in .config.</p>
+<p>With this list you can build a smaller ORT that contains only these steps. Instead of a suitcase you have a rucksack. Such a library can become several times smaller.</p>
 {tradeoff([
     ['ORT format', 'Faster load, less memory, works with reduced builds', 'One more file to produce, tied to an ORT version range'],
     ['Reduced operator build', 'Much smaller library', 'You must rebuild if a new model needs another operator'],
     ['Full mobile package', 'Any model loads', 'Bigger app download']])}
+<h3>Is it worth it</h3>
+<p>Look at the second line of the table. If next month you deliver a new model that needs a thirteenth step, the small library does not know it. The app has to be rebuilt and go through the store again. If you change models often, this is a trap. If you have one model that stays for a year, it is a clear gain.</p>
+<p>A sensible path: begin with the complete package. Measure how large the app has become. If nobody complains, leave it. Only if the size really is a problem, for example in countries with expensive mobile data, do you take the reduced one.</p>
 ''', kw=['ORT format', '.ort', 'convert_onnx_models_to_ort', 'reduced operator build', 'mobile package', 'app size'])
 
 K.lesson('levels', 'From beginner to expert', f'''
-{talk('A beginner creates a session and runs a model. A student chooses providers and threads and measures latency properly. A professional ships ORT in mobile apps with the ORT format, tunes optimisation and provider options per device, and profiles slow nodes. An expert writes custom operators and execution providers, or works on the runtime itself.')}
+<h3>Where you stand</h3>
 {ladder(
     '<p>InferenceSession, run, inputs and outputs.</p>',
     '<p>Providers, fallback, optimisation levels, threads, fair benchmarks.</p>',
@@ -178,9 +221,12 @@ K.lesson('levels', 'From beginner to expert', f'''
     '<p>Custom operators and execution providers, contributions to the runtime.</p>')}
 {grow('Run a model.', 'Choose providers and measure.', 'Build and extend the runtime.')}
 {deep('why a provider may refuse a node', '<p>An NPU supports a fixed set of operators, data types and shapes. A node with a dynamic shape, a float32 type on an int8 only NPU, or a rare operator is left for the next provider. Fixing shapes, quantising and replacing rare operators often moves the whole graph onto the NPU in one piece.</p>')}
+<h3>A wrong belief</h3>
+<p>&ldquo;I have put the NPU at the top of the list, so it is being used.&rdquo; You have expressed a wish. ORT fulfils it where it can and says nothing where it cannot. Only the log or the stopwatch tells you what really happened.</p>
 ''', kw=['beginner', 'expert', 'custom operator', 'custom execution provider'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<p>Take the example from the animation: 6 nodes at 0.5 milliseconds, 4 at 2, and 3 handovers at 1. Now suppose that a handover costs 3 instead of 1. Calculate: 3 + 8 + 9 = 20. This is exactly as slow as the CPU alone. So from this point on the NPU is not worth it. Then run the program for measuring on your computer and compare the first run with the median. These two observations will accompany you in every project.</p>
 {recap([
     '<b>ONNX Runtime</b>: create a session once, run many times. Version 1.32.0, November 2026, on every major platform.',
     '<b>Execution providers</b>: listed in order. Nodes go to the first provider that supports them, the CPU takes the rest. Check get_providers().',
