@@ -115,57 +115,119 @@ console.log(apply(req, { kind: "timeout" }));
 
 # ------------------------------------------------------------------------------------------------ lessons
 K.lesson('what', 'When the agent should ask', f'''
-{talk('An agent that can send emails, move money or delete data can also make expensive mistakes, or be tricked into them. Human in the loop means the agent stops at chosen points and waits for a person to approve, edit or reject the next action. The trick is choosing those points well. Ask about everything and people get tired and click yes without reading. Ask about nothing and one bad step can reach a customer. Play the animation with different policies and answers, and watch where the agent pauses.')}
+<h3>Two signatures</h3>
+<p>In a bank Mr Costa prepares a transfer: 400,000 for a building company. He enters the number of the account, the amount and the reason. Then he presses &ldquo;Submit&rdquo;, and nothing happens. The money does not move. On another screen, two desks further on, something appears at Mrs Adebayo&rsquo;s. She looks at the invoice, compares the number of the account, picks up the telephone and asks something. Only then does she press &ldquo;Release&rdquo;.</p>
+<p>Mr Costa is not under suspicion. He has been working there for 18 years. And Mrs Adebayo is not cleverer than he is. But two people seldom make the same mistake at the same time, and nobody can be tricked as easily when a second person has to be tricked as well.</p>
+<p>With a transfer of 40 for office coffee it is different. Mr Costa does this alone. If Mrs Adebayo had to release these as well, she would have 300 of them a day. By the 50th at the latest she would no longer be reading.</p>
+<p>This old custom is called the maker and checker principle. For agents it is called human in the loop. The agent is the maker. At certain points a person is the checker.</p>
+<h3>The art is in the choice</h3>
+<p>An agent that can send e-mails, transfer money or delete something can also do it wrongly, or be talked into it. So somebody has to be asked. But how often?</p>
+<p>If it asks before everything, people get tired. They press &ldquo;Yes&rdquo; without looking. That is worse than not asking at all, since everybody believes that somebody has checked it.</p>
+<p>If it never asks, one bad moment is enough.</p>
 {wwh('A design where a person approves, edits or rejects chosen agent actions before they take effect.',
      'Some actions are costly or cannot be undone, and agents can be wrong or manipulated. Laws such as the EU AI Act require human oversight for high risk systems.',
      'Score each action’s risk, pause only for risky ones, save the state while waiting, and resume with the person’s answer.')}
 {scene('the bank’s maker and checker', '<p>In a bank, one clerk prepares a large transfer and a second officer checks and approves it before the money moves. Small, routine work goes through without the second check. An agent with approvals copies this old and proven idea: the agent is the maker, a person is the checker for the big actions.</p>')}
 {viz('aghitl')}
+<h3>Four settings and three answers</h3>
+<p>In the animation an agent for customer service handles a refund of 2,400 rupees. There are six actions, and each has a level: read, visible to the customer, moves money.</p>
+<p>At the start it only asks about money. Read the fourth step carefully. It does not only pause. It says that its entire state is saved. We will come to this in a later lesson. Then somebody says yes, and it goes on. One pause in total.</p>
+<p>Now choose &ldquo;every action&rdquo;. The same task, six pauses, and three of them for reading. Imagine doing this 80 times a day. Then choose &ldquo;never&rdquo;. It is wonderfully quick. Until the day comes.</p>
+<p>After that try out the three answers. &ldquo;Yes&rdquo; is clear. &ldquo;Edit&rdquo; is the most interesting one: the person changes the amount to 1,200, and exactly this is carried out. With &ldquo;no&rdquo; look at what the agent does. It does not break off. It writes a polite message to the customer. A no is an answer and not an accident.</p>
+<p>Finally set the limit to 3,000. No pause any more. The money is still being checked, by a rule in place of a person.</p>
 ''', kw=['human in the loop', 'approval', 'oversight', 'maker checker', 'risk'])
 
 K.lesson('policy', 'Choosing what needs approval', f'''
-{talk('Start by listing every action the agent can take and giving each a risk level. Reading is usually safe. Anything a customer sees, anything that moves money, and anything that cannot be undone deserve a pause. Unknown actions should count as the riskiest. Limits help: small refunds can run on their own, big ones wait for a person, and some actions, such as deleting an account, should not be given to the agent at all. OWASP calls the opposite mistake excessive agency: giving an agent more functions, permissions or freedom than the job needs.')}
-{run('policy')}
+<h3>A list on the wall</h3>
+<p>In a large kitchen there is a list on the wall. &ldquo;Salt, flour, vegetables: just take it. Wine for cooking: write it down. The truffles: ask the chef. The key to the safe: there is not one here.&rdquo;</p>
+<p>This list was not made by somebody who was afraid. It was made by somebody who had thought about it once so that nobody has to think about it any more in the evening when it is hectic.</p>
+<p>For an agent one makes the same list. Write down everything that it can do. And next to it, what happens if it does it wrongly.</p>
 {table(['Risk', 'Examples', 'Default'], [
     ['Read only', 'Search, read an order, check a policy', 'Run'],
     ['Internal draft', 'Draft a reply, propose a plan', 'Run, show the result'],
     ['Visible to others', 'Send an email, post a comment', 'Ask, or allowlist trusted cases'],
     ['Moves money or data', 'Refund, payment, export data', 'Ask above a limit'],
     ['Cannot be undone', 'Delete, close an account, deploy to production', 'Ask, or do not give the agent this tool']])}
+<h3>Finding the right row</h3>
+<p>Three questions help with sorting. Does anybody outside notice? Does something move that is worth something? Can one take it back?</p>
+<p>Reading: nobody notices, nothing moves. Go ahead. A draft: only you see it. Go ahead, and show it. An e-mail to a customer: cannot be taken back. Whoever has once sent off a message to the wrong group knows this. Money: it can be got back sometimes, with effort. Deleting: gone.</p>
+<p>The answer also depends on the situation. An e-mail to a colleague is something other than one to 5,000 customers. So the level can depend on the details and not only on the name of the tool.</p>
+{run('policy')}
+<h3>Seven lines, one decision each</h3>
+<p>read_order and draft_reply run. send_email asks. Then comes the same tool twice: issue_refund with 300 runs, &ldquo;small refund, under the limit&rdquo;, and with 2,400 it asks. The tool is the same, the amount decides.</p>
+<p>delete_account is refused, &ldquo;needs an admin, not an agent&rdquo;. This is a fourth category, next to run, ask and show: things that do not belong in the hands of an agent at all. If it never needs to delete accounts, do not give it the tool. What it does not have, it cannot misuse, and nobody has to approve it.</p>
+<p>And the last line is the cleverest. format_disk is not on the list. Nobody had thought of it. The program refuses. Whatever is unknown counts as the most dangerous. If it were the other way round, &ldquo;unknown, so probably harmless,&rdquo; then each new tool that somebody adds and forgets to enter would be an open door.</p>
+<p>OWASP has a name for the opposite of this list: excessive agency. Too many tools, too many rights, too much freedom. It is among the most frequent weaknesses, and it hardly ever arises from bad intentions. It arises because somebody says, &ldquo;Let&rsquo;s just give it everything for now, then it will work.&rdquo;</p>
 ''', kw=['risk levels', 'approval policy', 'limits', 'excessive agency', 'OWASP LLM06'])
 
 K.lesson('pause', 'Pausing and resuming safely', f'''
-{talk('A person may answer in two minutes or the next morning. The agent cannot keep a program waiting all night, so it saves its full state as a checkpoint, stops, and resumes from that checkpoint when the answer arrives, maybe on a different machine. The first program does this by hand with JSON. LangGraph, a popular agent framework, builds it in: a node calls interrupt, the graph saves its state with a checkpointer, and you continue later by sending Command with resume and the person’s answer.')}
+<h3>A bookmark for the night</h3>
+<p>You are reading an exciting book, and at eleven somebody turns off the light. You put in a bookmark. On the next evening you open it and carry on. You do not have to begin at page 1, and you did not have to stay awake all night with your finger on the line either.</p>
+<p>When an agent asks for approval, the answer may come in two minutes. Or tomorrow at nine. Until then it cannot simply stand there. The program would have to run all night, and if the computer is restarted, everything is gone.</p>
+<p>So it puts in a bookmark. It writes down everything that it knows and what was to come next, saves it, and ends. Really ends. It is not running any more. When the answer comes, somebody starts it anew, it reads the bookmark, and goes on. Perhaps on a completely different computer.</p>
 {run('pause')}
+<h3>What is written on the bookmark</h3>
+<p>&ldquo;paused for approval&rdquo;, and then the bookmark itself: ticket 4521, amount 2,400, next is issue_refund, it is waiting for this decision. It is a small piece of text. You could print it out and read it.</p>
+<p>Then the answer comes, with a change: 1,200. &ldquo;refunded 1200 rupees | next: send_email&rdquo;.</p>
+<p>Notice something in this: what was carried out was what the person had approved, and not what the agent had suggested. This sounds obvious. But imagine a program in which, after the approval, the model is asked once more, &ldquo;All right, then do it now.&rdquo; It writes a new call, and in it there might be 2,400 again. The person released one thing, and another was carried out. So keep to this: exactly what was shown is what is run.</p>
 {setup('LangGraph', [
     ['Install', '<code>pip install langgraph</code> (Python 3.10 or newer).'],
     ['Save the code', 'as <code>hitl.py</code> and run <code>python hitl.py</code>. No API key is needed for this example.'],
     ['In production', 'swap InMemorySaver for a database checkpointer, such as the Postgres one, so pauses survive restarts.']])}
 {local('hitl.py', LG, {12: 'interrupt pauses here and sends this payload to whoever must decide.', 15: 'The answer can edit the amount before anything runs.', 22: 'A checkpointer saves state at every step, which is what makes pausing possible.', 24: 'Each conversation or ticket gets its own thread id.', 26: 'The first call stops at the interrupt and returns its payload.', 27: 'Later, resume the same thread with the person’s decision.'}, how='Run it on your computer after installing LangGraph. It was run with langgraph 1.2.25 when this page was written.')}
+<h3>The same with a framework</h3>
+<p>LangGraph has this built in. In a step there is the word interrupt. The program stops there, saves everything under a number, and gives back what is to be asked. Later you call it again with the same number and with the answer.</p>
+<p>The number is important. If 40 cases are waiting at the same time, the answer has to go to the right one. And in the example the store is in the memory of the computer. This is good for trying it out. In earnest it has to be a database. A bookmark that disappears when the light goes out is not one.</p>
+<p>There is something to pay attention to when the person takes a long time. The world goes on. If the answer comes on the next day, the order may have been cancelled in the meantime. So look once more before carrying it out: is what we asked about still true?</p>
 ''', kw=['checkpoint', 'pause and resume', 'LangGraph', 'interrupt', 'Command resume', 'checkpointer', 'thread id'])
 
 K.lesson('ux', 'Approvals people can actually judge', f'''
-{talk('An approval is only as good as the person’s understanding. Show what the agent wants to do, why, and the exact arguments, not just “approve action?”. Let the person edit the arguments, not only say yes or no. Decide in advance what happens if nobody answers, and make the safe default no. And watch for approval fatigue: if people approve 99 percent of requests in two seconds, the policy is too strict and the checks are no longer real. OWASP’s agentic list warns about agents that win human trust and then exploit it, which is another reason to show the evidence, not just a summary.')}
+<h3>The form that nobody reads</h3>
+<p>You install a program. A window: &ldquo;Do you accept the 34 pages?&rdquo; You click on Accept. Everybody does. So this window does not protect anybody. It only looks like it.</p>
+<p>An approval is worth exactly as much as the person understands of it. Compare two messages.</p>
+<p>&ldquo;The agent would like to call the tool issue_refund. Approve? Yes / No&rdquo;</p>
+<p>&ldquo;Refund 2,400 rupees for order 4521 (blue vase). Reason: arrived broken, photograph attached. The customer has been with us since 2019, first refund. Yes / Change the amount / No. If you do not answer within an hour, nothing is paid.&rdquo;</p>
+<p>With the first you cannot decide at all. You can only trust or not. With the second you need five seconds.</p>
 {tsrun('approval_request', TS_REQ, {2: 'Everything a reviewer needs: action, reason, exact arguments, expiry.', 3: 'Four possible answers, including silence.', 7: 'The request says plainly that silence means no.', 13: 'An edit changes only the fields the reviewer touched.', 15: 'Timeout: the action is skipped, not run.'})}
+<h3>Four answers, including silence</h3>
+<p>The program knows four outcomes: yes, no, changed and no answer. The fourth is the one that is forgotten. What happens if nobody answers? There has to be a fixed rule, and the safe one is: nothing. Silence is not agreement. And this is said to the person beforehand, so that nobody relies on it.</p>
+<p>With &ldquo;changed&rdquo; only those fields change which the person has touched. The rest stays exactly as it was shown.</p>
 {table(['Good approval request', 'Poor approval request'], [
     ['Refund 2,400 rupees on order 4521. Why: broken item, photo attached.', 'Approve tool call?'],
     ['Editable amount and message', 'Yes or no only'],
     ['Expires in 60 minutes, then no', 'Waits forever, or defaults to yes'],
     ['Shows the evidence the agent used', 'Shows only the agent’s summary']])}
+<h3>Tiredness can be measured</h3>
+<p>Write down two numbers: how often people say yes and how long they need for it. If 99 per cent are yes, with an average of two seconds, then nobody is reading any more. This does not mean that your colleagues are lazy. It means that your list is wrong. Take the actions that have never been refused, and let them run with a limit. Then five requests a day are left, and these will be read.</p>
+<p>You can test it as well. Now and then put in a request that is obviously wrong, for example a refund that is higher than the price. If it goes through, you know more than any statistics can tell you. Say beforehand that you will do this. It is about the procedure and not about catching anybody.</p>
+<p>And be careful with friendly summaries. An agent that has been tricked will also describe its wish convincingly. Show the real data next to it, taken from the database by your program: the order, the photograph, the account number. Mrs Adebayo does not ask Mr Costa whether the invoice is all right. She looks at the invoice.</p>
 ''', kw=['approval UX', 'edit before approve', 'safe default', 'approval fatigue', 'trust exploitation', 'ASI09'])
 
 K.lesson('levels', 'From beginner to expert', f'''
-{talk('A beginner knows risky actions should wait for a person. A student builds a risk table and a pause that saves state. A professional designs clear, editable approvals with safe timeouts and limits, and logs every decision. An expert tunes the policy with data, watching approval rates and incidents, and removes dangerous tools from the agent entirely.')}
+<h3>Where you stand</h3>
 {ladder(
     '<p>Risky actions wait for a person.</p>',
     '<p>A risk table, and pause and resume with saved state.</p>',
     '<p>Clear editable approvals, safe timeouts, limits, full logs.</p>',
     '<p>Policy tuned with data, approval fatigue watched, dangerous tools removed.</p>')}
 {grow('Know when to ask.', 'Pause and resume.', 'Design approvals people trust.')}
+<h3>A second example: the medicine in the nursing home</h3>
+<p>In a nursing home an assistant system helps with the medicines. It reads the doctors&rsquo; letters, notices changes and prepares the plan for the day. The head of nursing, Ms Okoro, had to decide on what it may do by itself.</p>
+<p>The manufacturer&rsquo;s first suggestion was a button for everything: &ldquo;Confirm all changes&rdquo;. In the first week she watched. There were 60 changes a day. After three days people pressed the button without having opened the list. She turned it off.</p>
+<p>Then she sat down with a sheet of paper. What happens there every day? Reading letters: may run. Reminding somebody that a packet will be empty in five days: may run. Moving the time of a vitamin tablet from 8 to 9: may run, but it is on a list that somebody looks at in the evening. Changing a dose: ask. Starting a new medicine: ask, two people. Stopping a medicine for the heart: this does not exist in the system. For this you have to call the doctor.</p>
+<p>60 confirmations became four.</p>
+<p>These four looked different. &ldquo;Mrs Lehmann, room 12. The doctor&rsquo;s letter of today says: blood pressure tablet from 5 mg to 10 mg. So far she has had 5 mg since March. Last three readings: 158, 162, 155. Extract from the letter: [picture]. Yes / Change / No / Call the doctor.&rdquo; The nurse, Tomasz, looks at the picture. It says 7.5 there. The scan is blurred, and the system had read 10. He changes it to 7.5 and writes a note.</p>
+<p>If it had only said, &ldquo;Dose has been increased. OK?&rdquo; he would have pressed OK. And he would have been right to do so, since how was he supposed to know?</p>
+<p>One evening a request came at 22:40. The night shift was busy with somebody who had fallen. Nobody answered. At midnight the system wrote, &ldquo;No answer. The old dose stays in place. Marked for the morning.&rdquo; This is not the best of all possible results. But it is one that everybody knew beforehand.</p>
+<p>After half a year Ms Okoro looked at the figures. Of the four daily requests, on average one was changed or refused. This is a good number. If it had been zero, she would have thought about whether to abolish the question. If it had been three, about whether the system was any good.</p>
+<h3>A wrong belief</h3>
+<p>&ldquo;A human is in the loop, so somebody is responsible, and we are on the safe side.&rdquo; A person who has two seconds, sees no data and has said yes 200 times today is not a safeguard. They are somebody who can be blamed later on. That is unfair to them, and it helps nobody. If you put a person in the loop, give them what they need: few questions, clear facts, enough time, and the power to say no without having to explain themselves.</p>
 {lab('Write an approval policy', 'Pick an agent you would like at home or school, such as one that manages a class WhatsApp group or orders groceries. List eight actions it could take. Give each a risk level from the table, decide run, ask or never, and add one money or count limit. Then write one approval request in the good style for the riskiest action.')}
 ''', kw=['beginner', 'expert'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<p>Take a household and imagine that a very capable helper is running it, with a bank card, a key and your telephone. Write down 15 things that they could do, and sort them: just do it, do it and tell me, ask first, never. For each entry under &ldquo;ask first&rdquo; write the question exactly as you would like to receive it on your telephone while you are standing in a queue at the supermarket. Is there everything in it that you need in order to decide?</p>
+<p>Then look for the setting in the animation with which there are as few pauses as possible and still no refund of more than 2,000 rupees runs without anybody having looked at it.</p>
 {recap([
     '<b>Human in the loop</b>: the agent pauses at chosen points so a person can approve, edit or reject.',
     '<b>Policy</b>: score every action. Read runs, visible or money actions ask above a limit, irreversible ones ask or are not given.',
