@@ -29,7 +29,7 @@ window.LH_SEARCH_MANIFEST = {
  "mlops": "682094084e",
  "nlp": "b69ea17d92",
  "playwright": "7eab3773fb",
- "python": "18bc3be0e2",
+ "python": "09b4a40824",
  "rag": "8ec4b15208",
  "rust": "aa7a294d15",
  "selenium": "c8ed15e18f",
