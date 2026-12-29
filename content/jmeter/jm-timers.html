@@ -16,6 +16,8 @@
 <link rel="stylesheet" href="../../assets/genai.css">
 <link rel="stylesheet" href="../../assets/jmeter.css">
 
+
+
 <!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
 <link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
@@ -57,6 +59,10 @@
 <div class="cv-code" data-k="users"></div><div class="py-dlrow"><a class="py-dl" href="./files/jm-timers/users.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 users.py</code>.</span></div>
 <p>70 it says in the output. Remember this small sum. With it you can come up with a well-founded number in any meeting within half a minute, while the others are guessing.</p>
 <p>And where does the &ldquo;three seconds&rdquo; come from? From the statistics of your website. There it says how long people stay on a page. If you have nothing, watch five people who do not know that it is about the time. It is always longer than you think.</p>
+<h3>Where the number of a pause comes from</h3>
+<p>&ldquo;About three seconds&rdquo; is quickly said. Here is how one gets something better in half an hour. Ask for the statistics of the website and look for the time that people spend on each page. Perhaps it says there: start page 8 seconds, list 20, product 45, basket 15.</p>
+<p>These are four different pauses, and they make a difference. Before the click away from a product people read for 45 seconds, and from the start page they are gone after 8. If you take 22 everywhere, which is the average, then the total is right, but the load is spread wrongly over the pages.</p>
+<p>If there are no statistics, sit down beside three people and let them buy something. Say nothing about the time. Write down when they click. People who know that they are being timed click faster. Three people are not many, but it is three more than most tests are based on.</p>
 <nav class="cv-lnav"></nav></article><article class="cv-lesson" id="scope" data-l="scope" hidden><div class="cv-lno">Lesson 2 of 8</div><h2>Where a timer acts: scope rules</h2>
 <h3>The sign with &ldquo;Please wait&rdquo;</h3>
 <p>At a doctor&rsquo;s there is a sign at the entrance: &ldquo;Please take a seat for five minutes before each examination.&rdquo; The doctor wrote it, thinking of one examination per patient. Now somebody comes who has blood taken, is weighed, has their pressure measured and an X-ray done. Each time they sit down for five minutes. 20 minutes. The sign applies to every examination.</p>
@@ -110,6 +116,10 @@ Tidying up ...    @ &lt;time&gt;
 <h3>What it cannot do</h3>
 <p>It can only turn off, not turn up. If you have ten users and each request takes 4 seconds, then they manage 10 ÷ 4 = 2.5 per second at the most. You can enter 300 per minute or 3,000. It stays at 2.5. The bag is empty.</p>
 <p>So you always have to have enough users. As a rule: work out how many are needed with the formula from the first lesson, using the slowest answer that you expect, and take a third more.</p>
+<h3>Checking whether the wheel is set right</h3>
+<p>After the first run, do this sum. Take the number of samples without the first second and divide by the seconds that are left. In our run: 56 ÷ 11 = 5.1 per second. The target was 5. Good.</p>
+<p>If something quite different comes out, there are only three usual reasons. Sixty times too few: you entered the number per second in a field that is per minute. Ten times too many with ten users: &ldquo;this thread only&rdquo; is set, and each one is aiming at the whole target alone. A little too few, no matter how high you set it: there are not enough users, and the wheel is fully open already.</p>
+<p>With these three sentences you have solved nearly all the questions that are asked about this timer in forums.</p>
 <nav class="cv-lnav"></nav></article><article class="cv-lesson" id="precise" data-l="precise" hidden><div class="cv-lno">Lesson 5 of 8</div><h2>Precise Throughput Timer and better choices</h2>
 <h3>A timetable and not a brake</h3>
 <p>The drip slows down. A railway timetable is something else. In the morning it is already certain when each train will leave: 8:03, 8:11, 8:12, 8:20. The conductor looks at the timetable, not at how quickly the last train went.</p>
@@ -317,6 +327,8 @@ if __name__ == '__main__':
 <script src="../../assets/jmwidgets.js"></script>
 <script src="../../assets/voiceteach.js"></script>
 <script src="../../assets/cv.js"></script>
+
+
 
 <!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
 </body>

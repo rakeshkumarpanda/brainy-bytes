@@ -75,6 +75,10 @@ K.lesson('why', 'Why real users need think time', f'''
 {run('users')}
 <p>70 it says in the output. Remember this small sum. With it you can come up with a well-founded number in any meeting within half a minute, while the others are guessing.</p>
 <p>And where does the &ldquo;three seconds&rdquo; come from? From the statistics of your website. There it says how long people stay on a page. If you have nothing, watch five people who do not know that it is about the time. It is always longer than you think.</p>
+<h3>Where the number of a pause comes from</h3>
+<p>&ldquo;About three seconds&rdquo; is quickly said. Here is how one gets something better in half an hour. Ask for the statistics of the website and look for the time that people spend on each page. Perhaps it says there: start page 8 seconds, list 20, product 45, basket 15.</p>
+<p>These are four different pauses, and they make a difference. Before the click away from a product people read for 45 seconds, and from the start page they are gone after 8. If you take 22 everywhere, which is the average, then the total is right, but the load is spread wrongly over the pages.</p>
+<p>If there are no statistics, sit down beside three people and let them buy something. Say nothing about the time. Write down when they click. People who know that they are being timed click faster. Three people are not many, but it is three more than most tests are based on.</p>
 ''', kw=['think time', 'pacing', 'request rate', 'Little\'s law', 'realistic load'])
 
 K.lesson('scope', 'Where a timer acts: scope rules', f'''
@@ -142,6 +146,10 @@ K.lesson('ctt', 'Constant Throughput Timer: aim for a rate', f'''
 <h3>What it cannot do</h3>
 <p>It can only turn off, not turn up. If you have ten users and each request takes 4 seconds, then they manage 10 ÷ 4 = 2.5 per second at the most. You can enter 300 per minute or 3,000. It stays at 2.5. The bag is empty.</p>
 <p>So you always have to have enough users. As a rule: work out how many are needed with the formula from the first lesson, using the slowest answer that you expect, and take a third more.</p>
+<h3>Checking whether the wheel is set right</h3>
+<p>After the first run, do this sum. Take the number of samples without the first second and divide by the seconds that are left. In our run: 56 ÷ 11 = 5.1 per second. The target was 5. Good.</p>
+<p>If something quite different comes out, there are only three usual reasons. Sixty times too few: you entered the number per second in a field that is per minute. Ten times too many with ten users: &ldquo;this thread only&rdquo; is set, and each one is aiming at the whole target alone. A little too few, no matter how high you set it: there are not enough users, and the wheel is fully open already.</p>
+<p>With these three sentences you have solved nearly all the questions that are asked about this timer in forums.</p>
 ''', kw=['Constant Throughput Timer', 'samples per minute', 'calculation mode', 'target rate'])
 
 K.lesson('precise', 'Precise Throughput Timer and better choices', f'''
