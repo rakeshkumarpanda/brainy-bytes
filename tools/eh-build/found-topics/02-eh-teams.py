@@ -65,7 +65,10 @@ print("The one very late case pulls the mean up a lot. That is why reports such 
 
 # ------------------------------------------------------------------------------------------------ lessons
 K.lesson('why', 'Why security is a team sport', f'''
-{talk('A security team works a bit like a football match where the same club plays both sides in training. One group practises attacking, one group practises defending, and coaches watch both and turn every practice into better play. In security these groups are called the Red team, the Blue team and the Purple team, and there is often a White team acting as referees. The point is not to win against your own colleagues. The point is to find out, safely and on purpose, how well the organisation would cope with a real attacker, and then improve. Real attackers are fast. Mandiant’s M-Trends report for 2026 says that in 2025 the median time an intruder stayed hidden before being found was 14 days, up from 11 days the year before, and that some criminal groups now hand over access to another group within a median of 22 seconds. Defenders need practice to keep up.')}
+<h3>A fire drill at school</h3>
+<p>It is a Tuesday in May, and the bell rings in a way it otherwise never does. Fire drill. 600 children go down the stairs. At the back somebody is standing with a stopwatch. The caretaker has locked one door on purpose beforehand, to see whether the teachers know the second way. The headteacher has a list with ticks on it. After six minutes and forty seconds everybody is standing in the yard. Then they talk. Why did it get jammed on the second floor? Who had the class list of 4b?</p>
+<p>Four parts were being played there. Somebody made the difficulty, with the locked door. Somebody had to cope with it. Somebody made something better out of it at the end. And somebody took care that it remained a drill and nobody was hurt.</p>
+<p>In a security team they are called by colours. Red makes the difficulty. Blue copes with it. Purple brings the two together so that something is learned. White is the referee.</p>
 {wwh('Security teams are split by job: Red emulates attackers, Blue defends, Purple joins them up, and White sets the rules and keeps score.',
      'Defences that are never tested quietly fail. Exercises show the gaps while the stakes are low.',
      'Agree a plan in writing, run a realistic but controlled test, measure how fast it was noticed and stopped, and fix what was slow.')}
@@ -74,11 +77,16 @@ K.lesson('why', 'Why security is a team sport', f'''
     ['Blue team', 'Protects, watches and responds every day', 'SOC analysts, incident responders, detection engineers, security engineers'],
     ['Purple team', 'Makes Red and Blue work together so each test becomes a better defence', 'Purple team lead, detection engineers, red operators'],
     ['White team', 'Writes the rules, approves the plan, referees and keeps the score', 'Exercise managers, legal, senior managers']])}
+<h3>Why one practises at all</h3>
+<p>The numbers in the box are the reason. In 2025 a report by Mandiant, which looks at hundreds of real cases per year, came to the result that an intruder had been in the house for a median of 14 days before anybody noticed. In the year before it had been 11. In 14 days somebody can look at a lot.</p>
 {risk('Without practice, defenders may not notice an intruder for days or weeks. M-Trends 2025 found that exploits of software flaws (33%) and stolen passwords (16%) were the two most common ways intruders first got in during 2024.')}
+<p>At the same time everything on the other side goes quickly. The same report describes groups that hand over access to the next one within seconds. One cannot get faster by reading about it. One gets faster by doing it, on a day on which nothing is at stake.</p>
 ''', kw=['red team', 'blue team', 'purple team', 'white team', 'M-Trends', 'dwell time', 'exercise', 'security operations'])
 
 K.lesson('red', 'The Red team: thinking like an attacker, with permission', f'''
-{talk('A Red team’s job is to answer one question for the organisation: if a real, determined attacker came after us, how far would they get and would anyone notice? Red teams copy the behaviour of known criminal or state groups, which is called adversary emulation, using public research such as MITRE ATT&CK to choose realistic behaviour. Everything they do is agreed in advance with the White team, and they keep detailed logs of every action with exact times, so the Blue team can later compare what happened with what they saw. A Red team engagement is different from a penetration test. A penetration test tries to find as many weaknesses as possible in a fixed scope in a short time, usually with the defenders aware. A Red team engagement is longer, has a goal such as reaching a specific test file, and often only a few senior people know it is happening, so the real response is tested.')}
+<h3>The practice opponent</h3>
+<p>A boxer who only hits a sack does not learn how it is when somebody hits back. So they have a sparring partner. This one tries to imitate the next real opponent: he also always comes from the left. He does not want to hurt anyone. If he knocked out his friend three days before the fight, he would have done his work badly.</p>
+<p>The Red team is this partner. It asks the question, &ldquo;If somebody serious wanted to get at us, how far would they get, and would anybody notice?&rdquo; It chooses its behaviour according to what real groups do, and for this there is public research. Everything has been agreed beforehand with the referees. And it writes down each step with the exact time, so that later one can lay it beside what Blue saw.</p>
 {versus('Three kinds of tests', ['', 'Vulnerability assessment', 'Penetration test', 'Red team engagement'], [
     ['Question', 'What weaknesses exist?', 'Can these weaknesses be used, and how badly?', 'Would we notice and stop a real attacker?'],
     ['Scope', 'Broad, many systems', 'Fixed list of systems', 'Goal based, often the whole organisation'],
@@ -86,11 +94,18 @@ K.lesson('red', 'The Red team: thinking like an attacker, with permission', f'''
     ['Defenders told?', 'Yes', 'Usually yes', 'Usually only a few senior people'],
     ['Output', 'List of findings with scores', 'Findings with proof and fixes', 'Story of the attack path, detection gaps and response timings']],
     'Most organisations start with assessments, add penetration tests for important systems, and run Red team and Purple team exercises once their monitoring is mature.')}
+<h3>Three sorts of tests that are often mixed up</h3>
+<p>Imagine a house. Somebody goes round it with a list, &ldquo;The window in the cellar has an old lock, the back door too, the light in the yard is broken.&rdquo; This is a vulnerability assessment. It is quick, and it finds a lot.</p>
+<p>The second takes three of these points and shows what follows from them. &ldquo;Through this window one really gets into the room with the safe.&rdquo; This is a penetration test. It shows what is only ugly and what is dangerous.</p>
+<p>The third does not look at the windows but at the people in the house. &ldquo;If at night somebody came through the cellar, would the dog bark? Would anybody come?&rdquo; This is a Red team engagement.</p>
+<p>If the window has no lock at all, then one does not need the third one. The answer is known beforehand. This is why the order in the table is also an order in time. First the list, then the proof, then the question about the dog. Companies that begin with the third pay a lot of money for a report in which it says, &ldquo;Please install updates.&rdquo;</p>
 {note('This subject does not teach Red team techniques. It teaches you to defend against them, read their reports, and work with them as a Purple team.', 'warn')}
 ''', kw=['red team', 'adversary emulation', 'penetration test', 'vulnerability assessment', 'red team engagement', 'rules of engagement', 'MITRE ATT&CK', 'activity log'])
 
 K.lesson('blue', 'The Blue team and the SOC', f'''
-{talk('The Blue team is everyone who defends. Many organisations have a security operations centre, or SOC, which is a team that watches alerts all day and night. A common way to organise a SOC is in tiers. Tier 1 analysts look at each new alert, decide quickly if it is real or a false alarm, and pass real ones on. Tier 2 analysts investigate deeper and lead the response to most incidents. Tier 3 people are the most experienced: they hunt for attackers that no alert has caught, and they write and tune detection rules. Around the SOC sit other Blue roles: security engineers who build and harden systems, threat intelligence analysts who study attacker groups, digital forensics and incident response specialists, and the security manager or CISO who sets priorities. MITRE’s guide to world class security operations centres stresses that a SOC is defined by its mission and its people more than by its tools.')}
+<h3>The emergency ward</h3>
+<p>At the entrance of an emergency ward there is a nurse. In 60 seconds they decide: this can wait, this goes to the doctor, this goes into the operating theatre immediately. They do not heal anybody. But without them the person with a splinter in their finger would be treated before the person with a heart attack, because they were there first.</p>
+<p>A security operations centre, SOC for short, works in the same way. Alerts are coming in day and night. Tier 1 looks at each one and decides quickly. Tier 2 takes on what is serious, examines it, and leads the response. Tier 3 are the experienced ones. They do not wait for an alert, they look for what no alert has found, and they improve the rules.</p>
 {table(['Role', 'What they do in a day', 'Chapter in this subject'], [
     ['Tier 1 SOC analyst', 'Triage alerts, close false alarms, escalate real ones', '5.1 SIEM in practice'],
     ['Tier 2 analyst / incident responder', 'Investigate, contain, coordinate fixes', '5.4 Incident response'],
@@ -99,36 +114,53 @@ K.lesson('blue', 'The Blue team and the SOC', f'''
     ['Security engineer', 'Harden systems, run firewalls, identity and endpoint tools', 'Sections 2, 3, 4 and 6'],
     ['Threat intelligence analyst', 'Track attacker groups and turn reports into defences', '1.3 Frameworks'],
     ['CISO or security manager', 'Set priorities, budget and risk decisions', '7.4 Metrics']])}
+<h3>Watching an exercise</h3>
 {viz('ehteams')}
+<p>In the animation a stolen password is played out, with a test account and on the agreed day. After one minute Red logs in from another country. After two it is in the log. After four an analyst sees the alert. After 22 the account is locked. The aim was 15 minutes to notice it, so it was achieved.</p>
+<p>Now set it to &ldquo;Alerts go to a shared inbox&rdquo;. The rule is just as good, and the alert comes. But it lies in a mailbox for which nobody is responsible. It is read the next day. An alarm that nobody hears is not an alarm. Then &ldquo;No rule for this yet&rdquo;. It is in the log, and nothing happens. This is where Purple comes in at the end, and makes a new rule out of the gap. It is the most valuable of the three results, although it looks like the worst one.</p>
+<h3>What comes first</h3>
 {run('triage')}
+<p>Five alerts at the same time and one pair of hands. The program multiplies how bad the alert is by how important the machine is. Many failed attempts at the server that administers all the passwords: 4 times 5 is 20, right at the top. A blocked virus on the information terminal in the lobby: 2 times 1 is 2, right at the bottom. It was blocked, after all, and on this machine there is nothing.</p>
+<p>At the top there are two with 20. Here the program does not help any further, and a person decides. A new administrator on the payroll server that nobody ordered, that would worry me more than failed attempts, since somebody has already got in there. A number brings order into it. It does not think.</p>
 ''', kw=['blue team', 'SOC', 'security operations centre', 'tier 1', 'tier 2', 'tier 3', 'triage', 'detection engineer', 'threat hunter', 'CISO', 'alert'])
 
 K.lesson('purple', 'The Purple team: turning tests into defences', f'''
-{talk('In the past Red teams often handed over a report weeks after a test, and the Blue team read it and wondered which of the alerts on those days had been the test. Purple teaming fixes that. Red and Blue sit together, sometimes literally in the same room. The Red side runs one agreed behaviour, the Blue side checks in real time whether their tools saw it, and together they decide what to change: add a log source, write a rule, tune an alert so it fires but does not flood the team. Then they run the same behaviour again to prove the fix works. A purple exercise is usually a list of behaviours, each mapped to MITRE ATT&CK, with a simple result for each: blocked, detected, logged only, or missed. Over months the list of misses shrinks, and that is a measurable improvement you can show to management.')}
+<h3>Cook and guest at one table</h3>
+<p>In many restaurants a guest who did not like something writes it on the internet three weeks later. The cook reads it and wonders, &ldquo;Which soup? On which evening?&rdquo; Nobody learns anything from this. In a good test kitchen the guest sits beside the cook. &ldquo;Too much salt.&rdquo; The cook takes a different pan, both taste it. &ldquo;Now it is good.&rdquo; Four minutes.</p>
+<p>In the past Red used to hand over a thick report, weeks after the test. Blue read it and tried to find out which of the 4,000 alerts in those days had been the test. Purple means that both sit in one room. Red does one thing, precisely one, and says, &ldquo;Now.&rdquo; Blue looks. &ldquo;I see it.&rdquo; Or, &ldquo;I see nothing.&rdquo;</p>
 {steps('One purple loop', ['Pick a behaviour from a threat report, for example “sign in with a stolen password from a new country”.',
        'Agree how it will be simulated safely, on which test machine or test account.',
        'Red runs it and writes down the exact time.',
        'Blue checks: was it blocked, alerted, only logged, or missed?',
        'Together they fix the gap: a new log source, a new rule or a tuned rule.',
        'Red runs it again. The result should improve. Record it.'])}
+<h3>The four answers</h3>
 {table(['Result', 'Meaning', 'Typical fix'], [
     ['Blocked', 'A control stopped it', 'Keep it, and make sure blocking is also alerted'],
     ['Detected', 'An alert fired and a person saw it', 'Measure the time and tune the alert text'],
     ['Logged only', 'The evidence exists but nothing alerted', 'Write a detection rule'],
     ['Missed', 'No log at all', 'Turn on the missing log source first']])}
+<p>These four words are the heart of the matter. Learn them well, they come up in every chapter from now on.</p>
+<p>&ldquo;Missed&rdquo; is the worst for the moment, and the repair is always the same: first a log is needed. Without a log nobody can write a rule. &ldquo;Logged only&rdquo; is the most frequent one. The trace is there, but nobody has been told. Here one afternoon&rsquo;s work helps. &ldquo;Detected&rdquo; is good, and then one asks, how quickly? And &ldquo;Blocked&rdquo; is not the end either. If somebody tried the door 400 times and it held, then one would like to know about it nevertheless.</p>
+<p>In a first round with ten kinds of behaviour a typical result is two blocked, two detected, four only logged, two missed. If after half a year it is three, five, one and one, then that is progress that one can show to somebody who knows nothing about technology.</p>
 {teams('Runs each agreed behaviour on cue and records the exact time and method.',
        'Watches the tools live, says what they saw, and owns the fixes.',
        'Chooses behaviours from threat intelligence, keeps the scoreboard and makes sure every gap gets an owner.')}
 ''', kw=['purple team', 'purple exercise', 'blocked', 'detected', 'logged only', 'missed', 'detection gap', 'tuning', 'MITRE ATT&CK mapping'])
 
 K.lesson('white', 'The White team, exercises and safe play', f'''
-{talk('Exercises need referees. The White team writes the exercise plan, gets legal and management approval, sets the rules, holds the emergency stop, and decides what counts as a success. They also protect the business: if a real incident happens during an exercise, the White team pauses the exercise so nobody confuses the two. Not every exercise involves computers. A tabletop exercise is a meeting where managers and technical staff talk through a made up incident, such as ransomware on a Friday night, step by step. NIST SP 800-84 describes how to plan tabletop and functional exercises. They are cheap, safe and very good at finding gaps in who decides what.')}
+<h3>The referee</h3>
+<p>Two teams are playing, it is getting heated, somebody is lying on the ground. A referee who only counts goals would be a bad one. They stop the game when somebody is hurt. They know the rules before the whistle is blown. And nobody has to like them.</p>
+<p>The White team writes the plan, gets it signed, sets what may never be touched, and holds the emergency brake. If in the middle of the exercise something real happens, then it says the agreed word, and from this second on everything is serious. Without such a word there would be a moment in which a real burglar gets away because everybody thinks, &ldquo;This is only the exercise.&rdquo;</p>
 {table(['Exercise', 'What happens', 'Good for'], [
     ['Tabletop', 'People talk through a written scenario around a table', 'Roles, decisions, communication, legal and press steps'],
     ['Functional drill', 'One process is actually run, such as restoring backups', 'Proving a procedure works and how long it takes'],
     ['Purple exercise', 'Red and Blue test behaviours together', 'Detection coverage, rule quality'],
     ['Red team engagement', 'Realistic attack simulation with few people aware', 'True detection and response speed'],
     ['Full scale exercise', 'Many teams, sometimes many organisations, at once', 'National or sector readiness']])}
+<h3>The cheapest exercise in the world</h3>
+<p>Look at the first line. For a tabletop one needs a room, a jug of coffee and two hours. Somebody reads out, &ldquo;It is Friday, 6 pm. On all the screens in the accounts department there is a message. The files can no longer be opened. What do you do?&rdquo; Then nobody touches a computer. People only say what they would do.</p>
+<p>After ten minutes it always becomes interesting. &ldquo;I would ring up the head of IT.&rdquo; &ldquo;She is on holiday.&rdquo; &ldquo;Then her deputy.&rdquo; &ldquo;Who is that?&rdquo; Silence. &ldquo;Where is the list with the phone numbers?&rdquo; &ldquo;On the server.&rdquo; On precisely the server that no longer works. In two hours one finds five such things, and each can be repaired in one day, for the price of a printed sheet of paper.</p>
 {steps('White team safety rules', ['Written approval from management and legal before anything starts.',
        'A code word that stops the exercise at once.',
        'A list of systems that must never be touched, such as safety or medical systems.',
@@ -137,35 +169,49 @@ K.lesson('white', 'The White team, exercises and safe play', f'''
 ''', kw=['white team', 'tabletop exercise', 'functional drill', 'NIST SP 800-84', 'full scale exercise', 'code word', 'emergency stop', 'exercise plan'])
 
 K.lesson('metrics', 'Measuring speed: MTTD, MTTR and dwell time', f'''
-{talk('Defenders measure how fast they are. Mean time to detect, MTTD, is the average time from when an attack starts to when someone notices. Mean time to respond or recover, MTTR, is the average time from noticing to stopping the harm. Dwell time is how long an intruder was inside before being found. Averages can mislead, because one very slow case pulls the mean far up, so reports such as Mandiant’s M-Trends use the median, the middle value. A team improves these numbers through better logs, better rules, practice and clear runbooks, which are step by step instructions for common alerts.')}
+<h3>How fast is the fire brigade</h3>
+<p>A fire brigade knows three numbers. When did it start to burn? When did somebody ring? When was it out? From these come two spans of time. The first tells you whether the smoke detectors are good. The second tells you whether the brigade is good. If one only looks at the total time, then one does not know what to buy, detectors or a fire engine.</p>
 {fxs(fx('Mean time to detect', 'MTTD = sum of (detected &minus; started) / number of incidents', 'Lower is better.', key=True),
      fx('Mean time to respond', 'MTTR = sum of (contained &minus; detected) / number of incidents', 'Some teams measure to full recovery instead.', key=True),
      fx('Median', 'the middle value of the sorted list', 'Not pulled up by one extreme case.'),
      fx('Triage score', 'score = alert severity &times; asset criticality', 'Look at the highest score first.'))}
 {run('mttd')}
+<p>Calculate it. 30 plus 610 plus 12 plus 15 make 667, divided by 4 is 166.8 minutes to notice. 90, 45, 38 and 90 are 263, so 65.8 to contain. So noticing takes more than twice as long. This team does not need more people for the response. It needs better alarms.</p>
+<p>But look at the single values. Three times it was at most half an hour, and once 610 minutes, more than ten hours. This one case makes up nearly everything. Somebody should ask what happened there. Probably it was a Sunday.</p>
 {run('dwell')}
+<h3>Mean and median</h3>
+<p>Seven people are sitting in a café, and somebody very rich comes in. On average everybody there is now a millionaire. The one in the middle, if one lines them all up by their money, still has the same as before. This is the median, and here it is the more honest number. 28.3 days on average, 11 in the middle. One single case that nobody noticed for a very long time has pulled it up.</p>
 {table(['Report', 'Data year', 'Median dwell time', 'Top first way in'], [
     ['Mandiant M-Trends 2025', '2024', '11 days', 'Exploits (33%), then stolen credentials (16%)'],
     ['Mandiant M-Trends 2026 (as reported)', '2025', '14 days', 'Exploits (32%), then voice phishing (11%)']])}
+<p>When you read a report, look first at which of the two it is, and then at the year. A report with &ldquo;2025&rdquo; on the cover mostly tells about 2024.</p>
 ''', kw=['MTTD', 'MTTR', 'dwell time', 'median', 'mean', 'triage score', 'runbook', 'M-Trends 2025', 'M-Trends 2026'])
 
 K.lesson('incident', 'A real time incident, team by team', f'''
-{talk('Here is how the teams work together when a real alert arrives at two in the morning. The SOC’s Tier 1 analyst sees an alert that a staff member signed in from a country they have never visited. They check: is the user travelling, is this a known VPN, did multi factor authentication pass? It looks wrong, so they escalate to Tier 2, who calls the user and confirms it was not them. Tier 2 locks the account, ends its sessions and checks what it touched. Threat intelligence checks whether the source address is known for attacks. In the morning the team writes up what happened, and the Purple team adds the attacker’s behaviour to the next exercise, so the next time it is caught even faster. This loop of detect, respond, learn and test is how real security teams get better.')}
+<h3>Two o&rsquo;clock in the morning</h3>
+<p>Now everything together. An ordinary night, and there is one alert. An employee has logged in from a country in which they have never been.</p>
+<p>The analyst in tier 1 does not panic and does not lock anything yet. They ask three questions. Is the person travelling? Is it perhaps the company&rsquo;s own VPN, whose exit is in this country? Did the second step when logging in succeed? Each of these questions takes less than a minute, and in nine out of ten nights one of them is the answer.</p>
+<p>Tonight none fits. So it is passed on.</p>
 {steps('The first hour of an account takeover alert', ['Minute 0: the alert fires: sign in from a new country.',
        'Minute 3: Tier 1 checks travel records, VPN lists and the multi factor result.',
        'Minute 8: escalated to Tier 2, who contacts the user by phone, not by email.',
        'Minute 15: account locked, all sessions ended, password reset with the help desk.',
        'Minute 30: review of everything the account did since the sign in.',
        'Next day: lessons learned, rule tuning and a new purple test case.'])}
+<h3>Why the telephone and not an email</h3>
+<p>At minute 8 somebody rings the person up. They do not write an email. If somebody else is sitting in this account, they would read the email as well and would know that they have been noticed. Perhaps they would even answer, &ldquo;Yes, that is me, I am in Lisbon.&rdquo; You will see this rule again and again: never ask through the way that is perhaps being listened to.</p>
+<p>At minute 15 the account is locked, and the sessions are ended. The second is forgotten again and again. A new password helps little if the old session is still open. It would be as if one changed the lock while the burglar is still sitting in the living room.</p>
 {detect('Signals of an account takeover', [
     ['Sign in from a new country or network', 'Identity provider logs', 'Confirm with the user by phone, lock if not them'],
     ['Multi factor prompts the user did not ask for', 'MFA logs, user report', 'Treat as a stolen password, reset it'],
     ['New mail forwarding rule', 'Email audit logs', 'Remove the rule, check what was forwarded'],
     ['Many file downloads soon after sign in', 'Cloud storage audit logs', 'Contain, then measure what left']])}
+<h3>The next morning</h3>
+<p>The most important part takes place when everybody has had a coffee. What was touched? How did the password get out? Why did it take three minutes and not one? And then the behaviour goes on the list for the next purple exercise. The circle closes. Something bad has become a drill, and next time it is a routine.</p>
 ''', kw=['account takeover', 'escalation', 'containment', 'impossible travel', 'MFA fatigue', 'mail forwarding rule', 'lessons learned', 'runbook'])
 
 K.lesson('levels', 'From beginner to expert', f'''
-{talk('A beginner can name the teams and what each does. A student can triage alerts and calculate MTTD and MTTR. A professional runs a SOC shift, leads an incident or runs purple exercises. An expert designs the whole security operations programme, chooses what to measure and builds teams.')}
+<h3>Where you stand</h3>
 {ladder(
     '<p>Red plays the attacker with permission, Blue defends, Purple joins them up, White referees. Practice finds gaps safely.</p>',
     '<p>SOC tiers, triage by severity and asset value, MTTD, MTTR and median dwell time, the difference between assessments, penetration tests and Red team engagements.</p>',
@@ -174,9 +220,23 @@ K.lesson('levels', 'From beginner to expert', f'''
 {grow('Name each team and its job, and explain why practice matters.',
       'Triage a queue of alerts and measure detection speed.',
       'Plan and run a purple exercise and report the results.')}
+<h3>How many people does one need</h3>
+<p>A manager asks, &ldquo;We want somebody to be watching day and night. That will be two people, won&rsquo;t it?&rdquo; Calculate it. A week has 168 hours. One person works 40, minus holidays, illness and training there are about 32 left. 168 divided by 32 are 5.25. So for one single chair that is always occupied one needs at least five to six people. For two chairs, eleven.</p>
+<p>This surprises nearly everybody, and it explains why most small and medium sized companies buy the night from a service provider and do the day themselves. This is a good solution, as long as one thing is clear: who at the company picks up the phone at three o&rsquo;clock when the provider rings? If nobody does, then one has paid for a very expensive mailbox.</p>
+<h3>A second example: the night watch at the market of Oaxaca</h3>
+<p>The covered market in Oaxaca has 300 stalls. At night four people keep watch. Doña Eulalia Cruz has been in charge for nine years.</p>
+<p>In her first year the stallholders did not believe that the watch was any good. So she asked her cousin Rogelio, whom nobody at the market knew, to walk in through the back entrance on Thursday night with an empty sack, go to the stall with the cheese, and take one single agreed cheese. The chairman of the market had signed it. In Rogelio&rsquo;s pocket there was a letter. On the slip there was also, &ldquo;Not into the hall with the butchers.&rdquo; There are dogs there.</p>
+<p>He walked in at 2:10. He took the cheese at 2:16. He sat down on a crate and waited. At 2:51 somebody came and asked, &ldquo;Are you waiting for somebody?&rdquo; In the morning they sat together, Rogelio, the four watchmen and Eulalia. &ldquo;At 2:12 I passed you,&rdquo; said Rogelio to one of them. &ldquo;You looked at me and nodded.&rdquo; &ldquo;I thought you were from the bakery.&rdquo; That was the moment in which something changed. Nobody had been asleep. Everybody had seen him. Only nobody had said anything, since each believed that another one knew him.</p>
+<p>So they agreed: whoever sees a person between midnight and four whom they do not know speaks to them. Politely, &ldquo;Good evening, can I help you?&rdquo; The following Thursday Rogelio came again, this time together with everybody knowing about it. He walked in. &ldquo;Good evening, can I help you?&rdquo; after 40 seconds. &ldquo;And now with a delivery van,&rdquo; said Eulalia. That took nine minutes, since nobody felt responsible for the ramp. They wrote it down.</p>
+<p>One night in the middle of an exercise real smoke came from the hall with the cooked food. Someone called &ldquo;Candela!&rdquo;, this was the word, and Rogelio put down his sack and ran for water together with everybody else. If they had not had the word, she says, then half of them would have stood there and thought that the smoke was a very good idea of hers.</p>
+<p>She keeps a notebook with two columns. How long until somebody notices, how long until somebody does something. In March the first was 35 minutes and the second 4. In December they are 2 and 3. &ldquo;We were never slow,&rdquo; she says. &ldquo;We just never asked.&rdquo;</p>
+<h3>A wrong belief</h3>
+<p>&ldquo;Red is the exciting part, and Blue sits in front of screens.&rdquo; Red has to find one way in. Blue has to know every way there is, has to notice the one that matters among 4,000 signals, and has to stay calm at three in the morning. Ask somebody who has done both. Many say that attacking is a puzzle and defending is a craft. And in the job advertisements there are about ten Blue ones for each Red one.</p>
 ''', kw=['beginner', 'expert', 'SOC career'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<p>Find a drill in your surroundings, at school, in a sports club, on an aeroplane. Who is Red, who is Blue, who is White? Is there a Purple, does somebody really sit down together afterwards and change something?</p>
+<p>And measure something for a week. How long does it take you to notice a message that is important, and how long do you then need to answer it? Write down seven pairs of numbers. Work out mean and median for each. If they are far apart, look for the one case that is to blame.</p>
 {recap([
     '<b>Teams</b>: Red emulates attackers with permission, Blue defends, Purple joins them, White referees.',
     '<b>Tests</b>: vulnerability assessment (what exists), penetration test (can it be used), Red team engagement (would we notice).',
