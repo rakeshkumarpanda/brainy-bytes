@@ -183,6 +183,10 @@ K.lesson('idea', 'The right container for the job', f'''
 <p>Read this table from the left. In the left-hand column are the sentences that you say in everyday life: &ldquo;I need to count things.&rdquo; &ldquo;Whoever comes first is served first.&rdquo; &ldquo;The smallest one each time, please.&rdquo; When you hear such a sentence in a task, the bag has already been chosen.</p>
 <h3>What the last chapter has to do with it</h3>
 <p>In the previous chapter you learned to ask how the work grows. This one contains the answers. The wrong bag turns a task that takes a second into one that takes an hour, and the right one is usually a single word at the top of the file. Among experienced people the first question is therefore seldom &ldquo;how do I write the loop&rdquo; and nearly always &ldquo;in what do I keep the data&rdquo;.</p>
+<h3>How to recognise that the bag is wrong</h3>
+<p>You do not always notice at once that you have taken the wrong container. There are signs.</p>
+<ul><li>You write a loop only in order to find something in a list. Perhaps a dictionary or a set was wanted.</li><li>You call <code>sort()</code> again after every insertion. Probably you want a heap or <code>bisect.insort</code>.</li><li>You take things out at the front with <code>pop(0)</code>. That is a queue.</li><li>You write <code>if key not in d: d[key] = []</code> over and over again. That is what <code>defaultdict</code> was invented for.</li><li>You have two lists that must always be changed together, names in one and ages in the other. One day somebody will change only one of them. Make one list of small records out of it.</li></ul>
+<p>None of these signs is a mistake. The program is right. But each of them says that you are doing something by hand for which there is a tool.</p>
 ''', kw=['collections', 'Counter', 'deque', 'namedtuple', 'OrderedDict', 'ChainMap', 'defaultdict', 'heapq', 'bisect', 'choosing a container'])
 
 K.lesson('counter', 'Counter: counting made easy', f'''
@@ -221,6 +225,9 @@ K.lesson('deque', 'deque: a fast queue with two ends', f'''
     ['Safe between threads', 'No', 'append and popleft are thread safe', 'Yes, with blocking get and put'],
     ['Best for', 'Stacks and arrays', 'Queues, BFS, sliding windows, last n items', 'Passing work between threads (step 5)']],
     'use deque for queues inside one program and queue.Queue to pass work between threads.')}
+<h3>A queue that nobody jumps</h3>
+<p>Queues also occur where one would not expect them. Undo in a drawing program is a pile: the last step is taken back first, so <code>append</code> and <code>pop</code>, both at the same end. The print jobs in an office are a queue: at the back in, at the front out. And if you want to go round in a circle, as with a card game in which everybody has their turn, take <code>rotate</code>. The player at the front goes to the back.</p>
+<p>These are three different orders with the same container. What you should ask yourself each time is: who leaves first? The last to come, the first to come, or the most urgent? Pile, queue, heap. Remember these three words, and you will find the right end of the thread in very many tasks.</p>
 ''', kw=['deque', 'appendleft', 'popleft', 'rotate', 'maxlen', 'queue', 'BFS', 'breadth first search', 'sliding window'])
 
 K.lesson('records', 'namedtuple, OrderedDict, ChainMap and defaultdict', f'''
@@ -261,6 +268,10 @@ K.lesson('heap', 'heapq: a priority queue in a list', f'''
     'a heap is the best all round choice when items keep arriving and you keep taking the most urgent one.')}
 <h3>The best ten out of a million</h3>
 <p>You do not have to sort a million scores to find the best ten. Take a small table with ten places. Each new score is compared with the worst on the table. If it is better, it takes that place. Most are sent away after a single comparison. <code>heapq.nlargest(10, scores)</code> does exactly this, and it only needs room for ten.</p>
+<h3>Following a push with a pencil</h3>
+<p>Take an empty heap and put in 5, 3, 8 and 1, one after another.</p>
+<ul><li>5 is alone and stands at the top.</li><li>3 is appended at the back. Its parent is the 5. 3 is smaller, so they change places. Now it says 3, 5.</li><li>8 is appended. Its parent is the 3. That is all right, nothing happens. 3, 5, 8.</li><li>1 is appended at the very back. Its parent is the 5, so they swap. Now its parent is the 3, and they swap again. 1, 3, 8, 5.</li></ul>
+<p>That was all. Nobody touched the 8, although it stands in the wrong place if one thinks of sorting. It is in the right place for a heap, because it is larger than its parent. This looking away is the reason for the speed. A sorted list keeps every promise to everybody. A heap keeps only a single one, and that one cheaply.</p>
 ''', kw=['heapq', 'heap', 'priority queue', 'heappush', 'heappop', 'heapify', 'nlargest', 'nsmallest', 'merge', 'max heap', 'heappush_max'])
 
 K.lesson('bisect', 'bisect: binary search in a sorted list', f'''
