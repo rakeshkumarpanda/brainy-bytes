@@ -244,12 +244,19 @@ print("All three of function approximation, bootstrapping and off policy data to
 ''', long=True)
 
 K.lesson('idea', 'Why tables break, and learning a value function', f'''
+<h3>The doctor who has never seen you before</h3>
+<p>You come to a new doctor. She has never seen you. Nevertheless she does not say: &ldquo;I have no entry about you in my table, so I know nothing.&rdquo; She looks: 52 years old, coughing for two weeks, smoker. She has seen hundreds of people who were similar. From them she draws a conclusion about you.</p>
+<p>A table cannot do this. In the last chapters every place had its own line. What one learned in one place did not help at the neighbouring one. For a corridor with six cells this is fine. But a car has a position and a speed, and both can be anything. Chess has more positions than you could write down in the lifetime of the universe. And with a video game each picture is a place of its own, and practically no picture ever comes a second time.</p>
+<p>So we need something that draws conclusions from similar things. Instead of a line for each place one takes a formula with a few adjustable screws. You put in the description of the place, and out comes the value. Whoever turns a screw changes the value of many places at the same time. That is the blessing, and later on it will be the curse as well.</p>
 {src('Sutton and Barto (2018) sections 9.1 to 9.4 and example 9.1.')}
 {viz('mlaggregate')}
+<p>The simplest formula of all is a staircase. In the animation there are 1,000 places in a row, and they are divided into groups. Everybody in one group has the same value. First take 5 groups and look at how coarse the steps are. Then 50. They nestle up against the grey curve, but each step is learned from fewer visits and therefore trembles more. Then switch to the second method and see how the steps at the two ends stay too flat.</p>
 {wwh('<b>Value function approximation</b> replaces the table with a function v&#770;(s, <b>w</b>) that has far fewer weights than there are states. Learning means adjusting <b>w</b> so that v&#770; matches the true values on the states the agent visits. Changing one weight changes the values of many states at once, which is called <b>generalisation</b>.',
      'Backgammon has about 10<sup>20</sup> states, Go about 10<sup>170</sup>, and a robot with continuous sensors has infinitely many. No table can hold them, and most states are never seen twice. A function that generalises lets experience in one state improve the estimate in similar states.',
      'Pick features and a model, then use stochastic gradient descent on the squared error. <b>Gradient Monte Carlo</b> moves <b>w</b> towards the return G<sub>t</sub>. <b>Semi gradient TD(0)</b> moves it towards r + &gamma;v&#770;(s&prime;, <b>w</b>) and treats that target as a fixed number when taking the gradient, which is why it is only a semi gradient.')}
 {run('state_aggregation')}
+<p>Ten numbers instead of a thousand. For the places 1 to 100 the truth is minus 0.846 on average, and minus 0.839 was learned. That is remarkably good. The error is 0.058, and a good part of it cannot be avoided, because place 1 and place 100 are not really the same and yet have to share a number.</p>
+<p>The second method comes out at 0.11. It corrects its guesses with its own guesses, and so the news from the two ends takes a long time to reach the middle. It is familiar from the driver at the junction: calm and somewhat biased.</p>
 {note('With 10 groups of 100 states, 10 weights stand in for 1000 values. After 2000 episodes gradient Monte Carlo reaches a root mean squared error of 0.058, close to the best any staircase can do. Semi gradient TD reaches 0.11 because its target leans on the next group’s weight, which is itself only an average. Its steps near the two ends stay closer to 0.', 'exam')}
 {fxs(fx('Prediction objective', 'VE(<b>w</b>) = &Sigma;<sub>s</sub> &mu;(s) [v<sub>&pi;</sub>(s) &minus; v&#770;(s, <b>w</b>)]<sup>2</sup>', '&mu;(s) is the share of time spent in s.', key=True),
      fx('Gradient Monte Carlo', '<b>w</b> &larr; <b>w</b> + &alpha;[G<sub>t</sub> &minus; v&#770;(S<sub>t</sub>, <b>w</b>)] &nabla;v&#770;(S<sub>t</sub>, <b>w</b>)', 'Unbiased target, converges to a local minimum of VE.', key=True),
@@ -258,11 +265,17 @@ K.lesson('idea', 'Why tables break, and learning a value function', f'''
 ''', kw=['function approximation', 'generalisation', 'state aggregation', 'gradient Monte Carlo', 'semi gradient TD', 'value error'])
 
 K.lesson('linear', 'Linear features and tile coding', f'''
+<h3>Several coarse sieves on top of one another</h3>
+<p>A single coarse grid is a problem. Two places that are close together may lie on different sides of a line and know nothing about each other. Two that are far apart may be in the same box and share everything.</p>
+<p>There is a beautiful way out. Take eight coarse grids and put them on top of each other, each shifted a little. A place then lies in eight boxes at once. Its neighbour shares perhaps seven of them. Somebody further away shares three, and somebody far away none. In this way what has been learned spreads softly to the neighbourhood, strongly nearby and weakly further off.</p>
 {src('Sutton and Barto (2018) sections 9.4, 9.5, 10.1 and example 10.1, and Albus, A new approach to manipulator control: the CMAC (1975).')}
 {wwh('A <b>linear</b> approximator computes v&#770;(s, <b>w</b>) = <b>w</b> &middot; <b>x</b>(s), a weighted sum of features. Its gradient is simply the feature vector <b>x</b>(s). <b>Tile coding</b> covers the state space with several grids (tilings), each shifted a little. A state switches on one tile in each grid, and its value is the sum of those tiles’ weights.',
      'Linear methods are fast, easy to analyse and, with on policy data, semi gradient TD is guaranteed to converge for them. Tile coding gives local generalisation: nearby states share most of their tiles, distant states share none. The shifts give fine resolution from coarse grids.',
      'Scale each state variable, find the active tile in every tiling, and keep one weight per tile and action. Q(s, a) is the sum of the active weights. With n tilings use a step size of about &alpha; = 0.1/n to 0.5/n, so one update moves the value by about &alpha;n of the error.')}
+<p>It is as if you were describing where you live. &ldquo;In the south.&rdquo; &ldquo;Near the river.&rdquo; &ldquo;In the old part.&rdquo; Each statement is imprecise. All of them together lead quite close to your front door.</p>
 {run('mountain_car_tiles')}
+<p>A car is standing in a valley and wants to get out. The engine is too weak to simply drive up. It first has to go backwards up the other side to get a run-up, and swing back and forth like a child on a swing. Nobody tells it this. In the first attempt it needs 2,111 steps. In the second 721, and by the tenth 254. After fifty attempts it is at about 150.</p>
+<p>All the screws were at 0 at the beginning. Since every step costs a point, everything it tries out is worse than 0, and so what it has not tried yet looks better. This makes it curious without any dice. And 1,944 screws are enough for infinitely many places, because only 8 of them are switched on at any one time.</p>
 {note('Mountain car with 8 tilings of 9 by 9 tiles and 3 actions uses 1944 weights. The first episode takes 2111 steps, because every weight starts at 0, which is optimistic when each step costs &minus;1, so the car tries everything. By episodes 51 to 60 it needs about 149 steps on average. It has learned to rock back and forth to build up speed.', 'exam')}
 {table(['Features', 'How they work', 'Good for'], [
     ['State aggregation', 'One weight per group of states', 'A first try, easy to understand'],
@@ -276,12 +289,20 @@ K.lesson('linear', 'Linear features and tile coding', f'''
 ''', kw=['linear function approximation', 'tile coding', 'CMAC', 'mountain car', 'features', 'Fourier basis'])
 
 K.lesson('dqn', 'Deep Q networks: replay memory and a target network', f'''
+<h3>The pupil with the index cards</h3>
+<p>Now the great step. Instead of a staircase or sieves one takes a neural network. It looks at a picture and finds out for itself what is important in it. One would think it is enough to replace the table by a network. People tried it, and it fell apart again and again. Two things were missing.</p>
+<p>First: the index cards. Somebody learning vocabulary who goes through the book from front to back knows only &ldquo;fruit&rdquo; on Monday and only &ldquo;furniture&rdquo; on Friday. On Friday the fruit is gone. So one writes everything on cards, shuffles them, and draws a handful each time. A learner in a game has the same problem. A hundred pictures in a row look nearly the same. If it learns from them one after the other, it forgets everything else. So every experience goes into a big box, and one learns from a random handful. This is called replay memory.</p>
+<p>Second: the frozen target. The network corrects its guess by means of its own next guess. If you change it, the target moves too. It is like a dog trying to catch its own tail. So one makes a copy, freezes it and uses it as the target for a while. After some time one makes a new copy. In between the target stands still, and one can walk towards it.</p>
 {src('Mnih and colleagues, Playing Atari with Deep Reinforcement Learning (2013) and Human-level control through deep reinforcement learning (Nature 2015).')}
 {viz('mldqn')}
+<p>In the second animation you see both. On one side is the box with the last eight experiences, from which three are drawn each time. Then the frozen copy, which is only renewed after some steps. Set the interval to 1 and look at how restless the numbers become. Set it to 30 and see how slowly it goes forward. Then switch off the box.</p>
 {wwh('A <b>deep Q network</b> (DQN) is Q learning with a neural network Q(s, a, &theta;) that outputs one value per action. Two ideas make it stable. <b>Experience replay</b> stores transitions in a large memory and trains on random minibatches. A <b>target network</b> is a frozen copy &theta;<sup>&minus;</sup> of the weights, used only to compute targets and refreshed every C steps.',
      'Naive Q learning with a network tends to oscillate or diverge. Consecutive steps are strongly correlated, which breaks the assumption behind stochastic gradient descent, and every update also moves the target it is chasing. Replay breaks the correlation and reuses each transition many times. The target network holds the target still for a while.',
      'Act &epsilon; greedily and push (s, a, r, s&prime;, done) into the memory. Each training step, sample a minibatch, compute y = r + &gamma; max<sub>a&prime;</sub> Q(s&prime;, a&prime;, &theta;<sup>&minus;</sup>) (just r if done), and take a gradient step on (y &minus; Q(s, a, &theta;))<sup>2</sup>, usually with the Huber loss. Copy &theta; into &theta;<sup>&minus;</sup> every C steps.')}
 {run('dqn_cartpole')}
+<p>A pole is standing on a cart. If it leans too far, it is over. The network with 32 inner places learns to balance it. For the first 25 attempts it lasts 22.7 steps, then only 13.2, then only 11.5. It looks as though it was getting worse. Then 58.6, 131.1, 171.4. Whoever had stopped after 75 attempts would have said that it does not work.</p>
+<p>At the beginning it had been doing a lot at random, and random pushing keeps a pole up for about twenty steps. Then it began to trust its own opinion, which was still wrong. Only when enough experiences with a leaning pole had collected in the box did it understand what matters.</p>
+<p>Look at the last line as well. In the test, without any chance, it manages about 140 steps, and not the 171 from the end of the learning. The network goes on fluctuating from attempt to attempt, and at the moment of the test it was not at its best. This is why in practice one saves the best version along the way and does not simply take the last one.</p>
 {note('This DQN is written in plain NumPy: 4 inputs, 32 hidden units and 2 outputs, Adam, a memory of 10,000 and a target copy every 100 steps. It balances the pole for about 11 to 23 steps on average in the first 75 episodes, then 58.6, 131.1 and 171.4 in later blocks of 25 episodes. Ten greedy test runs last 134 to 147 steps out of 200. Deep RL is sensitive to settings and seeds, so real work compares several seeds.', 'exam')}
 {scene('The Atari result', '<p>The 2015 Nature DQN learned 49 Atari 2600 games from raw pixels and the score alone, with the same network and settings for every game. The input was the last 4 frames, shrunk to 84 by 84 grey pixels. It used a replay memory of 1,000,000 transitions, minibatches of 32, a target update every 10,000 steps, &gamma; = 0.99, &epsilon; falling from 1 to 0.1 over the first million frames, and rewards clipped to &minus;1, 0 or +1. It reached more than 75% of a professional human tester’s score on 29 of the 49 games.</p>')}
 {fxs(fx('DQN loss', 'L(&theta;) = E<sub>(s, a, r, s&prime;) ~ D</sub>[(r + &gamma; max<sub>a&prime;</sub> Q(s&prime;, a&prime;, &theta;<sup>&minus;</sup>) &minus; Q(s, a, &theta;))<sup>2</sup>]', 'D is the replay memory, &theta;<sup>&minus;</sup> the target weights.', key=True),
@@ -289,10 +310,14 @@ K.lesson('dqn', 'Deep Q networks: replay memory and a target network', f'''
 ''', kw=['DQN', 'deep Q network', 'experience replay', 'target network', 'Atari', 'Huber loss', 'CartPole'])
 
 K.lesson('better', 'Double DQN, dueling networks, prioritised replay and Rainbow', f'''
+<h3>Six improvements and one rainbow</h3>
+<p>After the first success many people had an idea how to do it better. You already know the first of them: the two notebooks against wishful thinking. Here it costs nothing at all, since there already are two networks, the current one and the frozen one. One chooses, the other judges.</p>
 {src('van Hasselt, Guez and Silver (AAAI 2016), Wang and colleagues (ICML 2016), Schaul and colleagues (ICLR 2016), and Hessel and colleagues, Rainbow (AAAI 2018).')}
 {wwh('Many improvements followed DQN. <b>Double DQN</b> chooses the next action with the online network and evaluates it with the target network. A <b>dueling</b> network splits the output into a state value V(s) and advantages A(s, a). <b>Prioritised replay</b> samples surprising transitions, those with a large TD error, more often. <b>Rainbow</b> combines six such ideas.',
      'DQN overestimates values because of the maximisation bias from chapter 2.3, and Double DQN fixes that at no extra cost. Dueling helps when many actions have similar values, because V is learned from every update. Prioritised replay spends updates where there is most to learn. Together they made learning on Atari much faster and stronger.',
      'Double DQN: y = r + &gamma;Q(s&prime;, argmax<sub>a</sub> Q(s&prime;, a, &theta;), &theta;<sup>&minus;</sup>). Dueling: Q = V + A &minus; mean of A. Prioritised replay: sample transition i with chance p<sub>i</sub><sup>&alpha;</sup> / &Sigma; p<sub>k</sub><sup>&alpha;</sup> with p<sub>i</sub> = |&delta;<sub>i</sub>| + small constant, and correct the bias with importance weights (N P(i))<sup>&minus;&beta;</sup>.')}
+<p>The second is just as easy to understand. You do not learn from all index cards equally often. The ones you got wrong you put at the front. The machine does this too and draws experiences that surprised it more often.</p>
+<p>The third splits the question in two. &ldquo;How good is it to be here at all?&rdquo; and &ldquo;How much better is this action than the others?&rdquo; If you are driving on an empty motorway, it hardly matters whether you hold the wheel a bit further to the left. The first question can be learned there without having to try out every action.</p>
 {table(['Rainbow part', 'What it changes', 'Why it helps'], [
     ['Double Q learning', 'Select with online, evaluate with target', 'Removes overestimation'],
     ['Prioritised replay', 'Sample by TD error', 'Learns faster from rare, surprising events'],
@@ -300,6 +325,7 @@ K.lesson('better', 'Double DQN, dueling networks, prioritised replay and Rainbow
     ['Multi step returns', 'n step targets, n = 3', 'Rewards travel back faster'],
     ['Distributional RL (C51)', 'Learns the whole spread of returns in 51 bins', 'Richer signal, more stable learning'],
     ['Noisy nets', 'Learned noise in the weights', 'Exploration without a hand set &epsilon;']])}
+<p>Then somebody took six such improvements and put them all together. They called it Rainbow. What was interesting was not that it was better than each one alone. What was interesting was what happened when they took one out each time. Without the surprising cards or without the look several steps ahead it got much worse. Without others hardly anything changed. This is the right way to find out what an ingredient is really good for: leave it out.</p>
 {note('Hessel and colleagues found that prioritised replay and multi step returns mattered most: removing either one hurt Rainbow the most. Removing dueling or Double Q learning hurt the least on average.', 'exam')}
 {fxs(fx('Double DQN target', 'y = r + &gamma;Q(s&prime;, argmax<sub>a</sub> Q(s&prime;, a, &theta;), &theta;<sup>&minus;</sup>)', 'Online network selects, target network evaluates.', key=True),
      fx('Dueling aggregation', 'Q(s, a) = V(s) + A(s, a) &minus; (1/|A|) &Sigma;<sub>a&prime;</sub> A(s, a&prime;)', 'Subtracting the mean makes V and A identifiable.', key=True),
@@ -307,18 +333,26 @@ K.lesson('better', 'Double DQN, dueling networks, prioritised replay and Rainbow
 ''', kw=['Double DQN', 'dueling network', 'prioritised experience replay', 'Rainbow', 'distributional RL', 'noisy nets', 'multi step'])
 
 K.lesson('triad', 'The deadly triad: when approximation diverges', f'''
+<h3>Three harmless things that explode together</h3>
+<p>Bleach is harmless if you use it correctly. So is vinegar. Mixed together they give off a poisonous gas. In this subject there is something like that as well, only with three ingredients.</p>
 {src('Baird, Residual algorithms (ICML 1995), Tsitsiklis and Van Roy (1997), Sutton and Barto (2018) sections 11.2 and 11.3, and Sutton and colleagues, Fast gradient descent methods for TD learning with linear function approximation (ICML 2009).')}
+<p>One: a formula instead of a table, so that places influence one another. Two: correcting guesses with guesses. Three: learning from experiences that somebody else has made, or oneself long ago. Each one on its own is fine. Any two together are fine. All three together, and the numbers can grow and grow without any limit.</p>
 {wwh('The <b>deadly triad</b> is the combination of function approximation, bootstrapping and off policy training. Any two of them are safe. All three together can make the weights grow without limit, even on a tiny problem whose true values are all 0.',
      'DQN has all three: a network, a TD target and a replay memory of old, off policy data. Knowing the triad explains why target networks, replay and careful step sizes matter, and why research on stable off policy methods is still active.',
      'Baird’s counterexample has 7 states, 8 weights and zero rewards. Semi gradient off policy TD makes the weights explode. Fixes: drop one leg of the triad (use Monte Carlo targets, on policy data or a table), slow the target down (target networks), or use true gradient methods such as gradient TD (GTD2, TDC) or emphatic TD.')}
 {run('baird_divergence')}
+<p>This is a tiny world, only seven places, and there is never any reward. So the right answer is 0 everywhere. A child could write it down. The weights begin at a size of 10.34, and after a thousand steps they are at 452.23. The machine knows nothing better than to believe that it is all getting greater and greater.</p>
+<p>How does this happen? Place 7 is corrected upwards. But because it shares a screw with all the others, these rise as well. Now the target is higher than before, and so place 7 is corrected upwards again. Normally one would then visit the others and find out that they are too high. But since the experiences come from somebody else, this hardly ever happens. A microphone in front of its own loudspeaker does the same.</p>
+<p>The second line is the proof. The same world, the same experiences, but each place has its own number. 2.65 becomes 2.61. It calmly gets smaller. No sharing, no whistling.</p>
 {note('With linear features the size of the weight vector grows from 10.34 to 452.23 in 1000 steps, although every true value is 0. With a table (one value per state) and the same off policy data, it slowly shrinks, from 2.65 to 2.61. The problem is not off policy data alone, but all three parts of the triad together.', 'exam')}
 {fxs(fx('Importance ratio', '&rho; = &pi;(a|s) / b(a|s)', 'Reweights off policy samples. In Baird’s example &rho; = 7 for solid and 0 for dashed.', key=True),
      fx('Linear TD fixed point', '<b>w</b><sub>TD</sub> = <b>A</b><sup>&minus;1</sup><b>b</b>, <b>A</b> = E[<b>x</b><sub>t</sub>(<b>x</b><sub>t</sub> &minus; &gamma;<b>x</b><sub>t+1</sub>)<sup>T</sup>], <b>b</b> = E[R<sub>t+1</sub><b>x</b><sub>t</sub>]', 'Stable when <b>A</b> is positive definite, which holds on policy.'),
      fx('TD error bound', 'VE(<b>w</b><sub>TD</sub>) &le; VE(best <b>w</b>) / (1 &minus; &gamma;)', 'On policy linear TD, Tsitsiklis and Van Roy (1997).'))}
+<p>And DQN? It has all three. That is exactly why it needs the frozen copy and the box. They do not remove the danger, but they turn down the volume so that it usually does not start to whistle.</p>
 ''', kw=['deadly triad', 'Baird counterexample', 'divergence', 'off policy', 'gradient TD', 'emphatic TD'])
 
 K.lesson('versus', 'Tables, linear models and deep networks compared', f'''
+<h3>A list, a sieve or a brain</h3>
 {versus('Three ways to store values', ['', 'Table', 'Linear features', 'Deep network'], [
     ['Parameters', 'One per state (and action)', 'One per feature', 'Thousands to millions'],
     ['Generalisation', 'None', 'Through designed features', 'Through learned features'],
@@ -326,9 +360,12 @@ K.lesson('versus', 'Tables, linear models and deep networks compared', f'''
     ['Inputs', 'Small discrete states', 'Low dimensional states', 'Pixels, text, many sensors'],
     ['Typical method', 'Q learning, SARSA', 'Semi gradient SARSA with tile coding', 'DQN, Double DQN, Rainbow']],
     'use a table when the states fit in memory, linear features for low dimensional control, and a deep network when the input is high dimensional such as images.')}
+<p>Always begin with the smallest. If you can count the places, take a table. It cannot explode and says everything it knows. If you know which few numbers matter, take sieves or simple columns. Only when you have pictures or a hundred numbers that nobody understands do you need a network, and then you also need patience, several attempts with different random numbers, and a graphics card.</p>
+<p>DQN has a limit that you should know. It has one exit for each action. For &ldquo;left, right, jump&rdquo; this is ideal. For a steering wheel that can be turned by any angle it does not work, because one would need infinitely many exits. The next chapter takes a different path for this.</p>
 ''', kw=['tabular vs linear vs deep', 'choosing a function approximator'])
 
 K.lesson('maths', 'The maths, all in one place', f'''
+<h3>Everything on one card</h3>
 {fxs(fx('Value error', 'VE(<b>w</b>) = &Sigma;<sub>s</sub> &mu;(s)[v<sub>&pi;</sub>(s) &minus; v&#770;(s, <b>w</b>)]<sup>2</sup>', 'The prediction objective.', key=True),
      fx('Semi gradient TD(0)', '<b>w</b> += &alpha;&delta;&nabla;v&#770;(S, <b>w</b>), &delta; = R + &gamma;v&#770;(S&prime;, <b>w</b>) &minus; v&#770;(S, <b>w</b>)', 'Linear: &nabla;v&#770; = <b>x</b>(S).', key=True),
      fx('Semi gradient SARSA', '<b>w</b> += &alpha;[R + &gamma;q&#770;(S&prime;, A&prime;, <b>w</b>) &minus; q&#770;(S, A, <b>w</b>)]&nabla;q&#770;(S, A, <b>w</b>)', 'Control with features.', key=True),
@@ -341,15 +378,30 @@ K.lesson('maths', 'The maths, all in one place', f'''
     eq('&delta; = 1 + 0.9 &times; 1.5 &minus; 2.5 = &minus;0.15'),
     eq('<b>w</b> += 0.1 &times; (&minus;0.15) &times; [1, 2] = [&minus;0.015, &minus;0.03]'),
     'New weights [0.485, 0.97]. Both weights moved, so the values of every state that uses these features changed too. That is generalisation, and it is also why updates can interfere with each other.'])}
+<p>Follow the example with a finger. The formula says 2.5 for this place. The reward and the next place together give 1 plus 1.35, so 2.35. The guess was 0.15 too high. Both screws are turned down a little, and the second one twice as far, because it was involved twice as strongly. That is all. A network with a million screws does the same a million times over.</p>
 {deep('Why semi gradient, and what a true gradient would need', '<p>The squared TD error (R + &gamma;v&#770;(S&prime;, <b>w</b>) &minus; v&#770;(S, <b>w</b>))<sup>2</sup> depends on <b>w</b> through both terms. Semi gradient methods differentiate only the second term. They are faster and usually learn better, but they are not gradient descent on any objective, which is why they can diverge off policy. Differentiating both terms gives the residual gradient algorithm of Baird (1995), which is stable but slow and, with random transitions, converges to the wrong values unless two independent next states are sampled. Gradient TD methods such as GTD2 and TDC instead minimise the projected Bellman error with a second set of weights, and they converge off policy with linear features at the cost of extra parameters and a second step size.</p>')}
+<p>The word &ldquo;semi&rdquo; in the name means half, and the box explains it. One pulls the guess towards the target but does not pull the target towards the guess. If one did both, they would meet somewhere in the middle, and that would be a place where neither of them is right. So one deliberately takes only half of the mathematics. It is not quite clean, and it works better.</p>
+<h3>A second example: the greenhouse in Pärnu</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>Near Pärnu a family grows tomatoes in a greenhouse. The heating has three settings: off, low, high. Until now the father, Rein, decided by feeling. His daughter Liis collects everything that the sensors say: temperature inside and outside, humidity, sunlight, time, and the price of electricity, which changes every hour.</p>
+<p>A table is out of the question. Six numbers, each with twenty steps, that would be 64 million lines. And in the whole of life one would never see most of them. So she takes a small network, with six inputs and three outputs, one for each setting.</p>
+<p>As a reward she takes: minus the cost of electricity, and minus a penalty for each degree below 16 or above 26. She does not want to let it practise in the real greenhouse. One bad night and everything is dead. So she builds a simple simulation out of last year&rsquo;s data.</p>
+<p>At first she leaves out the box with the cards. The network learns from hour to hour. In March it learns to heat at night. In July it learns not to heat at all. In October she tests it, and it does not heat. It has forgotten March. With a box in which the whole year is lying shuffled together, this does not happen any more.</p>
+<p>Then the numbers explode. At one point the network says that &ldquo;high&rdquo; is worth 40,000 points. That is impossible, as a year can never be worth more than 0. Everything was a cost! Liis finds the mistake after two evenings. She had forgotten the frozen copy and renewed it at every step. With a copy every 200 steps the numbers come down again, to between minus 300 and 0. Since then there is a line in her program that reports whenever a value is larger than 0. It costs nothing and would have saved her two evenings.</p>
+<p>In the simulation it saves 18 per cent of the electricity. In November it is allowed into the real greenhouse, but on a lead. If the temperature drops below 14 degrees, the old thermostat takes over, no matter what the network says. In the first winter this happens nine times. Real walls are leakier than those in the computer. The saving in the end is 11 per cent, and all the tomatoes are alive.</p>
+<p>Rein is allowed to press a button when he disagrees. In January he presses it often, in March hardly ever. Liis asks whether he trusts it now. &ldquo;No,&rdquo; he says. &ldquo;But it does the same as I do. Only at three in the morning too.&rdquo;</p>
+<h3>A wrong belief: with a network everything gets better</h3>
+<p>The network brings something that the table did not have: it transfers what it has learned to places it has never seen. But it transfers mistakes just as readily. A table can be wrong in one place. A network is then a little bit wrong everywhere. It needs a great deal more experience, more care and more checks. If a table is enough, a table is the better solution.</p>
 ''', kw=['value error formula', 'semi gradient', 'DQN target formula', 'residual gradient', 'projected Bellman error'])
 
 K.lesson('levels', 'From beginner to expert', f'''
+<h3>From the staircase to the rainbow</h3>
 {ladder(
     '<p>When there are too many situations to remember one by one, the agent learns a formula that guesses the value of a situation from its features, so similar situations get similar values.</p>',
     '<p>Implement gradient Monte Carlo and semi gradient TD with state aggregation, semi gradient SARSA with tile coding, and a small DQN with replay and a target network.</p>',
     '<p>Explain why replay and target networks stabilise DQN, the deadly triad, Double DQN, dueling networks, prioritised replay and the Rainbow ablations.</p>',
     '<p>Study the linear TD fixed point and its error bound, gradient TD and emphatic TD, distributional RL, and theory of deep RL such as the neural tangent kernel view of fitted Q iteration.</p>')}
+<p>First places share a number, and one sees what is gained and what is lost. Then the sharing becomes soft. After that a network looks for itself, and it needs cards and a frozen target so that it does not chase its own tail. And finally you know which three things you must not mix without protection.</p>
 {grow('Explain how an agent can value situations it has never seen.',
       'Build and tune approximate value methods and DQN.',
       'Analyse stability, bias and the design choices of deep RL.')}
@@ -485,6 +537,8 @@ K.lesson('leetcode', 'LeetCode practice', leet('<p>Deep RL relies on careful dat
          kw=['LeetCode', 'heap', 'ring buffer', 'cache', 'sliding window'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<h3>What you should take with you</h3>
+<p>If there are too many places for a table, one takes a formula that draws conclusions from similar ones. DQN is Q learning with a network, and two tricks hold it together: a shuffled memory and a frozen copy as the target. It often looks worse before it gets better. Save the best version, not the last. A formula, guesses from guesses, and other people&rsquo;s experience are dangerous together. And begin with the smallest thing that could be enough.</p>
 {recap([
     'Large or continuous state spaces need <b>function approximation</b>: v&#770;(s, <b>w</b>) with far fewer weights than states, which <b>generalises</b> to unseen states.',
     '<b>Gradient Monte Carlo</b> targets the return. <b>Semi gradient TD</b> targets r + &gamma;v&#770;(s&prime;, <b>w</b>) and ignores the target’s dependence on <b>w</b>.',
@@ -493,6 +547,7 @@ K.lesson('recap', 'Chapter summary', f'''
     '<b>Double DQN</b>, <b>dueling</b>, <b>prioritised replay</b>, multi step returns, distributional RL and noisy nets combine into <b>Rainbow</b>.',
     'The <b>deadly triad</b> of approximation, bootstrapping and off policy data can diverge, as Baird’s counterexample shows.'],
     'Reinforcement 3.2 learns the policy directly with policy gradients, REINFORCE, actor critic and PPO.')}
+<p>Something for today: learn ten words in a foreign language, five about food and then five about clothes, without mixing them. Test yourself. Then shuffle all ten slips of paper and learn on. You will feel on your own head why a machine needs a box in which everything lies mixed up.</p>
 {files('Three tasks: a semi gradient TD update, Double DQN targets, and dueling Q values.')}
 ''', kw=['summary', 'recap'])
 
