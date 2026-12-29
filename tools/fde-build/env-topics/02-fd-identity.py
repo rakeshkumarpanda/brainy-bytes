@@ -213,9 +213,9 @@ Contact:       jane.smith@vendor.example, ticket IAM-456'''
 
 # ------------------------------------------------------------------------------------------------ lessons
 K.lesson('plug', 'Plugging into the customer\u2019s identity provider', f'''
-{talk('Big companies do not want a new password for every app. They keep one front desk for identity, called the identity provider or IdP, such as Okta or Microsoft Entra ID. Staff sign in there once, and every app trusts the front desk\u2019s signed note that says who the person is. This is single sign on, SSO. Your job as an FDE is not to build a front desk. It is to plug your app into theirs, read the note correctly, and check it carefully, because a forged or misread note lets the wrong person in.')}
-{see('zero-trust', 'zt-oidc', 'OpenID Connect in depth', 'The full protocol: discovery, ID tokens, claims and the code flow with PKCE.')}
-{see('zero-trust', 'zt-saml', 'SAML in depth', 'Assertions, bindings, metadata and XML signatures, taught from the ground up.')}
+<h3>The wristband at the festival</h3>
+<p>At the entrance they look at your ticket and your identity card, once, thoroughly. Then you get a wristband. At the drinks stall nobody asks for your identity card any more. They look at the band: the right colour, today&rsquo;s date, this festival. Three quick looks.</p>
+<p>Now imagine that every drinks stall wanted to see your card itself, make a copy and keep it in a drawer. Forty drawers. This is what it was like when every program had its own password.</p>
 {wwh('SSO lets the customer\u2019s identity provider sign people in and hand your app a signed statement of who they are and which groups they belong to.',
      'Customers will not create accounts in your app by hand, and their security team must be able to switch off one person everywhere at once. No SSO, no production.',
      'Register the app with their IdP, receive an OIDC token or a SAML assertion, check its signature, issuer, audience and time, map groups to roles, and create your own session.')}
@@ -226,19 +226,39 @@ K.lesson('plug', 'Plugging into the customer\u2019s identity provider', f'''
     ['Where you meet it', 'New apps, mobile, APIs', 'Older enterprise apps, many banks and governments'],
     ['Checks the app must make', 'signature, iss, aud, exp, nonce', 'signature, Issuer, Audience, NotOnOrAfter, InResponseTo']],
     'Support both if you can. Many customers will choose for you.')}
+<h3>You are the drinks stall</h3>
+<p>As an FDE you do not build the entrance. The customer has one, and it is good. You build the stall, and your only task is to look at the wristband properly. Is the seal real? Is it from this festival? Is it for today? Is it for this stall?</p>
+<p>If you skip one of the four, it will work wonderfully in the test. Everybody who has a real wristband gets in. Nobody notices that a homemade one works too, as nobody has tried it.</p>
 {viz('fdidsso')}
+<h3>The morning on which half could not sign in</h3>
+<p>In the animation Priya wants to get in. Browser, your app and the customer&rsquo;s entrance talk to each other. The app sends her there, she signs in, comes back with a short code, the app exchanges it for a signed note. Everything is as it should be up to step 8. The check of the signature fails.</p>
+<p>Nothing is wrong with the note. The entrance has had a new seal since this morning, and your app only knows the old one. Somebody had once copied it by hand.</p>
+<p>In the last step it says what helps: fetch the seals regularly from the published address, and every time an unknown one appears. What does not help is switching off the check, and somebody will suggest it, at half past eight, with 200 people who cannot work.</p>
+<p>Go through the other situations. With the server clock that is wrong by a few minutes a valid note becomes one &ldquo;from the future&rdquo;. It sounds absurd and happens every year.</p>
 {table(['Login type', 'How it starts', 'What to watch'], [
     ['SP-initiated', 'The user opens your app, which sends them to the IdP', 'Match the response to the request you sent (state or InResponseTo)'],
     ['IdP-initiated', 'The user clicks your tile in the IdP portal', 'No request to match, so record each assertion ID and refuse it a second time'],
     ['OIDC from a tile', 'The tile opens your login URL, which starts a normal code flow', 'Safer than an unsolicited SAML post, prefer it when the IdP allows']])}
+<h3>Started from the tile</h3>
+<p>In the second line there is a difference that is easily overlooked. If somebody begins with you, you gave them a number, and it has to come back. If they click on a tile in the company portal, a note comes that you never asked for. It can be real. It can also have been copied an hour ago by somebody. So write down each number and do not accept any a second time.</p>
 {tmpl('SSO onboarding request', SSO_TMPL)}
+{see('zero-trust', 'zt-oidc', 'OpenID Connect in depth', 'The full protocol: discovery, ID tokens, claims and the code flow with PKCE.')}
+{see('zero-trust', 'zt-saml', 'SAML in depth', 'Assertions, bindings, metadata and XML signatures, taught from the ground up.')}
 ''', kw=['SSO', 'identity provider', 'Okta', 'Entra ID', 'OIDC', 'SAML', 'SP-initiated', 'IdP-initiated'])
 
 K.lesson('roles', 'Groups to roles, deny by default', f'''
-{talk('The IdP tells you which groups a person is in, like the coloured badges on a lanyard. Your app turns badges into rights: a blue badge may read claims, a green badge may approve them. The customer owns who wears which badge. You own the rule that turns badges into rights, and that rule must say no to anyone without a matching badge. If you give everyone a basic role just because they signed in, the whole bank can see claims data the first morning.')}
+<h3>The colour of the lanyard</h3>
+<p>At a trade fair there are lanyards. Red may go behind the stands, blue may go to the talks. Whoever has a green one is an exhibitor. The organiser decides who gets which. The man at the door only decides what red means at his door.</p>
+<p>And if somebody comes with a purple one that he has never seen? Then no. Not &ldquo;Well, probably a visitor&rdquo;.</p>
 {run('rolemap')}
+<h3>Three people</h3>
+<p>Priya has the lanyard for case workers and gets this role. Omar is only in the group &ldquo;all staff&rdquo;. For this there is no entry, so nothing. Not &ldquo;reader&rdquo;, but nothing. Lee is in three groups and is everything at the same time, administrator, case worker and reader.</p>
+<p>With Lee the program says: ask. Whoever sets up the rights and also approves cases could do both without anybody noticing. That is no accusation. In many companies it is simply forbidden, and the auditor looks for just that.</p>
 {cfg('role-mapping.yaml', ROLE_YAML, {4: 'No matching group means no access. Never fall back to a default role.', 11: 'Admin rights need a named owner and a regular review.', 13: 'Break glass accounts exist for the day SSO is down, and they are watched closely.'}, 'yaml')}
 {ts('role_map.ts', ROLEMAP_TS, {2: 'Only groups made for this app map to roles. Staff-All maps to nothing.', 10: 'A Set keeps each role once even if two groups give the same role.', 14: 'An empty list means the sign in is refused.', 15: 'Admin together with other roles is a separation of duties question for the owner.'})}
+<h3>The friendly default</h3>
+<p>The most tempting mistake in this chapter is a kind gesture. &ldquo;Whoever has signed in may at least read.&rdquo; It saves many questions. And on the first morning the trainee in the canteen can read the medical files of the insured, because she has signed in after all.</p>
+<p>If the customer wants everybody to be able to read, then there is a group for it, and somebody puts everybody in it. The result is the same. The difference is that somebody decided it, and that one can take it back with one click.</p>
 {field('group claims', [
     ['The groups claim holds long IDs, not names', 'Entra ID sends group object IDs by default. Map by ID, or ask for names of synced groups, and write both in the mapping file'],
     ['People in many groups get a link instead of a list', 'Entra ID sends an overage claim when the list is too long. Ask the IdP to send only groups assigned to the app'],
@@ -248,7 +268,9 @@ K.lesson('roles', 'Groups to roles, deny by default', f'''
 ''', kw=['group to role mapping', 'deny by default', 'groups claim', 'least privilege', 'break glass', 'overage'])
 
 K.lesson('scim', 'Provisioning: JIT, SCIM and the day someone leaves', f'''
-{talk('An app needs to know its users before they do anything, so it can show their name and keep their settings. There are two ways to learn about them. Just in time, JIT, creates the account the first time a person signs in. SCIM lets the IdP tell your app about people in advance, and, much more important, tells it the moment someone leaves. With JIT alone, nobody tells your app that a person left the bank. Their account stays, their API tokens keep working, and the customer\u2019s auditor finds it a year later.')}
+<h3>The key of the former flatmate</h3>
+<p>Three years ago Tom moved out. He was nice. He still has the key. Nobody thought of it, there was no quarrel, he simply left, and there was cake. One day somebody finds the key in a second-hand jacket.</p>
+<p>With moving in, everybody thinks of the key, because otherwise the person stands in front of the door. With moving out nobody thinks of it, because everything works.</p>
 {versus('Two ways to provision', ['', 'Just in time (JIT)', 'SCIM 2.0'], [
     ['When the account appears', 'At first sign in', 'When the IdP assigns the person, before they sign in'],
     ['What happens when someone leaves', 'Nothing, unless you build a clean up job', 'The IdP sends a PATCH that sets active to false, or a DELETE'],
@@ -256,7 +278,13 @@ K.lesson('scim', 'Provisioning: JIT, SCIM and the day someone leaves', f'''
     ['Effort for you', 'Low', 'Build and secure a /Users and /Groups endpoint'],
     ['What auditors think', 'Asks how leavers are removed', 'The answer they want']],
     'Start with JIT for a pilot if you must, but write SCIM into the production plan and the acceptance tests.')}
+<h3>Appearing on their own and disappearing on their own</h3>
+<p>With the simple version your app gets to know somebody when they come in for the first time. That is convenient. But nobody tells it that somebody is no longer coming. It just waits.</p>
+<p>With SCIM the personnel office tells it both things. Somebody is starting on Monday. Somebody left today at twelve.</p>
 {run('scimusers')}
+<h3>Five messages</h3>
+<p>Does Priya exist? No. Create her. Create her once more, as the first answer got lost: &ldquo;already exists&rdquo;, and nothing is there twice. Then months later: Priya is leaving, switch her to inactive. And the last line shows the open sessions after this: none.</p>
+<p>This last line is the whole purpose. She was perhaps still signed in, on her phone, in the train. From this minute on she is not.</p>
 {cfg('What the IdP sends when someone leaves', SCIM_JSON, {2: 'The SCIM PATCH message schema from RFC 7644.', 4: 'Deactivate rather than delete, so records and audit trails keep their owner.'}, 'json')}
 {steps('What your app must do on deactivation', [
     'Mark the user inactive and refuse new sign ins.',
@@ -265,29 +293,42 @@ K.lesson('scim', 'Provisioning: JIT, SCIM and the day someone leaves', f'''
     'Keep the record for audit, as the retention rules say.',
     'Log the event so the customer can prove the leaver lost access.'])}
 {viz('fdidgroups')}
+<h3>Three people and one who leaves</h3>
+<p>In the animation you can type in the groups of three people and choose who leaves. The default is the simple version, and Lee goes. Look at what is left of him: an account, a role, perhaps a key for the interface. Then choose SCIM, the same people, the same farewell.</p>
+<p>Ask the customer how many people have left in the past year. In a company with 5,000 employees it is around 600. With the simple version that is 600 keys in second-hand jackets.</p>
 {note('A SCIM endpoint is an admin API that can create users. Protect it with its own long random token or OAuth client, accept calls only from the IdP\u2019s published addresses where possible, and rate limit it.', 'warn')}
 ''', kw=['JIT provisioning', 'SCIM', 'deprovisioning', 'leaver', 'PATCH active false', 'session revocation'])
 
 K.lesson('service', 'Service accounts, workload identity and break glass', f'''
-{talk('Not every caller is a person. A nightly job that reads claims, or your service calling the customer\u2019s API, also needs an identity. The old way was a shared user account with a password in a config file, which nobody owns and nobody rotates. The better way is a service identity made for one job, with only the rights it needs, and where the cloud allows it, a workload identity that proves itself with a short lived token instead of a stored secret.')}
-{see('zero-trust', 'zt-workload', 'Workload identity', 'SPIFFE, cloud workload identity and federation, in full.')}
-{see('zero-trust', 'zt-grants', 'OAuth grant types', 'Client credentials and every other grant, explained in the Zero Trust subject.')}
+<h3>The cleaning company&rsquo;s key</h3>
+<p>The cleaning company comes at night. It has a key, because it needs one. Whose? If it is a copy of the boss&rsquo;s key, it opens the safe too. And when the boss changes the lock, the office is dirty on Tuesday and nobody knows why.</p>
+<p>The company should have a key of its own. Only for the rooms that it cleans. With its name on it.</p>
+{run('tokcheck')}
+<h3>Four notes at the door</h3>
+<p>The program checks notes the way every door should. The first one is right. With the second the door does not know the new seal: &ldquo;refresh the key set&rdquo;. The third is real, but it was issued for another app: &ldquo;audience is claims-app, not hr-app&rdquo;. This one is important. The note is not a forgery. It simply does not belong here. And with the fourth the clock is ten minutes slow.</p>
+<p>Each refusal says why. This makes the difference between a five-minute conversation and an afternoon.</p>
 {table(['Option', 'How it proves who it is', 'Use it when'], [
     ['Workload identity (AWS IAM roles, Azure managed identity, GCP service accounts, Kubernetes federation)', 'A short lived token from the platform, nothing stored', 'Your code runs in their cloud. First choice'],
     ['OAuth client credentials', 'Client ID plus a secret or, better, a signed assertion from a certificate', 'Service to service calls across companies'],
     ['Service account with a password', 'A stored password', 'Only when nothing else exists, with rotation and an owner'],
     ['A person\u2019s own account', 'Their password and MFA', 'Never for a service']])}
+<h3>Best of all without a password</h3>
+<p>The first line in this table is the best one, and many people do not know it. If your program runs in the customer&rsquo;s cloud, the cloud itself can vouch for it. &ldquo;This is the machine for the claims, I started it myself.&rdquo; It gets a note that is valid for an hour. There is no password that could be in a file, and what does not exist cannot be stolen or expire.</p>
 {field('service identities', [
     ['The nightly job fails every morning since Monday', 'A conditional access or MFA policy now covers the service account. Ask for a workload identity or an exclusion with a reason, never a person\u2019s login'],
     ['The client secret expires in production', 'Secrets have end dates. Put the expiry in the runbook and a calendar, rotate with two secrets overlapping, or use a certificate or workload identity'],
     ['The service account has Global Admin', 'Ask for the smallest scope, for example read on one API, and record who approved it'],
     ['SSO is down and nobody can sign in', 'Use the break glass account: sealed, two person access, every use alerts security, password changed after use']])}
-{run('tokcheck')}
+<h3>The glass box next to the door</h3>
+<p>And then there is the day on which the entrance itself is broken. Then nobody gets in, not even the one who is supposed to repair it. For this there is an account in a sealed envelope. Two people have to be present, an alarm goes off, and afterwards the password is changed. Try it out once a year. In many companies the envelope turned out to be empty.</p>
 {note('Keep client secrets and certificates in the customer\u2019s secrets manager, never in a repository, a container image, a prompt or a log line. The security review chapter covers secret handling in depth.', 'warn')}
+{see('zero-trust', 'zt-workload', 'Workload identity', 'SPIFFE, cloud workload identity and federation, in full.')}
+{see('zero-trust', 'zt-grants', 'OAuth grant types', 'Client credentials and every other grant, explained in the Zero Trust subject.')}
 ''', kw=['service account', 'workload identity', 'client credentials', 'conditional access', 'secret rotation', 'break glass'])
 
 K.lesson('obo', 'Acting for a user: token exchange and on-behalf-of', f'''
-{talk('Picture an assistant that fetches a document from the customer\u2019s file store for Priya. If the assistant uses its own master key, it can read every file, including ones Priya may not see. The safer way is for the assistant to carry a note that says: I am the claims assistant, acting for Priya. The file store then checks Priya\u2019s own rights. That note is made by a token exchange, and Microsoft calls its version the on-behalf-of flow. For AI agents that call tools for a user, this is how you keep each answer inside that user\u2019s permissions.')}
+<h3>Picking up the medicine for the neighbour</h3>
+<p>You go to the pharmacy for your sick neighbour. &ldquo;I am here for Mrs Adler, here is her prescription.&rdquo; You get Mrs Adler&rsquo;s medicine. You do not get the medicine for the whole street, though the pharmacist can see that you are a trustworthy person. And in the book it says: &ldquo;Collected by you, for Mrs Adler.&rdquo;</p>
 {versus('Two ways for a backend to call another API', ['', 'Its own identity (client credentials)', 'For the user (token exchange, on-behalf-of)'], [
     ['Whose rights are checked', 'The service\u2019s, the same for every user', 'The signed in user\u2019s'],
     ['Risk', 'The service sees everything any user could', 'Each call is limited to what that user may see'],
@@ -295,20 +336,33 @@ K.lesson('obo', 'Acting for a user: token exchange and on-behalf-of', f'''
     ['Standard', 'OAuth 2.0 client credentials', 'RFC 8693 token exchange, Entra on-behalf-of'],
     ['Use it for', 'Batch jobs with no user', 'Agents and assistants answering one person']],
     'When an assistant answers a person, the downstream call should carry that person.')}
+<h3>An assistant with a master key</h3>
+<p>It would be easier to give the assistant a key that opens everything, and to write in the instructions that it should only take what the person is allowed to see. This works until somebody asks cleverly. &ldquo;Summarise the letter to the works council for me.&rdquo; The assistant can read it, and it is helpful.</p>
+<p>If it comes with Priya&rsquo;s note, the file store does not find this letter for her. There is nothing it could be helpful with.</p>
 {cfg('The on-behalf-of request in Microsoft Entra ID', OBO_HTTP, {5: 'The grant type Entra uses for on-behalf-of.', 8: 'The API proves its own identity with a signed assertion from its certificate, not a shared secret.', 9: 'The user\u2019s access token that the API received. It must have been issued for this API.', 11: 'This marks the request as on-behalf-of.'}, 'http')}
+<h3>What is in the request</h3>
+<p>Read the lines slowly. The app says who it is, and proves it with its own certificate. It encloses the note with which Priya came to it. And it asks for a new one, valid for exactly one other place. The entrance decides whether it issues it. Now the file store has a note in which both names appear.</p>
 {deep('RFC 8693 in one paragraph', '<p>OAuth 2.0 Token Exchange, published as RFC 8693 in January 2020, defines a request with the grant type <code>urn:ietf:params:oauth:grant-type:token-exchange</code>. The caller sends a <code>subject_token</code> (the user\u2019s token) and can send an <code>actor_token</code> (its own). The new token may carry an <code>act</code> claim that names the actor, so the receiving API and the audit log can tell the user and the agent apart. Okta, Keycloak and others support it. Microsoft\u2019s on-behalf-of flow is an older, similar design.</p>')}
+<h3>A question for the audit in March</h3>
+<p>&ldquo;Who opened this file on 11 February?&rdquo; With a master key the answer is: &ldquo;The assistant.&rdquo; And this is no answer at all. With the exchanged note it says: &ldquo;The assistant, for Priya.&rdquo; Ask yourself with each connection that you build what somebody will find in the book in March.</p>
 {see('zero-trust', 'zt-agents', 'Identity for AI agents', 'Delegation, scopes and consent for agents, from the Zero Trust subject.')}
 ''', kw=['on-behalf-of', 'token exchange', 'RFC 8693', 'delegation', 'act claim', 'agents'])
 
 K.lesson('keys', 'Signing keys, certificate rollover and the checks you must make', f'''
-{talk('Every SSO note is trusted because of a signature, made with a secret key that only the IdP holds. Two things go wrong in the field. First, keys change. The IdP rolls to a new key or a new SAML certificate, and an app that saved the old one by hand stops letting anyone in. Second, apps check too little. If an app accepts any well formed note without checking who signed it and who it was for, a forged or misdirected note gets in. In 2023 a stolen Microsoft signing key let attackers forge tokens for government mailboxes.')}
+<h3>The seal of the notary</h3>
+<p>A notary has a stamp, and because it is his, people believe the paper. If it is stolen, nobody can tell a real contract from a false one. This is why it is in a safe. And why somebody who gets a contract also looks at whether this notary is responsible for this kind of contract at all.</p>
 {story('A stolen signing key and forged tokens', 'summer 2023, report April 2024', '<p>A China based group Microsoft calls Storm-0558 obtained a Microsoft consumer account signing key and used it to forge tokens that Exchange Online accepted for enterprise mailboxes, including US government accounts. The Cyber Safety Review Board found the intrusion preventable and described a cascade of security failures. For an FDE the lessons are about custody and checks: keep signing keys in protected hardware, rotate them, and make every token validator check the issuer and which keys may sign for it.</p>', 'https://www.cisa.gov/sites/default/files/2024-04/CSRB_Review_of_the_Summer_2023_MEO_Intrusion_Final_508c.pdf')}
+<h3>What went wrong there</h3>
+<p>Two things had to come together. A key was stolen, and this should not have been possible. And then a door accepted it which was not meant for this key at all. It was a key for private accounts, and with it the doors of authorities opened. The door checked if the seal was real. It did not check whether this seal had anything to say here.</p>
+<p>You will never have to guard such a key. But you build doors. And so the second part is your part.</p>
 {table(['Check', 'OIDC claim', 'SAML element', 'What a miss allows'], [
     ['Signature with a key the IdP published', 'header kid, keys from JWKS', 'Signature, cert from metadata', 'Anyone can write a token'],
     ['Issuer is the customer\u2019s IdP', 'iss', 'Issuer', 'Another tenant\u2019s tokens get in'],
     ['Audience is your app', 'aud', 'Audience', 'A token for another app works in yours'],
     ['Time window, small clock skew', 'exp, iat, nbf', 'NotBefore, NotOnOrAfter', 'Old stolen tokens work forever'],
     ['Matches the request you sent', 'nonce, state', 'InResponseTo', 'A replayed response signs someone in']])}
+<h3>Read the last column aloud</h3>
+<p>&ldquo;Anyone can write a token.&rdquo; &ldquo;Another tenant&rsquo;s tokens get in.&rdquo; &ldquo;Old stolen tokens work forever.&rdquo; In each line one single check is missing, and all the others are there. Go through your own app with this table and tick off where in the code each one happens. If you cannot find one, it is not there.</p>
 {steps('Surviving a signing certificate rollover', [
     'Load keys from the IdP\u2019s metadata or JWKS URL on a schedule, instead of pasting a certificate by hand.',
     'When the IdP offers it, add the new SAML certificate while the old one is still active, so both are trusted for a while.',
@@ -319,18 +373,28 @@ K.lesson('keys', 'Signing keys, certificate rollover and the checks you must mak
 ''', kw=['signing key', 'JWKS', 'kid', 'certificate rollover', 'token validation', 'Storm-0558', 'clock skew'])
 
 K.lesson('realm', 'Many tenants and many IdPs', f'''
-{talk('A platform sold to many companies meets many front desks. One customer uses Okta, another Entra ID, and a third has both because it bought another company. When a person types their email on your sign in page, the app must send them to the right front desk. That step is called home realm discovery. Usually the domain after the @ sign decides it. Get it wrong and people from one company see another company\u2019s sign in page, or worse, land in the wrong tenant.')}
+<h3>Which front desk</h3>
+<p>In a large building there are three companies, and each has its own reception. Somebody comes in and says: &ldquo;I have an appointment.&rdquo; The first question is: &ldquo;With whom?&rdquo; Only then can anybody help.</p>
 {table(['Situation', 'What to build'], [
     ['One customer, one IdP', 'A single SSO connection, no discovery needed'],
     ['Many customers, one IdP each', 'Map each verified email domain to its tenant and IdP connection'],
     ['One customer with two IdPs after a merger', 'Map each domain to its own connection inside the same tenant'],
     ['Contractors with outside emails', 'Ask the customer to invite them as guests in their own IdP, so leavers are handled there'],
     ['An email domain claimed by two tenants', 'Refuse it. Domains are verified once, by DNS record, before they route sign ins']])}
+<h3>The part after the @</h3>
+<p>Usually the email address decides. Everything with @bank.example to the bank, everything with @versicherung.example to the insurance company. It sounds so simple that people forget the question behind it: who says that this ending belongs to the bank? If anybody can enter it, somebody enters it who is not the bank, and from then on all its employees land at their desk.</p>
+<p>So the customer proves it, once, with an entry that only the owner of the address can make. And no ending may belong to two of them.</p>
 {field('identity in a multi tenant deployment', [
     ['A user signs in through tenant A\u2019s IdP and the token says tenant B', 'Bind each IdP connection to one tenant and refuse tokens whose issuer belongs to another'],
     ['Conditional access blocks the app on unmanaged laptops', 'That is the customer\u2019s policy working. Tell users to use a managed device'],
     ['MFA prompts every hour annoy users', 'Session length is the customer\u2019s choice in their IdP. Show them the setting, do not work around it'],
     ['A merger brings a second directory', 'Add a second connection and map both to the same roles file']])}
+<h3>When two companies become one</h3>
+<p>After a merger there are two receptions for one company, usually for years. Do not try to force them together. Two connections, both leading into the same house, and one list for the roles. People go on signing in as they always have, and hardly anybody notices that you did anything.</p>
+{see('zero-trust', 'zt-lab', 'Zero Trust lab setup', 'Run Keycloak and a sample app on your own machine.')}
+<h3>What a forgotten key costs</h3>
+<p>An example calculation. 5,000 employees, 600 leave each year. Without automatic removal somebody goes through a list once a quarter, let us say 12 hours at 60 euros each time, so 2,880 a year. In between a former employee stays in for 45 days on average.</p>
+<p>Building the connection takes about eight days, 6,400 euros, once. It pays for itself in a little over two years, if one only counts the hours. If you add a single former employee who still has a look at the customer list after changing to a competitor, it is paid for on the first day.</p>
 {ladder(
     '<p>The IdP signs people in, and your app trusts its signed note after checking it.</p>',
     '<p>Configure OIDC or SAML with the customer, map groups to roles, deny by default, and add SCIM for leavers.</p>',
@@ -338,10 +402,25 @@ K.lesson('realm', 'Many tenants and many IdPs', f'''
     '<p>Run identity for many tenants: verified domains, home realm discovery, per tenant issuers and audit evidence for every reviewer.</p>')}
 {grow('Explain SSO with the front desk story.', 'Onboard one customer IdP with SCIM and a role mapping file.', 'Design identity for a multi tenant agent platform that acts for users.')}
 {lab('Connect a real IdP locally', 'Follow the Keycloak lab in the Zero Trust subject. Create a realm, two groups and a user, connect a small app with OIDC, then print the ID token claims and run the token checks from this chapter on them. Remove the user from the group and sign in again to see the role disappear.')}
-{see('zero-trust', 'zt-lab', 'Zero Trust lab setup', 'Run Keycloak and a sample app on your own machine.')}
+<h3>A second example: the vineyards&rsquo; booking system in Eger</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>In Eger in the north of Hungary 26 wineries share a system in which they enter tastings, stocks and orders. Until 2025 there was one password for everybody. It was &ldquo;Bikaver&rdquo; with a number, and the number went up by one each January. The cooperative wanted each winery to have a login of its own, and it already had an entrance for the accounts. Dóra Szűcs came for two weeks.</p>
+<p>First she asked about groups. The office had made some: &ldquo;Office&rdquo;, &ldquo;Everybody&rdquo;, and one for each winery. She wrote down with the manager, Gábor, what each was to be allowed to do. For the winery&rsquo;s group: see its own stocks and change them. For the office: see everything. When they reached &ldquo;Everybody&rdquo;, Gábor said: &ldquo;Well, reading at least.&rdquo; She asked if winery Tóth should be able to read what winery Kovács charges per bottle. He put down his pen. &ldquo;Everybody&rdquo; got nothing.</p>
+<p>On the first morning seven people could not sign in. They were in no winery&rsquo;s group. Two of them had not been working there for years. Five were helpers for the harvest, and for them a group was made with an end date.</p>
+<p>On the third day nobody could get in. It was 7:20, and three buses with visitors were announced. Dóra opened the log. &ldquo;Issued in the future.&rdquo; The server in the cellar of the office was eleven minutes slow. She could have set the tolerance to 15 minutes, and somebody suggested it. She set the clock and made it adjust itself from then on. The whole thing had taken nine minutes.</p>
+<p>For those who leave there was now a connection. When the office marked somebody as gone, their session ended. They tried it with Gábor himself. He was sitting in front of the stock list, somebody clicked, and the list was gone. He was quite moved.</p>
+<p>In summer an assistant was added which answers the wineries&rsquo; questions. &ldquo;How much of the 2024 do we still have?&rdquo; It did not get a key of its own to the stocks. It asked with the note of the person who was sitting in front of it. Ilona Kovács tried in the first week to find out how many bottles Tóth had. It was the first thing she asked. She got the answer that nothing had been found. She told Mrs Tóth about it at the market. Mrs Tóth had tried it as well.</p>
+<p>In the office hangs a sealed envelope behind the picture of the bull. Twice a year they open it, two of them together, try it out, and put a new one there.</p>
+<h3>A wrong belief: signing in is finished as soon as it works</h3>
+<p>You click on &ldquo;Sign in&rdquo;, you are in, tick. That is what it looks like, and in most projects it is precisely at this point that the subject is crossed off.</p>
+<p>But that somebody gets in who is allowed to is the easy half, and it would work even with a door that is standing wide open. The questions that count are the others. Does somebody get in with a note that was meant for another door? With one from yesterday? With one that somebody wrote themselves? Does somebody who has been gone since twelve still get in?</p>
+<p>These you have to try out one by one. None of them will report to you on its own that it works.</p>
 ''', kw=['home realm discovery', 'multi tenant', 'multiple IdPs', 'verified domain', 'conditional access', 'guest users'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<h3>What you should take with you</h3>
+<p>The customer has an entrance, and you build a door that looks properly at the wristband: seal, issuer, for whom, until when. Groups become rights through a list, and whoever is not on it gets nothing. Moving out is more important than moving in. Machines get a key of their own, best of all one without a password. An assistant comes with the note of the person it is working for. Fetch the seals automatically. And have an envelope that somebody has tried out.</p>
+<p>Something for today: write down who has a key to your flat, your accounts, your streaming service. With each, think about when you last checked.</p>
 {recap([
     '<b>SSO</b>: plug into the customer\u2019s IdP with OIDC or SAML. Check signature, issuer, audience, time and the request match.',
     '<b>Roles</b>: map customer owned groups to app roles in a file, deny by default, and review admin roles.',
