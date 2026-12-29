@@ -180,6 +180,9 @@ K.lesson('idea', 'Logging: a diary for your program', f'''
 {note('Without basicConfig the root logger shows only WARNING and above, on stderr. basicConfig sets the level, the format and the stream in one call, but only the first time, unless you pass force=True.', 'exam')}
 <h3>Why not simply print</h3>
 <p>You have been using <code>print</code> for finding mistakes, and that is quite all right as long as you are sitting in front of the screen. But then the program goes live. Either you delete all the prints, and miss them at the first fault. Or you leave them in, and the user&rsquo;s screen fills up with &ldquo;got here 2&rdquo;. With a log you turn a single switch. In everyday life it is set to INFO. If something is wrong, you turn it to DEBUG for an hour and see everything, without having changed a line of the program.</p>
+<h3>The three levels that you really use</h3>
+<p>In theory there are five. In practice the decision is nearly always between three, and it can be made with one question: who should read this and when?</p>
+<p>If nobody should read it except yourself when looking for a mistake, it is DEBUG. If somebody would like to be able to trace the course of the day afterwards, it is INFO. If somebody ought to do something, although not this minute, it is WARNING. ERROR is for the case that a task failed: an order that could not be saved. And CRITICAL is for the case that the entire program can no longer go on. If you hesitate between two levels, take the lower one.</p>
 ''', kw=['logging', 'log levels', 'DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL', 'basicConfig', 'debugging'])
 
 K.lesson('loggers', 'Loggers, handlers and formatters', f'''
@@ -202,6 +205,9 @@ K.lesson('loggers', 'Loggers, handlers and formatters', f'''
     ['%(asctime)s', 'Date and time'], ['%(levelname)s', 'DEBUG, INFO, ...'], ['%(name)s', 'Logger name'],
     ['%(message)s', 'Your message with its arguments filled in'], ['%(funcName)s, %(lineno)d, %(filename)s', 'Where the call was made'],
     ['%(process)d, %(threadName)s', 'Which process and thread']])}
+<h3>What goes wrong at the beginning</h3>
+<p>Three mistakes occur so often that it is worth knowing them.</p>
+<ul><li>Nothing appears. You write <code>logger.info(...)</code>, and the screen stays empty. The reason: without any settings only WARNING and above are shown. One <code>logging.basicConfig(level=logging.INFO)</code> at the start of the program solves it.</li><li>Everything appears twice. Both the logger and its parent have a pigeonhole for the screen. Take one away, or switch off the passing on with <code>propagate = False</code>.</li><li>The level seems to be ignored. There are two gates, one at the logger and one at the handler, and the message has to get past both. Set to DEBUG at the logger and to WARNING at the handler means that DEBUG does not arrive on the screen. In the animation at the top you can try out exactly this.</li></ul>
 ''', kw=['getLogger', '__name__', 'logger hierarchy', 'propagate', 'StreamHandler', 'FileHandler', 'Formatter', 'Filter', 'format fields'])
 
 K.lesson('practice', 'Good logging habits', f'''
@@ -223,6 +229,9 @@ K.lesson('practice', 'Good logging habits', f'''
     'print is for the output your user asked for. Messages about how the program is doing belong in logging.')}
 <h3>How much is too much</h3>
 <p>A log with ten thousand lines per minute is just as useless as an empty one, because nobody finds anything in it. A good rule for INFO: only what a person in the office would also tell. &ldquo;Order received. Payment confirmed. Parcel handed over.&rdquo; The rest is DEBUG. And WARNING is only for things that somebody really should look at some time. If it warns every day and nobody reacts, it is not a warning but noise, and in the noise the real one will be lost.</p>
+<h3>Following one order through the building</h3>
+<p>As soon as a program serves several customers at once, their entries mix. &ldquo;Payment started. Payment started. Payment failed.&rdquo; Whose? Give each request a number at the entrance and write it into every entry that belongs to it. Then you search for this one number and have the entire story of one customer in front of you, from arrival to error, although two hundred others were in the building at the same time.</p>
+<p>In larger systems this number is even passed on from one program to the next. In the System Design subject there is a chapter about it. Here the idea is enough: a log entry without the information about what it belongs to is half a log entry.</p>
 ''', kw=['lazy formatting', 'f-string in logging', 'logger.exception', 'isEnabledFor', 'sensitive data', 'print vs logging'])
 
 K.lesson('config', 'Configuring logging for a whole app', f'''
@@ -248,6 +257,9 @@ K.lesson('debugging', 'Debugging: print, assert and pdb', f'''
 {run('debugging')}
 <p>The f-string with the equals sign prints the name and the value. Look at the second line of the output: s=80 total=80. It ought to be 150. So <code>total</code> is not added to but replaced. The suspicion has been confirmed, and the place has been found.</p>
 <p><code>assert</code> is a tripwire. &ldquo;At this place the percentage must lie between 0 and 100.&rdquo; If not, it stops immediately, close to the cause.</p>
+<h3>Reading before searching</h3>
+<p>Before you take any tool in your hand, read the error message. All of it, from the bottom to the top. That sounds like a matter of course, and it is the most frequently skipped step of all. The message names the file, the line and the reason, and in more than half of all cases that is already the solution.</p>
+<p>If you do not understand it, copy the last line, without your own file names, and look for it on the web. Almost nobody is the first person to meet a certain error. But read the answers with your own head: an answer from 2011 with 400 thumbs up may describe a problem that no longer exists today.</p>
 <h3>Stopping the film</h3>
 <p>Sometimes one does not know what to print. Then stop the program in the middle and look around. This is what a debugger is for. Python has one built in, <code>pdb</code>.</p>
 {show('buggy.py', BUGGY)}
