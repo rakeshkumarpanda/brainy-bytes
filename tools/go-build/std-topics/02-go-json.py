@@ -13,8 +13,15 @@ chapter('go-json')
 K = Kit()
 
 K.lesson('why', 'What JSON is and why Go loves it', f'''
-{talk('When a weather app on your phone asks a server for the forecast, the answer usually comes back as JSON: plain text with names and values, like a name in quotes, a colon, then a value. Almost every web API, config file and log system speaks JSON. Go turns a struct into JSON with json dot Marshal and turns JSON back into a struct with json dot Unmarshal. Small labels called struct tags say what each field is called in the JSON.')}
+<h3>The form that every country understands</h3>
+<p>If you send a parcel abroad, you fill in a customs form. Sender, content, weight. No matter whether you live in Peru or in Japan, the fields are the same, and somebody who does not speak your language can read it. Inside your house you organise things as you like. But as soon as something leaves the house, it goes onto the form.</p>
+<p>Programs have the same problem. One is written in Go, the next in JavaScript, a third in Python. Each stores its data in its own way in memory. When they talk to each other, they write a form that everybody can read. This is nearly always JSON. Text, with names in quotation marks, a colon, and a value.</p>
+<p>In Go you have structs on the inside. Turning a struct into JSON is called marshal, and the way back is called unmarshal. How a field is called on the form is written on the small sticker that you know from the chapter on structs.</p>
 {viz('gojson')}
+<h3>Watching field by field</h3>
+<p>In the animation there is a User with five fields, and the package goes through them from top to bottom.</p>
+<p>Name has a sticker saying <code>name</code>. So it is written as &ldquo;name&rdquo;. Age is 0, and the sticker says <code>omitempty</code>, &ldquo;leave it out if it is empty&rdquo;. It is left out. Email has a dash. This one is never written, no matter what is in it. City has no sticker. Then the name of the field is taken as it is, with a capital C. And password begins with a small letter. From the outside one cannot see it, so the package cannot either.</p>
+<p>Untick omitempty. Now it says <code>"age":0</code>. Which one is right? It depends on what the one who reads it is supposed to think. &ldquo;Is 0 years old&rdquo; or &ldquo;We do not know&rdquo;. If both are possible in your case, then you need a pointer, <code>*int</code>. nil means unknown, and a pointer to 0 means zero.</p>
 {table(['Go type', 'JSON'], [
     ['<code>bool</code>', '<code>true</code> or <code>false</code>'],
     ['<code>int</code>, <code>float64</code>', 'number'],
@@ -23,10 +30,12 @@ K.lesson('why', 'What JSON is and why Go loves it', f'''
     ['<code>map[string]T</code>, structs', 'object'],
     ['<code>nil</code> pointer or interface', '<code>null</code>'],
     ['<code>time.Time</code>', 'string in RFC 3339 form']])}
+<h3>Only seven kinds of thing</h3>
+<p>JSON knows text, numbers, true, false, null, lists and objects. That is all. No date, no amount of money, no difference between whole numbers and decimals. Everything else has to be turned into one of these. A <code>time.Time</code> becomes a text. Pictures become a long text of letters. It is little, and precisely this is why everybody understands it.</p>
 ''', kw=['JSON', 'json.Marshal', 'json.Unmarshal', 'struct tags', 'API'])
 
 K.lesson('marshal', 'Marshal and struct tags', f'''
-{talk('Only exported fields, the ones that start with a capital letter, appear in the JSON. A tag like json colon quote name quote renames the field. Adding omitempty skips the field when it is empty, such as zero, an empty string or a nil slice. A dash hides the field completely, which is how you keep a password out of an API reply. Go 1.24 added omitzero, which skips a value only when it is the zero value of its type, and works well for time dot Time.')}
+<h3>Filling in the form</h3>
 {gorun('marshal', """
 package main
 
@@ -58,11 +67,18 @@ func main() {
       12: 'A dash: never put the password in JSON.',
       18: 'Marshal returns bytes and an error.',
       23: 'MarshalIndent makes it easy for people to read.'})}
+<h3>Comparing the two outputs</h3>
+<p>The first line is meant for machines. No spaces, no line breaks. <code>{{"name":"Asha","email":"asha@example.com"}}</code>. Look at what is missing. Age, because it is 0. Tags, because it is an empty list. And Password, because of the dash.</p>
+<p>This last one is the most important sticker in the whole chapter. In 2018 a large company had passwords in its log files, because somebody had written out complete objects. If a field must never leave the house, put a dash on it on the day on which you create it. Even better, use a type of its own for the outside, in which the field does not exist at all. Then nobody can forget it.</p>
+<p>The second output has indentations and is meant for people. Now Age is 30 and there is one tag, so both appear. For an API take the first. All these spaces cost time on the network and nobody reads them there.</p>
 {note('Marshal returns <code>[]byte</code>. Convert with <code>string(b)</code> to print it. A map is written with its keys sorted, so the output is stable.', 'tip')}
+<h3>The three ways of leaving something out</h3>
+<p>A dash: never. <code>omitempty</code>: if it is 0, &ldquo;&rdquo;, false or an empty list. <code>omitzero</code>, since Go 1.24: if it is the zero value of its type. The difference shows with a date. An empty <code>time.Time</code> is a struct, and for omitempty a struct is never empty. So for years &ldquo;0001-01-01T00:00:00Z&rdquo; stood in countless answers, the year 1. With omitzero it is gone.</p>
 ''', kw=['json.Marshal', 'MarshalIndent', 'omitempty', 'omitzero', 'json tag', 'exported fields'])
 
 K.lesson('unmarshal', 'Unmarshal: JSON into Go values', f'''
-{talk('Unmarshal reads JSON bytes into a pointer to your value. Fields that are missing in the JSON keep their zero values, and extra keys in the JSON are ignored. When you do not know the shape, decode into a map of string to any. Be careful: every JSON number then becomes a float64, even 5, because JSON has only one number type. For strict APIs, a Decoder with DisallowUnknownFields refuses keys you did not expect, which catches typing mistakes in config files.')}
+<h3>The post that arrives</h3>
+<p>Now somebody sends you a form. Perhaps a field is missing. Perhaps there is one on it that you have never heard of. Perhaps where the number belongs it says &ldquo;seven&rdquo;.</p>
 {gorun('unmarshal', """
 package main
 
@@ -107,10 +123,19 @@ func main() {
       28: 'errors.As finds the detailed UnmarshalTypeError inside.',
       32: 'A Decoder reads from any io.Reader, such as an HTTP body.',
       33: 'Strict mode: the typo itme is reported.'})}
+<h3>Four letters, one after the other</h3>
+<p>The first: id 7, a dosa, 60.5, and a field <code>extra</code> that you do not know. Everything is entered, and extra is ignored. No error. This is good, because so the other side can add something new without your program breaking.</p>
+<p>For it to be filled in at all you have to hand over an <code>&amp;o</code>. If you give a copy, the copy is filled in and thrown away. You know the vet with the photocopies.</p>
+<p>The second: you do not know what is coming. Then take a map with <code>any</code>. And now look at the 5. It has turned into a <code>float64</code>. JSON does not say whether 5 is a whole number, so Go takes the type into which everything fits. Nearly everything. From about 9 quadrillion on a float64 can no longer hold each whole number. If somebody sends you an order number with 19 digits in this way, then the last digits come out wrong, silently. So use a struct wherever you can.</p>
+<p>The third: <code>{{"id": "seven"}}</code>. Here there is an error, and with <code>errors.As</code> you get the details out of it. Field id, a string came. With this you can write a sensible answer to whoever sent it.</p>
+<p>The fourth: strict. Somebody has written &ldquo;itme&rdquo; instead of &ldquo;item&rdquo;. Without the strictness the field would be ignored, the item would be empty, and somebody would get an order for nothing. With <code>DisallowUnknownFields</code> it says <code>unknown field "itme"</code>. For your own settings file this is right. For the post from outside mostly not.</p>
+<h3>Reading it in does not mean it is right</h3>
+<p>If a field is missing, then the zero value stands in the struct. No error. An order without a price costs 0. So after unmarshal comes the check: is there a name? Is the price above zero? JSON only looks at whether the form is legible. Whether it makes sense is your business.</p>
 ''', kw=['json.Unmarshal', 'map[string]any', 'float64', 'json.Decoder', 'DisallowUnknownFields'])
 
 K.lesson('stream', 'Streams, custom formats and json v2', f'''
-{talk('For an HTTP request body or a huge file you do not read everything first. json dot NewDecoder reads values one after another from any Reader, and json dot NewEncoder writes them to any Writer, one per line. A type can also decide its own JSON look by having MarshalJSON and UnmarshalJSON methods. Finally, Go 1.27 ships encoding slash json slash v2, a faster and stricter version. It writes an empty list instead of null for a nil slice, matches names with exact case, and rejects duplicate names.')}
+<h3>Reading a newspaper that never ends</h3>
+<p>A file with 5 million orders. If you read it completely and then call Unmarshal, you have it in the memory twice, once as text and once as structs. With the Decoder you read one, deal with it, and take the next.</p>
 {gorun('custom', """
 package main
 
@@ -152,6 +177,10 @@ func main() {
       22: 'Encoder writes JSON plus a new line to any Writer.',
       25: 'A stream of three JSON values in a row.',
       27: 'More reports whether another value is waiting.'})}
+<h3>Money with its own look</h3>
+<p><code>Rupees</code> is a whole number of paise. 1550. On the outside it says &ldquo;Rs 15.50&rdquo;, because the type has a method <code>MarshalJSON</code>. If a type has this, then the package asks it how it would like to be written. This is the interface trick again. A notice, &ldquo;Whoever has this method may do it themselves.&rdquo;</p>
+<p>Why paise and not 15.50 as a float64? Because 0.1 + 0.2 in a computer gives 0.30000000000000004. With one bill nobody notices. With a million, the cash is wrong in the evening, and nobody can find out why. Money is counted in the smallest coin.</p>
+<p>Then three objects come one after the other, and the Decoder counts them. <code>decoded 3</code>. At no time was more than one in its hands.</p>
 {gorun('v2', """
 package main
 
@@ -186,16 +215,36 @@ func main() {
       19: 'v2 writes [] and {} instead.',
       24: 'v2 matches names with exact case. v1 ignores case.',
       27: 'v2 rejects duplicate names, a known security trap.'}, title='encoding/json v1 versus v2 (real Go 1.27)')}
+<h3>The new version</h3>
+<p>Since Go 1.27 there is a second edition of the package. The first is from 2011, and some things in it one would do differently today. One cannot change them, as millions of programs rely on them. So there is a new one beside it.</p>
+<p>A nil slice was <code>null</code> in the old one and is <code>[]</code> in the new one. JavaScript programmers all over the world will be relieved, since their <code>for</code> over null has crashed often enough. Names must match exactly. The old one accepted NAME for name, the new one does not.</p>
+<p>And the last line: a name that occurs twice is an error. This sounds pedantic. But imagine that one program checks the first &ldquo;amount&rdquo; and a second program pays out the second. Attacks have been built from this.</p>
 {versus('encoding/json (v1)', ['Since Go 1.0, used everywhere', 'nil slice is null', 'Names match ignoring case', 'Duplicate names: last one wins'],
         'encoding/json/v2', ['Standard in Go 1.27', 'nil slice is []', 'Names match exactly', 'Duplicate names are an error, and it is faster'])}
+<h3>Which one should you take</h3>
+<p>In a new program v2. In an old one, only if you have a test for everything that goes out, since <code>null</code> and <code>[]</code> are different for whoever reads it. There is no hurry. The old one will still be there in twenty years.</p>
 ''', kw=['json.Encoder', 'json.Decoder', 'MarshalJSON', 'encoding/json/v2', 'stream', 'Go 1.27'])
 
 K.lesson('levels', 'From beginner to expert', f'''
+<h3>Where you stand</h3>
 {ladder('<p>Marshal a struct, Unmarshal into a struct, use json tags.</p>',
         '<p>omitempty, omitzero, the dash tag, map of any, Decoder over an HTTP body.</p>',
         '<p>Custom MarshalJSON, RawMessage for delayed decoding, strict decoding, json v2 options.</p>',
         '<p>Streaming gigabytes with Decoder tokens, choosing v2 for speed and safety, versioning API payloads.</p>')}
 {grow('Turn structs into JSON.', 'Decode real API replies.', 'Design safe, fast payloads.')}
+<h3>Working one out by hand</h3>
+<p>Here is a struct: Title &ldquo;Go&rdquo;, Pages 0 with <code>json:"pages,omitempty"</code>, ISBN &ldquo;123&rdquo; with <code>json:"isbn"</code>, notes &ldquo;private&rdquo; with a small n, and Tags, nil, with no sticker. What comes out with the old package?</p>
+<p>Title has no sticker, so &ldquo;Title&rdquo;:&ldquo;Go&rdquo;. Pages is 0, left out. &ldquo;isbn&rdquo;:&ldquo;123&rdquo;. notes is invisible. Tags is nil, so &ldquo;Tags&rdquo;:null. Together <code>{{"Title":"Go","isbn":"123","Tags":null}}</code>. If you got this without looking anything up, then you can read any Go API. And if your colleague asks why their web page crashes with &ldquo;Cannot read properties of null&rdquo;, you already know which line to look at.</p>
+<h3>A second example: the seed exchange between Oaxaca and Sapporo</h3>
+<p>Citlali Ramírez in Oaxaca collects maize. Kenji Watanabe in Sapporo does too. For years they have been sending each other seeds and with them letters. Each of the two has a system of their own at home. Citlali has drawers with colours. Kenji has a notebook in which everything is sorted by altitude. When they began, Kenji wrote, &ldquo;From the third page, at the bottom.&rdquo; Citlali wrote, &ldquo;From the drawer that sticks.&rdquo;</p>
+<p>They agree on a card. Name, altitude, colour, number of grains. On the inside, at home, each one keeps doing it their own way. Only when something goes into the envelope does somebody fill in the card.</p>
+<p>In Citlali&rsquo;s notes beside each variety there is also the name of the farmer who gave it to her and what she paid. &ldquo;This does not go on the card,&rdquo; she says to her nephew, who helps with it. He nods. Next month it is on it. He had copied everything out. She pastes a strip of paper over these two lines in her book. Whoever copies now cannot see it.</p>
+<p>One card arrives in Sapporo without an altitude. Kenji writes 0. He plants the maize in the garden by the sea. It comes from 2,400 metres and does not survive June. &ldquo;Why did you write zero?&rdquo; &ldquo;There was nothing there.&rdquo; &ldquo;Nothing is not zero,&rdquo; writes Citlali. Since then there has been a small box to tick, &ldquo;not known&rdquo;.</p>
+<p>Then a card has a new field, &ldquo;goes well with beans&rdquo;. Kenji has no place for it, shrugs, and enters the rest. This is fine. A different card says &ldquo;colur: blue&rdquo;. He sees no colour on it and enters none. A year later he finds out that he has been looking for blue maize for eleven months that was in his own cupboard. Now he compares every heading with his list, and if one is not on it, he asks.</p>
+<p>One day a crate arrives with 3,000 cards. His daughter wants to spread all of them out in the living room in order to get an overview. &ldquo;One card,&rdquo; says Kenji. &ldquo;Enter it. Put it away. The next card.&rdquo;</p>
+<p>And there was the card on which the number of grains stood twice. Above it said 50, below it 500. The customs officer read the upper one, and Kenji&rsquo;s daughter the lower. They have a new rule: if something is on it twice, the card goes back. &ldquo;I do not want to guess which one was meant,&rdquo; says Kenji. &ldquo;Somebody might have meant me to guess.&rdquo;</p>
+<h3>A wrong belief</h3>
+<p>&ldquo;If Unmarshal does not report an error, then the data is fine.&rdquo; It only means that the text was proper JSON and that the types fitted. <code>{{}}</code> is proper JSON. You get a struct full of zeros and no error. Half of all strange orders, with price 0 and an empty name, come about like this. Reading and checking are two steps. Write a method <code>Validate() error</code> for each type that comes from outside, and call it in the line right after.</p>
 {task('total', 'm', 'Total of an order', '<p>Decode the JSON into the <code>Order</code> struct and print the total price of all lines as <code>total: 95</code>.</p>', """
 package main
 
@@ -256,6 +305,8 @@ func main() {
 ''', kw=['beginner', 'expert', 'order total'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<p>Take an object from your desk and write it as JSON, a book for instance. Which fields are text, which are numbers, what is a list? Is there something in it that JSON does not know at all, a date perhaps? How do you write it?</p>
+<p>Then say what happens to these three: a field without a sticker, one with a dash, one with a small first letter. Under its own name. Never. Never. And which of the last two is the safer? Both do it, but the dash tells the reader that it was on purpose.</p>
 {recap([
     '<b>Marshal</b> turns exported fields into JSON. Tags rename, omitempty and omitzero skip, a dash hides.',
     '<b>Unmarshal</b> needs a pointer. Missing keys stay zero, extra keys are ignored unless you disallow them.',
