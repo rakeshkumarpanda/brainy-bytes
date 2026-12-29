@@ -201,11 +201,15 @@ for port, name in WELL_KNOWN.items():
 WHY_NET = 'It opens real network sockets, and the Python inside this page has no network sockets.'
 
 K.lesson('idea', 'What a socket is', f'''
+<h3>The tin can telephone</h3>
+<p>Two children take two empty tins and a long string. One speaks into a tin, the other holds theirs to their ear. It is the simplest telephone there is. There is no address book, no menu and no picture. There is only a connection, and whatever one puts in on one side comes out on the other.</p>
+<p>A socket is such a tin. It is the end of a connection inside your program. All the comfortable things you know, web pages, email, games, video calls, have a socket underneath. In the last chapter you saw the letter. Now you will see the string.</p>
 {src('RFC 9293 (TCP), RFC 768 (UDP), RFC 791 and RFC 4632 (IPv4 and CIDR) and the Python 3.14 documentation of socket, struct, ipaddress and asyncio streams.')}
 {wwh('A <b>socket</b> is one end of a network connection inside your program. You give it an address (an IP address and a port), and then you can send and receive bytes through it. Python has the socket module for this, and every web library, from requests to Django, uses sockets underneath.',
      'Two programs on different computers have no shared memory. They need a way to move bytes across the network to the right program, in the right order, even when the network loses or delays packets.',
      'The operating system does the hard part. The IP address finds the computer, the <b>port</b> finds the program on it, and the protocol decides the rules: <b>TCP</b> gives a reliable, ordered stream of bytes, <b>UDP</b> sends single packets fast with no promises. Your program only calls connect, send and recv.')}
 {viz('pysock')}
+<p>Time runs downwards here. Each arrow is a packet between the two sides, and next to it stands the call in Python that triggered it. Take &ldquo;TCP: connect, talk, close&rdquo; first and look at how much happens before the first word is said. Then take the second case, the stream, because it shows the mistake that everybody makes once.</p>
 {versus('Ways to move bytes between programs', ['', 'TCP socket', 'UDP socket', 'Unix domain socket', 'QUIC'], [
     ['Setup', 'Three way handshake', 'None', 'None, a file path on one computer', 'One round trip, with TLS built in'],
     ['Delivery', 'Every byte, in order, no duplicates', 'May lose, repeat or reorder packets', 'Reliable', 'Reliable, per stream'],
@@ -213,10 +217,16 @@ K.lesson('idea', 'What a socket is', f'''
     ['Good for', 'HTTP/1 and HTTP/2, databases, SSH, email', 'DNS, video calls, games, metrics', 'Programs on the same computer, such as Docker or PostgreSQL', 'HTTP/3'],
     ['In Python', 'socket.SOCK_STREAM, asyncio streams', 'socket.SOCK_DGRAM', 'socket.AF_UNIX', 'aioquic library']],
     'Use TCP unless you have a clear reason not to. Most of the time a higher level library such as requests is even better, and sockets are what you learn to understand it.')}
+<h3>Why look underneath at all</h3>
+<p>You will rarely write a socket yourself. There are finished libraries for everything. And yet it is worthwhile. If a program says &ldquo;connection refused&rdquo; or &ldquo;connection reset by peer&rdquo;, then the person who knows the string will know at once where to look. The others will restart the computer.</p>
 ''', kw=['socket', 'IP address', 'port', 'TCP', 'UDP', 'stream', 'datagram', 'Unix domain socket', 'QUIC', 'handshake'])
 
 K.lesson('bytes', 'Bytes: what really travels', f'''
+<h3>Only numbers fit through the cable</h3>
+<p>The string does not know any letters. Through a network cable go numbers from 0 to 255, one after another, and nothing else. Everything you want to send has to be translated into such numbers first, and on the other side back again.</p>
 {run('bytes_text')}
+<p><code>"héllo"</code> has five letters and becomes six bytes, because é needs two. Keep this small difference in mind. If you tell the other side &ldquo;five are coming&rdquo; and six come, one is left over.</p>
+<p>A number too has to be taken apart. 258 is 1 times 256 plus 2. In four boxes that is <code>00 00 01 02</code>. But one could also begin at the back, <code>02 01 00 00</code>. Both are used. Some computers put the large part at the front, others at the back. It is like dates: day first or year first. For networks people have agreed on the large part first, and in <code>struct</code> this is the exclamation mark.</p>
 {table(['struct code', 'C type', 'Bytes', 'Range'], [
     ['B', 'unsigned char', '1', '0 to 255'],
     ['H', 'unsigned short', '2', '0 to 65,535 (a port number fits here)'],
@@ -226,17 +236,28 @@ K.lesson('bytes', 'Bytes: what really travels', f'''
     ['!', 'byte order mark', '', 'Network order: the most important byte first (big endian), no padding']])}
 {note('A socket only knows bytes. Turn text into bytes with .encode("utf-8") before sending and back with .decode("utf-8") after receiving. "é" is one letter but 2 bytes, so always measure the length of the bytes, never of the text.', 'exam')}
 {scene('a network game sends positions', '<p>A game sends the x and y position of a player 30 times a second. As text, "1023,887" is 8 bytes and the receiver must split and convert it. With struct.pack("!HH", 1023, 887) it is always exactly 4 bytes, and struct.unpack gives the two numbers back at once. Fixed size binary data is smaller and faster to read, which is why real network protocols use it for their headers.</p>')}
+<p>The last line of the program is a warning. Without the exclamation mark the same two numbers take up 8 bytes instead of 6, because the computer leaves gaps so as to be able to read faster. On your own machine that never strikes you. When talking to another one it is the difference between 8080 and nonsense.</p>
 ''', kw=['bytes', 'str', 'encode', 'decode', 'UTF-8', 'struct', 'pack', 'unpack', 'big endian', 'network byte order', 'to_bytes', 'from_bytes'])
 
 K.lesson('tcp', 'A TCP client and server', f'''
+<h3>Reception and extension</h3>
+<p>You ring up a large company. At the switchboard somebody picks up: &ldquo;One moment, I&rsquo;m putting you through.&rdquo; From now on you are talking to a particular person on a line of your own, and the switchboard is free again for the next caller.</p>
+<p>Exactly like this is a server built. There are two kinds of sockets in it, and this is the point at which most people get confused.</p>
 {local('tcp_echo', WHY_NET)}
+<ul><li><code>bind</code> takes a telephone number: this computer, this port.</li><li><code>listen</code> switches on the bell.</li><li><code>accept</code> waits until somebody rings. Then it returns a new socket, <code>conn</code>. This is the line for precisely this caller. The old one keeps on listening.</li><li>On the other side the client only does one thing: <code>create_connection</code>. It dials.</li></ul>
+<p>Then they talk. The client sends <code>hello</code>, the server makes capitals out of it and sends it back. When the client hangs up, the server&rsquo;s <code>recv</code> returns an empty <code>b""</code>. This is the sign that nobody is there any more. Not an error, but silence that has been declared.</p>
 {steps('The life of a TCP server and client', [
     'Server: <code>socket(AF_INET, SOCK_STREAM)</code> makes an IPv4 TCP socket. <code>bind((host, port))</code> claims a port. <code>listen()</code> starts accepting connections.',
     'Server: <code>accept()</code> waits for a client. It returns a NEW socket for that one client plus the client address. The listening socket keeps listening for others.',
     'Client: <code>socket.create_connection((host, port), timeout=5)</code> finds the address, makes the socket and connects in one call.',
     'Both: <code>sendall(data)</code> sends every byte (plain send() may send only part of it). <code>recv(n)</code> returns between 1 and n bytes, or b"" when the other side has closed.',
     'Both: <code>close()</code>, or a with block that closes for you. Always set a timeout, so a dead network cannot make your program wait for ever.'])}
+<h3>When nobody picks up</h3>
+<p>There are three ways in which a call can fail, and each one feels different.</p>
 {local('errors_timeouts', WHY_NET)}
+<p>Refused. The house exists, but there is no bell at this door. The answer comes at once. Nearly always the server has not been started, or the port is wrong.</p>
+<p>Timeout. Somebody has picked up and says nothing. Or the post never arrives because a wall is in between. Here you get no answer at all, and without a time limit you would wait for ever. That is why <code>timeout=</code> is not a luxury.</p>
+<p>Address already in use. You want to put up your bell, and one is already hanging there. Perhaps your own program from before is still running.</p>
 {table(['Error', 'When', 'What to do'], [
     ['ConnectionRefusedError', 'Nothing listens on that port', 'Check the host and port, is the server running'],
     ['TimeoutError (socket.timeout)', 'No answer within the timeout', 'Retry later or give up with a clear message'],
@@ -247,7 +268,13 @@ K.lesson('tcp', 'A TCP client and server', f'''
 ''', kw=['socket', 'bind', 'listen', 'accept', 'connect', 'create_connection', 'create_server', 'send', 'sendall', 'recv', 'close', 'timeout', 'ConnectionRefusedError', 'SO_REUSEADDR', 'localhost'])
 
 K.lesson('framing', 'TCP is a stream: framing messages', f'''
+<h3>Beads on a string</h3>
+<p>Now for the most important section. You send &ldquo;Good morning&rdquo; and then &ldquo;How are you?&rdquo;. What does the other side receive? You think: two messages. What it really gets is a string of beads: <code>Good morningHow are you?</code>. TCP guarantees that every bead arrives, in the right order. It does not know where one message ends and the next begins.</p>
+<p>And the other side does not take them off as you put them on. It takes a handful: perhaps five beads, then fourteen, then the rest. In a test on your own computer the handfuls nearly always fit by chance. In a real network they do not.</p>
+<p>So you have to say where a message ends. Imagine a goods train. In front of each group of carriages runs a small carriage with a sign: &ldquo;12 carriages are following&rdquo;. This is what the program does.</p>
 {run('stream_framing')}
+<p><code>frame</code> puts four bytes in front with the length. Then the whole stream is cut into pieces of five, quite deliberately at stupid places. The receiver collects everything in a <code>buffer</code>. Again and again it asks two questions. Do I already have the sign, that is, four bytes? And have as many come as it says? If not, it waits for more. If yes, it takes this one message off at the front and leaves the rest.</p>
+<p>At the end three clean messages come out, and there is nothing left over. In these ten lines lies the secret of nearly every network protocol.</p>
 {table(['Framing method', 'How the receiver finds the end', 'Used by'], [
     ['Length prefix', 'Read a fixed size length first, then exactly that many bytes', 'PostgreSQL, Kafka, gRPC, WebSocket frames'],
     ['End marker', 'Read until a special byte sequence, such as a new line', 'SMTP email, Redis, HTTP headers (end with an empty line)'],
@@ -258,7 +285,11 @@ K.lesson('framing', 'TCP is a stream: framing messages', f'''
 ''', kw=['stream', 'message boundary', 'framing', 'length prefix', 'delimiter', 'buffer', 'partial recv', 'MSS', 'Nagle'])
 
 K.lesson('udp', 'UDP: single packets, no promises', f'''
+<h3>Postcards</h3>
+<p>TCP is a telephone call. One dials, somebody picks up, and if a word gets lost, one asks again. That is reliable and takes some time.</p>
+<p>UDP is a postcard. You write it, throw it in the box and go on your way. Usually it arrives. Perhaps it does not. Perhaps the second arrives before the first. Nobody tells you.</p>
 {local('udp_ping', WHY_NET)}
+<p>Why should one want something so unreliable? Imagine a video call. A piece of sound is lost. With TCP everything would stop, the piece would be sent again, and half a second later you would hear a syllable that has long been out of date. It is much better to let it go and carry on with what is being said now. The same goes for games: where the opponent was a moment ago does not interest anybody, if the new position is already there.</p>
 {versus('TCP compared with UDP', ['', 'TCP', 'UDP'], [
     ['Connection', 'connect and accept first', 'None, just sendto an address'],
     ['Lost packets', 'Sent again automatically', 'Gone, the program must notice'],
@@ -269,10 +300,14 @@ K.lesson('udp', 'UDP: single packets, no promises', f'''
     ['Python calls', 'connect, sendall, recv', 'sendto, recvfrom']],
     'TCP is better when every byte matters, such as files, web pages and payments. UDP is better when old data is useless anyway, such as the position of a player a second ago, or when one small question needs one small answer, such as DNS.')}
 {note('A UDP datagram larger than the path allows (about 1,472 bytes of data on normal Ethernet) gets split by IP, and if one piece is lost the whole datagram is lost. Keep UDP messages small.', 'tip')}
+<p>And a postcard has one advantage over the string of beads. It is always whole. Whoever receives one gets exactly this one and not half of two. There is no need for a sign with the length.</p>
 ''', kw=['UDP', 'SOCK_DGRAM', 'sendto', 'recvfrom', 'datagram', 'packet loss', 'DNS', 'TCP vs UDP'])
 
 K.lesson('many', 'Serving many clients at once', f'''
+<h3>The hairdresser with one chair</h3>
+<p>A hairdresser has one chair. Whoever comes second waits until the first is finished. For a server that is called &ldquo;one at a time&rdquo;, and as long as few come, it is enough. But if one customer falls asleep in the chair, everything stands still.</p>
 {local('many_clients', WHY_NET)}
+<p>Here there are three clients, and each needs a tenth of a second. In total it also takes about a tenth and not three. With <code>asyncio</code> one hairdresser looks after many: while the dye is taking effect on one head, he cuts at the next.</p>
 {versus('How a server can talk to many clients', ['', 'One at a time', 'A thread per client', 'selectors', 'asyncio'], [
     ['Idea', 'accept, serve, then accept the next', 'Each accepted socket gets its own thread', 'One loop asks the OS which sockets are ready', 'Coroutines that wait with await, on one event loop'],
     ['Many slow clients', 'Everyone else waits', 'Fine up to a few thousand', 'Fine, tens of thousands', 'Fine, tens of thousands'],
@@ -284,19 +319,29 @@ K.lesson('many', 'Serving many clients at once', f'''
     'When handle() reaches await asyncio.sleep(0.1) or await reader.readline(), it pauses and the event loop runs another client.',
     'So the three clients wait at the same time, and the whole run takes about 0.1 s instead of 0.3 s.',
     'Under the hood the event loop uses selectors (epoll on Linux, kqueue on macOS) to learn which sockets have data.'])}
+<p>Many people begin with one thread for each client. With fifty that works splendidly, and the code is easy to read. With ten thousand it becomes cramped. For small internal tools take threads. For something that is open to the world take asyncio, or better still a finished server that others have been hardening for years.</p>
 ''', kw=['concurrency', 'threading', 'socketserver', 'ThreadingTCPServer', 'selectors', 'epoll', 'asyncio', 'start_server', 'open_connection', 'event loop'])
 
 K.lesson('addresses', 'IP addresses, ports and layers', f'''
+<h3>House numbers and doors</h3>
+<p>Your computer has an address in the network, for example <code>192.168.1.77</code>. These are four numbers from 0 to 255, and together they are nothing but one large number, as the program shows: 192.168.1.1 is 3,232,235,777.</p>
 {run('ip_ports')}
+<p><code>192.168.1.0/24</code> reads like a street. The first 24 bits are the name of the street, and the remaining 8 are the house number. 8 bits are 256 house numbers. The first and the last are reserved, one names the street itself, the other means &ldquo;to everybody in this street&rdquo;. 254 are left. With <code>/26</code> the street is divided into four short ones.</p>
+<p>And the port is the door in the house. Behind door 22 sits SSH, behind 443 the web server, behind 5432 the database. In this way many programs can receive post at the same address.</p>
 {table(['Layer', 'Job', 'Example', 'In Python'], [
     ['Application', 'What the program means', 'HTTP, DNS, SMTP, your own protocol', 'requests, http.server, your code'],
     ['Transport', 'Which program, and how reliable', 'TCP, UDP (ports)', 'socket.SOCK_STREAM, socket.SOCK_DGRAM'],
     ['Internet', 'Which computer, and the route there', 'IPv4, IPv6 (IP addresses)', 'socket.AF_INET, socket.AF_INET6, ipaddress'],
     ['Link', 'The next hop on the local network', 'Ethernet, Wi-Fi (MAC addresses)', 'The operating system does it']])}
 {note('A /24 network has 2<sup>32 &minus; 24</sup> = 256 addresses. The first is the network address and the last is the broadcast address, so 254 are left for computers. Ports go from 0 to 65,535, and ports below 1024 usually need admin rights.', 'exam')}
+<h3>Inside and outside</h3>
+<p><code>10.0.0.1</code> is private, <code>8.8.8.8</code> is not. Private addresses are like extension numbers in a company. Number 12 exists in thousands of companies, and from outside nobody can dial it directly. Your router at home has one single real number, and it notes down who inside had asked for what, so that the answers get to the right extension. That is why your friend cannot simply connect to the server on your laptop, even if you tell them the number.</p>
 ''', kw=['IP address', 'IPv4', 'IPv6', 'CIDR', 'subnet', 'netmask', 'broadcast', 'ipaddress', 'port', 'well known ports', 'layers', 'TCP/IP model'])
 
 K.lesson('maths', 'The maths: windows, round trips and loss', f'''
+<h3>The bucket chain</h3>
+<p>People stand in a row from the well to the fire and pass buckets along. How much water arrives depends on two things: how many buckets are on their way at the same time, and how long one is on its way.</p>
+<p>TCP does not send everything at once either. It sends as much as fits into the window and then waits until the other side says: received. If the window is 64 kilobytes and the way there and back takes 100 milliseconds, then ten windows go through per second. That is around 5 megabits, even if the line could manage a thousand.</p>
 {fxs(fx('Addresses in a network', 'addresses = 2<sup>32 &minus; prefix</sup>, usable = addresses &minus; 2', '/24: 256 addresses, 254 usable. /20: 4,096 addresses.', key=True),
      fx('Data in one packet', 'MSS = MTU &minus; IP header &minus; TCP header', '1,500 &minus; 20 &minus; 20 = 1,460 bytes of your data.'),
      fx('Window limit on speed', 'throughput &le; window / RTT', 'A 64 KB window with RTT 100 ms: 65,535 &times; 8 / 0.1 &asymp; 5.2 Mbit/s, however fast the line is.', key=True),
@@ -309,9 +354,11 @@ K.lesson('maths', 'The maths: windows, round trips and loss', f'''
     'That is 65,535 &times; 8 / 0.1 &asymp; 5.2 Mbit/s, about 0.5 % of the line.',
     'To fill the line the window must be bandwidth &times; RTT = 1,000,000,000 &times; 0.1 / 8 = 12.5 MB. Modern systems grow the window with window scaling.',
     eq('throughput &le; window / RTT')])}
+<p>This explains why a download from the other end of the world can crawl along although you have paid for a fast connection. The remedy is a larger window, that is, more buckets on the way at the same time. Modern systems adjust this by themselves.</p>
 ''', kw=['MTU', 'MSS', 'window', 'RTT', 'bandwidth delay product', 'throughput', 'Mathis formula', 'packet loss', 'subnet size'])
 
 K.lesson('levels', 'From beginner to expert', f'''
+<h3>From the tin to your own protocol</h3>
 {ladder(
     '<p>Know that a socket is an IP address plus a port, that text must become bytes, and the difference between TCP and UDP.</p>',
     '<p>Write a TCP client and server with timeouts and error handling, use struct for binary data, and frame messages with a length prefix.</p>',
@@ -319,6 +366,18 @@ K.lesson('levels', 'From beginner to expert', f'''
     '<p>Tune TCP options (TCP_NODELAY, keep alive, buffer sizes), understand TIME_WAIT, congestion control and QUIC, and design binary protocols that can change over time.</p>')}
 {grow('Send and receive bytes.', 'Write reliable clients and servers.', 'Tune and design network protocols.')}
 {deep('TIME_WAIT and SO_REUSEADDR', '<p>After a TCP connection closes, the side that closed first keeps the address in the TIME_WAIT state for up to a few minutes, so late packets from the old connection cannot be confused with a new one. If you restart a server quickly, bind can fail with "Address already in use". Setting SO_REUSEADDR before bind allows the restart. socket.create_server sets it for you on Linux and macOS.</p>')}
+<h3>A second example: the ski lift scales in Andorra</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>In the mountains of Andorra Biel works for a company that brings goods up to the huts by cable car. In the valley there is a scale. It sends the weight over the network to a small computer at the top, which decides whether the car may go. The scale sends &ldquo;84.5&rdquo;, and at the top the program reads with <code>recv(1024)</code>. In the workshop everything works.</p>
+<p>On the mountain &ldquo;8&rdquo; arrives one morning, and then &ldquo;4.5&rdquo;. The program takes the first for 8 kilograms and the second for four and a half. Luckily it errs on the side of caution in other cases, and somebody notices that a crate of drinks cannot weigh four and a half kilograms. Biel understands that he has been treating a string of beads like a row of parcels. The scale can put a line break after each value. Now he collects until a line break comes, and only then does he read.</p>
+<p>In February the connection breaks down in a snowstorm. The program at the top stands in <code>recv</code> and waits. It would have waited until spring. The last weight is still on the display, and it is an hour old. He sets a timeout of two seconds. If nothing comes, the display says &ldquo;No data&rdquo;, and the car stays where it is.</p>
+<p>Then he wants to test whether it still works after a restart, and it says &ldquo;Address already in use&rdquo;. For two minutes he thinks he has destroyed something. It was only the operating system that keeps the door closed for a moment after a program ends. One line with <code>SO_REUSEADDR</code>, and it was over.</p>
+<p>&ldquo;What did you change?&rdquo; asks the operator. Biel thinks about it. &ldquo;Before it believed everything it heard. Now it asks whether the sentence is finished.&rdquo;</p>
+<h3>A wrong belief: I sent it, so it has arrived</h3>
+<p><code>sendall</code> returns without an error. That only means that the operating system has accepted the bytes. They may still be lying in your own computer. The other side may just have gone up in smoke. If it is important that something has not only arrived but also been dealt with, the other side has to say so, with an answer of its own: &ldquo;Order 17 noted.&rdquo; This is not a weakness of TCP. The postman too can only confirm that he put the letter in the box, and not that somebody has read it.</p>
+<h3>What you should take with you</h3>
+<ul><li>A socket is the end of a connection. Only bytes fit through it.</li><li>The server has one socket for listening and a new one for each caller.</li><li><code>recv</code> gives some bytes. An empty <code>b""</code> means that the other side has hung up.</li><li>TCP is a string of beads. Say yourself where a message ends.</li><li>UDP is a postcard: whole or not at all.</li><li>Every wait needs a time limit.</li><li>Refused: nobody is there. Timeout: nobody is answering.</li><li>&ldquo;Sent&rdquo; does not mean &ldquo;dealt with&rdquo;.</li></ul>
+<p>Something for today: start the echo server in one window and the client in another. Then end the server in the middle of the conversation and read calmly what the client says about it.</p>
 ''', kw=['beginner', 'expert', 'TCP_NODELAY', 'keep alive', 'TIME_WAIT', 'congestion control', 'protocol design'])
 
 lc(190, 'Reverse Bits', 'reverse-bits', 'e', 'Take the last bit, push it in from the right', 'Byte order and bit order matter on the wire. Take the lowest bit of n 32 times and add it to the result from the other end.', r'''
@@ -533,6 +592,7 @@ def max_num_edges_to_remove(n, edges):
 K.lesson('leetcode', 'LeetCode practice', leet('<p>Networks are graphs: computers are nodes and cables are edges. These problems practise the graph ideas that real routing uses, such as reachability, shortest delay, groups of connected computers and links whose failure splits a network, plus bit work like byte order.</p>'), kw=['LeetCode', 'graph', 'BFS', 'Dijkstra', 'Bellman Ford', 'union find', 'Tarjan', 'bridges', 'bits'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<h3>The chapter in short</h3>
 {recap([
     'A socket is one end of a connection: an IP address finds the computer, a port finds the program. Sockets send and receive bytes, so encode text first.',
     'TCP server: socket, bind, listen, accept (a new socket per client). Client: create_connection. Use sendall, loop on recv, and always set a timeout.',
