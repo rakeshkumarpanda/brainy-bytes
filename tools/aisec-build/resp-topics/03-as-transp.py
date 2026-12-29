@@ -81,6 +81,12 @@ K.lesson('cards', 'Model cards and datasheets', f'''
 <p>A model is only as good as what it learned from. So data need a leaflet as well. Timnit Gebru and her colleagues had the idea from electronics: every resistor for a few cents comes with a data sheet, on which it says at what temperature it works. Collections of data that cost millions had nothing.</p>
 {run('datasheet')}
 <p>The program checks five questions. Three have been answered, two are open. And look at which ones: how were the data collected and with whose consent, and may they be used for something else? Those are the two uncomfortable ones. If nobody knows the answer, then that is an answer as well, and one has to write it down: &ldquo;Unknown. The person who collected them has left the company.&rdquo; An honest gap is better than a nice sentence.</p>
+<h3>A card is filled in</h3>
+<p>Let us fill one in together. The model estimates how long a repair in a bicycle workshop will take.</p>
+<p>What is it for? &ldquo;It helps the person at the counter to tell a customer when the bicycle will be ready.&rdquo; What is it not for? &ldquo;Not for paying the mechanics by it. Not for electric bicycles, since there were only 12 of them in the data.&rdquo; Who built it, and when? &ldquo;Ravi, March 2026, version 3.&rdquo;</p>
+<p>What did it learn from? &ldquo;4,200 repairs from 2023 to 2025 from our two shops.&rdquo; How good is it? &ldquo;On average it is 25 minutes out. With simple things such as a tyre 8 minutes. With gears 55 minutes.&rdquo; Is it worse for some? &ldquo;In the shop in the north it is 40 minutes out, since they write down the times differently there.&rdquo; What are we worried about? &ldquo;That customers take the number as a promise.&rdquo; What is to be done about it? &ldquo;The screen always shows a range.&rdquo; Who is responsible? &ldquo;Meera, extension 12.&rdquo;</p>
+<p>This took ten minutes. Look at what it does. The sentence about electric bicycles prevents a wrong use that would certainly have happened, since half of the customers in 2027 will have one. The sentence about the north has shown Ravi what he has to do next. And the one about the pay is perhaps the most important. In half a year somebody will have the idea of measuring the mechanics by it. Then the sentence is already there.</p>
+<p>You see that a good card is less a description of the past than a letter to people who will come later and do not know you.</p>
 ''', kw=['model cards', 'Mitchell 2019', 'datasheets for datasets', 'Gebru', 'intended use', 'out of scope', 'disaggregated evaluation', 'Hugging Face'])
 
 K.lesson('system', 'System cards, AI BOMs and the law', f'''
@@ -101,6 +107,10 @@ K.lesson('system', 'System cards, AI BOMs and the law', f'''
     ['As high risk rules phase in', 'Article 11 and Annex IV technical documentation, Article 13 instructions for use']])}
 <p>If you compare Annex IV with a good model card, you will find most things again: purpose, data, results, limits, supervision by people. Whoever fills in their cards properly has already done half of the work. Whoever begins only when the letter from the authority arrives has to try to remember what happened two years ago.</p>
 {see('ai-security', 'as-supply', 'The AI supply chain', 'The AI BOM and how to verify each part.')}
+<h3>Why a card for the model is not enough</h3>
+<p>An example from a hospital. The model is excellent, and its card is exemplary. It recognises signs of a dangerous infection from the values in the laboratory. It is built into a system. This system sends a message to the ward. The message appears in a window in which there are already 140 others. The nurse clicks them away, since she has to look after eleven patients.</p>
+<p>If you read only the card of the model, you see 0.89 and are pleased. If you describe the system, you have to write: &ldquo;The warning is seen on average after 3 hours.&rdquo; Suddenly it is clear that the most important improvement has nothing to do with the model. It has to do with the window.</p>
+<p>So in a system card there are questions that no model can answer. Where does the input come from, and what if it is missing? What does a person see, and what do they do next? What happens if the model fails, is there a paper form? Which other parts could be wrong? Go through the whole way from the first number to the last hand movement. The weakest place is seldom where the mathematics is.</p>
 ''', kw=['system cards', 'GPT-4 system card', 'AI BOM', 'EU AI Act Annex IV', 'Article 13', 'Article 53', 'training content summary'])
 
 K.lesson('practice', 'Making documentation real', f'''
@@ -125,6 +135,10 @@ K.lesson('practice', 'Making documentation real', f'''
 <h3>A test in five minutes</h3>
 <p>Give your card to somebody from another department. They read it, put it down, and then you ask three questions. What is this model for? What should one not use it for? What would you do if you thought it was wrong? If they can answer all three, the card is good. If they begin to turn the pages, it is too long. If they say, &ldquo;It works with gradient boosting&rdquo;, then you wrote it for yourself.</p>
 <p>And be honest. A card without a single weakness is advertising. Every reader with a little experience becomes suspicious at once. If there is a sentence such as &ldquo;We did not test it with people over 75&rdquo;, then one believes the rest too.</p>
+<h3>Keeping it alive over the years</h3>
+<p>A year later. Ravi has left, and the model is now in version 9. The card says version 3. What has happened? Nobody was careless. Each time there was a small change, &ldquo;not worth touching the card for&rdquo;, and six small ones make a large one.</p>
+<p>Three habits help. The first: the card carries the same number as the model, and if they differ, the release stops. The second: every card has a date on which it expires. After twelve months somebody has to read it and confirm it, even if nothing has changed. The third: the old versions are kept. If somebody complains about a decision from last May, you have to be able to say what applied in May.</p>
+<p>The last point is easily underestimated. A decision is judged by what was known at the time. Whoever can show the card from May has an answer in five minutes. Whoever has only the present one has to try to remember, and in court nobody likes to rely on memory.</p>
 ''', kw=['docs as code', 'release gate', 'honest limitations', 'plain language', 'Hugging Face model card template'])
 
 K.lesson('levels', 'From beginner to expert', f'''
