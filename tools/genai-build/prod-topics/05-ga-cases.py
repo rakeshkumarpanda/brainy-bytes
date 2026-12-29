@@ -79,6 +79,9 @@ K.lesson('support', 'Customer support at scale', f'''
 <h3>Working out whether it is worth it</h3>
 <p>40,000 requests a month, half of them get solved by the assistant. 8 minutes saved each time. That is 2,667 hours, at 6 dollars about 16,000 a month. The assistant costs 1,200. 14,800 are left. Building it cost 30,000. After two months it is in the black.</p>
 <p>Now change the one number that is always guessed: half. If it is only 10%, then 3,200 come in and 1,200 go out. 15 months. And one line is missing completely in this calculation. What does it cost if the assistant tells 200 people a month something wrong? Whoever writes this line in as well calculates honestly.</p>
+<h3>The way out has to be easy to find</h3>
+<p>There are chatbots from which one cannot escape. One writes &ldquo;a person please&rdquo;, and it answers, &ldquo;I am happy to help you!&rdquo; One writes it again. After the fourth time people hate not the bot but the company.</p>
+<p>A good way out has three properties. One always sees it. It takes along what has been said, so that nobody has to tell it all over again. And it is honest about the time: &ldquo;Mrs Oliveira will ring you before four.&rdquo; This is how one recognises whether somebody wanted to help the customers with it or wanted to get rid of them.</p>
 ''', kw=['case study', 'customer support', 'Klarna', 'AI assistant', 'human handoff', 'return on investment'])
 
 K.lesson('knowledge', 'Knowledge assistants and coding', f'''
@@ -99,6 +102,9 @@ K.lesson('knowledge', 'Knowledge assistants and coding', f'''
 <p>Look at the third column. In each line there is something with which one can check it. A source. A test. A person who reads through it anyway. A summary of a meeting works well, since those who were there notice at once if something is wrong.</p>
 <p>If you are thinking about where it could help in your work, then do not ask first, &ldquo;Where would it save time?&rdquo; Ask, &ldquo;Where would we notice if it is wrong?&rdquo; In this place you begin.</p>
 {see('genai', 'ga-rag', 'The RAG pipeline', 'RAG 1.2 shows how assistants like this find and cite documents.')}
+<h3>What a year with it teaches</h3>
+<p>Teams that have used a knowledge assistant for a year tell much the same story. In the first month everybody is amazed. In the third the complaints begin that it gives wrong answers. One looks into it, and in most cases the model was right. In the folder there was something old, something contradictory, or nothing at all.</p>
+<p>So the assistant turns into a lamp that is held into the cellar. Three versions of the same rule. A process that only Mr Kim knows, and he retires in May. Many say afterwards that tidying up was worth more than the assistant. But without it they would never have done it.</p>
 ''', kw=['knowledge assistant', 'Morgan Stanley', 'enterprise search', 'coding assistant', 'GitHub Copilot', 'coding agents', 'productivity study'])
 
 K.lesson('people', 'Education, accessibility and India', f'''
@@ -118,6 +124,9 @@ K.lesson('people', 'Education, accessibility and India', f'''
 <p>Duolingo added two things in 2023. It explains why an answer was wrong. And one can practise a conversation, ordering a coffee in Paris, without anybody rolling their eyes.</p>
 <p>Teachers know that both are the expensive part: explaining it to one single child, once more, differently. There is a danger next to it. If the same helper also does the homework, then nobody learns anything. In a good design it asks back instead of giving the solution.</p>
 {lab('Plan a helpline', 'Pick one public service in your state, such as a scholarship or a crop insurance scheme. Use the animation’s “Farmer helpline” design as a guide. List the official documents you would use, the languages needed, how a user would reach it, what must never be answered by AI alone, and how you would test it with 20 real questions.')}
+<h3>Testing with those whom it is for</h3>
+<p>It is tempting to test such a helpline with the students in the office. They speak clearly, they know what a menu is, and they have good telephones.</p>
+<p>A farmer rings from a field, with wind and a goat. He does not say, &ldquo;I would like to enquire about crop insurance.&rdquo; He says, &ldquo;The hail came on Sunday, everything is gone.&rdquo; He mixes two languages and has 12 seconds of patience, because the call costs something. Go there with ten telephones and sit down next to people. Do not explain anything. After one afternoon you will have a list that no office in the world could have written.</p>
 ''', kw=['Duolingo Max', 'education', 'Be My Eyes', 'accessibility', 'Jugalbandi', 'AI4Bharat', 'Indian languages', 'WhatsApp bot', 'public services'])
 
 K.lesson('fails', 'When things went wrong', f'''
@@ -137,6 +146,9 @@ K.lesson('fails', 'When things went wrong', f'''
     'Keep a person in charge of high stakes outputs.',
     'Limit what the bot may promise or do.',
     'Tell users it is AI and give an easy way to reach a person.'])}
+<h3>What the three did afterwards</h3>
+<p>It is instructive what came after it. Many courts now ask lawyers to confirm that they have checked every source themselves. Not a ban, a signature. Companies compared their chatbots with their own rules and found to their horror that these contradicted each other on three pages.</p>
+<p>This is the difference between a failure and a lesson. One is over when the fine has been paid. The other ends with something that is now different from before: a check, a list, a name. If after a mistake in your project nothing of this kind exists, then you have only had bad luck, and you will have it again.</p>
 ''', kw=['AI failures', 'Mata v. Avianca', 'hallucinated citations', 'Air Canada', 'chatbot liability', 'lessons learned'])
 
 K.lesson('choose', 'Choosing good use cases', f'''
