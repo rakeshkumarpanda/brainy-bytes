@@ -86,6 +86,7 @@ K.lesson('idea', 'Games as search problems', f'''
     ['TERMINAL-TEST(s)', 'True when the game is over', 'Three in a row, or a full board'],
     ['UTILITY(s, p)', 'The final payoff for player p in a terminal state s', '+1 win, −1 loss, 0 draw']])}
 <p>These are the parts of a game, and they are almost the same as in chapter 1.2. There is a beginning, there are moves, there is an end. Two things are new. <code>PLAYER</code> says whose turn it is. And at the end there is not a goal but a number, the utility: what is this ending worth? With noughts and crosses 1 for won, 0 for a draw, −1 for lost.</p>
+<p>A game is a search problem that somebody else keeps interfering with. With the route planner of chapter 1.2 the answer was a list: first here, then there, then there. With a game a list is of no use, because after the first move somebody else decides. The answer has to be a strategy: for everything the other one might do, it has to say what I will do then. That is a whole book instead of a slip of paper. Fortunately one does not have to write out the book. It is enough to know the next move, and to calculate again after the answer.</p>
 {table(['', 'Deterministic', 'Chance'], [
     ['Perfect information', 'Chess, Go, tic-tac-toe, checkers', 'Backgammon, Monopoly'],
     ['Imperfect information', 'Battleship, Kriegspiel', 'Poker, bridge, Scrabble']])}
@@ -102,6 +103,7 @@ K.lesson('minimax', 'The minimax algorithm', f'''
      'Generate the game tree down to terminal states. Give each terminal its utility. Back the values up: max at MAX nodes, min at MIN nodes. The root value is what MAX can guarantee, and the move leading to it is the optimal move.')}
 {fxs(fx('Minimax value', 'MINIMAX(s) = UTILITY(s) if s is terminal, max<sub>a</sub> MINIMAX(RESULT(s, a)) if MAX moves, min<sub>a</sub> MINIMAX(RESULT(s, a)) if MIN moves', 'A recursive definition, computed depth first.', key=True))}
 <p>The rule has three lines. If the game is over, count. If it is my turn, take the biggest value among all the moves. If it is her turn, take the smallest. For each of these values one asks again, one level deeper. In this way one goes down to the end of the game, and the numbers come up again from there.</p>
+<p>One can read this aloud like a conversation. &ldquo;What is this position worth?&rdquo; &ldquo;That depends on what she does.&rdquo; &ldquo;And what is that position worth?&rdquo; &ldquo;That depends on what I do then.&rdquo; And so on, until somebody says: &ldquo;Here the game is over. It is worth 5.&rdquo; Then the answers come back one after another, in the reverse order. In programming this is called recursion. A function that asks itself, only with a smaller question.</p>
 {steps('The slide example (three levels, 27 leaves)', [
     'C nodes are MAX nodes over 3 leaves each: C1 = 5, C2 = 11, C3 = 8, C4 = 4, C5 = 12, C6 = 2, C7 = 3, C8 = 11, C9 = 5.',
     'B nodes are MIN nodes: B1 = min(5, 11, 8) = 5 (from C1), B2 = min(4, 12, 2) = 2 (from C6), B3 = min(3, 11, 5) = 3 (from C7).',
@@ -145,6 +147,7 @@ K.lesson('ttt', 'The tic-tac-toe example of the slides', f'''
 {code('ttt')}
 <p>The program finds this without knowing anything about diagonals or threats. It tries out each of the three squares and plays everything to the end. <code>b[i] = player</code> makes the move, <code>b[i] = " "</code> takes it back. The output: square 4 is worth 1, squares 6 and 8 are worth −1.</p>
 <p>Notice the taking back. The program has only one board and puts pieces on it and takes them off again, just as you do when you are thinking with your finger on the piece. If one forgot to take them back, the board would be full after the first attempt.</p>
+<p>You can test yourself here. Take the pencil and play X against yourself after O has gone into the centre. Whichever square X takes, O takes the other corner and has three in a diagonal. That is what a value of 1 means: not &ldquo;probably good&rdquo; but &ldquo;won, whatever comes&rdquo;. And −1 does not mean &ldquo;bad feeling&rdquo; but &ldquo;lost, if the other one is paying attention&rdquo;.</p>
 {note('Boards 8, 10, 13 and 14 show what happens if X does not take the centre: O wins. Minimax ignores those lines because a perfect X would not play them.', 'tip')}
 <p>What is meant in the note is something that annoys many people about minimax. If X does not see its chance, O could also win from the corner. Minimax says: &ldquo;I am not counting on that.&rdquo; It is not a gambler. It asks what is certain.</p>
 ''', kw=['tic-tac-toe', 'slide example', 'minimax tic-tac-toe'])
@@ -187,6 +190,7 @@ K.lesson('maths', 'The maths: zero sum games and evaluation', f'''
     'Black: 7 + 3 + 2 × 3 + 2 × 5 + 9 = 35.',
     eq('EVAL = 36 − 35 = +1 for White (a pawn up)')])}
 <p>Add it up yourself: eight pawns are 8, two knights 6, one bishop 3, two rooks 10, one queen 9. That makes 36. The other side has 35. One pawn ahead. Whether White really stands better, this number does not know. Perhaps the king is standing in the open. But if one has to compare a million positions, this is a good beginning.</p>
+<p>A good evaluation does more than count pieces. It also gives points for a king who is well protected, for pieces that can move freely, for pawns that are not standing behind one another. Each of these is a small number, and all of them are added up with a weight each. In the past people set these weights by hand, in long evenings with a glass of tea. Today they are learned from millions of games. But the place at which they are used is still the same: there, where the calculation has to stop.</p>
 {steps('Worked example: tree size', [
     'A game with b = 10 and depth m = 6.',
     'Leaves: 10⁶ = 1,000,000.',
