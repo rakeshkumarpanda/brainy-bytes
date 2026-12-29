@@ -136,7 +136,10 @@ async fn main() {
 ''', deps=WEB, trace=False)
 
 K.lesson('why', 'How the web works, and why Rust', f'''
-{talk('Every time an app loads your messages or a shop shows its products, a client sends an HTTP request to a server and gets a response back. The request says what it wants with a method like GET (read something) or POST (create something) and a path like /todos. The response carries a status code, like 200 for OK or 404 for not found, and a body, often JSON. A web server is a program that waits for requests and answers them, thousands at once.')}
+<h3>The counter at the lost property office</h3>
+<p>You go to the counter at the lost property office and say: &ldquo;I would like to have the umbrella with the number 2.&rdquo; The person looks on the shelf, comes back and says: &ldquo;Here you are.&rdquo; Or: &ldquo;There is no number 2.&rdquo; Or: &ldquo;This is the counter for bicycles.&rdquo; After that you leave, and the person has forgotten you. When you come back tomorrow, you have to give the number again.</p>
+<p>The web works in exactly the same way. A browser or an app sends a request, a server answers, and that is that. A request has a verb and a place, <code>GET /umbrellas/2</code>. The verb says what you want: GET to look at something, POST to hand something in, PUT and PATCH to change something, DELETE to throw something away. The answer has a number that says how it went, and usually some content.</p>
+<p>Remember the forgetting. Every request stands on its own. If the server should know who you are, you have to show it each time, for instance with a slip that you were given when you logged in.</p>
 {scene('Cloudflare’s Pingora', '<p>Cloudflare sits in front of millions of websites. For years its main proxy was NGINX, written in C. In September 2022 the team wrote that they had replaced it with Pingora, their own proxy written in Rust on Tokio. It served over one trillion requests a day while using far less CPU and memory, and Rust’s safety meant whole classes of crash were gone. Discord, Dropbox, Figma and AWS also run Rust services.</p>')}
 {table(['Status', 'Meaning', 'When'], [
     ['200 OK', 'It worked', 'A normal GET'],
@@ -147,10 +150,18 @@ K.lesson('why', 'How the web works, and why Rust', f'''
     ['422 Unprocessable Entity', 'Valid JSON, wrong shape', 'A required field missing'],
     ['500 Internal Server Error', 'The server failed', 'A bug or a crash'],
 ])}
+<h3>The numbers and their first digit</h3>
+<p>You do not have to learn them all. The first digit says whose turn it is. 2 means it worked. 4 means that you, the one asking, did something wrong, so asking in the same way again will not help. 5 means that we, the server, have a problem, and it might work later.</p>
+<p>This difference is more important than it looks. Programs decide on the basis of it whether they try again. If your server answers a wrong input with 500, somebody will send the same wrong input again every ten seconds for days. If it answers a crash with 200 and writes &ldquo;error&rdquo; in the text, nobody notices that something is broken.</p>
+<h3>Why Rust for this</h3>
+<p>A server runs for months and is asked by many at the same time. Memory that gets lost adds up. A crash hits everyone. And for each request it should need as little as possible. A small service in Rust often needs 10 to 20 megabytes of memory, where others need several hundred. If you run 40 of them, then you notice this on the bill.</p>
+<p>For a website with 200 visitors a day none of this matters. There you choose the language that you know best.</p>
 ''', kw=['HTTP', 'request', 'response', 'GET', 'POST', 'status code', 'Pingora', 'web server'])
 
 K.lesson('axum', 'Your first axum app', f'''
-{talk('axum is the most used Rust web framework, built by the Tokio team. You create a Router and attach routes: a path plus a method plus a handler. A handler is just an async function. Its arguments are extractors, which pull pieces out of the request, like Path for parts of the URL. Whatever it returns becomes the response. The example sends requests straight into the router without a network, the same way you would test it.')}
+<h3>The board in the entrance hall</h3>
+<p>In the entrance hall of an office building there is a board: &ldquo;Repairs, room 12. Parking, room 14.&rdquo; Whoever comes in looks at it and goes to the right door. If something is not on it, you are told &ldquo;we do not have that here&rdquo;.</p>
+<p>In <code>axum</code> this board is called a router. Each line connects a path and a verb with a function. This function is called a handler.</p>
 {setup('an axum project', [
     ('Create it', '<code>cargo new shop-api</code> then <code>cd shop-api</code>'),
     ('Add crates', '<code>cargo add axum tokio --features tokio/full</code> and <code>cargo add serde --features derive</code>'),
@@ -158,11 +169,24 @@ K.lesson('axum', 'Your first axum app', f'''
     ('Run', '<code>cargo run</code>, then open <code>http://localhost:3000</code> in a browser'),
 ])}
 {run('hello')}
+<h3>Four visitors</h3>
+<p>The first one goes to <code>/</code> and is greeted. The second one goes to <code>/hello/Asha</code>. In the board it says <code>/hello/{{name}}</code>, and what stands in this place is passed to the function as <code>name</code>. The third asks for something that is not on the board, 404. The fourth comes with POST, although there is only GET at this door, 405.</p>
+<p>You only wrote the first two. The other two answers are given by axum itself.</p>
+<p>The example does not open any network. It hands the requests directly to the board, as in a rehearsal without an audience. This is also how you will write tests, and it takes thousandths of a second.</p>
+<h3>The inputs decide what is fetched</h3>
+<p>Look at <code>async fn hello(Path(name): Path&lt;String&gt;)</code>. The function does not say how to get the name out of the address. It only says that it wants one. axum sees the type <code>Path&lt;String&gt;</code> and fetches it.</p>
+<p>This is called an extractor. <code>Path</code> takes something out of the address, <code>Query</code> takes what comes after the question mark, <code>Json</code> takes the content, <code>State</code> takes what all share. You put into the brackets what you need. The types do the work, and here you see once again what traits can do.</p>
+<p>And with the answer it is the same. You give back a text, a <code>Json</code>, a number with a text, or a <code>Result</code>. Everything that knows how to become an answer may stand there.</p>
 {viz('rsaxum')}
+<h3>Following one request</h3>
+<p>In the animation you choose the verb and the path. Take <code>/todos/2</code>: the board finds the line <code>/todos/{{id}}</code>, the 2 is taken out and turned into a number, the handler looks in the list and gives back the entry.</p>
+<p>Then try the path <code>/todos/abc</code>. The board fits, but &ldquo;abc&rdquo; cannot become a number. The answer is 400, and your function was never called. So inside it you can rely on having a real number.</p>
+<p>Try the other suggestions too, and pay attention each time to how far the request gets. The earlier it is stopped, the less can go wrong.</p>
 ''', kw=['axum', 'Router', 'route', 'handler', 'extractor', 'Path', 'get', 'post', 'oneshot'])
 
 K.lesson('json', 'A JSON API with shared state', f'''
-{talk('Real APIs read JSON, keep data, and answer with JSON. The Json extractor reads the request body into a struct with serde, and returning Json writes one. State gives every handler the same shared data, here an Arc of Mutex around a Vec, exactly the pattern from the shared state chapter. A handler that can fail returns a Result, and the error side becomes an error response.')}
+<h3>The shared shelf</h3>
+<p>A server with only fixed answers is a poster. Most of them have something that changes: a list, a stock, bookings. All the requests share it, and they come at the same time.</p>
 {run('todos')}
 {steps('What happened to each request', [
     'The two POSTs read JSON into NewTodo, add a Todo with the next id, and answer 201 Created.',
@@ -170,13 +194,26 @@ K.lesson('json', 'A JSON API with shared state', f'''
     'GET /todos/9 finds nothing, so the handler returns Err and the client sees 404 with our message.',
     'GET /todos/abc cannot turn abc into a u32, so axum answers 400 before our handler even runs.',
     'A body without a title is valid JSON with the wrong shape: 422. A cut off body is not JSON at all: 400.'])}
+<h3>What is new in it</h3>
+<p>The list lies in an <code>Arc&lt;Mutex&lt;Vec&lt;Todo&gt;&gt;&gt;</code>. You can read that by now: many owners, one at a time, a list. <code>with_state</code> gives it to the board, and each handler that has a <code>State</code> in its brackets gets a key.</p>
+<p>There are two structs, <code>NewTodo</code> and <code>Todo</code>. In the first one there is only the title, because that is all that somebody may send. The number and whether it is done are determined by the server. If you used one struct for both, a visitor could send along <code>"id": 1</code> or, with other data, <code>"is_admin": true</code>. The rule is therefore: one type for what comes in, one for what is stored, and if necessary a third for what goes out.</p>
+<p><code>one</code> gives back a <code>Result</code>. If it is there, the entry goes out with 200. If not, 404 with a sentence. The question mark that you know works here too.</p>
+<h3>400 or 422</h3>
+<p>The two lines at the end are similar and yet different. One is <code>{{"name": "oops"}}</code>. That is correct JSON, only the title is missing, so 422, the shape is not right. The other one stops in the middle, and that is no JSON at all, 400. For both there is a message with line and column, which you know from <code>serde</code>.</p>
 {note('In a real service the Vec would be a database, which is the next chapter. Hold a std Mutex only briefly and never across an .await.', 'tip')}
+<h3>Not everything that arrives should be believed</h3>
+<p>axum checks the shape. The sense is up to you. A title with 0 characters is allowed, one with 2 million as well. axum refuses content of more than 2 megabytes by default, and that is a good start. In addition check in the handler what makes sense: not empty, not longer than 200 characters. Give back 422 with a sentence that says what is wrong.</p>
+<p>And think about who is allowed to do what. In this example everyone may read each entry. As soon as there are several users, <code>one</code> has to ask not only &ldquo;does number 9 exist&rdquo; but &ldquo;does number 9 belong to the person who is asking&rdquo;. Forgetting this is one of the most common mistakes in web programs, and no type will point it out to you.</p>
 ''', kw=['Json', 'State', 'Arc<Mutex>', 'REST API', 'StatusCode', '201 Created', '404', '422', 'with_state'])
 
 K.lesson('serve', 'Serving for real, and calling other APIs', f'''
-{talk('To serve real traffic, bind a TcpListener to an address and port, and hand it to axum serve. This example uses port 0 so the operating system picks any free port, then connects to itself with a tiny raw client so you can see the actual bytes of HTTP. In your own project you would bind to 0.0.0.0 port 3000 and open the browser.')}
+<h3>Opening the shop</h3>
+<p>Up to now it was a rehearsal. Now the door is opened. A server chooses a number, the port, and waits at this door for visitors.</p>
 {local('server', 'It opens a network socket on your machine. It finishes by itself after one request.')}
 {show('Calling another API with reqwest', 'use serde::Deserialize;\n\n#[derive(Deserialize, Debug)]\nstruct Ip {\n    origin: String,\n}\n\n#[tokio::main]\nasync fn main() -> Result<(), reqwest::Error> {\n    let ip: Ip = reqwest::get("https://httpbin.org/ip").await?.json().await?;\n    println!("my public address is {}", ip.origin);\n    Ok(())\n}', {1: 'serde reads the reply into a struct.', 9: 'reqwest::get sends a GET request. .json() parses the body with serde.', 10: 'This needs the internet, so run it on your own computer with cargo add reqwest --features json.'})}
+<h3>The other direction</h3>
+<p>Your program can also be the visitor. With <code>reqwest</code> you ask somebody else&rsquo;s server, and <code>.json()</code> turns the answer into your struct. Two things are missing in this short example that you should always add: a time limit, since by default it waits for as long as it takes, and a look at the status number, with <code>error_for_status()</code>. Without the second one you try to read a page with &ldquo;500&rdquo; on it as JSON, and the message that you get does not help you.</p>
+<p>Create the client once and keep it. It holds the connections open. If you create a new one for each question, each time a new handshake takes place, and with a server far away this quickly costs a tenth of a second.</p>
 {stack([
     ['axum', 'Web framework from the Tokio team', 'Most new projects'],
     ['actix-web', 'Very fast, mature framework', 'High throughput services'],
@@ -184,14 +221,34 @@ K.lesson('serve', 'Serving for real, and calling other APIs', f'''
     ['tower-http', 'Ready made middleware: CORS, compression, tracing, timeouts', 'Any axum app'],
     ['tonic', 'gRPC services', 'Service to service calls'],
 ])}
+<h3>What goes round it</h3>
+<p>Between the door and the handler you can put things through which every request passes: write into the log, look for the slip with the login, measure how long it takes, stop after ten seconds. This is called middleware. With axum these come from the package <code>tower-http</code>, and each one is a line, <code>.layer(TraceLayer::new_for_http())</code>.</p>
+<p>The order counts. What is added last is the outermost one and sees the request first. If you put the time limit on the inside and the slow login check on the outside, it does not count towards the limit.</p>
+<h3>How much can it take</h3>
+<p>A small example with a computer with 8 cores. A handler that only gives back a text manages several hundred thousand per second. That is a nice number and completely uninteresting, for in reality each request asks a database. If this takes 5 thousandths of a second and there are 20 connections, then at most 20 divided by 0.005 come through, thus 4,000 per second, no matter how fast Rust is.</p>
+<p>So when somebody asks &ldquo;how much can the server take&rdquo;, look first for the narrowest place. It is nearly never the framework.</p>
+<h3>Closing properly</h3>
+<p>When a new version is put in place, the old one gets the signal to stop. With <code>axum::serve(listener, app).with_graceful_shutdown(signal)</code> it lets the open requests finish and does not take any new ones. Without this a few visitors will see an error with every update, and nobody can explain it.</p>
+<h3>A second example: the boat hire at Lake Bled</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>Neža and a brother hire out rowing boats on a lake in Slovenia. There are 22 boats. The list hangs on a nail, and in the hut there is a telephone. In summer people call: &ldquo;Is there still one for three o&rsquo;clock?&rdquo;</p>
+<p>Neža builds a small service in Rust. <code>GET /boats?at=15:00</code> says which are free. <code>POST /bookings</code> books one. At first it is only for the two of them, on the telephone in the hut.</p>
+<p>In the first week it is noticed that a booking without a name is possible. The type said <code>String</code>, and an empty text is one. In the second week somebody books for the year 2062, a mistyped digit, and the service says 201. After this there are three lines in the handler: the name not empty, the time within the next 30 days, at most four hours.</p>
+<p>Then Neža puts a page on the web on which guests can book themselves. On the first Saturday two families are standing at boat 7. The handler had asked whether it was free, let go of the lock, and then booked. You know this story from the chapter on locks. Now both are under the same lock, and the second one gets a 409, &ldquo;has just been taken&rdquo;, with a list of those that are still free.</p>
+<p>In July a guest writes that they can see other people&rsquo;s bookings. They had simply changed the number at the end of the address, <code>/bookings/118</code> to <code>/bookings/117</code>. There were the name and the telephone number of another guest. Neža turns off the page the same evening. The next day each booking has, in place of the number, a long random word, and the handler also checks it.</p>
+<p>In autumn they look at the numbers. On the best day 1,400 requests came, about one every 30 seconds during opening hours. The computer in the hut, an old laptop, had not once reached one per cent. &ldquo;We could have written it in anything,&rdquo; says the brother. That is true. But it has been running since May without anybody having to restart it, and the memory has stayed at 11 megabytes.</p>
+<h3>Where you stand</h3>
 {ladder(
     '<p>A client sends a request with a method and path, the server answers with a status and a body.</p>',
     '<p>axum Router maps paths and methods to async handlers. Extractors (Path, Query, Json, State) read the request.</p>',
     '<p>Return Result to send error codes. axum rejects bad input with 400 or 422 for you. Test with oneshot, no network needed.</p>',
     '<p>Add middleware with tower layers (timeouts, tracing, auth), graceful shutdown with serve(...).with_graceful_shutdown, and run it behind a reverse proxy with TLS.</p>')}
+<h3>A wrong belief: the framework makes my service safe</h3>
+<p>Rust prevents crashes from wrong memory access. axum refuses wrong shapes. Neither knows that guest 118 must not see the booking of guest 117. That is a rule of your shop, and it is only there if you write it down. For each handler ask a single question: who may call this, and how do I check it. If the answer is &ldquo;everyone&rdquo;, then write that down as well.</p>
 ''', kw=['TcpListener', 'axum::serve', 'port', 'reqwest', 'HTTP client', 'actix-web', 'tower-http', 'middleware'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<p>Something for today: go to a counter, in a shop, at an office, in a library, and listen to two conversations. Write each one as a request and an answer: verb, place, number, content. Also notice what was refused and with which reason. &ldquo;You need a form for that&rdquo; is a 422, &ldquo;you have to go to window 4&rdquo; is a 404, and &ldquo;the computer is not working right now&rdquo; is a 503.</p>
 {recap([
     '<b>HTTP</b>: method plus path in, status plus body out.',
     '<b>axum</b>: Router, route, async handlers, extractors.',
