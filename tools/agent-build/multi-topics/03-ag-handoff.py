@@ -164,6 +164,15 @@ K.lesson('how', 'A handoff is just a tool call', f'''
 {see('agents', 'ag-tools', 'Tool use: designing tools', 'Handoff names and descriptions follow the same rules as any tool.')}
 <h3>The description decides</h3>
 <p>Since a handoff is a tool, everything from the chapter on tools applies. If it says &ldquo;Billing agent&rdquo;, triage has to guess what counts as billing. Is a voucher a bill? Is a subscription? Write down when, and also when not: &ldquo;Not for questions about where a parcel is. This is delivery.&rdquo; Most wrong transfers are not a mistake of the model. There were two buttons with nearly the same label.</p>
+<h3>Writing a label that works</h3>
+<p>Let us improve a button together. The first version:</p>
+<p>&ldquo;Billing agent.&rdquo;</p>
+<p>A message arrives: &ldquo;My voucher does not work.&rdquo; Is this billing? Triage tosses a coin. The second version:</p>
+<p>&ldquo;For questions about bills, double charges and refunds.&rdquo;</p>
+<p>Better. But the voucher still does not appear. And what about, &ldquo;Cancel my subscription, I am paying too much&rdquo;? The third version:</p>
+<p>&ldquo;Use when the customer asks about an amount of money: bills, double charges, refunds, vouchers that are not accepted, the price of a subscription. Do not use for: where is my parcel (delivery), the app shows an error (tech), cancelling a subscription without a question about money (account).&rdquo;</p>
+<p>It has become three times as long, and it answers the questions that really come. You can only write it if you have read real messages. Take 50 from the last week, sort them by hand, and pay attention to the ones at which you hesitated yourself. These belong on the label, with an example.</p>
+<p>Then test it. 30 messages, of which you know where they belong, and count. If 27 arrive at the right desk, look at the three. Usually it is not three different problems but one.</p>
 ''', kw=['transfer_to', 'tool call', 'active agent', 'description'])
 
 K.lesson('history', 'What history should move with a handoff', f'''
@@ -179,6 +188,11 @@ K.lesson('history', 'What history should move with a handoff', f'''
 <h3>What may be missing</h3>
 <p>A filter can also take away too much. If triage found out the number of the order and it was only in a tool result, then it is gone now, and billing asks for it. The customer is annoyed.</p>
 <p>A good way out is a slip of paper for the handover. When it hands over, triage writes two sentences: &ldquo;Customer 881, order 4521, charged twice on 3 December, is annoyed, wants the money back and no voucher.&rdquo; In good hospitals this is exactly how it works when the shift changes. Not the whole file and not nothing but the five things that matter now.</p>
+<h3>Working out what the filter saves</h3>
+<p>Take a conversation in which triage looked something up twice. What was said has 300 tokens. The two customer records have 3,000 each. Altogether 6,300.</p>
+<p>If billing takes over with the whole history and then has a conversation of eight rounds, then these 6,300 are sent along with each of the eight calls: 8 × 6,300 = 50,400 tokens just for things that it does not need. With the filter and a slip of 60 words, so about 80 tokens, it is 8 × 380 = 3,040.</p>
+<p>This is one sixteenth. And billing now has a clear desk, on which the question lies at the top.</p>
+<p>So there is no contradiction between saving and good service here. Whoever hands over a tidy slip does both at the same time.</p>
 ''', kw=['history filter', 'input_filter', 'remove_all_tools', 'context'])
 
 K.lesson('sdk', 'Handoffs with the OpenAI Agents SDK', f'''
@@ -215,6 +229,11 @@ K.lesson('loops', 'Stopping handoff loops', f'''
 <h3>How to choose</h3>
 <p>Ask who should have the last word. If the specialist should really talk to the person, ask questions, stay with them for ten minutes, hand over. If there should be one voice that answers for everything, use the others as tools.</p>
 <p>You can mix it as well. Dr Amari was handed the patient, and he uses the laboratory as a tool.</p>
+<h3>What the customer sees during a handover</h3>
+<p>All of this happens behind the counter. But there is a person standing in front of it, and for them there are only a few things that matter.</p>
+<p>They want to know whether something is happening. If a handover takes two seconds, it does not have to be mentioned. If it takes 30, a short sentence is good: &ldquo;I am having a look at your bill.&rdquo; Not, &ldquo;You are being transferred to the billing agent.&rdquo; They do not care what your departments are called.</p>
+<p>They want the tone to stay the same. If triage writes, &ldquo;Hi Sam, that is annoying!&rdquo; and billing continues with, &ldquo;Dear customer, with reference to your enquiry,&rdquo; it feels as if somebody else had taken the telephone out of the other person&rsquo;s hand. Give all the agents the same short paragraph about how one talks here.</p>
+<p>And they want a way out. At every point in the conversation the sentence, &ldquo;I would like to talk to a person,&rdquo; has to work, with each of the agents and not only with the first. In many systems this button is only on the telephone of triage. Whoever has got as far as tech can no longer get out. Try it on your own system. It takes a minute, and it is the test that customers do first.</p>
 ''', kw=['loop', 'ping pong', 'max handoffs', 'escalate'])
 
 K.lesson('levels', 'From beginner to expert', f'''
