@@ -7,7 +7,9 @@ from sqlkit import SKit, pk, value, grid
 K = SKit()
 
 K.lesson('agg', 'Squeezing many rows into one answer', f'''
-<p>"How many orders did we get?" "What is our average price?" These questions take many rows and squeeze them into one number. The functions that do it are called <b>aggregate functions</b>.</p>
+<h3>Counting the till in the evening</h3>
+<p>At eight in the evening the shop closes. All day long there were individual sales, 214 of them. Now the owner does not want to read 214 receipts. She wants to know: how many were there? How much was it altogether? What was the largest? What did people spend on average?</p>
+<p>Four questions, and each makes one number out of 214. Functions that do this are called aggregate functions. In the last chapters one row went in and one row came out. Now many go in, and one comes out.</p>
 {table(['Function', 'Gives', 'NULLs'], [
     ['<code>COUNT(*)</code>', 'number of rows', 'counted'],
     ['<code>COUNT(col)</code>', 'number of values that are not NULL', 'skipped'],
@@ -16,6 +18,7 @@ K.lesson('agg', 'Squeezing many rows into one answer', f'''
     ['<code>AVG(col)</code>', 'average (mean)', 'skipped'],
     ['<code>MIN(col)</code>, <code>MAX(col)</code>', 'smallest, biggest', 'skipped'],
     ['<code>group_concat(col, sep)</code>', 'all values joined into one text', 'skipped (string_agg in PostgreSQL and SQLite 3.44+)']])}
+<p>Read the right-hand column too. Every one of them except <code>COUNT(*)</code> skips what is missing. You know why from the last chapter.</p>
 {K.sql('totals', """SELECT COUNT(*)              AS products,
        COUNT(DISTINCT category) AS categories,
        SUM(stock)            AS items_in_store,
@@ -23,7 +26,10 @@ K.lesson('agg', 'Squeezing many rows into one answer', f'''
        MIN(price)            AS cheapest,
        MAX(price)            AS dearest
 FROM products;""", title='The whole shop in one row', notes={1: 'With no GROUP BY, the whole table is one group, so exactly one row comes back.', 2: 'Each different category counted once.'})}
+<p>One single row for the entire shop. Ten products in four categories, 395 pieces in the store. The average price is 540.20. Look at this number again. Is there a product that costs about 540? No. Six of them cost less than 400, and two cost more than 1,200 and pull the average upwards. An average is like the average depth of a lake. One can drown in one that is half a metre deep on average. So always look at the smallest and the largest as well.</p>
 {note('An aggregate query with no GROUP BY always returns exactly one row, even when the table is empty. COUNT then gives 0 and SUM gives NULL.', 'exam')}
+<h3>Counting different ones</h3>
+<p>There is a small word that changes a lot. <code>COUNT(category)</code> counts how many products have a category, that is, ten. <code>COUNT(DISTINCT category)</code> counts how many different ones there are, that is, four. In a museum it is the difference between &ldquo;today 800 people came through the door&rdquo; and &ldquo;today 650 different people were there&rdquo;. Some went out for a coffee and came back. Newspapers like to mix up the two.</p>
 {K.lab('l-stats', 'e', 'Order statistics', 'Return one row with two columns: <code>orders</code>, the number of orders, and <code>first_day</code>, the earliest <code>order_date</code>.', 'SELECT COUNT(*) AS orders, MIN(order_date) AS first_day FROM orders;', hint='COUNT(*) and MIN(order_date).', why='MIN works on text too, and ISO dates compare correctly.')}
 ''', kw=['aggregate', 'COUNT', 'SUM', 'AVG', 'MIN', 'MAX', 'COUNT DISTINCT', 'group_concat', 'string_agg'])
 K.talk('agg', '''Aggregate functions take many rows and give back one answer. COUNT star counts rows, COUNT of a column counts known values, and COUNT
@@ -33,8 +39,11 @@ big group, so exactly one row comes back, even from an empty table. In that case
 reading out only the class total and the class average, instead of every single mark.''')
 
 K.lesson('groupby', 'GROUP BY: one answer per group', f'''
-<p>A shop owner wants "how many products in each category", not one number for the whole shop. <code>GROUP BY</code> splits the rows into groups that share a value, then runs the aggregate once per group. One group becomes one result row.</p>
+<h3>Sorting laundry</h3>
+<p>After washing there is a mountain of laundry on the bed. Before anybody can say how many shirts Tim has, the mountain must be sorted. One pile per person. Then you count each pile. At the end you have a short list: Tim 7, Mila 9, Papa 5.</p>
+<p><code>GROUP BY</code> sorts into piles, and the aggregate function counts each pile. From a mountain with 21 pieces a list with three rows has been made. One row stands for one pile and no longer for one shirt. This is the thought at which most people get stuck for a while, so take your time over it.</p>
 {pk('sqgroup')}
+<p>Let it sort by category first and watch each product fall into its bucket. Then choose <code>SUM(stock)</code> instead of <code>COUNT(*)</code>. The buckets remain the same. Only what one does with them has changed. Then group by &ldquo;out of stock?&rdquo; and suddenly there are only two buckets.</p>
 {K.sql('grp', """SELECT category,
        COUNT(*)   AS products,
        SUM(stock) AS items,
@@ -42,15 +51,20 @@ K.lesson('groupby', 'GROUP BY: one answer per group', f'''
 FROM products
 GROUP BY category
 ORDER BY products DESC, category;""", title='Products per category', notes={6: 'One group for each different category.', 1: 'category can be shown because it is the grouping column, the same for every row in the group.'})}
+<p>There are four rows because there are four categories. In the electronics pile there are 3 products with 42 pieces altogether, and the most expensive costs 1,499. Notice that you can no longer ask what the individual products are called. They are in the pile. &ldquo;What is the name of the shirt pile?&rdquo; is not a sensible question.</p>
 {steps('The golden rule of GROUP BY', [
     'After grouping, each result row stands for a whole group of rows.',
     'A column in the SELECT list must be either in GROUP BY or inside an aggregate.',
     'Otherwise the engine does not know which row’s value to show. PostgreSQL, SQL Server and MySQL (by default) refuse such a query.',
     eq('SQLite allows these bare columns and takes the value from some row of the group. Avoid relying on it')])}
+<p>This is the reason for the golden rule. After sorting, a column may appear only if it is the label of the pile or if you have squeezed it together with a function. If somebody writes <code>SELECT category, name, COUNT(*)</code>, most engines rightly ask: which name out of the three should I take? SQLite does not ask. It simply takes any one, and that is more dangerous than an error message.</p>
+<h3>Piles within piles</h3>
 {K.sql('multi', """SELECT o.customer_id, o.status, COUNT(*) AS orders
 FROM orders AS o
 GROUP BY o.customer_id, o.status
 ORDER BY o.customer_id, o.status;""", title='Group by two columns', notes={3: 'A group is now each different pair of customer and status.'})}
+<p>You can also sort by two things. Now a pile is each pair of customer and status. Asha, customer 1, has three piles: delivered, shipped and pending, with one order each. It is as if you had sorted the laundry not only by person but also by colour. More piles, and fewer pieces in each.</p>
+<p>What is not there also says something. There is no pile for customer 4. Kabir has never ordered anything. An empty pile does not exist, and therefore it does not appear, not even with a zero. If you want to see zeros, you need the next chapter but one.</p>
 {K.lab('l-percat', 'm', 'Stock per category', 'Show each <code>category</code> with the column <code>total_stock</code>, the sum of stock in that category.', 'SELECT category, SUM(stock) AS total_stock FROM products GROUP BY category;', hint='GROUP BY category and SUM(stock).', why='GROUP BY makes one row per category and SUM adds the stock inside each.')}
 ''', kw=['GROUP BY', 'group', 'bare column', 'grouping columns', 'one row per group'])
 K.talk('groupby', '''GROUP BY is how you get one answer per group instead of one for the whole table. The engine puts rows that share a value into the same
@@ -60,16 +74,20 @@ a group has many rows and the engine must know which value to show. Most engines
 a value from some row. Think of sorting laundry into piles by colour, then counting each pile.''')
 
 K.lesson('having', 'HAVING filters groups, WHERE filters rows', f'''
-<p>"Categories with at least 3 products" is a test on a <b>group</b>, not on a single row. <code>WHERE</code> cannot do it, because WHERE runs before the groups exist. <code>HAVING</code> runs after grouping, so it can use aggregates.</p>
+<h3>The clubs in the town hall</h3>
+<p>A town wants to support sports clubs. There are two conditions. Only members under 18 count. And only clubs with at least 30 such members get money.</p>
+<p>The first condition concerns single people. One can check it at the door. The second concerns whole clubs. One can only check it after everybody has been counted. So there have to be two places where one checks. <code>WHERE</code> stands at the entrance and looks at single rows. <code>HAVING</code> stands at the exit and looks at finished piles.</p>
 {K.sql('having', """SELECT category, COUNT(*) AS products
 FROM products
 WHERE stock > 0
 GROUP BY category
 HAVING COUNT(*) >= 2;""", title='WHERE first, HAVING later', notes={3: 'Rows first: products that are sold out never join a group.', 5: 'Groups next: only categories with 2 or more in stock products survive.'})}
+<p>Go through it by hand. First the sold-out ones go out: the lunch box and the desk lamp. Then piles are made of the eight that are left. Electronics has two, stationery three, sports two, and kitchen only one, the water bottle. Then <code>HAVING</code> comes and throws out the pile with only one. Without the <code>WHERE</code> the kitchen would have had two and would have stayed in.</p>
 {K.sql('bad', """SELECT category, COUNT(*)
 FROM products
 WHERE COUNT(*) >= 2
 GROUP BY category;""", title='This fails, try it', err=True, notes={3: 'WHERE cannot use an aggregate, because the groups do not exist yet.'})}
+<p>This is what happens if one asks at the wrong place. &ldquo;Misuse of aggregate&rdquo; means in plain English: you are asking the doorman how large the club is, but nobody has counted yet. Read this message carefully once. You will get it again some day.</p>
 {table(['', 'WHERE', 'HAVING'], [
     ['Filters', 'single rows', 'whole groups'],
     ['Runs', 'before GROUP BY', 'after GROUP BY'],
@@ -77,6 +95,9 @@ GROUP BY category;""", title='This fails, try it', err=True, notes={3: 'WHERE ca
     ['Example', '<code>WHERE stock &gt; 0</code>', '<code>HAVING SUM(stock) &gt; 100</code>']])}
 {fxs(fx('Grouped query', '<code>SELECT g, agg(x) FROM t WHERE row_test GROUP BY g HAVING group_test ORDER BY ...;</code>', 'Clauses must be written in this order.', key=True),
      fx('Conditional count', '<code>COUNT(*) FILTER (WHERE cond)</code> or <code>SUM(CASE WHEN cond THEN 1 ELSE 0 END)</code>', 'Counts only some rows of each group. FILTER works in PostgreSQL and SQLite 3.30+.'))}
+<h3>Which of the two when in doubt</h3>
+<p>Sometimes both work, for example with <code>category &lt;&gt; 'Kitchen'</code>. One could throw it out before or afterwards. Then take <code>WHERE</code>. Whoever is turned away at the door does not have to be sorted. The database has less work, and the reader sees at once that it concerns single rows. <code>HAVING</code> is only for what one can know only after counting.</p>
+<p>The conditional counting in the second box is a little pearl. <code>SUM(CASE WHEN status = 'delivered' THEN 1 ELSE 0 END)</code> counts only certain rows while all the others also remain in the pile. In this way you get &ldquo;orders in total&rdquo; and &ldquo;of which delivered&rdquo; next to one another in a single row.</p>
 {K.lab('l-busy', 'm', 'Loyal customers', 'Show the <code>customer_id</code> and the number of orders (<code>orders</code>) for every customer with 2 or more orders.', 'SELECT customer_id, COUNT(*) AS orders FROM orders GROUP BY customer_id HAVING COUNT(*) >= 2;', hint='GROUP BY customer_id, then HAVING COUNT(*) &gt;= 2.', why='The test is on the number of orders in a group, so it belongs in HAVING.')}
 ''', kw=['HAVING', 'WHERE vs HAVING', 'filter groups', 'FILTER clause', 'conditional aggregation'])
 K.talk('having', '''WHERE and HAVING both filter, but they filter different things at different times. WHERE tests single rows before any groups are made,
@@ -86,8 +107,11 @@ it fails because WHERE cannot use COUNT. A neat trick is the FILTER clause or a 
 Think of a school picking only students who passed, then keeping only classes with ten or more of them.''')
 
 K.lesson('order', 'The order SQL really runs in', f'''
-<p>You write a query starting with SELECT, but the engine logically starts with FROM. Knowing the real order explains most beginner errors.</p>
+<h3>Cooking in a different order from reading</h3>
+<p>A menu says: &ldquo;Grilled salmon with potatoes and dill.&rdquo; The most important thing first. In the kitchen it goes differently. First somebody goes to the store, then potatoes are peeled, then things are cooked, and right at the end it is arranged on the plate.</p>
+<p>SQL is written like a menu and carried out like cooking. You begin with <code>SELECT</code>, because this is what you are interested in. But the database begins with <code>FROM</code>.</p>
 {pk('sqpipe')}
+<p>This is one of the most important animations in the entire subject. Go through it slowly. The table gets smaller at every station: first the cancelled one is gone, then piles are formed, then small piles disappear, then what you want to see is chosen, then it is sorted and cut off. Change the <code>HAVING</code> to <code>COUNT(*) &gt;= 3</code> and see at which station something changes and at which one it does not.</p>
 {table(['Step', 'Clause', 'What it does', 'So you can'], [
     ['1', 'FROM (and JOIN)', 'picks and combines tables', 'refer to their columns'],
     ['2', 'WHERE', 'keeps rows', 'not use aggregates or SELECT aliases yet'],
@@ -97,8 +121,13 @@ K.lesson('order', 'The order SQL really runs in', f'''
     ['6', 'DISTINCT', 'removes duplicate rows', ''],
     ['7', 'ORDER BY', 'sorts', 'use aliases from SELECT'],
     ['8', 'LIMIT / OFFSET', 'cuts the list', '']])}
+<h3>Riddles that suddenly are none</h3>
+<p>With this order you can explain nearly all the odd error messages.</p>
+<ul><li>Why can one not use an alias from <code>SELECT</code> in <code>WHERE</code>? Because <code>WHERE</code> comes earlier. The name tag has not been written yet.</li><li>Why does it work in <code>ORDER BY</code>? Because that comes later.</li><li>Why no <code>COUNT</code> in <code>WHERE</code>? Because there are no piles yet.</li><li>Why does <code>LIMIT</code> cut off the wrong ones without <code>ORDER BY</code>? Because before cutting nobody had sorted.</li></ul>
+<p>Do not learn these four by heart. Learn the order, and you can work out the four yourself.</p>
 {note('This is the logical order, which defines what a query means. The engine may physically do things in another order, for example use an index to avoid sorting, as long as the answer is the same.', 'tip')}
 {scene('the monthly sales report', '<p>A manager asks for "the top 3 cities by revenue last month, only cities with more than 10 orders". Read it in the logical order: FROM orders joined to customers, WHERE the date is in last month, GROUP BY city, HAVING COUNT(*) &gt; 10, SELECT city and SUM of the amounts as revenue, ORDER BY revenue DESC, LIMIT 3. Each phrase of the request lands in exactly one clause.</p>')}
+<p>Try to translate a question of your own in this way. Take the sentence apart. Where does the material come from? Which single things do not count? By what do I sort into piles? Which piles do I not want? What do I show? In which order? How many? If you can answer these seven questions, the query is already finished. Writing is then only copying.</p>
 {K.lab('l-top', 'h', 'Busiest status', 'Show the <code>status</code> and number of orders (<code>n</code>) for the single most common order status.', 'SELECT status, COUNT(*) AS n FROM orders GROUP BY status ORDER BY n DESC LIMIT 1;', hint='Group by status, order by the count descending, keep 1.', why='ORDER BY can use the alias n because it runs after SELECT.')}
 ''', kw=['logical query processing', 'order of execution', 'FROM', 'WHERE', 'GROUP BY', 'HAVING', 'SELECT', 'ORDER BY', 'LIMIT'])
 K.talk('order', '''You write SELECT first, but the engine thinks about FROM first. The logical order is FROM, then WHERE, then GROUP BY, then HAVING, then
@@ -108,12 +137,27 @@ the groups already exist. In the animation, change the parts and watch the table
 cleverer physical order, but the answer must match this logical order. Think of making tea, boil, add leaves, strain, then pour.''')
 
 K.lesson('levels', 'From intuition to research', f'''
+<h3>From the laundry pile to the data cube</h3>
 {ladder(
     '<p>GROUP BY sorts things into piles, the aggregate counts or adds each pile, and HAVING throws away piles you do not want.</p>',
     '<p>Grouping is done with a sort or a hash table. Engines also support ROLLUP, CUBE and GROUPING SETS (PostgreSQL, SQL Server, Oracle, MySQL has WITH ROLLUP) to get subtotals and a grand total in one query.</p>',
     '<p>Aggregates can be split for parallel work: SUM and COUNT combine easily, AVG is computed as SUM and COUNT combined at the end. MEDIAN cannot be combined so simply, which is why exact medians on huge data are expensive.</p>',
     '<p>Analytics engines use approximate aggregates such as HyperLogLog for COUNT DISTINCT on billions of rows, trading a small, known error for huge speed. Column stores keep each column separately, so SUM(price) reads only the price column.</p>')}
 {deep('ROLLUP in action', '<p>In PostgreSQL, <code>SELECT category, status, SUM(qty) FROM sales GROUP BY ROLLUP (category, status)</code> returns one row per category and status, one subtotal row per category (status shown as NULL) and one grand total row. SQLite has no ROLLUP, but a UNION ALL of three grouped queries gives the same result.</p>')}
+<h3>A second example: the ferry café of Hvar</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>On the ferry between Split and the island of Hvar there is a small café. Ante sells coffee, sandwiches and ice cream there, on six crossings a day. The till writes down every sale: time, crossing, what, how much. In August there are 19,000 rows.</p>
+<p>The owner, Mrs Kovač, asks which crossing is worth it. Ante groups by crossing and adds up the takings. The one at two in the afternoon is at the top. &ldquo;Then we&rsquo;ll put a second person there,&rdquo; she says.</p>
+<p>Ante&rsquo;s sister Lucija, who studies statistics, looks at the query. &ldquo;On how many days did the two o&rsquo;clock one sail?&rdquo; On every day, 31 times. &ldquo;And the one at six in the morning?&rdquo; Only at the weekend, 9 times. She divides the takings by the number of days, <code>SUM(amount) / COUNT(DISTINCT day)</code>, and the morning one is in front. Many tired people want coffee and nobody has had breakfast. There had only been fewer mornings.</p>
+<p>Then they look for the products that are not worthwhile. Ante writes <code>HAVING SUM(amount) &lt; 100</code>. Five things appear, among them the vegetable juice. Mrs Kovač wants to take it off the list. &ldquo;And which ones are not on this list at all?&rdquo; asks Lucija. Nobody has an answer. They compare with the menu. The cheesecake is missing completely. Not a single one was sold in the whole of August, and precisely for this reason it does not appear. A pile with nothing in it does not exist.</p>
+<p>It turns out that the cheesecake had been sold out since 28 July and nobody had reordered it.</p>
+<p>They now have two sheets of paper on the wall. On the first stands what was sold. On the second: what was not sold. Lucija says that the second one is more interesting.</p>
+<h3>A wrong belief: a total is always right</h3>
+<p>A total looks so final. But it is only as good as the pile over which it was formed. If a sale was entered twice by mistake, it is in there twice. If one joins two tables beforehand and in doing so rows are multiplied, the takings are suddenly three times as high. If something is missing, the total does not say so.</p>
+<p>Make it a habit to print <code>COUNT(*)</code> next to every <code>SUM</code>. &ldquo;Takings 48,000 from 19,000 sales.&rdquo; If one of the two numbers is strange, one looks more closely. On its own the total would have got through.</p>
+<h3>What you should take with you</h3>
+<ul><li>Aggregate functions make one value out of many rows.</li><li><code>GROUP BY</code> sorts into piles. One pile is one row in the result.</li><li>After sorting you may show only the label of the pile or something squeezed together.</li><li><code>WHERE</code> checks single rows before sorting, <code>HAVING</code> checks finished piles.</li><li>The order is: FROM, WHERE, GROUP BY, HAVING, SELECT, ORDER BY, LIMIT.</li><li>Empty piles do not appear. What is missing one has to look for separately.</li><li>Next to every total print the number as well.</li></ul>
+<p>Something for today: show for each customer number how many orders there are and how many of them have been delivered. Use the trick with <code>SUM(CASE ...)</code>. Then leave only those with at least one that has not been delivered yet.</p>
 ''', kw=['ROLLUP', 'CUBE', 'GROUPING SETS', 'hash aggregation', 'HyperLogLog', 'column store'])
 K.talk('levels', '''For a child, GROUP BY makes piles, the aggregate counts each pile, and HAVING throws away the piles you do not want. At college level,
 engines group using sorting or hash tables, and features like ROLLUP add subtotals and a grand total in one query. At masters level, sums
