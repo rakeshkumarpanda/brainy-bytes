@@ -213,6 +213,10 @@ K.lesson('syntax', 'Closure syntax and type inference', f'''
 <h3>Decided once</h3>
 <p>The closure <code>|x| x</code> gives back what it gets. At the first call it gets a text, and with this it is settled: x is a <code>String</code>. At the second call a number comes, and it no longer fits.</p>
 <p>This is different from generic functions. With those a separate version is made for each type. A closure is only one. The first use counts, like with an open seat on a train: whoever sits down first has it for the whole journey.</p>
+<h3>How to read an unfamiliar one</h3>
+<p>When you come across a closure in somebody else&rsquo;s code, ask three questions. What is between the lines, that is, what does it get at each call. What else turns up in it, that is, what has it brought along from outside. And what is the last expression, since that is the answer.</p>
+<p>Try it with <code>|order| order.total &gt; limit &amp;&amp; !order.paid</code>. It gets an order each time. It has brought <code>limit</code> along. The answer is yes or no. So it is a sieve, and very probably it is standing in a <code>filter</code>. You do not have to know anything else about the program to understand this line.</p>
+<p>Sometimes there is an underscore between the lines, <code>|_| 0</code>. This means: I am given something, but I do not need it.</p>
 ''', kw=['closure syntax', '|x|', 'type inference', 'E0308'])
 
 K.lesson('capture', 'Three ways to capture', f'''
@@ -257,6 +261,9 @@ K.lesson('fntraits', 'Fn, FnMut and FnOnce', f'''
 <h3>Reading from the right side</h3>
 <p>The table can be read in two directions, and people often mix them up. As the one who writes the closure, you have it easy with <code>FnOnce</code>: everything is allowed. As the one who takes it in, you have it easy with <code>Fn</code>: you may call it as often as you like, even from several threads at once.</p>
 <p>So ask for as little as possible in your own functions. If you call it once, ask for <code>FnOnce</code>, and everyone can pass in theirs. If you call it in a loop, <code>FnMut</code>. Only if you really call it from several places at the same time, <code>Fn</code>.</p>
+<h3>Why there are three and not one</h3>
+<p>One could think that the simplest would be if every closure were allowed to do everything. Then the one who receives it would have to be prepared for anything, though. A function that tries something five times could never be sure whether the second attempt still has what it needs.</p>
+<p>With three kinds both sides know what they are dealing with, and it is written on the sign. If you want to pass something to a thread that does its work once, <code>FnOnce</code> is enough, and you may give your things away. If a server calls the same closure for each request, and does so on eight cores at once, then it must be <code>Fn</code>, and the compiler will make sure that nothing is changed there without protection. This is the point at which closures and the safety of threads meet.</p>
 ''', kw=['Fn', 'FnMut', 'FnOnce', 'sort_by_key', 'E0507'])
 
 K.lesson('pass', 'Passing and returning closures', f'''
@@ -284,6 +291,9 @@ K.lesson('pass', 'Passing and returning closures', f'''
 <h3>The common use: something that is done later</h3>
 <p>Closures are the reason why some things in Rust can be written so tidily. Something should be tried three times: <code>retry(3, || send(&amp;message))</code>. Something should be measured: <code>timed("import", || import(&amp;file))</code>. A button should do something: <code>button.on_click(|| ...)</code>. Each time there is a fixed frame, and what goes in the middle is your sentence.</p>
 <p>If you ever find that you have three functions that are the same at the top and at the bottom and only differ in the middle, then the middle is a closure.</p>
+<h3>Keeping a closure in a struct</h3>
+<p>If you want to store a closure, for example what is to happen when an alarm goes off, you need a type for the box. With one single closure per struct you can take an open type: <code>struct Alarm&lt;F: Fn(u32)&gt; {{ action: F }}</code>. It is fast, but then every alarm with a different action is a type of its own, and you cannot put them all into one list.</p>
+<p>With <code>action: Box&lt;dyn Fn(u32)&gt;</code> all alarms are of the same type. This is what you want nearly every time when the user or a configuration decides what is to happen. If the closure refers to borrowed things, a lifetime turns up here again. So use <code>move</code> and give it copies of what it needs. Then it stands on its own feet.</p>
 <h3>A second example: the sorting table at the seed library</h3>
 <p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
 <p>Itziar runs a small seed library near Bilbao. People bring seeds, others take some with them. In the computer there is a list with 640 bags: kind, year, number of seeds, from whom.</p>
