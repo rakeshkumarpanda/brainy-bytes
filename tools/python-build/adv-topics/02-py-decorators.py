@@ -314,7 +314,7 @@ K.lesson('idea', 'Decorators: add behaviour without changing the code', f'''
 <p>Before you use the <code>@</code>, it is worth going the long way once. Write in a file:</p>
 <ul><li>a function <code>add(a, b)</code> that returns the sum</li><li>below it <code>add = shout(add)</code>, without any special sign</li><li>and then <code>print(add(2, 3))</code></li></ul>
 <p>You get exactly the same output as in the program above. Then delete the line in the middle and put <code>@shout</code> above the function. Nothing changes. After this little exercise the sign has lost its mystery. It is only an abbreviation, invented because the long way of writing puts the important information below the function, where nobody looks.</p>
-<p>There is one more thing that is worth noticing. The line with the <code>@</code> is carried out when the function is **defined** and not when it is called. If the decorator itself prints something, you will see it as soon as the file is loaded, even if nobody ever uses the function. The outer office is furnished in the morning, before the first visitor comes.</p>
+<p>There is one more thing that is worth noticing. The line with the <code>@</code> is carried out when the function is defined and not when it is called. If the decorator itself prints something, you will see it as soon as the file is loaded, even if nobody ever uses the function. The outer office is furnished in the morning, before the first visitor comes.</p>
 ''', kw=['decorator', 'wrapper', '@ syntax', 'higher order function', 'PEP 318', 'add behaviour'])
 
 K.lesson('args', 'Extended argument syntax', f'''
