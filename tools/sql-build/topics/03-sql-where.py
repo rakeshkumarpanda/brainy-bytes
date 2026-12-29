@@ -8,8 +8,11 @@ from sqlkit import SKit, pk, value, grid
 K = SKit()
 
 K.lesson('where', 'WHERE keeps only the rows you want', f'''
-<p>A library has thousands of books, but you only want the ones about cricket. <code>WHERE</code> is the librarian's filter. It tests every row with a condition, keeps the rows where the condition is <b>true</b>, and throws the rest away.</p>
+<h3>The doorman with a list of conditions</h3>
+<p>In front of a children&rsquo;s swimming pool stands a sign: &ldquo;Only for children under 10.&rdquo; The attendant looks at each child who comes and asks one question. Under ten? In you go. Not under ten? Over there to the big pool. He does not remember anybody and does not compare anybody with anybody else. One child, one question, one answer. Then the next one.</p>
+<p><code>WHERE</code> works exactly like this. For each row it asks the condition that you have written. If the answer is true, the row goes through. In all other cases it stays outside.</p>
 {pk('sqwhere')}
+<p>Go through it with <code>price &lt; 300</code> row by row and say aloud beforehand whether the row will turn green or red. Then switch to <code>customers</code> and type <code>city = 'Pune'</code>. Watch Arjun, whose town is unknown. The answer for him is neither yes nor no, and nevertheless he stays outside. The attendant only lets in those of whom he knows that they may.</p>
 {table(['Operator', 'Meaning', 'Example'], [
     ['<code>=</code>', 'equal to', "<code>city = 'Pune'</code>"],
     ['<code>&lt;&gt;</code> or <code>!=</code>', 'not equal to', "<code>status &lt;&gt; 'cancelled'</code>"],
@@ -17,10 +20,15 @@ K.lesson('where', 'WHERE keeps only the rows you want', f'''
     ['<code>BETWEEN a AND b</code>', 'from a to b, both ends included', '<code>price BETWEEN 100 AND 300</code>'],
     ['<code>IN (...)</code>', 'equal to any value in the list', "<code>category IN ('Sports', 'Kitchen')</code>"],
     ['<code>IS NULL</code>', 'the value is missing', '<code>email IS NULL</code>']])}
+<h3>From here to there, with both ends</h3>
 {K.sql('w1', """SELECT name, price, stock
 FROM products
 WHERE price BETWEEN 100 AND 300;""", title='Products from Rs 100 to Rs 300', notes={3: 'BETWEEN includes both ends, so a price of exactly 100 or 300 would count.'})}
+<p><code>BETWEEN 100 AND 300</code> includes both ends. If a product cost exactly 100, it would be there. In everyday speech this is not so clear. &ldquo;Between Monday and Friday&rdquo; with or without Friday? In SQL it is laid down.</p>
+<p>With dates that also have a time there is a trap. <code>BETWEEN '2025-06-01' AND '2025-06-30'</code> does not find an order from 30 June at 3 in the afternoon, because <code>2025-06-30 15:00</code> comes after <code>2025-06-30</code>. Therefore experienced people write: from the first inclusive up to the first of the next month exclusive, <code>&gt;= '2025-06-01' AND &lt; '2025-07-01'</code>. This is always right, also in February.</p>
 {note("Text comparisons are exact in SQLite with = : 'pune' is not equal to 'Pune'. Dates stored as text in the ISO form YYYY-MM-DD sort and compare correctly as text.", 'tip')}
+<h3>Why the way of writing the date is so important</h3>
+<p>In our table dates are written as <code>2025-06-01</code>, year first. This has a good reason. When texts are compared, it is done from left to right, letter by letter. With the year at the front, then the month, then the day, the alphabetical order is at the same time the temporal one. With <code>01.06.2025</code> it would not be. There the first of December would come before the second of January. Sort your holiday photographs by a file name of this kind once and you will never forget it.</p>
 {K.lab('l-pune', 'e', 'Customers from Pune', 'Show the <code>name</code> of every customer who lives in Pune.', "SELECT name FROM customers WHERE city = 'Pune';", hint="city = 'Pune' with single quotes.", why='WHERE keeps the rows where the test is true.')}
 ''', kw=['WHERE', 'filter', 'comparison', 'BETWEEN', 'IN', 'not equal', 'condition'])
 K.talk('where', '''WHERE is the filter of SQL. The database takes each row, tests it with your condition, keeps it when the answer is true, and drops it
@@ -30,13 +38,17 @@ signs joined by OR. Text must match exactly, including capital letters. Dates wr
 which is why the sample shop stores them that way. Think of a security guard at a gate checking every person against one rule.''')
 
 K.lesson('logic', 'AND, OR, NOT and brackets', f'''
-<p>Real questions have more than one condition. "Sports items under Rs 500" needs both tests to be true, so it uses <code>AND</code>. "Kitchen or Sports items" needs either one, so it uses <code>OR</code>. <code>NOT</code> flips true and false.</p>
+<h3>Grandmother&rsquo;s instructions</h3>
+<p>&ldquo;Bring milk and bread or cake.&rdquo; Three grandchildren hear the same sentence. One brings milk and bread. One brings milk and cake. The third brings only a cake and says that grandmother had said so. They are all right, because the sentence is ambiguous. If grandmother could draw brackets in the air, it would be clear: milk and (bread or cake).</p>
+<p>Real questions have several conditions. With AND both have to be right. With OR one is enough. NOT turns the answer round.</p>
 {table(['A', 'B', 'A AND B', 'A OR B', 'NOT A'], [
     ['true', 'true', 'true', 'true', 'false'],
     ['true', 'false', 'false', 'true', 'false'],
     ['false', 'true', 'false', 'true', 'true'],
     ['false', 'false', 'false', 'false', 'true']])}
-<p><b>AND is done before OR</b>, just as multiplication is done before addition in maths. Forgetting this is one of the most common SQL bugs.</p>
+<p>The table is the entire theory. Pay attention to the second row under OR: one true is sufficient. In everyday language &ldquo;or&rdquo; often means &ldquo;either, or&rdquo;. &ldquo;Tea or coffee?&rdquo; Nobody expects both. In SQL both at the same time is also all right.</p>
+<h3>Who goes first</h3>
+<p>SQL has a rule for grandmother&rsquo;s sentence: <code>AND</code> is stronger than <code>OR</code> and is bound together first, just as times comes before plus.</p>
 {K.sql('prec', """-- Without brackets: AND binds first
 SELECT name, category, price
 FROM products
@@ -46,12 +58,17 @@ WHERE category = 'Sports' OR category = 'Kitchen' AND price < 300;
 SELECT name, category, price
 FROM products
 WHERE (category = 'Sports' OR category = 'Kitchen') AND price < 300;""", title='Brackets change the answer', notes={4: 'Read as Sports OR (Kitchen AND under 300). The Football at 850 sneaks in.', 9: 'Now the price test applies to both categories.'})}
+<p>Compare the two results. In the first the football has got in, although it costs 850. In the second it is not there. The query was not broken. It answered precisely the question which stood there, and it was a different one from the one that was meant.</p>
 {steps('Read the first query the way SQLite does', [
     'AND binds tighter than OR, so the condition is Sports OR (Kitchen AND price &lt; 300).',
     'Every Sports product passes, whatever its price: Cricket ball and Football.',
     'Kitchen products pass only under 300: Water bottle at 250 passes, Lunch box at 399 fails.',
     eq('With brackets the price rule covers both, so only Cricket ball and Water bottle remain')])}
+<p>These are the most unpleasant mistakes of all. There is no red message. There is a neat table, and it looks plausible. Only somebody who knows the shop notices that a football has no business there.</p>
 {note('When AND and OR appear together, add brackets even if you know the rule. The next reader may not.', 'warn')}
+<h3>Three times OR becomes IN</h3>
+<p>If you write <code>category = 'Sports' OR category = 'Kitchen' OR category = 'Stationery'</code>, there is a shorter form: <code>category IN ('Sports', 'Kitchen', 'Stationery')</code>. It is like a guest list at the door. In addition the problem with the brackets disappears, because there is only one condition left.</p>
+<p>A frequent mistake by beginners is <code>category = 'Sports' OR 'Kitchen'</code>. This sounds right in English. But SQL sees two conditions there, and the second is only the word <code>'Kitchen'</code>, which is neither true nor false. In SQLite the query then silently brings back only the sports items, and in PostgreSQL there is an error message. Each part of an <code>OR</code> must be a complete question.</p>
 {K.lab('l-andor', 'm', 'Cheap stationery or any sports item', 'Show the <code>name</code> of products that are either Stationery costing under 100, or in the Sports category.', "SELECT name FROM products WHERE (category = 'Stationery' AND price < 100) OR category = 'Sports';", hint='Group the two Stationery tests in brackets, then OR the Sports test.', why='Brackets make the meaning clear: (Stationery and cheap) or Sports.')}
 ''', kw=['AND', 'OR', 'NOT', 'precedence', 'brackets', 'truth table', 'operator precedence'])
 K.talk('logic', '''Real questions often need more than one test. AND means both tests must be true, OR means at least one must be true, and NOT flips true
@@ -61,15 +78,22 @@ the football at eight hundred and fifty sneaks into the first answer. Brackets f
 brackets so every reader sees the same meaning. Think of brackets in maths, two plus three times four is fourteen, not twenty.''')
 
 K.lesson('patterns', 'LIKE, GLOB and IS NULL', f'''
-<p>Sometimes you know only part of a value, like "a product with box in its name". <code>LIKE</code> matches patterns. A <code>%</code> stands for any run of characters, even none. An <code>_</code> stands for exactly one character.</p>
+<h3>&ldquo;Something with box at the end&rdquo;</h3>
+<p>You are standing in a shop, and the word will not come to you. &ldquo;I need that thing. It ends with box. For sandwiches.&rdquo; The assistant understands you anyway, because she searches with a pattern: anything at all in front, &ldquo;box&rdquo; at the end.</p>
+<p><code>LIKE</code> can do this. There are two signs. <code>%</code> stands for anything, no matter how long, even for nothing at all. <code>_</code> stands for exactly one character. This is all there is to learn.</p>
 {pk('sqlike')}
+<p>Begin with <code>%box%</code> and go through the names. Then try <code>box%</code>, without the first percent sign. Suddenly nothing is found any more, because no product begins with box. Then press the button for random patterns a few times and guess before the animation shows it.</p>
 {table(['Pattern', 'Matches', 'Does not match'], [
     ["<code>'P%'</code>", 'Pencil box, Phone charger', 'Notebook'],
     ["<code>'%box'</code>", 'Pencil box, Lunch box', 'Boxing gloves (box is not at the end)'],
     ["<code>'_o%'</code>", 'Notebook, Football (o is the second letter)', 'Pencil box'],
     ["<code>'%a_e%'</code>", 'Water bottle (a, any letter, e)', 'Cricket ball']])}
 {note('In SQLite, LIKE ignores the difference between capital and small letters for plain English letters. GLOB is the case sensitive cousin and uses * and ? instead of % and _. PostgreSQL LIKE is case sensitive, and it has ILIKE for case insensitive matching.', 'exam')}
-<p>Missing values need special care. <code>email = NULL</code> never finds anything, because comparing with an unknown value gives unknown, not true. Use <code>IS NULL</code> and <code>IS NOT NULL</code>. The next step of this subject has a whole chapter on NULL.</p>
+<h3>Searching for a percent sign</h3>
+<p>What if somebody is really looking for &ldquo;50% off&rdquo;? The percent sign then has to be marked as an ordinary character. For this one agrees on a sign for it, <code>LIKE '%50!% off%' ESCAPE '!'</code>. Everything after the exclamation mark is meant literally. One needs this seldom, but whoever builds a search field for others should think of it. Otherwise a search for <code>%</code> will find the whole shop.</p>
+<h3>Asking for what is missing</h3>
+<p>Suppose somebody asks you: &ldquo;Is the unknown number of marbles in this bag equal to the unknown number in that one?&rdquo; The only honest answer is &ldquo;I do not know&rdquo;. Not yes, and not no.</p>
+<p>SQL is honest in the same way. <code>email = NULL</code> asks: &ldquo;Is this equal to something unknown?&rdquo; The answer is always unknown, and the attendant only lets &ldquo;true&rdquo; through. Therefore this query never finds anything, not even the rows in which the email is really missing.</p>
 {K.sql('isnull', """SELECT name, email
 FROM customers
 WHERE email IS NULL;
@@ -77,6 +101,7 @@ WHERE email IS NULL;
 SELECT name, email
 FROM customers
 WHERE email = NULL;""", title='IS NULL works, = NULL finds nothing', notes={3: 'IS NULL is true when the value is missing.', 7: 'This compares with unknown, the answer is unknown, so no row passes.'})}
+<p>The first finds Kabir and Vikram. The second finds nobody, and there is no error message. For missing things there is a question of its own, <code>IS NULL</code>, and its counterpart, <code>IS NOT NULL</code>. This mistake is made by absolutely everybody once. You have now read it before making it.</p>
 {K.lab('l-like', 'm', 'Products with a two word name', "Show the <code>name</code> of products whose name contains a space.", "SELECT name FROM products WHERE name LIKE '% %';", hint="A space between two % signs.", why="'% %' means anything, a space, anything.")}
 ''', kw=['LIKE', 'wildcard', '%', '_', 'GLOB', 'ILIKE', 'case sensitive', 'IS NULL', 'IS NOT NULL'])
 K.talk('patterns', '''LIKE finds values that match a pattern. The percent sign stands for any number of characters, even zero, and the underscore stands
@@ -86,21 +111,29 @@ PostgreSQL is the other way round, its LIKE is case sensitive and ILIKE ignores 
 finds nothing at all, because comparing with an unknown gives unknown. Think of LIKE as a crossword clue with blank squares.''')
 
 K.lesson('order', 'ORDER BY: sorting the result', f'''
-<p>A cricket scoreboard lists batters by runs, highest first. <code>ORDER BY</code> sorts the result. <code>ASC</code> (the default) puts small values first, <code>DESC</code> puts big values first. You can sort by several columns: the second one only breaks ties in the first.</p>
+<h3>The class photograph</h3>
+<p>&ldquo;Please line up by height.&rdquo; Everybody looks to the left and to the right, and after a minute the row is right. Two children are exactly the same height. Who stands in front? Nobody has said, so it happens by chance, and in next year&rsquo;s photograph it may be the other way round.</p>
+<p><code>ORDER BY</code> lines up the rows. <code>ASC</code> means small to large and is the default. <code>DESC</code> means large to small. And for the two who are equally tall you give a second rule: &ldquo;if equal, by name&rdquo;.</p>
 {pk('sqorder')}
+<p>Sort by <code>category</code> and look at what happens inside a category. The order there comes from the table and was not promised to you. The animation says it itself: ties keep no promised order unless you add a second column.</p>
 {K.sql('order2', """SELECT name, category, price
 FROM products
 ORDER BY category ASC, price DESC;""", title='Sort by category, then by price inside each category', notes={3: 'Rows are grouped A to Z by category. Inside one category the most expensive comes first.'})}
+<p>First the categories from A to Z. Within a category the most expensive at the top. Note that each column has its own direction. <code>ORDER BY category, price DESC</code> sorts only the price downwards and not both.</p>
 {table(['Rule', 'In SQLite'], [
     ['Where do NULLs go in ASC order', 'First, because SQLite treats NULL as smaller than every other value'],
     ['Choose yourself', '<code>ORDER BY city NULLS LAST</code> (supported since SQLite 3.30.0, also in PostgreSQL and Oracle)'],
     ['Sort by an alias', '<code>SELECT price * stock AS v ... ORDER BY v DESC</code> works'],
     ['Sort by position', '<code>ORDER BY 2</code> means the 2nd column of the SELECT list, allowed but hard to read'],
     ['Text order', 'By character codes (BINARY collation): capital letters come before small ones. <code>COLLATE NOCASE</code> ignores case for English letters']])}
+<h3>Where do the unknown ones stand</h3>
 {K.sql('nulls', """SELECT name, city
 FROM customers
 ORDER BY city NULLS LAST, name;""", title='Missing cities at the end', notes={3: 'Without NULLS LAST, Arjun (no city) would be first.'})}
+<p>A child was ill on the day of the photograph. Nobody knows how tall it is. SQLite puts such rows at the front, PostgreSQL at the end. If it matters to you, say it: <code>NULLS LAST</code>. Then Arjun stands at the back, no matter which engine is working.</p>
 {scene('the cricket points table', '<p>A league table sorts teams by points, highest first. Two teams on equal points are split by net run rate. In SQL that is <code>ORDER BY points DESC, net_run_rate DESC</code>. The second column only matters when the first one ties.</p>')}
+<h3>Without ORDER BY there is no order</h3>
+<p>This is the sentence from this chapter that is most often forgotten. If you do not write <code>ORDER BY</code>, the database may return the rows however it likes. Usually it is the order in which they were entered, and precisely for this reason one gets used to it. Then somebody adds an index, or the table becomes larger, and one morning everything is mixed up. The database has not broken anything. It had never promised it.</p>
 {K.lab('l-sort', 'm', 'Newest customers first', 'Show <code>name</code> and <code>joined</code> for every customer, newest join date first.', 'SELECT name, joined FROM customers ORDER BY joined DESC;', hint='Dates in YYYY-MM-DD form sort correctly as text. Use DESC.', why='DESC puts the biggest date, the newest, first.', ordered=True)}
 ''', kw=['ORDER BY', 'ASC', 'DESC', 'NULLS FIRST', 'NULLS LAST', 'collation', 'NOCASE', 'multiple sort keys'])
 K.talk('order', '''ORDER BY sorts your result. ASC, which is the default, puts small values first, and DESC puts big values first. You can list several
@@ -110,12 +143,26 @@ three point thirty you can write NULLS LAST to move them to the end. Text sorts 
 letters unless you ask for COLLATE NOCASE. Think of lining up children by height and then by name when two are the same height.''')
 
 K.lesson('levels', 'From intuition to research', f'''
+<h3>From the sieve to three-valued logic</h3>
 {ladder(
     '<p>WHERE is a sieve that keeps the rows you want, and ORDER BY lines them up neatly.</p>',
     '<p>WHERE runs before SELECT and ORDER BY runs after it. That is why WHERE cannot use a column alias from the SELECT list but ORDER BY can.</p>',
     '<p>A WHERE condition is selection (σ) in relational algebra. The planner can use an index when a condition compares a column directly with a value, such as <code>price &lt; 300</code>. Wrapping the column in a function, such as <code>lower(name) = ...</code>, usually stops a plain index from being used.</p>',
     '<p>Optimizers estimate how many rows each condition keeps (its selectivity) from statistics such as histograms, then order the work so the most selective, cheapest tests run first. Bad estimates are a top cause of slow queries in real systems.</p>')}
 {deep('LIKE and indexes', "<p>A pattern that starts with a fixed prefix, such as 'Pen%', can use an index in many engines, because the matching values sit together in sorted order. A pattern that starts with %, such as '%box', must check every row. Full text search features exist for searching words inside long text.</p>")}
+<h3>A second example: the lost property office of Turku</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>In Turku in Finland there is a lost property office for buses and boats. Every day about thirty things come in. Pirkko and Aki enter them: what, colour, line, date, where it is lying.</p>
+<p>On a Monday a man rings up. He has lost his umbrella, last week, on line 1 or line 18, and it is black. Aki writes: colour black and line 1 or line 18. He gets 214 hits. Among them there are mittens, a drum and a pair of crutches. Pirkko looks over his shoulder. &ldquo;You have found all the black things on line 1, and everything from line 18.&rdquo; He puts brackets round the two lines, adds the umbrella and the week, and there are three left.</p>
+<p>None of the three is the right one. &ldquo;What did you write for &rsquo;umbrella&rsquo;?&rdquo; asks Pirkko. In the table there are <code>umbrella</code>, <code>Umbrella, small</code>, <code>folding umbrella</code> and once <code>umbrela</code>. With <code>LIKE '%umbrel%'</code> there are nine. In the seventh stands in the column for notes: &ldquo;wooden handle, initials&rdquo;. The man almost shouts for joy.</p>
+<p>In the afternoon they want to clear out. Everything that has been lying there for longer than three months goes to charity. Aki writes <code>WHERE found &lt; '2026-06-01'</code>. Pirkko asks him to sort before anything is taken away. At the top stand eleven things without a date, among them a wedding ring. They would not have been found by the condition, because an unknown date is not smaller than anything. &ldquo;Then they will lie here for ever,&rdquo; says Aki. They now have a query of their own for them: <code>WHERE found IS NULL</code>, every Friday.</p>
+<p>The ring belongs to a woman from Naantali. She had taken it off while knitting on the boat.</p>
+<h3>A wrong belief: if no error comes, the query is right</h3>
+<p>SQL only checks whether your sentence is grammatically correct. Whether it asks what you mean it cannot know. A missing bracket, an <code>= NULL</code>, a wrong end of the month: all of these give clean tables with wrong contents.</p>
+<p>So get used to a small check. Count beforehand by hand for a tiny part what must come out. Look at whether something is there that has no business there. And turn the condition round once: if the query finds 6 out of 10 and its opposite finds only 3, then there is one of which you know nothing, and it is almost always a NULL.</p>
+<h3>What you should take with you</h3>
+<ul><li><code>WHERE</code> asks each row the same question and only lets &ldquo;true&rdquo; through.</li><li><code>BETWEEN</code> includes both ends. With times it is better to use &ldquo;from&rdquo; and &ldquo;before&rdquo;.</li><li><code>AND</code> comes before <code>OR</code>. Always put brackets.</li><li><code>IN</code> is a guest list and shorter than many <code>OR</code>s.</li><li><code>%</code> stands for anything, <code>_</code> for exactly one character.</li><li>What is missing one finds only with <code>IS NULL</code>.</li><li>Without <code>ORDER BY</code> no order is promised.</li></ul>
+<p>Something for today: find all products between 100 and 900 rupees that are not in the category Sports, the most expensive at the top. Then write the opposite and check whether the two together give ten.</p>
 ''', kw=['logical order', 'selection', 'sargable', 'selectivity', 'histogram', 'index'])
 K.talk('levels', '''Let us climb the ladder once more. At the bottom, WHERE is a sieve and ORDER BY lines rows up. At college level, WHERE runs before the
 select list and ORDER BY runs after it, which is why ORDER BY can use an alias but WHERE cannot. At masters level, WHERE is selection
