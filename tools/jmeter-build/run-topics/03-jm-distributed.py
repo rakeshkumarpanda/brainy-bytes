@@ -47,14 +47,26 @@ DIST = J.plan('Distributed shoppers', [
         J.timer(200)])])
 
 K.lesson('why', 'When one machine is not enough', f'''
-{talk('One laptop can usually run a few hundred to a couple of thousand simple threads before its CPU, memory or network become the limit. A big sale or an exam result day can need tens of thousands. Then JMeter can control many load machines from one place. The machine you type on is the controller, sometimes called the client or master. The load machines run jmeter-server and are called servers, or workers. The controller sends the plan to every server, each server runs it, and the results flow back to the controller. In the animation, see how the user count grows with every server.')}
+<h3>One caller is not enough</h3>
+<p>A radio station wants to know whether its telephone system can stand the big prize draw. One person sits down and dials, again and again, as quickly as they can. After an hour their finger hurts, and the system has not even noticed. So they fetch friends. Ten people, each with a telephone, all with the same slip of paper: &ldquo;Dial this number 200 times.&rdquo;</p>
+<p>One computer with JMeter is one person with one telephone. It gets astonishingly far, some hundred to a few thousand simple users. But at some point its own processor is at 100%, or its line is full, and then it is no longer measuring the server but itself.</p>
+<p>Then you take several computers. One of them gives the orders, it is called the controller. The others do the work. On them a small program is running, jmeter-server, which waits for instructions.</p>
 {viz('jmdist')}
+<h3>The mistake with the slip of paper</h3>
+<p>In the animation the plan says 200 users and there are three helpers. Each of them gets the complete slip, so 200 each.</p>
+<p>3 × 200 = 600</p>
+<p>Now take the second suggestion. Somebody wants 1,000 altogether, writes 1,000 into the plan, and takes five helpers. How many come? 5,000. JMeter does not divide. It copies.</p>
+<p>Imagine the ten friends at the telephone. If &ldquo;2,000 calls&rdquo; is written on the slip and you hand it out to ten, then there will be 20,000 calls. Nobody will ask whether you meant altogether.</p>
+<p>This mistake is really made, and it is expensive. Somebody wants to test carefully with 1,000 and brings a system down with 5,000.</p>
 {note('The manual says it in bold: JMeter does not distribute the load between servers, each runs the full test plan. So 1000 threads on 6 servers gives 6000 threads. Plan the threads per server, not in total.', 'warn')}
 {run('users')}
+<h3>Calculating the other way round</h3>
+<p>You know how many you want altogether, and you divide it yourself. 600 on 3 is 200 each. 1,000 on 4 is 250. 2,500 on 6 is 416.67, so 417 each, and then it is 2,502. Two too many do not hurt anybody. Write down the real number in the report and not the one you wanted.</p>
 ''', kw=['distributed testing', 'remote testing', 'controller', 'jmeter-server', 'load generator', 'total users'])
 
 K.lesson('setup', 'Set up the servers, step by step', f'''
-{talk('Every machine needs the same JMeter version and the same Java version. The plan is sent by the controller, but data files like CSV are not, so copy them to every server, in the same folder path. Since JMeter 4.0 the connection between controller and servers uses RMI over SSL, so either create one keystore and copy it everywhere, or switch SSL off on a private test network. Fix the ports so firewalls can allow them.')}
+<h3>Preparing the helpers</h3>
+<p>Before the friends come, somebody has to prepare the rooms. Each needs the same telephone, the same slip, the same list of numbers. And there has to be a line on which you can say, &ldquo;Now!&rdquo;</p>
 {steps('Prepare each load server (Linux shown, Windows uses .bat)', [
     'Install the same Java and the same JMeter version as the controller. Check with <code>java -version</code> and <code>jmeter -v</code>.',
     'Copy CSV and other data files to the same path as on the controller.',
@@ -62,6 +74,11 @@ K.lesson('setup', 'Set up the servers, step by step', f'''
     'Choose SSL. Easy, private network only: add <code>server.rmi.ssl.disable=true</code> on every machine. Safer: run <code>bin/create-rmi-keystore.sh</code> once, answer <b>rmi</b> for the first and last name, and copy <code>rmi_keystore.jks</code> into bin of every machine.',
     'Open the firewall for ports 1099 and 50000 from the controller.',
     'Start the server: <code>bin/jmeter-server</code> (Windows <code>bin\\jmeter-server.bat</code>). It prints the port it listens on.'])}
+<h3>Why each point is there</h3>
+<p>The same version. If one of them has an older JMeter, it perhaps does not understand a part of the plan. The messages that come then are strange and do not mention the version. So check first.</p>
+<p>The data files. The plan is sent, the lists are not. This is the most frequent reason for &ldquo;File not found&rdquo;. Put them into the same folder on each computer. And give each its own part, otherwise three times the same customer signs in.</p>
+<p>Fixed ports. Normally Java chooses a door at random. A firewall does not like that. It wants to know which door it should open. So give the door a number.</p>
+<p>SSL. The controller and the helpers talk to each other, and since version 4 this has been encrypted. For it they need a common key, which you make once and then copy to all of them. On a closed test network one may switch it off. On any other, one may not, since whoever can speak to a jmeter-server can have it carry out any script whatever. It is an open door into this computer. So never leave a jmeter-server running on a machine that can be reached from the internet, and switch it off after the test.</p>
 {steps('Prepare and start from the controller', [
     'List the servers in <code>bin/user.properties</code> with the remote_hosts line shown below, or use -R on the command line.',
     'Use the same SSL choice as the servers.',
@@ -77,24 +94,42 @@ K.lesson('setup', 'Set up the servers, step by step', f'''
     ('server.rmi.ssl.disable', 'true', 'All machines. Only on a private test network'),
     ('server.rmi.ssl.keystore.file', 'rmi_keystore.jks', 'All machines, when SSL is on. The key from create-rmi-keystore is valid for 7 days, password changeit'),
     ('server.exitaftertest', 'true', 'Server stops after one test. Same as -X from the controller')])}
+<h3>G and not J</h3>
+<p>A small letter with large consequences. -Jusers=200 sets the value only on your own computer, the controller. It does not take part itself. The helpers do not hear about it and take the emergency setting from the plan, perhaps 1. You believe that you are testing with 600, and it is 3.</p>
+<p>-Gusers=200 is &ldquo;global&rdquo;, it is sent to all of them. If your distributed test looks far too harmless, then look at this letter first.</p>
 ''', kw=['jmeter-server', 'remote_hosts', 'server_port', 'server.rmi.localport', 'client.rmi.localport', 'RMI SSL', 'create-rmi-keystore', 'firewall'])
 
 K.lesson('real', 'A real run: two servers on one machine', f'''
-{talk('To try it without three computers, run two servers on one machine with different ports, as we did while building this chapter. Server one listens on 1099 and server two on 1100, both with SSL off. The controller sends the plan with minus capital R and both addresses, sets 3 users on every server with minus capital G, and stops the servers at the end with minus capital X. The plan has 3 samplers and 5 loops, so each server made 3 times 5 times 3, that is 45 samples, and the results file got 90. Thread names start with the server address, so you can tell them apart.')}
+<h3>Two helpers in the same room</h3>
+<p>To try it out you do not need three computers. You can start two helpers on one and the same, with different doors. As a real test it is worthless, since both share the same strength. As a rehearsal it is perfect. You learn all the steps and see all the messages.</p>
 {jplan('dist', 'Distributed shoppers (users from a property)', DIST, notes=[
     ('Shoppers', 'Number of Threads ${__P(users,3)}. -Gusers=3 sets it on every server.'),
     ('Who am I', 'Logs the server port and thread number in the server jmeter.log.')], run=False)}
 {term(SERVER, 'Terminal 1: server one (server two is the same with 1100 and 50002)')}
 {term(CLIENT, 'Terminal 3: the controller')}
+<h3>Going through the messages</h3>
+<p>In the first window a helper reports, &ldquo;I am listening at port 1099.&rdquo; In the second, not shown here, the other one at 1100. In the third you give the command, with both addresses after -R.</p>
+<p>Now calculate beforehand. 2 helpers, 3 users each, 5 rounds, 3 requests:</p>
+<p>2 × 3 × 5 × 3 = 90</p>
+<p>And it says 90. If it says 45, one of the two did not take part.</p>
 {table(['What we saw', 'Why'], [
     ['90 rows in dist.jtl, 45 per server', '2 servers &times; 3 users &times; 5 loops &times; 3 samplers'],
     ['Thread names like 127.0.0.1:1100-Shoppers 1-1', 'Each server adds its address in front'],
     ['summary + 87 in 00:00:00 = 2558.8/s', 'StrippedBatch mode sent the samples in one batch at the end, so this one window looks huge. Trust the = line and the results file'],
     ['Exiting remote servers', '-X asked both servers to stop']])}
+<h3>The strange line</h3>
+<p>&ldquo;summary + 87 in 00:00:00 = 2558.8/s&rdquo;. 2,558 per second! From two helpers with three users each?</p>
+<p>It is a mistake in seeing and not in measuring. The helpers did not report each result individually. They collected them and sent them in one parcel at the end. The controller got 87 results in the same instant and calculated, &ldquo;87 in 0.03 seconds.&rdquo; It is like the post office on the day after a holiday. 87 letters arrive at once, but nobody wrote them all at once.</p>
+<p>The line with the equals sign says 19.7 per second over the 5 seconds. This is plausible. And even more precise is the file, in which each result has the time at which it really happened.</p>
+<p>So with distributed tests: do not get nervous about the lines during the run. They come in bursts.</p>
+<h3>Who was it</h3>
+<p>In the results the names look like this: &ldquo;127.0.0.1:1100-Shoppers 1-1&rdquo;. In front there is the address of the helper. This is worth a lot. If one of the ten has a bad line, all its times are slow, and you can see from the name that it is always the same one. Without this you would think that a tenth of the requests were slow, and look for the reason on the server.</p>
 ''', kw=['real distributed run', '-R', '-G', '-X', 'SERVER_PORT', 'thread names'])
 
 K.lesson('modes', 'How results come back: sender modes', f'''
-{talk('Every sample made on a server has to travel back to the controller. With many servers that is a lot of data, and the controller can become the slowest part of the test. The mode property on the controller decides how. The default since JMeter 2.9 is StrippedBatch: the response body of good samples is dropped and samples are sent in batches of 100 or every 60 seconds. That is why live summary lines can look jumpy in distributed runs.')}
+<h3>Postcards or a parcel</h3>
+<p>Your children are at a holiday camp. They could ring you after every single experience. &ldquo;I am now eating an apple.&rdquo; The line would always be busy, and they would hardly have any time left for the camp. Or they write a letter once a week. Or they tell you everything when they come home.</p>
+<p>The helpers are in the same position. Each result has to go to the controller. With 10 helpers and 500 results per second each, this is 5,000 messages every second. Then the controller is doing nothing but opening letters.</p>
 {table(['mode', 'What it does', 'Use it'], [
     ['StrippedBatch (default)', 'Drops bodies of good samples, sends batches by count or time', 'Almost always'],
     ['Standard', 'Sends every sample at once with all data', 'Small tests, debugging'],
@@ -102,14 +137,22 @@ K.lesson('modes', 'How results come back: sender modes', f'''
     ['Statistical', 'Sends summaries per thread group and label', 'Huge tests where only totals matter'],
     ['Asynch, StrippedAsynch', 'A queue and a worker thread send results, threads do not wait', 'Fast tests with many samples'],
     ['Hold, DiskStore', 'Keep results until the end', 'Hold is discouraged, it uses a lot of memory']])}
+<h3>The usual setting and what it leaves out</h3>
+<p>StrippedBatch has two halves. Batch: in parcels, after 100 results or after a minute. Stripped: the content of good answers is thrown away. You only find out, &ldquo;200, 22 ms, 520 bytes.&rdquo; With bad ones the content stays, since you want to read it.</p>
 {cfg('Batch thresholds (set on the servers)', [
     ('num_sample_threshold', '100', 'Samples per batch'),
     ('time_threshold', '60000', 'Or send after this many ms')])}
 {gotcha('Stripped modes remove the response body of successful samples. Anything that reads a response on the controller side, like View Results Tree, sees no body for good samples. Extractors and assertions still work, because they run on the servers.')}
+<p>This box answers a question that comes up every time. &ldquo;In View Results Tree I see nothing in the answer!&rdquo; You cannot. It has been thrown away on the way. The extractors work all the same, since they run with the helpers, and the helpers have the complete answer.</p>
+<h3>When to change it</h3>
+<p>Hardly ever. &ldquo;Standard&rdquo; when you are looking for a fault with one or two users, since then you see everything. &ldquo;Statistical&rdquo; with very large tests, when only totals are sent. You then lose the individual values and with them the exact percentiles.</p>
+<p>And do not take &ldquo;Hold&rdquo;, although it sounds good. Everything stays in the memory until the end, and if a helper breaks down after two hours, everything is gone.</p>
 ''', kw=['mode', 'StrippedBatch', 'Standard', 'Statistical', 'Asynch', 'num_sample_threshold', 'time_threshold'])
 
 K.lesson('alt', 'Pitfalls, and the simpler alternative', f'''
-{talk('Distributed mode is handy, but the manual also says remote mode uses more resources than running the same number of independent CLI tests. Many teams therefore start the same CLI command on every load machine at the same time, each writing its own results file, then join the files and build one report with minus g. Tools like Docker, Kubernetes or a cloud service do exactly that for you.')}
+<h3>Ten friends without a telephone conference</h3>
+<p>After the third prize draw the radio station has noticed something. Holding ten people together in a telephone conference is more difficult than the calling itself. One falls out of the line, one cannot hear anything, one has a different time zone. So they do it differently. Each gets the slip and a time: &ldquo;Begin at 20:00.&rdquo; Each writes their own list. The next morning somebody puts the ten lists on top of each other.</p>
+<p>Many teams do precisely this with JMeter. No controller, no ports, no keys. On every computer the same normal command, started at the same time. Afterwards the files are put together.</p>
 {table(['Problem', 'Cause', 'Fix'], [
     ['Connection refused to server', 'jmeter-server not running, wrong port, firewall', 'Check the port printed by jmeter-server, open 1099 and server.rmi.localport'],
     ['Server answers, but results never arrive', 'Return connection blocked, or wrong address on servers with two network cards', 'Fix client.rmi.localport, set -Djava.rmi.server.hostname=its own IP on each server'],
@@ -117,22 +160,48 @@ K.lesson('alt', 'Pitfalls, and the simpler alternative', f'''
     ['Far more load than planned', 'Threads multiplied by servers', 'Threads per server with -Gusers'],
     ['File not found on a server', 'CSV files are not sent', 'Copy data files to every server'],
     ['Controller slow or out of memory', 'Too many results coming back', 'Keep StrippedBatch, fewer listeners, or independent CLI runs']])}
+<h3>Going through the table of problems</h3>
+<p>Each line in it is an afternoon that somebody has lost.</p>
+<p>&ldquo;Connection refused&rdquo;: the helper is not running, the door is wrong, or the firewall says no. In this order.</p>
+<p>&ldquo;The server answers, but no results come&rdquo;: the way there is open, the way back is not. The controller has a door of its own for the results, and it has to be open as well. With computers that have two network cards, the helper sometimes gives the wrong address as its own.</p>
+<p>&ldquo;Keystore&rdquo;: the key is valid for seven days. A test that worked last week fails today, and nobody has changed anything.</p>
+<p>&ldquo;Far more load than planned&rdquo;: the slip of paper.</p>
 {run('merge')}
 {term(['$ head -1 run1.jtl > merged.jtl', '$ tail -q -n +2 run1.jtl run2.jtl run3.jtl >> merged.jtl', '$ jmeter -g merged.jtl -o report'], 'Join results from three machines on Linux or macOS')}
+<h3>Putting the lists together</h3>
+<p>Each file has a heading. If you simply put them together, there would be a heading in the middle, and the accountant would stumble over it. So take the first file completely, and from the others everything except the first line. Then one single report from the big one.</p>
+<p>The order does not matter. In the output you see that the rows are not sorted by time: 1000, 1100, 1005, 1120. The report sorts them itself.</p>
+<p>But the clocks of the computers have to be the same. If one is three minutes slow, then in the report it looks as if there were two waves. On modern systems the clocks set themselves, but look at it once.</p>
 {see('jmeter', 'jm-cloud', 'JMeter in containers and the cloud', 'Pro 4: Docker, Kubernetes and cloud load services.')}
+<h3>Which of the two ways</h3>
+<p>Take the controller if you have two or three computers on the same network and want to see something during the run. Take the independent runs if you have more, if they are far away from one another, or if they are containers. Every service in the cloud does it in the second way.</p>
+<p>And before either of them, ask yourself whether you need several at all. Look at the processor of your one computer during the test. If it is at 40%, then a second one brings you nothing.</p>
 ''', kw=['independent CLI runs', 'merge results', 'java.rmi.server.hostname', 'pitfalls', 'connection refused'])
 
 K.lesson('levels', 'From beginner to expert', f'''
-{talk('A beginner runs two servers on one machine and sees the user count double. A student sets ports, SSL and data files on real machines. A professional plans threads per server, keeps the controller light and checks every server is healthy. An expert decides between remote mode and independent runs, and automates the whole fleet with containers.')}
+<h3>Where you stand</h3>
 {ladder(
     '<p>Two local servers, -R, -G, -X.</p>',
     '<p>Same versions, fixed ports, keystore or SSL off, data files copied.</p>',
     '<p>Threads per server, StrippedBatch, watched load machines, no heavy listeners.</p>',
     '<p>Remote mode or independent runs by need, containers and cloud fleets.</p>')}
 {grow('Run two servers locally.', 'Run one test on three real machines.', 'Run independent CLI tests and merge the reports.')}
+<h3>A second example: the beach clean-up</h3>
+<p>An environmental group wants to clean a stretch of coast, 12 kilometres. Priyanka organises it. In the first year she writes a sheet: &ldquo;Collect 1,000 bags of rubbish,&rdquo; and sends it to five groups along the coast. In her head she divides it, 200 each. On the sheet it does not say so.</p>
+<p>In the evening the calls come in. Each group had tried to fill 1,000 bags. Two are completely exhausted, one had driven to the next town to buy more bags, and at the collection point there are 3,800 of them where there was room for 1,000. &ldquo;But it said so on the sheet,&rdquo; says everyone, and they are right.</p>
+<p>In the second year it says, &ldquo;200 bags per group.&rdquo; And because she had learned from that, she sends the number separately, by a message to all the leaders, at seven in the morning: &ldquo;Today 150.&rdquo; Once she wrote it only in her own notebook and wondered why everybody still collected 200. This is the difference between -J and -G.</p>
+<p>Each group needs its own map with its own stretch. In the first year they had all received the same one. Three groups met on the first kilometre, and nobody went to the last. This is the list that has to be divided.</p>
+<p>At first she had asked them to ring her after each bag. After ten minutes her line was busy and stayed busy. The groups were standing on the beach with the telephone at their ear, listening to the engaged tone, and not collecting. Now they send a message every hour: &ldquo;42 bags, no accidents.&rdquo; Only if something special is found, an anchor, a dead seal, do they send a picture at once. This is the parcel, with the full content only for the unusual.</p>
+<p>At eleven o&rsquo;clock there are five messages in the same minute. &ldquo;190 bags in one minute!&rdquo; shouts her son. Priyanka laughs. &ldquo;In one hour. They only arrived in one minute.&rdquo;</p>
+<p>In the third year there are 30 groups, in three countries. She gives up directing them. Everybody gets the sheet a week before, with a time: Saturday at nine. Nobody rings. In the evening each group sends its list. Her son puts them one under another, removes 29 headings, and adds up. 4,380 bags. On one list the times do not fit, the group had apparently begun before sunrise. It was in Portugal, and there the clocks are different.</p>
+<p>In the evening a journalist asks whether it might not have been possible with one large group in one bus. &ldquo;It would have been,&rdquo; says Priyanka, &ldquo;up to about three kilometres.&rdquo;</p>
+<h3>A wrong belief</h3>
+<p>&ldquo;With ten computers I get ten times as good a result.&rdquo; You get ten times as much load. The result only becomes better if one computer was too weak before. And ten computers bring ten new sources of errors: versions, clocks, lists, firewalls. Many tests which are run on ten machines would have fitted on one that is well set up. So first make the one good, as you will see in the chapter on tuning. Only then fetch the friends.</p>
 ''', kw=['beginner', 'expert'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<p>Start two helpers on your own computer as in this chapter, and run the small plan. Beforehand write down how many samples there will be. Then set it to 4 users and 10 rounds with -G, and calculate it again. After that make the mistake on purpose: take -J in place of -G. What comes out, and why?</p>
+<p>At the end run the same plan twice as two independent commands, put the two files together, and make one report from them. Compare: which of the two ways took you less time to set up?</p>
 {recap([
     '<b>Roles</b>: one controller (jmeter -n -R or -r), many servers (jmeter-server).',
     '<b>No split</b>: each server runs all threads. Use -Gusers for threads per server.',
