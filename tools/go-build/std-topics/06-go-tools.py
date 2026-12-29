@@ -42,6 +42,9 @@ K.lesson('why', 'A toolbox that comes with Go', f'''
     ['<code>gopls</code>', 'Language server behind VS Code, GoLand and others', 'no']])}
 <h3>Why machines should do it</h3>
 <p>One could also look out for all of this when a colleague reads your code. But the attention of people is a scarce thing. If somebody has just pointed out twelve missing spaces, they do not have the strength any more for the question of whether the whole thing makes sense. Let the machines do what machines can do. Then there is room for people to do what only they can do.</p>
+<h3>Who gets to see what</h3>
+<p>There is an order in time as well. What the editor shows while typing costs you nothing. The language server <code>gopls</code> puts a wavy line under it, and you repair it before the thought is finished. What the build server finds costs ten minutes and a walk back into something with which you were already done. What a colleague finds costs two people&rsquo;s time. What a customer finds costs money and trust.</p>
+<p>Each tool therefore belongs as far forward as possible. Set up the editor first. If something still arrives at the build server, then it is the net underneath, and not the place where one learns of it.</p>
 ''', kw=['go tools', 'gofmt', 'go vet', 'staticcheck', 'golangci-lint', 'govulncheck', 'Delve'])
 
 K.lesson('vet', 'go vet: code that compiles but is wrong', f'''
@@ -95,6 +98,9 @@ func main() {
 <p>All four can be built. All four would have gone out to the customers. It takes less than a second to find them.</p>
 <h3>It is already running</h3>
 <p>If you call <code>go test</code>, a small part of vet runs along with it, those checks that are practically never wrong. If somebody asks you why a test does not start although the code can be built, then this is often the reason. For the whole of it, call <code>go vet ./...</code>.</p>
+<h3>When it is mistaken</h3>
+<p>vet is careful and says only what is very probably wrong. Other linters are bolder and are sometimes mistaken. One can then write a comment behind the line, <code>//nolint:errcheck</code>, and it is quiet.</p>
+<p>Make a rule of it: never without a reason. <code>//nolint:errcheck // closing after reading, nothing can be lost here</code>. In a year somebody will stand in front of it and will want to know whether it was thought through or whether somebody was in a hurry. If in a project there are 300 such comments without a reason, then the tool is either set up wrongly, or nobody is listening to it any more. Both can be repaired. Switch off the rule for all if you do not want it, instead of 300 times individually.</p>
 ''', kw=['go vet', 'printf check', 'copylocks', 'lostcancel', 'unreachable'])
 
 K.lesson('fmtfix', 'gofmt, go fix and staying modern', f'''
@@ -142,6 +148,9 @@ func main() {
      '$ gofmt -w main.go    # rewrite a file in place',
      '$ go fix ./...        # apply the modernizers',
      '$ go mod tidy         # add missing and remove unused modules'], 'Keeping code tidy')}
+<h3>A nice side effect for reviewing</h3>
+<p>Because the form is fixed, a change shows only what has really changed. Without this somebody saves a file, their editor puts in spaces instead of tabs, and suddenly all 800 lines are red and green. Nobody can find the one line in it on which it depends.</p>
+<p>With imports there is <code>goimports</code>, a sister of gofmt. It enters missing imports and takes out those that are not used. In Go an unused import is an error, you remember. With this tool you never notice anything of it. You write <code>strings.ToUpper</code>, save, and at the top the import is already there.</p>
 ''', kw=['gofmt', 'go fix', 'modernizers', 'Go 1.26', 'go mod tidy'])
 
 K.lesson('pprof', 'Profiling with pprof', f'''
@@ -202,6 +211,10 @@ func BenchmarkJoinBuilder(b *testing.B) {
 <h3>The five kinds</h3>
 <p>If something is slow and the processor is busy: the CPU profile. If something is slow and the processor is bored: then something is waiting. Block, mutex or trace. If the memory grows: heap. If the number of goroutines grows: goroutine. First look at which of these four cases you have. Many people make a CPU profile of a program that is waiting for a database, see nothing, and despair.</p>
 {note('<code>go tool pprof -http=:8080 cpu.out</code> opens a web view with a flame graph. Since Go 1.21, a CPU profile saved as default.pgo in the main package also lets the compiler optimise the hot paths (profile guided optimisation).', 'tip')}
+<h3>Going through a real case</h3>
+<p>A server answers in 400 milliseconds, and it used to be 80. You fetch a CPU profile, 30 seconds, while it is under load. At the top there is <code>regexp.compile</code> with 61 percent. You did not know that you were compiling regular expressions at all.</p>
+<p>You look at who calls it. A function that checks a postcode. In it the pattern is compiled anew each time, 2,000 times per second. In the chapter on errors it stood at the very top of the file, once at the start. Somebody had moved it into the function while tidying up. You move it back. 85 milliseconds.</p>
+<p>Notice the order. First measured, then one place found, then one thing changed, then measured again. Whoever changes five things at once does not know afterwards which of them it was, and often one of the five made it worse.</p>
 ''', kw=['pprof', 'cpuprofile', 'flame graph', 'profiling', 'PGO'])
 
 K.lesson('more', 'Security scans, linters and the debugger', f'''
@@ -225,6 +238,9 @@ K.lesson('more', 'Security scans, linters and the debugger', f'''
 {steps('A sensible CI pipeline for Go', ['gofmt -l . must print nothing.', 'go vet ./...', 'golangci-lint run (or staticcheck).', 'go test -race -cover ./...', 'govulncheck ./...', 'go build for each target, for example GOOS=linux GOARCH=arm64.'])}
 <h3>The order is not an accident</h3>
 <p>First what takes a second and is very often the reason. Last what takes minutes. If the formatting is wrong, then nobody has to wait for ten minutes of tests in order to learn of it. The first red light stops it. Build this once in the first week of a project. It takes an hour. After three years nobody dares any more, since 4,000 warnings would come at once.</p>
+<h3>What a report from govulncheck looks like</h3>
+<p>It says something like: vulnerability GO-2026-1234, in the package x, found in version 1.3.0, repaired in 1.3.2. And then the most valuable line: the path, from your function through two others to the broken one. So you see whether it can be reached at all from outside.</p>
+<p>What do you do then? Nearly always <code>go get x@v1.3.2</code>, tests, finished. Ten minutes. If there is no repaired version yet, ask whether you can do without this one function. Or whether you can check beforehand what goes in. And look at the date. Such reports are not there because the author of the package was careless. They are there because somebody looked. A package without any reports is either very good, or nobody has ever looked at it.</p>
 ''', kw=['govulncheck', 'golangci-lint', 'staticcheck', 'Delve', 'tool directive', 'CI pipeline'])
 
 K.lesson('levels', 'From beginner to expert', f'''
