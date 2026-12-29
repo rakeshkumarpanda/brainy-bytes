@@ -185,6 +185,10 @@ K.lesson('why', 'Why Rust is great for command line tools', f'''
 {note('args[0] is the program’s own path, so the words you typed start at index 1. That is why the example uses skip(1).', 'tip')}
 <h3>Where this stops being pleasant</h3>
 <p>With two words this is still quite nice. Now somebody types <code>--loud</code> first and the file after it, and suddenly the file is called &ldquo;--loud&rdquo;. Then there is to be a number, and somebody types &ldquo;three&rdquo;. Then somebody asks for help with <code>--help</code>. Each of these cases is a few lines, and all of them have been written by thousands of people before you. This is why there is a package for it.</p>
+<h3>The words, the switches and what is missing</h3>
+<p>Three names help when you read instructions. A plain word such as <code>notes.txt</code> is called an argument or a positional, because its place decides what it means. Something with dashes is an option. If it needs a value, as in <code>--times 2</code>, the value follows. If it does not need one, as in <code>--loud</code>, it is called a flag.</p>
+<p>A short form has one dash and one letter, the long one has two dashes and a word. Short ones can be glued together: <code>-la</code> is the same as <code>-l -a</code>. And a pair of dashes on its own, <code>--</code>, says: from here on there are only plain words, even if one of them begins with a dash. You need this when a file is really called <code>-old.txt</code>.</p>
+<p>If you keep to these habits, people can use your tool without reading anything, since it behaves like the other fifty that they know.</p>
 ''', kw=['command line', 'CLI', 'env::args', 'ripgrep', 'terminal', 'arguments'])
 
 K.lesson('clap', 'Parsing arguments with clap', f'''
@@ -238,6 +242,10 @@ K.lesson('io', 'Files, stdin and pipes', f'''
 <h3>Read from a file or from the pipe</h3>
 <p>Many tools can do both: with a file name they read the file, without one they read what flows in. This is a habit worth copying. If the file name is a single dash, <code>-</code>, by tradition it also means &ldquo;take what flows in&rdquo;.</p>
 <p>One more trap: if you print a lot of lines, <code>println!</code> locks and releases the exit each time. With a million lines this is noticeable. Take <code>let mut out = BufWriter::new(io::stdout().lock());</code> once at the start, and write into it with <code>writeln!</code>. This easily turns two seconds into a quarter.</p>
+<h3>Let the measuring decide</h3>
+<p>Suppose you want to go through a log with 3 gigabytes. Reading alone, at 2 gigabytes per second from a fast disk, takes one and a half seconds. If your tool takes 40, then the time does not go into reading.</p>
+<p>Often it is one of three things. For each line a new <code>String</code> is created, although you could reuse one with <code>read_line</code>. For each line the text is turned into small letters, although only one in a hundred has a chance of matching. Or every hit is written out on its own, without a buffer. Each of these three can be changed in two lines. Only when these are done does it make sense to think about several threads.</p>
+<p>And always measure with <code>--release</code>. A draft version of a text tool can be twenty times slower than the finished one.</p>
 ''', kw=['fs::read_to_string', 'BufReader', 'lines', 'stdin', 'stdout', 'stderr', 'eprintln!', 'pipe', 'minigrep'])
 
 K.lesson('exit', 'Exit codes and good manners', f'''
@@ -260,6 +268,12 @@ K.lesson('exit', 'Exit codes and good manners', f'''
 <p>Do not print anything if everything has gone well and nobody has asked. A tool that writes &ldquo;Done! Everything was successful!&rdquo; is annoying the hundredth time. If something takes longer than two seconds, show that something is happening, but on the second exit. If something is to be deleted, offer <code>--dry-run</code>, which only says what would happen.</p>
 <p>And if colours are used, turn them off when the output goes into a file. Otherwise strange characters such as <code>[31m</code> stand there. <code>std::io::stdout().is_terminal()</code> tells you whether a person is looking.</p>
 {lab('build your own wc', '<p>Make a project with <code>cargo new mywc</code>. Read a file name with clap, count lines, words and bytes, and print them like <code>4 13 61 poem.txt</code>. Compare with the real <code>wc</code> command on Linux or macOS. Then let it read from stdin when no file is given.</p>')}
+<h3>Where the settings come from</h3>
+<p>Some things nobody wants to type every time. For these there is an order that nearly all the tools keep to. What was typed wins over everything. If nothing was typed, a variable of the environment counts, such as <code>MYTOOL_COLOR</code>. If this is missing too, a file in the user&rsquo;s folder. And if there is none, a sensible default in the program.</p>
+<p>With <code>clap</code> the second stage is one word more in the attribute, <code>env = "MYTOOL_COLOR"</code>. For the file you use what comes in the next chapter. Write into the help where the file is expected. A setting that nobody can find is as good as none.</p>
+<p>Never expect passwords as a typed word. They stay in the history of the shell, and others on the same computer can see them in the list of running programs. Take the environment or a file that only you may read.</p>
+<h3>Testing a tool</h3>
+<p>Pull the logic out of <code>main</code> into a function that gets texts and gives back texts, such as <code>fn search(input: &amp;str, word: &amp;str) -&gt; Vec&lt;String&gt;</code>. This can be tested like everything else. For the outside there is the package <code>assert_cmd</code>. It starts the finished program, passes words to it and checks three things: what came out, what came out of the second exit, and the number at the end. Two or three of these tests are enough to make sure that you never again nod when something went wrong.</p>
 <h3>A second example: the slides of the photo club in Nazaré</h3>
 <p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
 <p>Tiago looks after the archive of a photo club in Nazaré in Portugal. There are 18,000 scanned slides, with names such as <code>scan_0001.tif</code>, and a table with place and year. The pictures are to be called <code>1974_harbour_0001.tif</code>.</p>
