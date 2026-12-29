@@ -83,42 +83,60 @@ print("steps:", [s for s in plan if s not in ("Start", "Finish")])
 ''')
 
 K.lesson('partial', 'Partial plans: steps, orderings and causal links', f'''
+<h3>Does it matter which shoe first</h3>
+<p>Socks before shoes. Everybody knows that. But left or right first? It does not matter. If somebody asks you for a plan for getting dressed, you would have to say: &ldquo;right sock, left sock, right shoe, left shoe.&rdquo; And then you would have claimed something that you did not mean at all, namely that the right one has to come first.</p>
+<p>A list is stricter than the truth. It puts everything in an order, including things that have nothing to do with each other.</p>
 {src('Russell and Norvig, AIMA 3rd ed., section 10.4.4, and AIMA 2nd ed., section 11.3, which gives the full algorithm used here. Sacerdoti (1975) and Tate (1977) built the first planners of this kind.')}
 {wwh('A <b>partial order plan</b> is a set of steps with only the orderings that are really needed. It has four parts: the steps, ordering constraints (A ≺ B means A comes before B), causal links (A gives fact p to B, written A →p→ B), and open preconditions (facts some step needs that no link supplies yet).',
      'State space planners fix the full order of every action, even when the order does not matter. Fixing an order too early can force the planner to undo work later. Leaving steps unordered until a clash appears is called <b>least commitment</b>, and it handles sub goals that interact, such as the Sussman anomaly.',
      'Start with two dummy steps. Start has the initial state as its effects. Finish has the goal as its preconditions. Then repeat: pick an open precondition, add or reuse a step that achieves it, record a causal link and an ordering, and protect every link from steps that could undo it.')}
+<p>A partial order plan only writes down what has to be. &ldquo;Right sock before right shoe. Left sock before left shoe.&rdquo; Full stop. Everything else stays open. The idea behind it is called least commitment: do not decide anything until you have to. You also do this when you are planning a holiday. First the week, then the place. You do not decide on Monday morning what you will have for lunch on Thursday.</p>
 {table(['Part', 'Meaning', 'Socks and shoes example'], [
     ['Steps', 'actions in the plan, plus Start and Finish', 'RightSock, RightShoe, LeftSock, LeftShoe'],
     ['Ordering A ≺ B', 'A must run before B', 'RightSock ≺ RightShoe'],
     ['Causal link A →p→ B', 'A makes p true for B, and nothing may undo p between them', 'RightSock →RightSockOn→ RightShoe'],
     ['Open precondition', 'a precondition with no causal link yet', 'at the start: RightShoeOn and LeftShoeOn of Finish']])}
+<p>The third line in the table is the heart of the matter, the causal link. It does not only say that A comes before B, but why. &ldquo;The sock comes before the shoe, because the shoe needs the sock on the foot.&rdquo; It is a promise: from A to B nobody is allowed to destroy this. Whoever knows the reasons can change the plan later. Whoever only has the order can only follow it.</p>
 {viz('pop', dom='socks')}
-<p>The finished plan says only that each sock goes on before its shoe. Any total order that keeps those two rules is a valid plan. Such a total order is called a <b>linearization</b> of the partial plan.</p>
+<p>In the animation, take the first problem. At the beginning there are only a beginning and an end. The end has two wishes, both shoes. The planner takes one wish, looks for a step that fulfils it, and draws an arrow. The new step brings its own wishes with it. It goes on like that until nothing is open any more. At the end there are two chains side by side, without any connection.</p>
 {code('lin')}
+<p>The program lists which strict orders fit into this plan. There are six. All six are right. So the partial plan is not one plan but six at once, and it takes up less space than a single one of them. Such a strict order is called a linearization.</p>
+<p>In the code <code>before</code> contains only two pairs. The function goes through all the steps and puts one next whenever nothing that has to come before it is still missing.</p>
 {note('A partial plan is <b>consistent</b> when its orderings have no cycle (A ≺ B and B ≺ A cannot both hold) and no causal link is threatened. A consistent plan with no open preconditions is a <b>solution</b>: every linearization of it reaches the goal.', 'tip')}
 ''', kw=['partial order plan', 'least commitment', 'causal link', 'ordering constraint', 'open precondition', 'linearization', 'Start and Finish'])
 
 K.lesson('threats', 'Threats, promotion and demotion', f'''
+<h3>Somebody is walking across the wet floor</h3>
+<p>You have wiped the hallway, and in ten minutes the guests are to come across a clean floor. The clean floor is a promise between two steps: wiping and guests. And now your son wants to bring in the bicycle. The bicycle is not evil. It is just that its step would destroy precisely what you have promised, at precisely the wrong time.</p>
+<p>This is called a threat.</p>
 {src('AIMA 2nd ed., section 11.3, and McAllester and Rosenblitt, 1991 (SNLP).')}
 {wwh('A step C <b>threatens</b> the causal link A →p→ B when C deletes p and the orderings allow C to run after A and before B. If C ran there, B would no longer have p.',
      'Causal links are the promises a partial plan makes. A threat can break a promise, so the plan would fail in some of its linearizations.',
      'Fix a threat by adding one ordering. <b>Demotion</b> puts C before A (C ≺ A). <b>Promotion</b> puts C after B (B ≺ C). Keep the fix only if the orderings still have no cycle. If neither works, the planner goes back and tries another choice.')}
+<p>You do not have to forbid the bicycle. You have two possibilities. &ldquo;Bring it in before I wipe.&rdquo; Or: &ldquo;Wait until the guests have gone.&rdquo; Both cost only one additional line in the plan.</p>
 {fxs(fx('Threat', 'C deletes p, and neither C ≺ A nor B ≺ C follows from the orderings', 'C could sit between A and B.', key=True),
      fx('Demotion', 'add C ≺ A', 'C runs before p is made.'),
      fx('Promotion', 'add B ≺ C', 'C runs after p is used.'))}
+<p>These are exactly the two boxes. Demotion puts the disturber before it, promotion puts them after it. The words sound like a career, but they only mean &ldquo;further forward in the line&rdquo; and &ldquo;further back&rdquo;. If neither of the two works, because the bicycle has to be used during the time, then this plan is not possible. One has to go back and find another solution for the clean floor, for example a long mat.</p>
 {viz('pop', dom='tire')}
+<p>Choose the spare tyre in the animation. The flat tyre has to come off, the spare has to come out of the boot, then on with it. The two preparations do not need any order between them. There is also a fourth action in the problem: leaving the car overnight. Then in the morning all the tyres would be gone, as it is not a nice area. This step would destroy everything, and it never gets into the plan because nobody needs it.</p>
 {code('pop')}
+<p>The output reads like a list of reasons. &ldquo;Putting on, because the spare tyre has to be on the axle at the end. Taking out of the boot, because it has to be on the ground for putting on. Taking off the flat one, because the axle has to be free.&rdquo; The planner thinks backwards, from the wish to the cause. The order in the last line is therefore not the order in which one does it, but the one in which it occurred to it.</p>
+<p>The most important part of the program is the loop over all <code>new_links</code>. After every small change it goes through all the promises and asks: is there a step that could destroy this and that could run in between? If there is, it tries demotion, then promotion. It never waits until two threats have piled up.</p>
 {steps('Worked example from the Sussman anomaly animation', [
     'Link: Start →Clear(C)→ MoveToTable(C, A). MoveToTable(C, A) needs C to be clear.',
     'New step Move(B, Table, C) deletes Clear(C), and nothing yet orders it.',
     'Demotion would put Move(B, Table, C) before Start, which is not allowed: Start is always first.',
     'Promotion puts it after MoveToTable(C, A). The orderings stay free of cycles.',
     eq('MoveToTable(C, A) ≺ Move(B, Table, C)')])}
+<p>Here is one such conversation in detail. C has to be free so that one can lift it off A. But somebody wants to put B on C. If they do that first, one cannot get at C any more. Could one put this step before it? The promise begins at &ldquo;Start&rdquo;, and nothing comes before the start. So after it. First C is lifted down, then B goes on top.</p>
 {note('Some textbooks add a third fix for lifted plans with variables: <b>separation</b>, a constraint such as x ≠ C that stops the threatening step from deleting this exact fact.', 'tip')}
 ''', kw=['threat', 'clobbering', 'promotion', 'demotion', 'separation', 'protected link'])
 
 K.lesson('algorithm', 'The POP algorithm', f'''
+<h3>The planner&rsquo;s to-do list</h3>
 {src('AIMA 2nd ed., section 11.3, Penberthy and Weld, 1992 (UCPOP), and Weld, 1994, An Introduction to Least Commitment Planning.')}
+<p>The whole planner runs on one single list: what is still needed that nobody has provided yet. As long as there is something on it, it goes on.</p>
 {algo('POP (partial order planner)', [
     'plan = steps {Start, Finish}, orderings {Start ≺ Finish}, links { }',
     'agenda = every precondition of Finish',
@@ -131,37 +149,46 @@ K.lesson('algorithm', 'The POP algorithm', f'''
     '    for every threat C to any link A →q→ B:',
     '        choose demotion (C ≺ A) or promotion (B ≺ C) if it keeps the orderings free of cycles',
     '        if neither works: fail and go back to the last choice'])}
-<p>There are two kinds of choices. Picking which open precondition to work on next does not need going back: every one must be solved in the end. Choosing the achieving step and the threat fix does need going back, so POP is a search over partial plans.</p>
+<p>You can play this through with a birthday. On the list: &ldquo;There is a cake.&rdquo; Who can provide that? Baking. So the step &ldquo;bake&rdquo; is put into the plan, and &ldquo;there are eggs&rdquo; and &ldquo;oven is free&rdquo; are added to the list. &ldquo;There are eggs&rdquo;: the shopping provides that. If shopping is already in the plan because of the drinks, one does not take a second one. One draws a second arrow from the same step. That is where the saving comes from.</p>
+<p>The two kinds of choice are worth keeping apart. Which open item one takes next does not matter for the result, since all of them have to be settled at some point. But who provides it can be wrong. If baking does not work, because the oven is needed for the roast, one has to go back and take another solution, the confectioner&rsquo;s.</p>
 {viz('pop', dom='sussman')}
+<p>Now take the third problem, the blocks from the last chapter. The planner from there failed because it wanted to finish one wish before it began the next. This one does not have to. It has both wishes on the list at the same time and orders the steps only where they get in each other&rsquo;s way.</p>
 {steps('Why POP solves the Sussman anomaly', [
     'It adds Move(A, Table, B) for On(A, B) and MoveToTable(C, A) to clear A, with no order against the B steps yet.',
     'It adds Move(B, Table, C) for On(B, C). This step deletes Clear(C), which MoveToTable(C, A) needs, so it is promoted after MoveToTable(C, A).',
     'Move(A, Table, B) deletes Clear(B), which Move(B, Table, C) needs, so it is promoted after Move(B, Table, C).',
     eq('plan: MoveToTable(C, A), Move(B, Table, C), Move(A, Table, B), 3 actions')])}
+<p>At the end there are two additional orders, both from threats. Together they result in a single possible order: C down, B onto C, A onto B. Nobody looked for the interleaving. It came out by itself, because nobody had decided on something too early.</p>
 {note('POP is <b>sound</b> (every plan it returns works) and <b>complete</b> (it finds a plan if one exists) when the step and threat choices are searched fully, for example breadth first or with iterative deepening on the number of steps. The animation uses iterative deepening, so it reports the step limit it needed.', 'tip')}
 ''', kw=['POP algorithm', 'agenda', 'soundness', 'completeness', 'choice points', 'UCPOP', 'Sussman anomaly'])
 
 K.lesson('maths', 'The maths: counting orders and checking threats', f'''
+<h3>How much freedom there is in a plan</h3>
 {fxs(
     fx('Linearizations of independent chains', '(n₁ + n₂ + ... + n_k)! ÷ (n₁! n₂! ... n_k!)', 'k chains of steps, chain i has n_i steps in a fixed order, and the chains do not constrain each other. This is the multinomial coefficient.', key=True),
     fx('Two chains of length 2', '4! ÷ (2! × 2!) = 24 ÷ 4 = 6', 'The socks and shoes plan allows 6 total orders.'),
     fx('Steps with no orderings at all', 'n!', 'Every order is allowed.'),
     fx('Causal links in a finished plan', 'number of links = total number of preconditions of all steps (including Finish)', 'Each precondition gets exactly one link.'),
     fx('Cost of one threat check', 'links × steps pairs, each needing a reachability test in the ordering graph', 'Reachability is a graph search, about O(steps + orderings) each time.'))}
+<p>Imagine shuffling cards from two small piles into one without changing the order within the piles. How many ways are there? One takes all the possible orders and divides by those that would swap something within a pile. With two times two that is 24 divided by 4, that is 6. The six from the output.</p>
 {steps('Worked example: count the causal links in the finished Sussman plan', [
     'Finish needs On(A, B) and On(B, C): 2 preconditions.',
     'Move(A, Table, B) needs On(A, Table), Clear(A), Clear(B): 3.',
     'MoveToTable(C, A) needs On(C, A), Clear(C): 2.',
     'Move(B, Table, C) needs On(B, Table), Clear(B), Clear(C): 3.',
     eq('2 + 3 + 2 + 3 = 10 causal links')])}
+<p>For every condition of every step there is exactly one arrow. So one can simply count them. Ten. That is why drawings of such plans become confusing so quickly, and why they are better drawn on a big sheet.</p>
 {steps('Worked example: socks, shoes and gloves', [
     'Sock then shoe on the right is a chain of 2 steps. Sock then shoe on the left is another chain of 2. The two gloves need no order, so each glove is a chain of 1 step.',
     'Chains have lengths 2, 2, 1, 1. Total steps: 6.',
     '6! = 720. Divide by 2! × 2! × 1! × 1! = 4.',
     eq('720 ÷ 4 = 180 total orders')])}
+<p>With gloves there are already 180 ways. A list would have picked one of them and kept quiet about the other 179.</p>
+<p>The last box says what checking costs. For each promise one has to look at every step, and there are roughly three promises per step. With ten steps that is a few hundred checks. With a thousand it is a few million, for each small change. That is one reason why these planners fell behind.</p>
 ''', kw=['linearizations', 'multinomial coefficient', 'number of causal links', 'threat check cost', 'reachability'])
 
 K.lesson('compare', 'POP compared with other planners', f'''
+<h3>When a list is enough</h3>
 {versus('Partial order planning and its neighbours', ['', 'Partial order planning', 'Forward state search with heuristics', 'Linear sub goal planning', 'GraphPlan', 'Hierarchical task networks (HTN)'], [
     ['Searches over', 'partial plans', 'world states', 'one sub goal at a time', 'a layered planning graph', 'ways to break big tasks into smaller ones'],
     ['Plan form', 'partial order, flexible', 'total order', 'total order', 'layers of parallel actions', 'partial or total order'],
@@ -169,18 +196,33 @@ K.lesson('compare', 'POP compared with other planners', f'''
     ['Speed today', 'slower on large problems', 'fastest general method (FF, Fast Downward)', 'fast but incomplete', 'good on small parallel problems', 'very fast with good methods'],
     ['Best use', 'flexible plans to explain or to run in parallel', 'large benchmark problems', 'teaching, independent goals', 'parallel plans, heuristics', 'real systems with expert knowledge']],
     'POP lost the speed race in the late 1990s, but RePOP (Nguyen and Kambhampati, 2001) showed that state space heuristics make it competitive again. Its plans are easy to explain and to run with several agents.')}
+<p>If one person carries out a plan, step after step, a list is enough, and the forward searchers from the last chapter find it faster. If several people work, if something may take longer or if somebody wants to change the plan along the way, the arrows are worth their weight in gold. A list cannot answer the question &ldquo;What can I do in the meantime?&rdquo;.</p>
+<p>The last column is worth remembering too. Hierarchical planning begins with big words, &ldquo;build a house&rdquo;, and breaks them down: foundation, walls, roof. Then again. That is how people who do something for the hundredth time plan.</p>
 {scene('Where partial order plans are used', '<p>NASA spacecraft and rover planners such as the Remote Agent on Deep Space 1 (1999) used plans with flexible timing, a direct descendant of partial order planning. Plans that people carry out, such as maintenance procedures and project schedules, keep only the orderings that matter so that work can run in parallel. Multi robot systems use partial orders so that each robot can move as soon as its own steps are ready.</p>')}
 ''', kw=['comparison', 'RePOP', 'GraphPlan', 'HTN', 'hierarchical planning', 'Remote Agent', 'parallel plans'])
 
 K.lesson('levels', 'From intuition to research', f'''
+<h3>From the sock to the space probe</h3>
 {ladder(
     '<p>Getting dressed: you must put a sock on before its shoe, but you can do the left or right foot first. A partial order plan writes down only the "before" rules that matter.</p>',
     '<p>A partial plan has steps, orderings, causal links and open preconditions. POP closes open preconditions with causal links and fixes threats by demotion or promotion. A plan is a solution when it has no open preconditions, no threats and no ordering cycles.</p>',
     '<p>Chapman (1987) gave the Modal Truth Criterion for his planner TWEAK, an exact test of when a fact must hold at a point of a partial plan, and showed that such tests become intractable for richer action languages. SNLP (McAllester and Rosenblitt, 1991) made the search systematic, so no partial plan is visited twice. UCPOP (Penberthy and Weld, 1992) added variables, conditional effects and universal quantifiers.</p>',
     '<p>Research: temporal planners with simple temporal networks keep flexible start times. Plan repair and plan explanation reuse causal links. Large language models are now tested on producing partial order plans, with a classical planner or validator such as VAL used to check them.</p>')}
+<h3>A second example: the bathroom in Karlskrona</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>Ingrid and Olle in Karlskrona want to have their old bathroom renovated. The builder, a taciturn man by the name of Torsten, sends them a list. 14 lines, numbered. 1: tear out the old bathtub. 2: lay pipes. 3: electricity. 4: plaster. 5: tiles. And so on, up to 14: put up the mirror. Three weeks.</p>
+<p>On day four the electrician calls. He has flu. Ingrid looks at the list. Line 3. &ldquo;Then everything&rsquo;s at a standstill,&rdquo; she says to Olle. &ldquo;For a week.&rdquo;</p>
+<p>Olle is not so sure. He takes the list, cuts it into 14 strips and lays them out on the kitchen table. &ldquo;Why does the electricity come before the tiles?&rdquo; he asks Torsten on the phone. &ldquo;Because the cables go into the wall. If it&rsquo;s tiled, you can&rsquo;t get in any more.&rdquo; Olle draws an arrow and writes &ldquo;wall open&rdquo; on it. &ldquo;And why before the bathtub?&rdquo; A long silence. &ldquo;It doesn&rsquo;t. I just wrote it like that.&rdquo;</p>
+<p>They go through all of them. In the end there are 17 arrows, and next to each there is a reason. It is no longer a list. There are three strands that begin side by side and only come together at the plaster. &ldquo;So you could already bring the bathtub,&rdquo; says Olle. &ldquo;And you could already build the cupboard in the garage. And lay the floor heating.&rdquo; &ldquo;The floor heating needs electricity,&rdquo; says Torsten. &ldquo;For what?&rdquo; &ldquo;For testing.&rdquo; &ldquo;And for laying?&rdquo; Another silence. &ldquo;No.&rdquo;</p>
+<p>Torsten comes the next morning and lays the floor heating. In the afternoon Ingrid has an idea. &ldquo;While nothing is happening in there, I could paint the ceiling.&rdquo; Olle looks at the strips. Painting the ceiling needs nothing. But it does something: for a day the room cannot be used. He looks for arrows that run across it. There is one, between &ldquo;mix the levelling compound&rdquo; and &ldquo;pour the levelling compound&rdquo;, for it has to be poured within half an hour. &ldquo;If you paint in between, it&rsquo;ll go hard in the bucket,&rdquo; he says. &ldquo;So before that or after it. Not in the middle.&rdquo; &ldquo;Then before that,&rdquo; says Ingrid. &ldquo;Today.&rdquo;</p>
+<p>After six days the electrician is back. They have lost one day, not a week. Torsten looks at the table with the strips for a long time before he goes. He does not say anything. But the next customers in the street do not get a list from him any more. They get a sheet of paper with arrows on it, and he has written the reasons next to them in small pencilled letters.</p>
+<h3>A wrong belief: whoever does not fix the order has not finished planning</h3>
+<p>It feels like that. An open question looks like carelessness. But &ldquo;these two can be done in any order&rdquo; is not a gap, it is a result. Somebody has checked it. A list in which everything has been fixed conceals which orders were necessary and which came about by chance, and when the electrician gets flu, that is the only thing one wants to know.</p>
 ''', kw=['TWEAK', 'Modal Truth Criterion', 'SNLP', 'UCPOP', 'temporal planning', 'simple temporal network', 'plan repair'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<h3>What you should take with you</h3>
+<p>A partial order plan contains steps, the necessary orders and the reasons for them. Each reason is a promise that nobody may break between two steps. If a step threatens a promise, one puts it before it or after it. The planner works through a list of open wishes, begins at the goal and decides as late as possible. This solves the three-block problem without effort, because no wish is finished too early. And a plan with reasons can be changed when something comes up.</p>
 {recap([
     'A partial order plan has steps, ordering constraints, causal links and open preconditions. Start gives the initial state and Finish needs the goal.',
     'POP picks an open precondition, adds or reuses a step that achieves it, and records a causal link and an ordering.',
@@ -188,6 +230,7 @@ K.lesson('recap', 'Chapter summary', f'''
     'Least commitment: steps stay unordered until a threat forces an order. This solves the Sussman anomaly with 3 actions.',
     'A finished plan stands for all its linearizations. Independent chains of lengths n₁, ..., n_k give (Σ n_i)! ÷ Π n_i! orders.'],
     'step 9 moves from plans to beliefs: probability, Bayesian networks and reasoning under uncertainty.')}
+<p>Something for today: take a plan you have for the weekend, and write each step on a slip of paper. Between two slips you may only put an arrow if you can write a reason on it. Count how many of the orders were only habit.</p>
 {nbcard('partial-order-planning', 'Count the linearizations of a partial plan and run a small partial order planner on the spare tyre problem, then write a cycle check, a threat fixer and an order counter yourself.')}
 ''', kw=['summary', 'recap'])
 
