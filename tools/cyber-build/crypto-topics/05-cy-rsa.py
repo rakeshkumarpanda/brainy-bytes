@@ -1,7 +1,7 @@
 # Cryptography 2.2: RSA. Checked against Rivest, Shamir and Adleman (CACM, 1978), RFC 8017 (PKCS #1 v2.2), FIPS 186-5
 # (2023), Boneh, Twenty Years of Attacks on the RSA Cryptosystem (Notices of the AMS, 1999), Wiener (IEEE Trans. Inf.
 # Theory, 1990), Bleichenbacher (CRYPTO 1998), Böck, Somorovsky and Young, ROBOT (2017), Nemec and others, ROCA (CCS 2017),
-# NIST SP 800-57 Part 1 Rev. 5 and the NIST IR 8547 initial public draft (November 2024).
+# NIST SP 800-57 Part 1 Rev. 5 and NIST IR 8547 (final, October 2026).
 from cvkit import Kit, fx, fxs, ladder, scene, note, deep, table, steps, viz, eq
 from coreaikit import wwh, versus, recap, src
 from pykit import chapter, run, local, files, grow, show, term
@@ -384,22 +384,36 @@ print("OAEP limit:", 3072 // 8 - 2 * 32 - 2, "bytes, so RSA wraps a symmetric ke
 ''')
 
 K.lesson('idea', 'What RSA is and where it came from', f'''
-{talk('In April 1977, three young researchers at MIT, Ron Rivest, Adi Shamir and Leonard Adleman, were trying to turn the idea of Diffie and Hellman into a working system. Diffie and Hellman had shown how two people could agree on a key in public, but they had no way to encrypt a message to someone with a key anyone could look up. Rivest and Shamir proposed schemes, and Adleman, a number theorist, broke them one after another for months. Then, after a Passover dinner, Rivest could not sleep and wrote down a scheme that Adleman could not break. It used two large primes, multiplied together. In August 1977 Martin Gardner described it in his Scientific American column and printed a challenge: a 129 digit number to factor, with a prize of one hundred dollars. The authors guessed it would take forty quadrillion years. A team of 600 volunteers factored it in 1994. Later it came out that Clifford Cocks at the British agency GCHQ had found the same scheme in 1973, within weeks of joining, but it was kept secret until 1997. The RSA patent expired in September 2000, and RSA became the most widely used public key system in the world.')}
-{src('Rivest, Shamir and Adleman, A Method for Obtaining Digital Signatures and Public Key Cryptosystems (CACM, 1978), RFC 8017 (PKCS #1 v2.2), FIPS 186-5 (2023), Boneh, Twenty Years of Attacks on the RSA Cryptosystem (1999), NIST IR 8547 (draft, 2024).')}
+<h3>The letterbox at the front door</h3>
+<p>Every house has a letterbox with a slot. Whoever walks past can put something in. Nobody has to be introduced to the owner first, nobody needs a key, and the postman cannot take anything out again. Only the person with the little key opens it in the evening.</p>
+<p>Before 1977 there was nothing like this for messages. If you wanted to write to somebody in secret, you first had to meet them and agree on something. RSA was the first letterbox. The slot is the public key, and anybody may know it. The little key is the private one.</p>
 {wwh('<b>RSA</b> is a public key system. The public key is a pair (n, e) where n = p q is the product of two secret primes. The private key is d with e d &equiv; 1 (mod &phi;(n)). Encrypt with c = m<sup>e</sup> mod n, decrypt with m = c<sup>d</sup> mod n.',
      'Anyone can encrypt to you or check your signature using only the public key. Only you can decrypt or sign. It made secure email, software signing, HTTPS certificates and smart cards possible.',
      'Making the key needs primes, an inverse and Euler’s theorem from Cryptography 2.1. Breaking it seems to need factoring n, which is believed to be infeasible for n of 2048 bits or more.')}
+{src('Rivest, Shamir and Adleman, A Method for Obtaining Digital Signatures and Public Key Cryptosystems (CACM, 1978), RFC 8017 (PKCS #1 v2.2), FIPS 186-5 (2023), Boneh, Twenty Years of Attacks on the RSA Cryptosystem (1999), NIST IR 8547 (October 2026).')}
+<h3>The night after the dinner</h3>
+<p>Three young researchers had tried for months. Two of them invented, and the third took apart what they had invented. Every time it was broken by the evening. One night, after a festive dinner, one of them could not sleep and wrote something down. The third looked at it, and this time he found nothing. Nobody has found anything to this day, although hundreds of thousands have looked at it.</p>
+<p>Notice how that came about. Not from a flash of genius on the first attempt but from somebody who was allowed to say every time: &ldquo;No, that does not work.&rdquo;</p>
 {table(['Part', 'Symbol', 'Public or secret', 'Toy example'], [
     ['Two primes', 'p, q', 'Secret, deleted or kept with d', '61 and 53'],
     ['Modulus', 'n = p q', 'Public', '3233'],
     ['Euler’s phi', '&phi;(n) = (p &minus; 1)(q &minus; 1)', 'Secret', '3120'],
     ['Public exponent', 'e, with gcd(e, &phi;(n)) = 1', 'Public', '17 (65537 in practice)'],
     ['Private exponent', 'd = e<sup>&minus;1</sup> mod &phi;(n)', 'Secret', '2753']])}
+<h3>Five numbers</h3>
+<p>In the right-hand column are the numbers that you will meet in the whole chapter. 61 and 53 are the two primes. 3233 is their product, and everybody may know it. 3120 is the size of the second wheel. 17 belongs to the slot. 2753 is the little key. Copy them onto a piece of paper and put it next to you.</p>
 ''', kw=['RSA', 'Rivest', 'Shamir', 'Adleman', 'Clifford Cocks', 'GCHQ', 'public key', 'private key', 'RSA-129', 'Martin Gardner', 'patent'])
 
 K.lesson('keygen', 'Making a key, encrypting and decrypting', f'''
-{talk('Here is the whole of RSA in five steps. First, pick two large random primes p and q of the same size, for example 1024 bits each. Second, multiply them to get n, the modulus. Third, compute phi of n, which is p minus 1 times q minus 1. Fourth, choose the public exponent e, which must share no factor with phi. Almost everyone uses 65537, a prime equal to 2 to the 16 plus 1, because its binary form has only two ones, so encryption needs just 17 multiplications. Fifth, compute d, the inverse of e modulo phi, with the extended Euclidean algorithm. Publish n and e. Keep d secret, and either keep p and q for fast decryption or delete them. To encrypt, turn the message into a number m smaller than n and compute m to the e modulo n. To decrypt, compute c to the d modulo n. Try the animation with the classic example from many textbooks, p equal to 61 and q equal to 53. Then try your own primes, and see what happens when e shares a factor with phi.')}
+<h3>Building a letterbox in five steps</h3>
+<p>In the last chapter you learned everything that you need for this. Now it is put together.</p>
+<p>Take two primes, 61 and 53. Multiply them: 3233. Take one away from each and multiply them again, 60 times 52: 3120. Choose a number that shares nothing with 3120, for example 17. And look for its counterpart, the one that undoes it, with Euclid&rsquo;s tiles: 2753.</p>
+<p>Now 3233 and 17 are written on the door. You keep 2753 in your pocket. You can burn the piece of paper with 61 and 53.</p>
 {viz('cyrsa')}
+<h3>A message goes through the slot</h3>
+<p>The message is 65. Somebody who only knows what is written on the door calculates 65 to the power of 17 and turns the wheel back to 3233 each time. What comes out is 2790. This can be read by the postman, the neighbour, everybody.</p>
+<p>You calculate 2790 to the power of 2753. It is 65.</p>
+<p>Use the second tip and take 6 instead of 17. The key is refused, since 6 and 3120 share the 2. As on the wheel with 9 places, people would collide, and nobody could find the way back.</p>
 {run('rsa_toy')}
 {steps('Worked example with p = 5, q = 11, e = 3', [
     'n = 5 &times; 11 = 55.',
@@ -407,28 +421,49 @@ K.lesson('keygen', 'Making a key, encrypting and decrypting', f'''
     'd = 3<sup>&minus;1</sup> mod 40 = 27, because 3 &times; 27 = 81 = 2 &times; 40 + 1.',
     'Encrypt m = 2: c = 2<sup>3</sup> mod 55 = 8.',
     'Decrypt: 8<sup>27</sup> mod 55 = 2. The message is back.'])}
+<h3>Do it once with your hands</h3>
+<p>The example with 5 and 11 is small enough for a sheet of paper. 2 to the power of 3 is 8. Then back: 8 to the power of 27 on the wheel with 55. Do not be afraid of the 27, fold it: 8, 64 so 9, 81 so 26 and so on. If a 2 comes out at the end, you will understand RSA for the rest of your life.</p>
 {fxs(fx('Key generation', 'n = p q, &phi;(n) = (p &minus; 1)(q &minus; 1), gcd(e, &phi;(n)) = 1, d = e<sup>&minus;1</sup> mod &phi;(n)', 'p = 61, q = 53: n = 3233, &phi; = 3120, e = 17, d = 2753.', key=True),
      fx('Encryption', 'c = m<sup>e</sup> mod n, with 0 &le; m &lt; n', '65<sup>17</sup> mod 3233 = 2790.', key=True),
      fx('Decryption', 'm = c<sup>d</sup> mod n', '2790<sup>2753</sup> mod 3233 = 65.', key=True),
      fx('Using the Carmichael function', 'd = e<sup>&minus;1</sup> mod &lambda;(n), &lambda;(n) = lcm(p &minus; 1, q &minus; 1)', 'lcm(60, 52) = 780 and 17<sup>&minus;1</sup> mod 780 = 413, a smaller d that works just as well. FIPS 186-5 uses &lambda;.'))}
+<h3>And now with 2,048 bits</h3>
+<p>In the last lines of the output the same thing is happening with real sizes. The little key has 2,045 bits, and the message is a whole sentence. No other line in the program was needed. The numbers are longer, and that is all.</p>
 {note('FIPS 186-5 sets rules that block known attacks: e is odd with 2<sup>16</sup> &lt; e &lt; 2<sup>256</sup>, d &gt; 2<sup>nlen/2</sup> (stops Wiener’s attack), and |p &minus; q| &gt; 2<sup>nlen/2 &minus; 100</sup> (stops Fermat factoring). Primes must come from a strong random generator.', 'tip')}
 ''', kw=['RSA key generation', 'encrypt', 'decrypt', 'modulus', 'public exponent', '65537', 'private exponent', 'Carmichael lambda', 'FIPS 186-5'])
 
 K.lesson('proof', 'Why decryption always works: the proof', f'''
-{talk('A careful student will ask a fair question. Euler’s theorem only promises that m to the phi of n is 1 when m shares no factor with n. What if the message happens to be a multiple of p? Then Euler’s theorem says nothing, and yet RSA still works. The neat way to prove it uses the Chinese remainder theorem. Instead of working modulo n, we check the answer modulo p and modulo q separately. Modulo p, either p divides m, and then both sides are zero, or it does not, and then Fermat’s little theorem does the job. The same holds modulo q. Since the result is right modulo both primes, the Chinese remainder theorem says it is right modulo n. This proof is a favourite in university exams. The program checks it for every single message for the small key with n equal to 55, including the fifteen messages that share a factor with n. In practice, such a message would reveal a factor of n by a simple gcd, but with 1024 bit primes the chance of picking one at random is about one in two to the 1023, so it never happens by accident.')}
+<h3>The locksmith who tries every door</h3>
+<p>A locksmith has made a key for a house with 55 doors. The customer asks: &ldquo;And does it really fit all of them?&rdquo; He could say: &ldquo;According to the theory, yes.&rdquo; He says: &ldquo;Come along&rdquo;, and tries out all 55.</p>
+<p>With 55 this is possible, with 3233 as well. With 600 digits it is not. There you need a reason that holds for all of them at the same time. That is what a proof is: a way of not having to go to every door.</p>
 {fx('Correctness', '(m<sup>e</sup>)<sup>d</sup> &equiv; m (mod n) for every m from 0 to n &minus; 1', 'Holds whenever e d &equiv; 1 (mod &phi;(n)) or (mod &lambda;(n)), and n is a product of different primes.', key=True)}
-{deep('The full proof, covering every message', '<p>Write e d = 1 + k(p &minus; 1)(q &minus; 1) for some whole number k &ge; 0. We show m<sup>ed</sup> &equiv; m (mod p).</p><p><b>Case 1:</b> p divides m. Then m &equiv; 0 (mod p) and m<sup>ed</sup> &equiv; 0 (mod p). Both sides agree.</p><p><b>Case 2:</b> p does not divide m. By Fermat, m<sup>p&minus;1</sup> &equiv; 1 (mod p). So m<sup>ed</sup> = m &middot; (m<sup>p&minus;1</sup>)<sup>k(q&minus;1)</sup> &equiv; m &middot; 1 = m (mod p).</p><p>The same argument with the roles swapped gives m<sup>ed</sup> &equiv; m (mod q). Now p and q are different primes, so both divide m<sup>ed</sup> &minus; m and so does their product. Therefore m<sup>ed</sup> &equiv; m (mod n). With &lambda;(n) in place of &phi;(n) the proof is the same, because &lambda;(n) is still a multiple of p &minus; 1 and of q &minus; 1.</p>')}
+<h3>The doors that the theory had forgotten</h3>
+<p>Most people give a short answer. &ldquo;It follows from Euler.&rdquo; But Euler&rsquo;s law only applies to numbers that share nothing with the wheel. What about 15 on the wheel with 55? They share the 5. The law says nothing about that.</p>
 {run('rsa_proof_check')}
+<p>The program went to every door. 55 out of 55 come back. Among them are 15 that share something with 55, and they work too: 15 becomes 20 and then 15 again. So it is true, only not for the reason that people usually give.</p>
+<h3>Look at both halves separately</h3>
+<p>The right reason uses the jar of sweets. Look at the number once in rows of 5 and once in rows of 11. In rows of 5, 15 leaves nothing over, and nothing to any power remains nothing. That fits. In rows of 11, 15 leaves 4, it shares nothing with 11, and there the law applies. That fits too. If both are right, then the whole is right, since there is only one number that fits both.</p>
+{deep('The full proof, covering every message', '<p>Write e d = 1 + k(p &minus; 1)(q &minus; 1) for some whole number k &ge; 0. We show m<sup>ed</sup> &equiv; m (mod p).</p><p><b>Case 1:</b> p divides m. Then m &equiv; 0 (mod p) and m<sup>ed</sup> &equiv; 0 (mod p). Both sides agree.</p><p><b>Case 2:</b> p does not divide m. By Fermat, m<sup>p&minus;1</sup> &equiv; 1 (mod p). So m<sup>ed</sup> = m &middot; (m<sup>p&minus;1</sup>)<sup>k(q&minus;1)</sup> &equiv; m &middot; 1 = m (mod p).</p><p>The same argument with the roles swapped gives m<sup>ed</sup> &equiv; m (mod q). Now p and q are different primes, so both divide m<sup>ed</sup> &minus; m and so does their product. Therefore m<sup>ed</sup> &equiv; m (mod n). With &lambda;(n) in place of &phi;(n) the proof is the same, because &lambda;(n) is still a multiple of p &minus; 1 and of q &minus; 1.</p>')}
+<h3>The last line in the output</h3>
+<p>5 was tried as the public number too, although it shares something with 40. 2 and 7 both turn into 32. Whoever receives 32 does not know what was meant. That is the collision that the rule is meant to prevent.</p>
 {note('Exam favourite: "Prove that RSA decryption is correct even when gcd(m, n) &ne; 1." Answers that only quote Euler’s theorem lose marks. Use Fermat modulo p and modulo q, then join with CRT as above.', 'exam')}
 ''', kw=['RSA correctness', 'proof', 'Euler theorem', 'Fermat little theorem', 'Chinese remainder theorem', 'gcd(m, n)', 'lambda'])
 
 K.lesson('sign', 'RSA signatures', f'''
-{talk('RSA can run backwards. If you raise a value to the private exponent d, anyone can raise the result to the public exponent e and get the value back. Only the owner of d could have made it, so it works as a signature. In practice we never sign the message itself. We first hash it with SHA-256, then pad the hash, then apply d. The hash keeps the signature short, whatever the length of the message, and blocks two simple forgeries. Without a hash, anyone can choose a random number s and compute s to the e. The pair is a valid message and signature, though the message is random gibberish. Signatures also multiply: the product of signatures on a and on b is a signature on a times b. These tricks are called existential forgery, and they show why textbook RSA is not a safe signature scheme on its own. The modern padding for signatures is PSS, proved secure by Mihir Bellare and Phillip Rogaway in 1996. RSA signatures still protect most software updates, code signing certificates and many HTTPS certificates today.')}
+<h3>The seal ring</h3>
+<p>A king has a ring. With it he presses a pattern into the wax. Everybody in the country knows this pattern, it hangs in every town hall. Everybody can compare. But nobody can make it, because there is only one ring.</p>
+<p>RSA can do this as well, if one uses it the other way round. With the little key from your pocket you make something, and with the number on the door everybody can check that it was you.</p>
 {wwh('An <b>RSA signature</b> on message M is s = pad(H(M))<sup>d</sup> mod n. Anyone checks it by computing s<sup>e</sup> mod n and comparing with pad(H(M)).',
      'It proves who signed and that the message was not changed, and the signer cannot later deny it. This is the basis of certificates, code signing and signed documents.',
      'Hash the message, pad the hash with PSS (or the older PKCS #1 v1.5 signature padding), raise to d. To verify, raise to e and check the padding and hash.')}
 {viz('cyrsasign')}
+<h3>First the fingerprint, then the ring</h3>
+<p>The animation signs &ldquo;Pay Riya 100 rupees&rdquo;. First the text is turned into a short number, here 380. Then 380 to the power of 2753 is 1329. This is the seal.</p>
+<p>Whoever wants to check it calculates 1329 to the power of 17 and gets 380. Then they calculate the fingerprint of the text for themselves. The same: genuine. Somebody has made it 900. The fingerprint is 953, and the seal still says 380. It does not match, and it is immediately noticed.</p>
 {run('rsa_sign')}
+<h3>Why not without the fingerprint</h3>
+<p>The program shows what would happen. Take any seal, 1000. Calculate it with the public number: 175. Now you have a valid seal under the message 175, without ever having had a ring in your hand. You were not able to choose the message, 175 is nonsense. But a system that accepts nonsense is already on the wrong track.</p>
+<p>And two seals can be multiplied with each other. The one under 12 and the one under 20 give one under 240, which nobody ever signed. With a fingerprint in between, all of this disappears, because the products of fingerprints are not fingerprints of anything.</p>
 {fxs(fx('Sign and verify', 's = H(M)<sup>d</sup> mod n, accept if s<sup>e</sup> mod n = H(M)', 'Signing uses the private key, verifying uses the public key, the opposite of encryption.', key=True),
      fx('Existential forgery of textbook RSA', 'pick s, set m = s<sup>e</sup> mod n', 'With the toy key, s = 1000 signs m = 175.'),
      fx('Multiplicative property', 's<sub>a</sub> &middot; s<sub>b</sub> mod n is a signature on a &middot; b mod n', 'Hashing breaks this, because H(a) &middot; H(b) is not H of anything useful.'))}
@@ -436,11 +471,20 @@ K.lesson('sign', 'RSA signatures', f'''
 ''', kw=['RSA signature', 'hash then sign', 'PSS', 'existential forgery', 'multiplicative property', 'code signing', 'certificate'])
 
 K.lesson('crt', 'Fast decryption with CRT, and the fault attack', f'''
-{talk('Decryption with a 2048 bit exponent is the slow part of RSA. The owner of the key knows p and q, so they can use the Chinese remainder theorem from the last chapter. They compute the answer modulo p using a reduced exponent, d modulo p minus 1, and modulo q using d modulo q minus 1, and then join the two halves with a short formula found by Harvey Garner in 1959. Each half uses numbers and exponents of half the size, so each costs about one eighth as much, and the whole decryption runs about four times faster. Almost every library does this. There is a catch, found at Bellcore in 1996 by Dan Boneh, Richard DeMillo and Richard Lipton, with a sharper version by Arjen Lenstra. If a fault spoils just one half of a signature, for example from a voltage glitch, heat or a laser aimed at a smart card, the faulty signature is still right modulo p but wrong modulo q. Then a single gcd with n gives away p. One bad signature breaks the key. The defence is simple: check every signature with the public key before releasing it.')}
+<h3>Two people translate half a book each</h3>
+<p>A book with 400 pages has to be translated by tomorrow. Two people take 200 pages each, and because each half is thinner, each one goes more quickly than one would think. In the evening they put the halves together.</p>
+<p>The owner of the letterbox can do this, since he knows 61 and 53. He calculates once in rows of 61 and once in rows of 53, with small numbers, and puts it together. Four times as fast.</p>
 {fxs(fx('CRT exponents', 'd<sub>p</sub> = d mod (p &minus; 1), d<sub>q</sub> = d mod (q &minus; 1), q<sub>inv</sub> = q<sup>&minus;1</sup> mod p', 'Toy key: d<sub>p</sub> = 53, d<sub>q</sub> = 49, q<sub>inv</sub> = 38.', key=True),
      fx('Garner’s recombination', 'm<sub>p</sub> = c<sup>d<sub>p</sub></sup> mod p, m<sub>q</sub> = c<sup>d<sub>q</sub></sup> mod q, h = q<sub>inv</sub>(m<sub>p</sub> &minus; m<sub>q</sub>) mod p, m = m<sub>q</sub> + h q', 'The private key file in PKCS #1 stores p, q, d<sub>p</sub>, d<sub>q</sub> and q<sub>inv</sub> for exactly this.', key=True),
      fx('Bellcore attack', 'faulty s&prime; with s&prime; &equiv; s (mod p) but not mod q gives p = gcd(s&prime;<sup>e</sup> &minus; m, n)', 'With the toy key the gcd is 61.', key=True))}
 {run('rsa_crt')}
+<h3>If one of the two makes a mistake</h3>
+<p>The first lines are peaceful. By the short way comes 65, by the long way 65.</p>
+<p>Then a little mistake is built in. In one half, one is added. It could be a voltage that fluctuated or a chip that was too hot. The result is wrong, and one could shrug one&rsquo;s shoulders over it. But it is wrong in a treacherous way: in rows of 61 it is still right, and only in rows of 53 it is not.</p>
+<p>Whoever sees this faulty seal calculates back and compares with what should have come out. The difference is divisible by 61 and not by 53. One time Euclid&rsquo;s tiles, and there stands 61. One single faulty signature, and the letterbox is open.</p>
+<h3>The cheap remedy</h3>
+<p>Before you hand out a seal, check it yourself, with the public number. That is 17 multiplications. If it is not right, throw it away and say nothing. In the last line of the output this is exactly what happens: &ldquo;None&rdquo;.</p>
+<p>This is good advice far beyond RSA. If a result can be checked cheaply, check it before you give it out of your hand.</p>
 {attack([
     ['Glitches the chip during one CRT half and collects one faulty signature', 'Verify each signature with e before releasing it'],
     ['Measures decryption time to learn bits of d or p (Kocher, 1996, Brumley and Boneh, 2003 over a network)', 'Constant time code and blinding: decrypt c &middot; r<sup>e</sup>, then divide by r'],
@@ -448,13 +492,23 @@ K.lesson('crt', 'Fast decryption with CRT, and the fault attack', f'''
 ''', kw=['RSA-CRT', 'Garner', 'dp dq qinv', 'Bellcore attack', 'fault attack', 'Boneh DeMillo Lipton', 'Lenstra', 'blinding', 'timing attack', 'side channel'])
 
 K.lesson('attacks', 'Attacks on textbook RSA', f'''
-{talk('Plain RSA, exactly as in the textbook, is called textbook RSA, and it is not safe to use as it stands. It is deterministic, so the same message always gives the same ciphertext, and an attacker can test guesses. If the message is yes or no, they encrypt both with your public key and compare. It is malleable: multiplying a ciphertext by 2 to the e makes a valid encryption of twice the message, without knowing it. With a small exponent such as 3 and a short message, m cubed may be smaller than n, so no reduction ever happens and an ordinary cube root reveals the message. In 1985 Johan Håstad showed that if the same message goes to three people who all use e equal to 3, the Chinese remainder theorem plus a cube root recovers it, even when m cubed is bigger than each n. Bad key generation is just as dangerous. If two keys share a prime, a gcd breaks both. If p and q are too close together, Fermat’s old method from 1643 factors n almost instantly. In 2022 Hanno Böck found printers from Canon and Fujifilm whose key library made exactly this mistake. All of these demos run on toy keys made inside the program.')}
+<h3>The steel door in a cardboard wall</h3>
+<p>Somebody buys a door that withstands every tool. Then they put it in a wall made of cardboard. The door is excellent. It has never been broken open.</p>
+<p>RSA the way you have seen it so far is only the door. If one uses it like this, it goes wrong, and never because somebody took the big number apart.</p>
 {safe('Every attack here runs only on keys the program makes itself. Testing keys or servers you do not own is illegal in most countries. Tools such as testssl.sh check your own servers for weak RSA settings.')}
 {run('rsa_attacks')}
+<h3>Five little stories</h3>
+<p>First: somebody multiplies the ciphertext by 2 to the power of 17. They cannot read it. But whoever opens it finds 130 instead of 65. This is &ldquo;What one cannot read, one can still change&rdquo; again.</p>
+<p>Second: a short message, &ldquo;PIN 4321&rdquo;, with 3 as the public number. To the power of three it is still smaller than the wheel. The wheel never turned round. So one takes an ordinary cube root, as on a pocket calculator.</p>
+<p>Third: the same message to three people, each with 3. With the jar of sweets one can put the three remainders together, and then again a cube root is enough.</p>
+<p>Fourth: two keys that share a prime. You know that from the forest with the mushrooms.</p>
+<p>Fifth: two primes that lie close together. Then both are near the root, and one finds them by starting at the root. 5959 is 59 times 101, found on the third attempt.</p>
 {fxs(fx('Malleability', 'c &middot; t<sup>e</sup> &equiv; (m t)<sup>e</sup> (mod n)', '2790 &middot; 2<sup>17</sup> mod 3233 decrypts to 130.', key=True),
      fx('Small e, short m', 'if m<sup>e</sup> &lt; n then c = m<sup>e</sup> exactly, so m = c<sup>1/e</sup>', 'c = 1,000,000 with e = 3 gives m = 100.', key=True),
      fx('Håstad broadcast', 'CRT on c<sub>1</sub>, c<sub>2</sub>, c<sub>3</sub> gives m<sup>3</sup> mod n<sub>1</sub>n<sub>2</sub>n<sub>3</sub> = m<sup>3</sup>', 'Needs e copies of the same message under e different keys.'),
      fx('Fermat factoring', 'n = a<sup>2</sup> &minus; b<sup>2</sup> = (a &minus; b)(a + b), try a = &lceil;&radic;n&rceil;, &lceil;&radic;n&rceil; + 1, ...', '5959: a = 80 gives 6400 &minus; 5959 = 441 = 21<sup>2</sup>, so 5959 = 59 &times; 101.', key=True))}
+<h3>What they have in common</h3>
+<p>In none of the five was the lock difficult to open. In every case somebody had left something out: the chance in the message, the chance in the key, the check that nobody has touched it. For this reason a lot of what you will see in the padding lesson looks complicated. Each piece is an answer to one of these stories.</p>
 {scene('ROCA and the Estonian ID cards', '<p>In 2017 researchers from Masaryk University in Czechia found that an RSA library in Infineon chips made primes with a special hidden structure, to save time. Their attack, called ROCA (CVE-2017-15361), could factor a 2048 bit key from these chips for at most about 40,000 US dollars of cloud computing time. About 750,000 Estonian national ID cards, many security keys and TPM chips were affected. Estonia suspended the certificates and issued updates. The lesson: primes must be random, and key generation code needs careful review, not just the RSA formulas.</p>')}
 {attack([
     ['Guesses a short message and encrypts the guess', 'Random padding (OAEP) makes each ciphertext different'],
@@ -465,25 +519,41 @@ K.lesson('attacks', 'Attacks on textbook RSA', f'''
 ''', kw=['textbook RSA', 'deterministic', 'malleability', 'small exponent attack', 'cube root', 'Hastad broadcast', 'shared prime', 'gcd attack', 'Fermat factoring', 'ROCA', 'Infineon'])
 
 K.lesson('wiener', 'Wiener’s attack on a small private exponent', f'''
-{talk('Decryption speed depends on the size of d, so an engineer might be tempted to choose a small d first and compute e from it. In 1990 Michael Wiener showed that this is fatal. Because e times d is one more than k times phi, and phi is very close to n, the fraction e over n is extremely close to k over d. A tool from the 1700s, continued fractions, finds the best approximations to any fraction, and one of them is exactly k over d when d is smaller than about a quarter root of n, divided by 3. Each guess is easy to test: it gives a guess for phi, which gives a guess for p plus q, and then p and q are the roots of a quadratic. In 1999 Dan Boneh and Glenn Durfee used lattice methods to push the limit up to n to the power 0.292. Standards now insist that d is larger than the square root of n, which a normal key made from e equal to 65537 always is. The animation runs the attack on a small key step by step.')}
+<h3>The short ladder in the cellar</h3>
+<p>Somebody has to carry coal from the cellar every day. The stairs have 40 steps. He is tired of it and builds a chute, straight, short, wonderful. A week later the cellar is empty. Others had found the chute wonderful too.</p>
+<p>Opening an RSA letterbox is laborious, because the little key is so long. So one thought was: then I choose a small one, and calculate the public one from it.</p>
 {wwh('<b>Wiener’s attack</b> recovers d from (n, e) alone when d &lt; n<sup>1/4</sup> / 3 and q &lt; p &lt; 2q.',
      'It shows that speeding up RSA by choosing a small d breaks the key completely, and it introduces lattice style thinking used in many later attacks.',
      'Expand e / n as a continued fraction. For each convergent k / d, compute &phi; = (e d &minus; 1) / k, then s = n &minus; &phi; + 1 = p + q, and check whether x<sup>2</sup> &minus; s x + n = 0 has whole number roots.')}
 {viz('cywiener')}
+<h3>The fraction that gives it away</h3>
+<p>The animation has 90581 and 17993. Anybody may know them. One divides the one by the other and writes the result as a nested fraction. When you cut it off early, you get simple fractions that come very close: 0, then 1 over 5.</p>
+<p>And the 5 is the little key. Because it is so small, it has to appear among the simple fractions. One tries it out, calculates that the second wheel would then have 89964 places, and from this 379 and 239 follow. Everything is open. Four steps.</p>
+<p>Now take 3233 and 17 from the second tip. None of the fractions fits. The little key 2753 is long enough to be nowhere near.</p>
 {run('wiener')}
+<h3>With the real size</h3>
+<p>In the program a key with 1,024 bits falls as well, whose little key had 200 bits. 200 bits, that would have been far too much to try out. Nobody tried it out. &ldquo;Big enough that one cannot guess it&rdquo; is not the same as &ldquo;big enough&rdquo;.</p>
 {fxs(fx('Why it works', '|e / n &minus; k / d| &lt; 1 / (2 d<sup>2</sup>) when d &lt; n<sup>1/4</sup> / 3', 'Legendre’s theorem: any fraction that close is a convergent of the continued fraction.', key=True),
      fx('Recover p and q', 's = n &minus; &phi; + 1, p, q = (s &plusmn; &radic;(s<sup>2</sup> &minus; 4n)) / 2', 'n = 90581, e = 17993: d = 5, &phi; = 89964, s = 618, p = 379, q = 239.', key=True),
      fx('Wiener bound for a 1024 bit n', 'log<sub>2</sub>(n<sup>1/4</sup> / 3) &asymp; 256 &minus; 1.58 &asymp; 254 bits', 'Boneh and Durfee: d &lt; n<sup>0.292</sup>, about 299 bits for a 1024 bit n.'))}
+<p>If you take 65537 for the public number, as everybody does, the little key automatically becomes long. You do not need to do anything. The people who came to grief were those who wanted to be especially clever.</p>
 ''', kw=['Wiener attack', 'small private exponent', 'continued fraction', 'convergent', 'Boneh Durfee', 'lattice', 'Legendre'])
 
 K.lesson('padding', 'Padding: OAEP, PKCS #1 v1.5, Bleichenbacher and PSS', f'''
-{talk('Every attack on textbook RSA in the earlier lesson is stopped by padding: before encrypting, the message is mixed with fresh random bytes in a structured way. The first standard, PKCS number 1 version 1.5 from 1993, simply put a fixed header, some random non zero bytes, a zero byte and then the message. In 1998 Daniel Bleichenbacher found that if a server tells you whether a ciphertext decrypts to correct padding, even through a different error message or a slightly different response time, you can decrypt any ciphertext with about a million carefully chosen queries. It became known as the million message attack. Servers added patches, but the attack kept coming back. In 2017 the ROBOT study found that servers at major sites, including Facebook and PayPal, were still vulnerable, nineteen years later. The better padding, OAEP, was designed by Bellare and Rogaway in 1994 and uses two rounds of hashing to scramble the message with randomness, so any change is detected on decryption. TLS 1.3, from 2018, removed RSA encryption of keys completely and uses RSA only for signatures, with PSS padding.')}
+<h3>The ring in the big box</h3>
+<p>You want to send a ring. If you put it in a small box, everybody at the post office knows from the size that it is a ring. So you take a big box and fill it with crumpled paper, different every time. Nobody can tell from the outside what is inside, and two parcels with the same ring do not look the same.</p>
 {wwh('<b>OAEP</b> (Optimal Asymmetric Encryption Padding) mixes the message with a random seed using a hash based mask, so RSA encryption becomes randomized and non malleable. <b>PSS</b> does the same job for signatures.',
      'Padding turns RSA from a broken textbook formula into a secure scheme with a security proof (IND-CCA2 for OAEP in the random oracle model).',
      'OAEP: DB = lHash &#8214; zeros &#8214; 0x01 &#8214; M. Pick a random seed. maskedDB = DB &oplus; MGF(seed), maskedSeed = seed &oplus; MGF(maskedDB). Encrypt 0x00 &#8214; maskedSeed &#8214; maskedDB with RSA.')}
+<h3>Crumpled the wrong way</h3>
+<p>The first standard did fill up, but it had a weakness. When opening the box one could see from the pattern of the paper whether it had been packed properly. And servers said so: &ldquo;wrongly packed&rdquo;. You know this conversation from the chapter on AES, with the assistant who says too much. In 1998 Bleichenbacher needed about a million such answers to read a message.</p>
+<p>The makers patched it. In 2017 somebody checked again, and among the affected servers were some that belong to very big names. 19 years. A weakness that one has to patch around everywhere stays.</p>
 {local('rsa_oaep', 'It needs the cryptography package: python3 -m pip install cryptography.')}
+<h3>The better way of crumpling</h3>
+<p>With OAEP message and chance are kneaded together in such a way that not a single part can be opened by itself. Either everything is right or nothing is. The output shows both: the same message twice, and two completely different ciphertexts. And the changed one is rejected.</p>
 {fxs(fx('OAEP message limit', 'max length = k &minus; 2 h &minus; 2 bytes', 'k = key bytes, h = hash bytes. 2048 bit key with SHA-256: 256 &minus; 64 &minus; 2 = 190 bytes.', key=True),
      fx('PKCS #1 v1.5 encryption block', '0x00 &#8214; 0x02 &#8214; at least 8 random non zero bytes &#8214; 0x00 &#8214; M', 'A server that reveals "padding OK or not" is a padding oracle.'))}
+<p>Look at the last line of the output. 318 bytes. More does not fit into the box with 3,072 bits. RSA was never meant for letters. One puts a small key into the box, 32 bytes, and with this key AES encrypts the 5 gigabytes that travel separately.</p>
 {table(['Scheme', 'Use', 'Status'], [
     ['Textbook RSA', 'Teaching only', 'Never use: deterministic and malleable'],
     ['PKCS #1 v1.5 encryption', 'Old TLS key transport', 'Avoid: Bleichenbacher (1998), ROBOT (2017). Removed in TLS 1.3'],
@@ -494,20 +564,29 @@ K.lesson('padding', 'Padding: OAEP, PKCS #1 v1.5, Bleichenbacher and PSS', f'''
 ''', kw=['OAEP', 'PKCS1 v1.5', 'Bleichenbacher', 'million message attack', 'ROBOT', 'padding oracle', 'PSS', 'TLS 1.3', 'hybrid encryption', 'IND-CCA2'])
 
 K.lesson('sizes', 'Key sizes, speed and the quantum deadline', f'''
-{talk('How long should an RSA key be? The answer comes from the best factoring method, the number field sieve, together with a safety margin. NIST says a 2048 bit key gives about 112 bits of security, and 3072 bits gives about 128 bits, the same as AES-128. Going higher costs a lot: doubling the key length makes private key operations roughly eight times slower, which is one reason elliptic curves, with 256 bit keys for 128 bit security, took over for new designs. The bigger threat is quantum computing. Shor’s algorithm would factor any RSA modulus in polynomial time on a large fault tolerant quantum computer. No such machine exists yet, but data recorded today could be decrypted later, which is called harvest now, decrypt later. So in November 2024 NIST proposed, in its draft report IR 8547, that RSA keys giving 112 bits of security be deprecated after 2030, and that all RSA, along with the other quantum vulnerable schemes, be disallowed after 2035. The replacement standards, ML-KEM and ML-DSA, are covered in the post quantum chapter of this section.')}
+<h3>Ice on the lake</h3>
+<p>With ten centimetres a person can walk on it. A car needs more. Nobody asks if ice is &ldquo;safe&rdquo;. They ask: for whom, and for how long, for spring is coming.</p>
 {table(['Modulus', 'Security (NIST SP 800-57)', 'Status'], [
     ['512 bits', 'Broken', 'Factored in 1999 (RSA-155). Now hours on rented servers'],
     ['1024 bits', 'About 80 bits', 'Disallowed. Believed within reach of a well funded attacker'],
-    ['2048 bits', 'About 112 bits', 'Minimum today. Deprecated after 2030 in NIST IR 8547 draft'],
-    ['3072 bits', 'About 128 bits', 'Recommended until 2035'],
+    ['2048 bits', 'About 112 bits', 'Minimum today. Deprecated after 2030, disallowed after 2035'],
+    ['3072 bits', 'About 128 bits', 'Also deprecated after 2030, disallowed after 2035'],
     ['4096 bits', 'About 140 bits (estimate)', 'Common for long lived keys, slower'],
-    ['Any size', 'Broken by a large quantum computer', 'Disallowed after 2035 in NIST IR 8547 draft']])}
+    ['Any size', 'Broken by a large quantum computer', 'Disallowed after 2035 (NIST IR 8547, October 2026)']])}
+<h3>What the numbers mean today</h3>
+<p>512 bits: anybody with an afternoon and a bit of money. 1,024: presumably somebody with a very large budget. 2,048: nobody, as far as is known. 3,072: about as much as AES with 128.</p>
+<p>But spring is coming. At the end of October 2026 the American standards institute published its final plan. All RSA, whatever the length, is to be avoided after 2030 and is no longer permitted after 2035. In the draft two years earlier the longer keys had still been spared the first date. They no longer are. In December the institute added that it is working on a faster timetable.</p>
+<p>This is not because somebody can do it now. It is because recorded letters can wait. Whoever writes something today that has to remain secret for 15 years is already standing on this ice.</p>
 {fxs(fx('Cost of RSA operations', 'private key: about k<sup>3</sup>, public key with e = 65537: about k<sup>2</sup>', 'k = bits of n. Doubling k makes signing about 8 times slower but verifying only about 4 times slower.', key=True),
      fx('Why verifying is fast', 'e = 65537 needs 17 multiplications, d needs about 1.5 k', 'So RSA is good when there are many verifiers, such as certificates and software updates.'))}
+<h3>Longer costs more</h3>
+<p>If you double the length, signing takes about eight times as long. Checking only four times. And checking is fast anyway, 17 multiplications. Therefore RSA is still found today where one person signs and millions check, with updates for example.</p>
+<p>If you have to choose a length today, take 3,072. And write down at the same time where the key is used, so that the person who has to change it in 2030 finds it.</p>
 ''', kw=['RSA key size', '2048', '3072', 'NIST SP 800-57', 'NIST IR 8547', 'Shor algorithm', 'harvest now decrypt later', 'post quantum', 'quantum computer'])
 
 K.lesson('versus', 'RSA compared with other public key systems', f'''
-{talk('RSA is not the only public key system, and for new designs it is often not the first choice. Diffie-Hellman key exchange, the subject of the next chapter, agrees a fresh key for each session, which gives forward secrecy: stealing the server’s long term key later does not unlock old sessions. RSA key transport, where the client encrypts a key to the server’s RSA key, does not have this property, which is one reason TLS 1.3 dropped it. Elliptic curve schemes give the same security with much smaller keys and faster signing. RSA still wins in one place: verifying a signature is very fast, so it remains popular for certificates and firmware. And all three, RSA, Diffie-Hellman and elliptic curves, fall to a large quantum computer, while the new lattice based standards do not, as far as anyone knows.')}
+<h3>Five ways of getting into a conversation</h3>
+<p>One can hand over a letter in a sealed box. One can agree on something together that did not exist before. That sounds like a small difference, and yet it was the reason why the first way was thrown out of the browser.</p>
 {versus('Choosing a public key system', ['', 'RSA', 'Finite field DH', 'Elliptic curves', 'ML-KEM and ML-DSA'], [
     ['Hard problem', 'Factoring', 'Discrete log mod p', 'Elliptic curve discrete log', 'Module lattices (MLWE)'],
     ['Public key for 128 bit security', '3072 bits (384 bytes)', '3072 bits', '256 bits (32 bytes for X25519)', '1184 bytes (ML-KEM-768)'],
@@ -516,10 +595,16 @@ K.lesson('versus', 'RSA compared with other public key systems', f'''
     ['Forward secrecy', 'No, as key transport', 'Yes, with fresh keys', 'Yes, with fresh keys', 'Yes, with fresh keys'],
     ['Quantum safe', 'No', 'No', 'No', 'Believed yes']],
     'Use RSA-PSS or RSA-OAEP when a system requires RSA. Prefer elliptic curves for new designs today, and plan the move to ML-KEM and ML-DSA, often as hybrids such as X25519 with ML-KEM-768.')}
+<h3>The row that decided it</h3>
+<p>Look at &ldquo;Forward secrecy&rdquo;. If somebody records everything today and gets hold of your little key in five years, then with the box they can open every letter from the last five years. If each time you agree on something new and throw it away afterwards, they can open none.</p>
+<p>In 2018 the new version of the browser protocol removed the box altogether. RSA is still allowed to sign there. The next chapter is about how one agrees on something together in public.</p>
+<p>And the last row is the reason why the right-hand column exists.</p>
 ''', kw=['RSA vs ECC', 'RSA vs Diffie-Hellman', 'forward secrecy', 'ML-KEM', 'ML-DSA', 'X25519', 'Ed25519', 'hybrid key exchange'])
 
 K.lesson('levels', 'From beginner to expert', f'''
-{talk('RSA rewards study at every level. A beginner learns that RSA has a public key for locking and a private key for unlocking, and that its safety rests on how hard it is to split a big number into its two primes. A college student can make a toy key by hand, encrypt and decrypt, prove correctness with Fermat and the Chinese remainder theorem, explain signatures and the CRT speed up, and run the textbook attacks. A masters student studies security definitions such as IND-CCA2 and the proofs for OAEP and PSS in the random oracle model, the Bleichenbacher attack in detail, and side channels on real implementations. At the research level, people use Coppersmith’s method and lattice reduction to attack RSA with partial information, such as knowing a quarter of the bits of p, and study whether breaking RSA is really as hard as factoring. Dan Boneh and Ramarathnam Venkatesan showed in 1998 that for small e this might not be so. Others estimate the quantum resources needed to factor RSA-2048.')}
+<h3>The puzzle with the squeamish vulture</h3>
+<p>In 1977 a magazine printed a number with 129 digits and offered 100 dollars to whoever could take it apart. It was estimated at 40 quadrillion years. It took 17. Six hundred volunteers with 1,600 computers found the message that was hidden in it: &ldquo;The magic words are squeamish ossifrage.&rdquo; An ossifrage is a bearded vulture.</p>
+<p>The lesson is not that the estimate was silly. It was correct for the methods of 1977. What nobody can estimate is what somebody will think of.</p>
 {ladder(
     '<p>RSA has a public key (n, e) that anyone can use to lock a message or check a signature, and a private key d that only the owner has. Breaking it seems to need factoring n into its two primes, which is very hard for big numbers.</p>',
     '<p>Make a key from p and q, compute &phi; and d with extended Euclid, encrypt and decrypt, prove correctness with Fermat plus CRT, sign with hash then d, speed up with CRT, and demonstrate malleability, small e, Håstad, shared primes, Fermat factoring and Wiener.</p>',
@@ -531,6 +616,25 @@ K.lesson('levels', 'From beginner to expert', f'''
 ''', kw=['beginner', 'expert', 'IND-CCA2', 'random oracle model', 'Coppersmith', 'LLL', 'partial key exposure', 'RSA assumption', 'Manger attack'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<h3>What the size costs</h3>
+<p>One example. A shop signs 2,000 connections a second. On its server one signature with 2,048 bits takes half a millisecond, so one core is fully occupied. With 4,096 bits it is about eight times as much, 4 milliseconds: 8 cores. At 25 euros a month and core that is 200 euros instead of 25, that is 2,100 more a year, for a size that is no protection against the thing it is feared for.</p>
+<p>With a signature on elliptic curves it would be a fraction of one core. That is why most have changed over.</p>
+<h3>A second example: the chess players of Gmunden</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>In Gmunden on Lake Traunsee there is a chess club whose members play by post, as they did 60 years ago, but with cards that hang on a board in the café. Everybody may read them. In winter a match against a club in Trondheim was running, and there was a suspicion that somebody in the café was photographing the cards and passing them on before they were sent.</p>
+<p>Theresa Moser, a retired bookkeeper, had an idea. She had read about RSA in a magazine. She took two primes, multiplied them and wrote the product and a 17 on a sheet of paper that hung on the wall. &ldquo;Whoever wants to tell me a move encrypts it with that.&rdquo; Every field was a number from 11 to 88. A move had four digits. The others learned to fold powers with a pocket calculator. It took half an evening per move, and they loved it.</p>
+<p>For three weeks it went well. Then Trondheim replied to a move that had not yet been sent.</p>
+<p>Theresa checked her numbers. They were big enough for a café, nobody could have taken them apart in their head. In the end it was Aloys, 81, who had an idea. &ldquo;How many moves are there at all?&rdquo; On average about 35 in one position. &ldquo;Then I do not need your key. I encrypt all 35, with the sheet on the wall, and see which one is hanging on the board.&rdquo;</p>
+<p>It was quiet in the café for a moment.</p>
+<p>They packed the ring in a larger box. From then on everybody put four random digits after the move, rolled with a ten-sided die that somebody&rsquo;s grandchild had. The same move now looked different every time, and there were not 35 possibilities any more but 350,000.</p>
+<p>Trondheim lost, narrowly. At the end a card came: &ldquo;Congratulations. We do not know how you did it. Our Mr Aas always sat by the window in your café in January. He misses the cake.&rdquo;</p>
+<h3>A wrong belief: the lock holds, so the message is safe</h3>
+<p>Theresa had calculated everything correctly. The number on the wall was not taken apart by anybody. And still the message could be read, because there were only 35 possibilities, and each of them could be tried out.</p>
+<p>This happens more often than one would think. &ldquo;Yes&rdquo; or &ldquo;no&rdquo; encrypted. An amount between 1 and 500. A date of birth. If there are few possibilities, the strongest lock does not help, as nobody goes through the lock. They simply compare.</p>
+<p>So ask in addition: how many different messages could be in there? If one could list them, there has to be chance in it.</p>
+<h3>What you should take with you</h3>
+<p>The slot is public, the little key is not. 61, 53, 3233, 17, 2753. To prove it you have to look at both halves separately. The ring goes the other way round, and always on the fingerprint. A result that can be checked cheaply is checked before it goes out. The door is made of steel, look at the wall. No chutes into the cellar. Always crumple the paper, and differently each time. And spring is coming in 2030.</p>
+<p>Something for today: take 5 and 11 and the 3, and encrypt the number of your birthday, if it is smaller than 55. Give the result to somebody together with 55 and 3, and let them try to find it out. If they simply go through all 31 days, they have understood Aloys.</p>
 {recap([
     '<b>Keys</b>: n = p q, &phi;(n) = (p &minus; 1)(q &minus; 1), e with gcd(e, &phi;) = 1 (usually 65537), d = e<sup>&minus;1</sup> mod &phi;(n) or mod &lambda;(n).',
     '<b>Encrypt</b> c = m<sup>e</sup> mod n. <b>Decrypt</b> m = c<sup>d</sup> mod n. Toy example: 65 to 2790 and back with n = 3233, d = 2753.',
@@ -539,7 +643,7 @@ K.lesson('recap', 'Chapter summary', f'''
     '<b>RSA-CRT</b> is about 4 times faster. A single faulty half signature leaks p = gcd(s&prime;<sup>e</sup> &minus; m, n). Verify before release.',
     '<b>Textbook RSA</b> is deterministic and malleable. Small e cube roots, Håstad broadcast, shared primes, close primes (Fermat) and small d (Wiener) all break careless keys.',
     '<b>Padding</b>: OAEP for encryption, PSS for signatures. PKCS #1 v1.5 encryption falls to Bleichenbacher padding oracles (ROBOT, 2017).',
-    '<b>Sizes</b>: 2048 bits gives about 112 bit security, 3072 about 128. NIST IR 8547 draft: deprecate 112 bit RSA after 2030, disallow all RSA after 2035 because of quantum computers.'],
+    '<b>Sizes</b>: 2048 bits gives about 112 bit security, 3072 about 128. NIST IR 8547 (final, October 2026): all RSA deprecated after 2030 and disallowed after 2035 because of quantum computers.'],
     'Cryptography 2.3 turns to the other hard problem: Diffie-Hellman key exchange, ElGamal and the discrete logarithm, with forward secrecy and the attacks on small groups.')}
 {files('Three tasks: compute a private exponent, decrypt with CRT, and the integer cube root behind the small e attack.')}
 ''', kw=['summary', 'recap'])
