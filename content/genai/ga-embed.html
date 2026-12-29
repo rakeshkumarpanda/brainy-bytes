@@ -15,9 +15,6 @@
 <link rel="stylesheet" href="../../assets/cyber.css">
 <link rel="stylesheet" href="../../assets/genai.css">
 
-
-
-
 <!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
 <link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
@@ -123,6 +120,9 @@
 <p>Then the number of numbers. Do the sum: a million texts with 1,024 numbers of 4 bytes each are about 4 GB. With 3,072 numbers it is 12 GB. Some new models allow you to cut off the back part of the arrow and still find well. They have been trained like the Russian dolls that fit inside one another, so that the most important things are in front. This is called Matryoshka.</p>
 <p>And there is one rule that has no exception. Question and documents must come from the same model. If you change the model, you have to calculate all the documents afresh. Two models are two seating plans for two different weddings. &ldquo;Table 4, seat 2&rdquo; means something different in each.</p>
 <div class="note note-warn"><b>Common mistake</b><div>Always embed the documents and the questions with the same model. Vectors from two different models live in different spaces and cannot be compared.</div></div>
+<h3>A small test before you decide</h3>
+<p>Do not choose a model from a table. Make a test of your own, it takes one evening. Write down 30 questions as real people would ask them, with typing mistakes and in everyday words. For each, note which document is the right one. Then let two or three models search, and count how often the right one is among the first five.</p>
+<p>With one of them it is perhaps 24 out of 30, with another 28. This number is worth more than any place in a ranking list, since it comes from your texts and your people. Look closely at the ones that were missed. Often it is abbreviations that only your company uses, or part numbers such as &ldquo;KX-450&rdquo;. Embeddings are bad at such things, because these signs have no meaning that could be learned. For them one combines the search with an ordinary one that compares letters. In the section on retrieval you will build precisely this.</p>
 <nav class="cv-lnav"></nav></article><article class="cv-lesson" id="levels" data-l="levels" hidden><div class="cv-lno">Lesson 6 of 7</div><h2>From beginner to expert</h2>
 <h3>Where you stand</h3>
 <div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>Every word or sentence becomes a list of numbers, like an address on a meaning map. Close addresses mean similar meanings.</p></div><div class="ld-p" data-ld="college" hidden><p>Embedding tables map token ids to vectors. Cosine similarity compares directions. Static (word2vec) and contextual (transformer) embeddings differ.</p></div><div class="ld-p" data-ld="masters" hidden><p>Pick a sentence embedding model from MTEB, normalise, store in a vector database, use the same model for queries and documents, and evaluate retrieval with real questions.</p></div><div class="ld-p" data-ld="research" hidden><p>Contrastive training (InfoNCE with hard negatives), Matryoshka representations, quantised and binary vectors, anisotropy of embedding spaces, and bias measurement.</p></div></div>
@@ -287,9 +287,6 @@ if __name__ == '__main__':
 <script src="../../assets/gawidgets.js"></script>
 <script src="../../assets/voiceteach.js"></script>
 <script src="../../assets/cv.js"></script>
-
-
-
 
 <!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
 </body>
