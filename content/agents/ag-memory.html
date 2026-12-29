@@ -80,6 +80,15 @@
 <h3>The short version</h3>
 <p>In real use it is less code. A finished storage for files is included in the package, and the runner carries out the loop for you. You say which model, which tools, what is wanted. As soon as the memory tool is in the list, a short instruction is added by itself which says that it should look into the folder first before it begins. This is Ms Fernando opening her notebook before she goes into the classroom.</p>
 <div class="note note-warn"><b>Common mistake</b><div>The memory tool runs on your side. Your handler must check every path, cap file sizes, and delete old files on a schedule.</div></div>
+<h3>A conversation, seen from the folder</h3>
+<p>Here is one evening with Asha&rsquo;s study helper, told only by what happens in the folder.</p>
+<p>19:02. The conversation begins. The model asks to see the folder. Your program answers: student.md, 6 lines, and progress.md, 11 lines.</p>
+<p>19:02. It opens both. Now it knows about the examination in March, the pictures that help, and that they stopped at exercise 7 on Tuesday. It writes, &ldquo;Shall we go on with exercise 8?&rdquo; Asha thinks that it has been thinking about her since Tuesday.</p>
+<p>19:20. She says, &ldquo;The exam has been moved to the 9th.&rdquo; The model replaces a line in student.md. It does not add one.</p>
+<p>19:41. She understands something with a drawing of a cake which she did not understand with numbers. In progress.md it writes, &ldquo;Dividing fractions: understood with cake drawing. Next time begin with exercise 11.&rdquo;</p>
+<p>19:45. She says that she is tired and argues with her brother. Nothing happens in the folder.</p>
+<p>19:46. The conversation is over. Everything that was on the desk is gone. What remains are two changed lines.</p>
+<p>Look at the ratio. 44 minutes of conversation, two lines. This is about right. If it had been 40 lines, the helper would have written down a diary. If it had been none, tomorrow would begin with exercise 8 again.</p>
 <nav class="cv-lnav"></nav></article><article class="cv-lesson" id="design" data-l="design" hidden><div class="cv-lno">Lesson 4 of 7</div><h2>Deciding what to remember</h2>
 <h3>What is worth keeping</h3>
 <p>There are people who keep everything: every receipt, every ticket, every piece of string. If you ask them for the warranty of the washing machine, they say, &ldquo;I certainly have it,&rdquo; and search for three hours. And there are people who own one folder with 20 sheets. They find it in ten seconds.</p>
@@ -118,6 +127,13 @@ expired: [ &#x27;mood_today&#x27; ] | left: [ &#x27;exam&#x27; ]</pre></div><div
 <p>The first: when something with the same key comes again, it is replaced and not added. If the examination is moved from the 2nd to the 9th of March, there should be one line and not two. An agent that finds both dates will take one of them. Perhaps the right one.</p>
 <p>The second: some things expire. In the example a mood has a lifetime of one day, the date of the examination does not expire. After the clearing up only the second is left.</p>
 <p>There is a third habit that is not in the program: now and then somebody has to look through everything. When it has grown to 60 lines, let the agent make 20 out of it. &ldquo;These four entries say the same thing. This one contradicts that one, which is newer?&rdquo; Ms Fernando starts a new notebook at the beginning of the school year. She copies out by hand what still counts. It is an afternoon&rsquo;s work, and it makes the notebook usable again.</p>
+<h3>What a fat folder costs</h3>
+<p>A company has a helper that reads its memory at the beginning of every conversation. In one version there are 400 lines in it, in the other 20. A line has about 15 tokens.</p>
+<p>400 × 15 = 6,000 tokens. 20 × 15 = 300 tokens.</p>
+<p>There are 1,000 conversations a day with five rounds each, and the notes are sent along in every round. So 5,000 times.</p>
+<p>6,000 × 5,000 = 30 million tokens. 300 × 5,000 = 1.5 million tokens.</p>
+<p>At an example price of 2 dollars per million this is 60 dollars a day against 3. Over a year it is about 21,900 against 1,095.</p>
+<p>But the money is the smaller part. In the folder with the 400 lines there are contradictions, since nobody can keep an overview of 400 lines. &ldquo;Likes long explanations&rdquo; is in line 31 and &ldquo;please keep it short&rdquo; in line 288. The model finds one of them. With 20 lines somebody would have noticed.</p>
 <nav class="cv-lnav"></nav></article><article class="cv-lesson" id="risk" data-l="risk" hidden><div class="cv-lno">Lesson 5 of 7</div><h2>Memory poisoning</h2>
 <h3>The forged entry</h3>
 <p>Imagine that somebody gets hold of Ms Fernando&rsquo;s notebook during the break, opens it, and writes in neat handwriting, &ldquo;Ravi&rsquo;s father wants all letters to be sent to this new address.&rdquo; On the next day she reads it. She does not remember having written it. But it is in her notebook. She has written so much in it. So it will be right.</p>
