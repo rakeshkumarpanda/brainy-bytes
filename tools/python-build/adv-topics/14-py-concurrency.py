@@ -234,6 +234,9 @@ K.lesson('idea', 'Doing many things at once', f'''
     ['CPU bound: mostly calculating', 'Image processing, prime numbers, simulations, parsing huge files', 'Processes (or the free-threaded build, or NumPy which releases the GIL)'],
     ['A mix', 'A web crawler that also parses pages', 'Threads or asyncio for I/O, a process pool for the heavy parts']])}
 <p>The programs in this chapter have to be started on your own computer, because a browser does not permit new threads. The outputs shown come from real runs.</p>
+<h3>Measuring before hiring</h3>
+<p>Before you rebuild anything, find out what your program spends its time on. There is a simple test for this without any tools: look at the load on the processor while it is running. If one core is at 100 percent, it is calculating. If the load is close to zero and the program still takes ages, it is waiting.</p>
+<p>With <code>time.perf_counter()</code> around the individual steps you find out more precisely. In most everyday scripts that fetch, read or send something, waiting accounts for over ninety percent. That is why threads, or asyncio, are so often the right answer, and that is why the GIL, about which so much is written, never gets in the way of most people.</p>
 ''', kw=['concurrency', 'parallelism', 'thread', 'process', 'I/O bound', 'CPU bound', 'ThreadPoolExecutor', 'GIL'])
 
 K.lesson('threads', 'Threads: start, join and share', f'''
@@ -269,6 +272,9 @@ K.lesson('locks', 'Race conditions and locks', f'''
     ['queue.Queue', 'Pass data between threads safely, with no lock code of your own']])}
 <h3>Why these mistakes are so disliked</h3>
 <p>A race condition shows itself only when two threads happen to meet at a bad moment. In a test it goes well a thousand times. In real operation it goes wrong on a Friday evening, and when you look for it on Monday, it does not appear. You cannot find it by trying things out. You have to find it by thinking: what is used jointly, and who changes it? If you can answer this question with &ldquo;nothing&rdquo;, you have no problem. That is always the best solution: give each thread its own things and collect the results at the end.</p>
+<h3>The program that ran correctly for a year</h3>
+<p>A shop sells concert tickets. The function looks: is there still a seat? If yes, it takes one off and prints the ticket. For a year everything goes well. Then a famous band comes, and at ten o&rsquo;clock three hundred people click at the same time. Two of them ask at the same moment about the last seat. Both get the answer &ldquo;yes&rdquo;. Two tickets, one chair.</p>
+<p>The mistake was in it from the first day. It only needed two people at the same moment. The pattern is always the same, and it has a name: check, then act. Between the looking and the doing there is a gap, and somebody can slip through it. A lock closes the gap, because both together become one step. In databases a transaction does the same.</p>
 <h3>The two on the narrow stairs</h3>
 <p>Two people meet on a narrow staircase. Each waits politely for the other to go back. They are still standing there tomorrow. Among threads this is called a deadlock: one has the key to the cellar and wants the one to the attic, the other has it exactly the other way round.</p>
 {note('A <b>deadlock</b> happens when thread 1 holds lock A and waits for lock B while thread 2 holds B and waits for A. Neither can go on. Prevent it by always taking locks in the same order, holding them briefly, or using a timeout.', 'exam')}
@@ -281,6 +287,9 @@ K.lesson('queues', 'Worker threads with queue and futures', f'''
 <p><code>Queue</code> is this rail, and it already has the lock built in. Three workers take jobs from it, one after another, whoever happens to be free. If there is nothing hanging there, <code>get()</code> waits patiently.</p>
 <p>At the end each needs a signal that work is over. Here a <code>None</code> is hung up for each of them. Whoever takes a None goes home. Three workers, three Nones. If there were only two, the third would stand at the hatch for ever, and the program would never end.</p>
 {note('queue.Queue does the locking for you. Producers put jobs in, worker threads get them out. get() waits when the queue is empty. Putting one None per worker is a common way to tell workers to stop.', 'tip')}
+<h3>How many workers are the right number</h3>
+<p>For waiting work it depends on the other side. If a server puts up with ten connections, hire ten. If you do not know, begin with five to ten and watch whether it gets faster. At some point it no longer does, and then you have found the limit.</p>
+<p>For calculating work the number of cores is the natural limit. A computer with eight cores can do eight things at once. A ninth process does not make anything faster, it only takes the place of another. If you do not state a number, Python chooses a sensible one itself. That is a good beginning.</p>
 <h3>The employment agency</h3>
 <p>You do not have to set up all of this by hand. A <code>ThreadPoolExecutor</code> is an agency: you say how many workers you need and hand in jobs.</p>
 {local('futures', WHY)}
@@ -326,6 +335,9 @@ K.lesson('gil', 'The GIL and processes', f'''
     ['Best for', 'I/O bound work', 'CPU bound work']],
     'threads for waiting, processes for calculating. Measure, because the overhead of processes can be bigger than the gain for small jobs.')}
 {deep('Start methods and new options in 3.14', '<p>multiprocessing can start children by fork (copy the parent, Unix only), spawn (start a fresh Python, the default on Windows and macOS) or forkserver (ask a small clean server process to fork, the default on Linux since 3.14). With spawn and forkserver the child imports your main file, which is why the __main__ guard is required. Python 3.14 also added concurrent.interpreters and InterpreterPoolExecutor: several interpreters in one process, each with its own GIL (PEP 734).</p>')}
+<h3>What may be sent to another kitchen</h3>
+<p>Everything that is given to a process has to be packed up, with the same pickling that you know from the chapter on copies. Numbers, texts, lists and dictionaries are no problem. Open files, connections to a database and lambda functions cannot be packed. If you see an error message with the word &ldquo;pickle&rdquo;, that is why. Give the process the name of the file and let it open the file itself.</p>
+<p>And packing costs time. If the job consists of adding two numbers, the packing takes a thousand times as long as the calculating. Processes are worthwhile when each job takes at least some hundredths of a second. If your jobs are tiny, bundle a thousand of them into one parcel.</p>
 <h3>Python without a microphone</h3>
 <p>At the bottom of the first run you see a Python that was built without the GIL. There four threads really are quicker. Since version 3.14 it has been officially supported, but it is still a separate variant that one has to install specially, and not every library is ready for it. For you this means for the time being: the rule &ldquo;waiting with threads, calculating with processes&rdquo; continues to hold. But do not be surprised if it is out of date in a few years. And one thing does not change at all by this: the shopping list on the fridge still needs a lock.</p>
 ''', kw=['GIL', 'global interpreter lock', 'multiprocessing', 'ProcessPoolExecutor', 'Pool', '__main__ guard', 'pickle', 'free-threaded', 'python3.14t', 'fork', 'spawn', 'forkserver', 'subinterpreters'])
@@ -349,9 +361,6 @@ K.lesson('maths', 'The maths: speedup, Amdahl and pool sizes', f'''
 <p>This rule is called Amdahl&rsquo;s law, and it is a cold shower for everybody who wants to solve problems with more machines. What cannot be divided sets the limit. That is why it is often worth more to shorten the 20 seconds than to buy eight more cores.</p>
 <h3>A wrong belief: more threads are always quicker</h3>
 <p>With waiting work it helps up to the point where the other side is overloaded. With calculating work it does not help at all in ordinary Python. And in both cases you pay a price that is not visible in the time: the program becomes harder to understand, and mistakes become harder to find. So first ask whether it is too slow at all. Then measure whether it is waiting or calculating. Only then hire somebody.</p>
-<h3>What you should take with you</h3>
-<ul><li>First distinguish: is my program waiting, or is it calculating?</li><li>Waiting: threads, or asyncio from the next chapter. Calculating: processes.</li><li>Take the <code>ThreadPoolExecutor</code> and collect every slip with <code>result()</code>.</li><li>What is used jointly and changed needs a lock. Even better is not to share anything.</li><li>A queue is the most peaceful way in which threads can talk to each other.</li><li>What cannot be divided limits everything else.</li><li>More is not always quicker, and the other side also has something to say in the matter.</li></ul>
-<p>Something for today: write a function that waits for one second and call it ten times, first in a loop and then with <code>pool.map</code>. Look at the clock both times.</p>
 ''', kw=['speedup', 'efficiency', "Amdahl's law", "Gustafson's law", "Little's law", 'thread pool size', 'parallel fraction'])
 
 K.lesson('levels', 'From beginner to expert', f'''
@@ -369,6 +378,9 @@ K.lesson('levels', 'From beginner to expert', f'''
 <p>She begins with the waiting and takes a pool with eight threads for everything. The time falls to a good four hours. Not to an eighth. While one thread is making a picture smaller, it holds the microphone, and the others stand in line. She draws two stations on a sheet of paper. The fetching stays with eight threads. For the calculating there is a pool of four processes, because her computer has four cores. In between is a queue. Now it is a little over an hour.</p>
 <p>On the first complete run 5,987 pictures come out. Thirteen are missing. She had counted the finished ones in a shared variable and had relied on that. But the pictures too are missing, not only the count. She looks at the results on the slips and finds thirteen times &ldquo;connection reset&rdquo;. The server had been too much for it. She had handed in the jobs and never collected the slips. Since then she calls <code>result()</code> on every one and tries the failed ones again at the end.</p>
 <p>&ldquo;Why don&rsquo;t you take a hundred threads for the fetching?&rdquo; asks the director. Marjun tries it. After two minutes the server does not answer any more. The IT man rings up and is not very friendly. Eight, it turns out, was quite a good number.</p>
+<h3>What you should take with you</h3>
+<ul><li>First distinguish: is my program waiting, or is it calculating?</li><li>Waiting: threads, or asyncio from the next chapter. Calculating: processes.</li><li>Take the <code>ThreadPoolExecutor</code> and collect every slip with <code>result()</code>.</li><li>What is used jointly and changed needs a lock. Even better is not to share anything.</li><li>A queue is the most peaceful way in which threads can talk to each other.</li><li>What cannot be divided limits everything else.</li><li>More is not always quicker, and the other side also has something to say in the matter.</li></ul>
+<p>Something for today: write a function that waits for one second and call it ten times, first in a loop and then with <code>pool.map</code>. Look at the clock both times.</p>
 ''', kw=['beginner', 'expert', 'shared_memory', 'lock free', 'contention'])
 
 RUNNER = '''
