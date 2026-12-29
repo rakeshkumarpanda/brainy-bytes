@@ -84,6 +84,8 @@ B.viz_names = lambda: _viz_names() | {'pk'}
 def check_extra(chs):
     """Playful animation names exist, and every practice shell mission can be done with its own hint."""
     known, bad = pk_names(), []
+    flow = open(os.path.join(B.ROOT, 'assets', 'flowkit.js'), encoding='utf-8').read()      # if, case and loops: lxkit.flow()
+    known |= set(re.findall(r'\bcf-[a-z-]+', flow))
     for T in chs:
         allhtml = ''.join(p['html'] for p in T['lessons'])
         for n in set(re.findall(r'data-pk="([^"]+)"', allhtml)) - known:
