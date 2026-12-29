@@ -45,10 +45,16 @@
 <p>None of them is &ldquo;better&rdquo;. Somebody who says, &ldquo;JMeter is outdated,&rdquo; has probably never had to test an old message queue. And somebody who says, &ldquo;I only do JMeter,&rdquo; has probably never seen how pleasant a test of 20 lines can be.</p>
 <div class="cv-code" data-k="pick"></div><div class="py-dlrow"><a class="py-dl" href="./files/jm-careers/pick.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 pick.py</code>.</span></div>
 <h3>A decision with points</h3>
-<p>The program does something that you can also do on a sheet of paper. One writes down what is important: many protocols, no programming, tests as code, few resources. Each gets a weight. Then each tool gets points.</p>
+<p>The program does something that you can also do on a sheet of paper. One writes down what is important: a window for clicking, no programming, tests as code, many protocols, open source. Each gets a weight. Then each tool gets points.</p>
 <p>Here JMeter comes out with 31, k6 with 20, Gatling with 17, Locust with 15. But this is not a ranking list. For this imagined team the many protocols were important, and there were people in it who do not program. Change the weights, &ldquo;tests as code&rdquo; up to the top, and it turns round.</p>
 <p>The value of such a table is not the number at the end. It is that the team talks beforehand about what is important to it. Mostly the quarrel about tools is really a quarrel about this.</p>
 <div class="note note-tip"><b>Remember</b><div>Brainy Bytes has a separate k6 subject in the same Performance Testing group. Learning both makes you strong: JMeter for breadth of protocols and teams without coders, k6 for tests that live next to the code.</div></div>
+<h3>Doing the sum by hand once</h3>
+<p>Let us calculate JMeter&rsquo;s 31 points. The program gives points from 0 to 3 for six things: a window for clicking 3, usable without programming 3, tests as code 1, many protocols 3, open source 3, a cloud of its own 1. The team has weighted them like this: 2, 2, 1, 3, 3, 0.</p>
+<p>3 × 2 + 3 × 2 + 1 × 1 + 3 × 3 + 3 × 3 + 1 × 0 = 31</p>
+<p>Now a different team. They are all developers, they do not want any window, and they would like a finished cloud: 0, 0, 3, 1, 3, 2.</p>
+<p>JMeter: 0 + 0 + 3 + 3 + 9 + 2 = 17 k6: 0 + 0 + 9 + 2 + 9 + 4 = 24</p>
+<p>The same tools, the same points, a different winner. If somebody shows you a comparison of tools on the internet, then look for the weights. They are nearly always missing, and without them the table says more about the author than about the tools.</p>
 <nav class="cv-lnav"></nav></article><article class="cv-lesson" id="project" data-l="project" hidden><div class="cv-lno">Lesson 2 of 7</div><h2>A whole project, phase by phase</h2>
 <h3>The wedding of the cousin</h3>
 <p>Everybody sees the one day. The bride, the cake, the dancing. Hardly anybody sees the eight months before it: the list of guests, the hall, the argument about the seating plan, the trial meal, the rain plan.</p>
@@ -90,6 +96,10 @@ Tidying up ...    @ &lt;time&gt;
 <h3>How one says it</h3>
 <p>A review is not an examination. &ldquo;Why did you do it so stupidly?&rdquo; and nobody will ever show you a plan again. Ask instead: &ldquo;What happens if two people have the same login?&rdquo; Perhaps the other person has thought about it. Perhaps they turn pale. In both cases they have found it themselves.</p>
 <p>And have your own plans reviewed, also when you have twenty years of experience. Above all then.</p>
+<h3>A sheet for your own pocket</h3>
+<p>Make a short list for the last minute before a big run. It must fit on a card, otherwise nobody reads it.</p>
+<p>Is the address the right one, and does the person responsible for it know about the test? Is the number of users the one agreed on, multiplied by the number of engines? Are the listeners off? Are there enough rows in the data file? Was the small test with one user green today, and not last week? Where do the results go, and is there room on the disk? Who presses stop, and when?</p>
+<p>Seven questions, one minute. Read them aloud, even if you are alone. It feels silly. The one time on which you stop short at the first question and see that it is the real shop makes up for all the other times.</p>
 <nav class="cv-lnav"></nav></article><article class="cv-lesson" id="roles" data-l="roles" hidden><div class="cv-lno">Lesson 4 of 7</div><h2>Jobs and how to grow</h2>
 <h3>From the apprentice to the master baker</h3>
 <p>The apprentice weighs flour. She does it precisely, and she learns what 500 grams feel like. After two years she bakes on her own. After five she notices from the smell that the oven is too hot. The master no longer stands at the oven so often. She decides what is baked in autumn, buys the new oven, and explains to the bank why it is worthwhile.</p>
@@ -106,6 +116,14 @@ Tidying up ...    @ &lt;time&gt;
 <p>This takes two weekends. Whoever looks at applications has a pile of 60 and 5 minutes for each. A link behind which there really is something will be opened.</p>
 <p>Use the practice shop or something of your own for it. Never publish anything from your company, no addresses, no numbers, no data of customers. And do not test somebody else&rsquo;s website in order to have something interesting to show. This would make an impression, but the wrong one.</p>
 <div class="ml-link ga-see"><div><b>Pipelines</b><span>Run 2.3: a performance gate in GitHub Actions and Jenkins.</span></div><a class="ck-nb-a" href="../../subject.html?s=jmeter&amp;t=jm-ci" target="_top">Open that chapter</a></div>
+<h3>A normal Tuesday</h3>
+<p>What does such a person do all day? Let us accompany somebody who has been doing it for three years.</p>
+<p>At nine the nightly test is on the screen. One value is red. Before the first coffee it has been repeated, and it is green. She notes it down all the same.</p>
+<p>At ten a conversation with the team that is building a new payment. She does not say much. She asks, &ldquo;What happens if the bank takes ten seconds?&rdquo; Silence. It gets written on the board.</p>
+<p>Until one she looks for a number in a plan which changes with every call and which nobody had noticed. This is the part that is never mentioned in job advertisements. It is patience.</p>
+<p>After lunch she sits with a colleague from the database. Together they look at one single query. It takes 400 ms, and after one additional line it takes 3. Both of them grin like children.</p>
+<p>At four she writes a mail to the head of the department. She needs 40 minutes for five sentences. The shortest text of the day was the hardest work.</p>
+<p>There was no test with 10,000 users on this day. There is one perhaps twice a year.</p>
 <nav class="cv-lnav"></nav></article><article class="cv-lesson" id="interview" data-l="interview" hidden><div class="cv-lno">Lesson 5 of 7</div><h2>Get ready for interviews</h2>
 <h3>The driving instructor&rsquo;s question</h3>
 <p>In the theory test one ticks what a sign means. In the car the instructor asks, &ldquo;Why did you just slow down?&rdquo; &ldquo;Because there was a ball rolling out from between the cars.&rdquo; With this answer they know that you can drive.</p>
@@ -124,6 +142,10 @@ Tidying up ...    @ &lt;time&gt;
 <p>10,000 users? &ldquo;First measure how many one computer can carry, then divide, split the data, put the results together.&rdquo;</p>
 <p>And if you do not know something: &ldquo;I do not know. I would look it up here, and try it out like this.&rdquo; This is a very good answer. Those who interview you have been doing this job for years, and they do not know everything either.</p>
 <div class="note note-tip"><b>Remember</b><div>The interview questions page of this subject has many more questions with model answers, from beginner to expert.</div></div>
+<h3>Practising out loud</h3>
+<p>Take the six questions from the table and answer them aloud, to a friend, to the dog, or into your telephone. In your head every answer is good. Only when speaking do you notice that after the second sentence nothing more comes.</p>
+<p>Stop at one minute. If you listen to the recording, look for two things. Is there a number in it? Is there an &ldquo;I&rdquo;? &ldquo;We optimised the performance&rdquo; leaves open whether you were in the room. &ldquo;I measured with one user, and it was already 700 ms&rdquo; does not.</p>
+<p>And prepare a question of your own. &ldquo;Who does what when a test is red?&rdquo; You will learn more about the company from the answer than from its website. If all of them look at each other, you know what your first task would be.</p>
 <nav class="cv-lnav"></nav></article><article class="cv-lesson" id="levels" data-l="levels" hidden><div class="cv-lno">Lesson 6 of 7</div><h2>From beginner to expert</h2>
 <h3>Where you stand</h3>
 <div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>Record, replay, read a report.</p></div><div class="ld-p" data-ld="college" hidden><p>Correlation, CSV data, assertions, CLI runs, the dashboard.</p></div><div class="ld-p" data-ld="masters" hidden><p>Workload models, distributed and cloud engines, monitoring, CI gates.</p></div><div class="ld-p" data-ld="research" hidden><p>Bottleneck hunting, capacity planning, plan reviews, clear reports, mentoring.</p></div></div>

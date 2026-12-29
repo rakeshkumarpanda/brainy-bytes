@@ -71,10 +71,16 @@ K.lesson('where', 'Where JMeter came from and where it stands', f'''
 <p>None of them is &ldquo;better&rdquo;. Somebody who says, &ldquo;JMeter is outdated,&rdquo; has probably never had to test an old message queue. And somebody who says, &ldquo;I only do JMeter,&rdquo; has probably never seen how pleasant a test of 20 lines can be.</p>
 {run('pick')}
 <h3>A decision with points</h3>
-<p>The program does something that you can also do on a sheet of paper. One writes down what is important: many protocols, no programming, tests as code, few resources. Each gets a weight. Then each tool gets points.</p>
+<p>The program does something that you can also do on a sheet of paper. One writes down what is important: a window for clicking, no programming, tests as code, many protocols, open source. Each gets a weight. Then each tool gets points.</p>
 <p>Here JMeter comes out with 31, k6 with 20, Gatling with 17, Locust with 15. But this is not a ranking list. For this imagined team the many protocols were important, and there were people in it who do not program. Change the weights, &ldquo;tests as code&rdquo; up to the top, and it turns round.</p>
 <p>The value of such a table is not the number at the end. It is that the team talks beforehand about what is important to it. Mostly the quarrel about tools is really a quarrel about this.</p>
 {note('Brainy Bytes has a separate k6 subject in the same Performance Testing group. Learning both makes you strong: JMeter for breadth of protocols and teams without coders, k6 for tests that live next to the code.', 'tip')}
+<h3>Doing the sum by hand once</h3>
+<p>Let us calculate JMeter&rsquo;s 31 points. The program gives points from 0 to 3 for six things: a window for clicking 3, usable without programming 3, tests as code 1, many protocols 3, open source 3, a cloud of its own 1. The team has weighted them like this: 2, 2, 1, 3, 3, 0.</p>
+<p>3 × 2 + 3 × 2 + 1 × 1 + 3 × 3 + 3 × 3 + 1 × 0 = 31</p>
+<p>Now a different team. They are all developers, they do not want any window, and they would like a finished cloud: 0, 0, 3, 1, 3, 2.</p>
+<p>JMeter: 0 + 0 + 3 + 3 + 9 + 2 = 17 k6: 0 + 0 + 9 + 2 + 9 + 4 = 24</p>
+<p>The same tools, the same points, a different winner. If somebody shows you a comparison of tools on the internet, then look for the weights. They are nearly always missing, and without them the table says more about the author than about the tools.</p>
 ''', kw=['history', 'Stefano Mazzocchi', 'Apache License', 'k6', 'Gatling', 'Locust', 'LoadRunner'])
 
 K.lesson('project', 'A whole project, phase by phase', f'''
@@ -128,6 +134,10 @@ K.lesson('review', 'Review a plan like a senior engineer', f'''
 <h3>How one says it</h3>
 <p>A review is not an examination. &ldquo;Why did you do it so stupidly?&rdquo; and nobody will ever show you a plan again. Ask instead: &ldquo;What happens if two people have the same login?&rdquo; Perhaps the other person has thought about it. Perhaps they turn pale. In both cases they have found it themselves.</p>
 <p>And have your own plans reviewed, also when you have twenty years of experience. Above all then.</p>
+<h3>A sheet for your own pocket</h3>
+<p>Make a short list for the last minute before a big run. It must fit on a card, otherwise nobody reads it.</p>
+<p>Is the address the right one, and does the person responsible for it know about the test? Is the number of users the one agreed on, multiplied by the number of engines? Are the listeners off? Are there enough rows in the data file? Was the small test with one user green today, and not last week? Where do the results go, and is there room on the disk? Who presses stop, and when?</p>
+<p>Seven questions, one minute. Read them aloud, even if you are alone. It feels silly. The one time on which you stop short at the first question and see that it is the real shop makes up for all the other times.</p>
 ''', kw=['review', 'lint', 'jmx XML', 'Git', 'best practices'])
 
 K.lesson('roles', 'Jobs and how to grow', f'''
@@ -154,6 +164,14 @@ K.lesson('roles', 'Jobs and how to grow', f'''
 <p>This takes two weekends. Whoever looks at applications has a pile of 60 and 5 minutes for each. A link behind which there really is something will be opened.</p>
 <p>Use the practice shop or something of your own for it. Never publish anything from your company, no addresses, no numbers, no data of customers. And do not test somebody else&rsquo;s website in order to have something interesting to show. This would make an impression, but the wrong one.</p>
 {see('jmeter', 'jm-ci', 'Pipelines', 'Run 2.3: a performance gate in GitHub Actions and Jenkins.')}
+<h3>A normal Tuesday</h3>
+<p>What does such a person do all day? Let us accompany somebody who has been doing it for three years.</p>
+<p>At nine the nightly test is on the screen. One value is red. Before the first coffee it has been repeated, and it is green. She notes it down all the same.</p>
+<p>At ten a conversation with the team that is building a new payment. She does not say much. She asks, &ldquo;What happens if the bank takes ten seconds?&rdquo; Silence. It gets written on the board.</p>
+<p>Until one she looks for a number in a plan which changes with every call and which nobody had noticed. This is the part that is never mentioned in job advertisements. It is patience.</p>
+<p>After lunch she sits with a colleague from the database. Together they look at one single query. It takes 400 ms, and after one additional line it takes 3. Both of them grin like children.</p>
+<p>At four she writes a mail to the head of the department. She needs 40 minutes for five sentences. The shortest text of the day was the hardest work.</p>
+<p>There was no test with 10,000 users on this day. There is one perhaps twice a year.</p>
 ''', kw=['career', 'performance engineer', 'SRE', 'portfolio', 'roles'])
 
 K.lesson('interview', 'Get ready for interviews', f'''
@@ -180,6 +198,10 @@ K.lesson('interview', 'Get ready for interviews', f'''
 <p>10,000 users? &ldquo;First measure how many one computer can carry, then divide, split the data, put the results together.&rdquo;</p>
 <p>And if you do not know something: &ldquo;I do not know. I would look it up here, and try it out like this.&rdquo; This is a very good answer. Those who interview you have been doing this job for years, and they do not know everything either.</p>
 {note('The interview questions page of this subject has many more questions with model answers, from beginner to expert.', 'tip')}
+<h3>Practising out loud</h3>
+<p>Take the six questions from the table and answer them aloud, to a friend, to the dog, or into your telephone. In your head every answer is good. Only when speaking do you notice that after the second sentence nothing more comes.</p>
+<p>Stop at one minute. If you listen to the recording, look for two things. Is there a number in it? Is there an &ldquo;I&rdquo;? &ldquo;We optimised the performance&rdquo; leaves open whether you were in the room. &ldquo;I measured with one user, and it was already 700 ms&rdquo; does not.</p>
+<p>And prepare a question of your own. &ldquo;Who does what when a test is red?&rdquo; You will learn more about the company from the answer than from its website. If all of them look at each other, you know what your first task would be.</p>
 ''', kw=['interview', 'questions', 'answers', 'story'])
 
 K.lesson('levels', 'From beginner to expert', f'''
