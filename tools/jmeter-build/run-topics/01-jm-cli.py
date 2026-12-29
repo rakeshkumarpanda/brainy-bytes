@@ -87,6 +87,11 @@ K.lesson('why', 'Why real tests run without the GUI', f'''
     ['Windows', '<code>jmeter.bat -n -t steady.jmx -l results.jtl</code>', 'From bin, or add bin to PATH'],
     ['macOS and Linux', '<code>jmeter -n -t steady.jmx -l results.jtl</code>', 'bin/jmeter or bin/jmeter.sh'],
     ['Homebrew on macOS', '<code>jmeter -n -t steady.jmx -l results.jtl</code>', 'brew install jmeter puts it on PATH']])}
+<h3>A small folder for every run</h3>
+<p>If you start a test from the command line, up to four things come into being: the results, the diary, the report and perhaps a screen full of lines. Whoever lets all of this fall into the same folder finds nothing any more after a week.</p>
+<p>So make a folder of its own for each run, with a name that says something: 2026-12-29_search_200users. In it lies everything that belongs together. The command itself as well. Copy it into a file called command.txt. It takes five seconds.</p>
+<p>In half a year somebody will ask, &ldquo;How did you test that back then?&rdquo; You open the folder. There is the plan, the exact command, the results, the report, and three lines about what was special. The answer takes one minute. Without the folder it takes a morning, and at the end you say, &ldquo;I think it was 200.&rdquo;</p>
+<p>A good run is one that somebody else could repeat without asking you anything.</p>
 ''', kw=['CLI mode', 'non GUI', '-n', 'best practices', 'jmeter.bat', 'jmeter.sh'])
 
 K.lesson('flags', 'Every flag you will use', f'''
@@ -125,6 +130,10 @@ K.lesson('flags', 'Every flag you will use', f'''
 <h3>The file that grew</h3>
 <p>This box describes something that happens to everybody once. On Monday you test with 50 users and write to results.jtl. On Tuesday with 100, into the same file. JMeter does not complain. It attaches the new rows at the bottom. The report on Tuesday now shows an average from both days, and it is right for neither of them.</p>
 <p>There are two ways out. -f throws the old one away. This is good for trying things out. Or a name with a date and a time, which is better for everything that you want to keep. On Linux and on a Mac you can let the computer insert it: results-$(date +%Y%m%d-%H%M).jtl. Then no two are ever the same, and in the folder they are in the right order.</p>
+<h3>A command you should be able to read</h3>
+<p>Here is one as you will find it in a company: jmeter -n -t shop.jmx -q staging.properties -Jusers=200 -Jsecs=1800 -l out/results.jtl -j out/jmeter.log -f -e -o out/report</p>
+<p>Take it apart. Without a window. The plan is shop.jmx. The settings for the staging system come from a file, so probably the address and the pause. Today with 200 users, for 1,800 seconds, so half an hour. The results, the diary and the report all go into the folder out. Before that, throw away what is old. At the end make a report.</p>
+<p>If you can do this with every command that somebody shows you, you will also notice what is missing. No -f? Then there might be two runs in the file. No -J for the users? Then the emergency setting counts. No -l? Then in half an hour there will be nothing at all to look at. This last one is not so rare. JMeter does not remind you, and the half hour is gone.</p>
 ''', kw=['-t', '-l', '-j', '-J', '-G', '-D', '-q', '-f', '-e', '-o', '-g', 'properties'])
 
 K.lesson('real', 'A real run: watch the summary lines', f'''
@@ -144,6 +153,11 @@ K.lesson('real', 'A real run: watch the summary lines', f'''
 <p>5 users, 10 seconds, and in the plan there are pauses. 139 samples. In the first seconds not all of them were there yet. In the last window there were 15.8 per second with five users, so each one makes about 3 requests per second. One request needs 21 ms, and the rest, about 300 ms, is pause. If you look at the plan, this is what the timer says. It fits.</p>
 <p>Get into the habit of this little check. It takes half a minute, and it finds a wrong timer, a forgotten group or a ramp up that is too long before anybody else does.</p>
 {note('The summariser prints every 30 seconds by default (summariser.interval in jmeter.properties). For a 2 hour soak test that is 240 lines, easy to scan. Set it with -Jsummariser.interval=10 for short tests.', 'tip')}
+<h3>What the meter tells you about trouble</h3>
+<p>Learn three pictures, since you will see them all sooner or later.</p>
+<p>The first: with each line the average rises, 22, 40, 95, 210, while Active stays the same. The number of users is constant, and it is getting slower. Something is filling up. Let it run on for a few more minutes and note the time.</p>
+<p>The second: Active is still rising, but the number per second is not. 50 users 400 per second, 100 users 410, 150 users 405. More and more people, but no more work is being done. This is the ceiling. You will get to know it as the knee in a later chapter.</p>
+<p>The third: suddenly everything is very quick, 5 ms, and the errors jump to 100%. Quick because nobody is working any more. The server refuses at the door. Here you may take the friendly stop, since from now on you will not learn anything more, and you are only adding to the trouble.</p>
 ''', kw=['summariser', 'summary +', 'summary =', 'Active Started Finished', 'summariser.interval'])
 
 K.lesson('stop', 'Stop a running test, and exit codes', f'''
@@ -188,6 +202,10 @@ K.lesson('jvm', 'Memory and Java settings for big runs', f'''
 <p>And write it into setenv, not into the command. On the day of the big test you will be nervous. You will forget the long line. What is in the file is not forgotten.</p>
 {note('JVM_ARGS overrides most of the predefined settings, as the Getting Started page says. If you see java.lang.OutOfMemoryError: Java heap space in jmeter.log, raise HEAP, remove heavy listeners and turn off saving response data.', 'warn')}
 {see('jmeter', 'jm-tuning', 'Tune the load generator', 'Pro 3: heap, listeners, threads per machine and the operating system.')}
+<h3>Setting it once, step by step</h3>
+<p>Go into the folder bin of your JMeter. Create a new file there, on Linux and Mac with the name setenv.sh, on Windows setenv.bat. Write one line into it, the one from the table. Save it.</p>
+<p>Now you want to know whether it was accepted. Start any small test and look at the beginning of jmeter.log. There it says how much memory it has, with the words &ldquo;Max memory&rdquo;. If you see about 4 billion bytes there, it worked. If there are still about 1 billion, the file has the wrong name, is in the wrong folder, or on Linux lacks the word export in front.</p>
+<p>It is a check that nearly nobody makes. In many companies there is a setenv in which it says 8 GB, and which has never been read, since it has been lying in the wrong folder for three years.</p>
 ''', kw=['HEAP', 'Xmx', 'JVM_ARGS', 'setenv.sh', 'setenv.bat', 'OutOfMemoryError'])
 
 K.lesson('levels', 'From beginner to expert', f'''
