@@ -82,7 +82,14 @@ CACHE = J.plan('Inline variables against vars.get', [
         J.jsr_sampler('vars.get', 'def x = vars.get("n") as int\nreturn (x * 2) + ""')])])
 
 K.lesson('why', 'Why JMeter needs a little code', f'''
-{talk('Most of a test plan is built by clicking. But sometimes you need logic: pick the cheapest product from a list, build a value the browser makes with JavaScript, fail a sample with your own rule, or save something once for every thread. For this JMeter has the JSR223 elements. JSR223 is the Java standard for running script languages inside Java. JMeter ships Groovy with it, version 3.0.20 in JMeter 5.6.3, and the JMeter team advises Groovy for every script since JMeter 3.1, because Groovy can be compiled once and cached, so it runs almost as fast as Java.')}
+<h3>The kitchen with the ready-made things</h3>
+<p>In a well equipped kitchen there is a machine for nearly everything. One slices bread, one beats eggs, one makes coffee. You press buttons and need not know anything. But then somebody wants a birthday cake with a hedgehog on it. For this there is no button. For this you take a knife.</p>
+<p>JMeter is the kitchen, and until now you have only pressed buttons. For nine out of ten tasks this is the best way. For the tenth there is a knife: small scripts of your own. The language is called Groovy.</p>
+<h3>What one needs the knife for</h3>
+<p>&ldquo;Take the cheapest product from the list.&rdquo; There is an extractor that fetches the first, and one that takes one at random. For the cheapest there is none.</p>
+<p>&ldquo;The signature is the text, turned round, with the time behind it.&rdquo; A browser calculates this. You have to do it as well.</p>
+<p>&ldquo;It is only an error if there are fewer than three results and the word was longer than two letters.&rdquo; No assertion can do this.</p>
+<p>Each of these is done with three to six lines.</p>
 {table(['Element', 'When it runs', 'Typical job'], [
     ['JSR223 Sampler', 'As its own step, makes a sample', 'Setup logic, logging, a call no other sampler can make'],
     ['JSR223 PreProcessor', 'Just before its parent sampler', 'Build a value the next request needs'],
@@ -90,11 +97,17 @@ K.lesson('why', 'Why JMeter needs a little code', f'''
     ['JSR223 Assertion', 'After the post-processors', 'Pass or fail the sample by your own rule'],
     ['JSR223 Timer and Listener', 'As a timer or listener', 'A computed pause, custom result handling'],
     ['__groovy function', 'Inside any field', 'A short expression, like a random id']])}
+<h3>Where one can put a script</h3>
+<p>There are five places, and they correspond to the families that you know. As a request of its own (Sampler). Immediately before one (PreProcessor), immediately after one (PostProcessor). As an examiner (Assertion). As a pause (Timer). And for something very short there is the function __groovy, which fits into any field.</p>
+<p>The question is always, &ldquo;When do I need it?&rdquo; If the value is needed in the request, then before it. If it comes out of the answer, then after it. If it is to decide between green and red, then as an assertion.</p>
 {note('Old guides use BeanShell. The JMeter best practices page says to move from BeanShell to JSR223 with Groovy and from the __BeanShell function to __groovy. BeanShell is interpreted every time and is much slower under load.', 'warn')}
+<h3>Why Groovy and not something else</h3>
+<p>In the menu you will see several languages. BeanShell is an old one that you will often meet in instructions on the internet. It is slow, since it reads every script anew each time, line by line, like somebody who follows a recipe with their finger. Groovy translates the script once and then has it in its head. The makers of JMeter have recommended it since version 3.1. If you see BeanShell somewhere, you can usually copy the text into a JSR223 element with Groovy, and it runs.</p>
 ''', kw=['JSR223', 'Groovy', 'BeanShell', 'script', 'compiled'])
 
 K.lesson('objects', 'The ready made objects in every script', f'''
-{talk('Before your script runs, JMeter puts some objects in it for free. vars holds the variables of this thread. props holds the JMeter properties, shared by every thread. log writes to jmeter dot log. ctx is the context, for example the thread number. prev is the previous sample result, so a post-processor can read the answer. sampler is the current sampler. Parameters and args hold what you typed in the Parameters box. In a sampler, SampleResult is the result you are making. In an assertion, AssertionResult lets you fail the sample with a message.')}
+<h3>What is already lying on the worktop</h3>
+<p>If you come into a hired holiday kitchen, there is salt, a knife, a board. You need not bring these. In a script there are also a few things that are already there. You simply use their name.</p>
 {table(['Name', 'What it is', 'Example'], [
     ['<code>vars</code>', 'Variables of this thread only', '<code>vars.get("token")</code>, <code>vars.put("id", "7")</code>'],
     ['<code>props</code>', 'Properties shared by all threads', '<code>props.get("env")</code>, <code>props.put("runId", "R1")</code>'],
@@ -106,12 +119,26 @@ K.lesson('objects', 'The ready made objects in every script', f'''
     ['<code>SampleResult</code>', 'The result a JSR223 Sampler makes', '<code>SampleResult.setSuccessful(false)</code>, <code>SampleResult.setIgnore()</code>'],
     ['<code>AssertionResult</code>', 'In a JSR223 Assertion', '<code>AssertionResult.setFailure(true)</code>'],
     ['<code>OUT</code>', 'System.out, the console', '<code>OUT.println("hi")</code>']])}
+<h3>The four that you need every day</h3>
+<p>vars is the pocket of this user. vars.get(&ldquo;token&rdquo;) takes something out, vars.put(&ldquo;id&rdquo;, &ldquo;7&rdquo;) puts something in. Everything in it is text. If you want to calculate with it, you first have to make a number out of it.</p>
+<p>props is the notice board for everybody.</p>
+<p>log is the diary. log.info(&ldquo;I am here&rdquo;) writes a line into jmeter.log. This is the best tool for finding mistakes. If you do not know whether your script runs at all, let it say something.</p>
+<p>prev is the last slip. &ldquo;prev&rdquo; stands for previous. In a script after a request, prev.getResponseDataAsString() is the whole answer, prev.getTime() the duration, prev.getResponseCode() the number.</p>
 {viz('jmgroovy')}
+<h3>Pocket and board in the animation</h3>
+<p>Three users, two rounds, and each one counts: &ldquo;count = count + 1&rdquo;. If the count is in the pocket, everybody has 2 at the end, since each only sees their own.</p>
+<p>Now choose the board. Then user 1 writes 1, user 2 reads the 1 and writes 2, and so on up to 6.</p>
 {run('share')}
+<p>In the output the same thing: per user [2, 2, 2], on the board 6.</p>
+<p>Look at the third suggestion as well, with only one user. There both are the same. This is the reason why so many mistakes of this kind are only noticed in the big test. Somebody tries it out with one user, it is right, and with 200 it is not.</p>
+<h3>When two write on the board at the same time</h3>
+<p>There is a trap that the animation does not show. User 1 reads 5. At the same instant user 2 reads 5. Both add 1, both write 6. Two people counted, and only one of them has arrived. With three users this hardly ever happens. With 300 it happens all the time.</p>
+<p>This is why there is a word in the script of the next lesson: synchronized. It means, &ldquo;Only one at the board at a time, the others please wait.&rdquo; This costs time. So write on the board as seldom as possible.</p>
 ''', kw=['vars', 'props', 'log', 'ctx', 'prev', 'sampler', 'args', 'SampleResult', 'AssertionResult'])
 
 K.lesson('real', 'A real run: Groovy in every place', f'''
-{talk('Here is a real plan with Groovy everywhere. A setUp Thread Group saves a shared discount in props and calls setIgnore so its sample does not show in the results. Three shoppers run two loops. A PreProcessor picks a search word from the thread number. A PostProcessor reads the JSON list with JsonSlurper and keeps the cheapest product. An Assertion gets the limit 100 from the Parameters box and fails when the price is not under it. The School Bag costs 899, so it fails on purpose, with our own message. A __groovy function picks a random product id. The last sampler counts in vars and in props, and the log under the table shows the difference.')}
+<h3>A kitchen in full swing</h3>
+<p>Here is a plan which has a script at every possible place. One person prepares something beforehand, three cook, two rounds each.</p>
 {jplan('groovy', 'Groovy in every place', GROOVY, notes=[
     ('Save shared discount', 'props.put in a setUp Thread Group. setIgnore keeps it out of the results.'),
     ('Pick a word', 'JSR223 PreProcessor: thread 1 gets pen, thread 2 note, thread 3 bag.'),
@@ -119,17 +146,37 @@ K.lesson('real', 'A real run: Groovy in every place', f'''
     ('Price under limit', 'JSR223 Assertion. Parameters is 100, read as args[0]. School Bag fails on purpose.'),
     ('Random product', 'Path uses ${__groovy(new Random().nextInt(6) + 1)}.'),
     ('Count', 'vars.count grows per thread. props.count grows for everyone.')], expect_fail=True)}
+<h3>Going along</h3>
+<p>Before anybody comes, the setUp group writes something on the board: discount = 10. It has a line in its script, SampleResult.setIgnore(). It means, &ldquo;Do not count me.&rdquo; This is why this step does not appear in the table. It is preparation and not a measurement.</p>
+<p>Then three users. Before the search, a script chooses the word: number 1 gets pen, number 2 note, number 3 bag.</p>
+<p>After the search a script reads the list and finds the cheapest.</p>
 {show('Find cheapest (JSR223 PostProcessor, Groovy)', POST, lang='groovy')}
+<p>Let us go through it line by line, since this is the most typical script there is. JsonSlurper reads JSON and turns it into a list. Then list.min {{ it.price }} means &ldquo;the smallest, measured by the price&rdquo;. &ldquo;it&rdquo; is the one that is just being looked at. And with vars.put number and name are put into the pocket.</p>
+<p>Next the examiner.</p>
 {show('Price under limit (JSR223 Assertion, Groovy, Parameters: 100)', ASSERT, lang='groovy')}
+<p>In the field &ldquo;Parameters&rdquo; there is 100. In the script this is args[0]. If the price is not below it, then AssertionResult.setFailure(true), and in addition a sentence that a person understands. Look at what it says in the results: &ldquo;School Bag costs 899, not under 100&rdquo;. This is a much better message than &ldquo;Assertion failed&rdquo;. Get into the habit of writing such sentences. At two in the morning somebody will thank you.</p>
+<p>It was red on purpose. 2 out of 24 samples, 8.33%.</p>
 {show('Count (JSR223 Sampler, Groovy)', COUNT, lang='groovy')}
+<p>The third script counts, in the pocket and on the board.</p>
+<h3>What is in the log</h3>
+<p>Read the six lines slowly. &ldquo;thread 1 vars.count=1 props.count=1&rdquo;. &ldquo;thread 2 vars.count=1 props.count=2&rdquo;. &ldquo;thread 1 vars.count=2 props.count=3&rdquo;. The first number begins anew with each user. The second goes on: 1, 2, 3, 4, 5, 6. And in each line there is discount=10, although nobody of the three wrote it. They read it on the board.</p>
 {run('cheapest')}
+<p>This is the search for the cheapest once more, outside JMeter. {{&rsquo;cheapId&rsquo;: &rsquo;1&rsquo;, &rsquo;cheapName&rsquo;: &rsquo;Blue Pen&rsquo;}}. If you are building something difficult, try it out in a small program first, with an answer that you have copied out of View Results Tree. When it works there, take it over.</p>
 ''', kw=['JsonSlurper', 'setUp thread group', 'setIgnore', '__groovy', 'JSR223 Assertion', 'Parameters'])
 
 K.lesson('cache', 'Fast scripts: cache and no ${} inside', f'''
-{talk('Groovy is fast only when JMeter can compile a script once and reuse it. Keep Cache compiled script if available ticked, which is the default. Then never write dollar curly variable inside the script text. JMeter replaces it before Groovy sees the script, so every new value makes a brand new script to compile. The real run below repeats the same small sum 300 times. The first sampler puts the counter inside the script with dollar n. The second reads it with vars dot get. A setUp group starts the Groovy engine first so that start up time is not counted. Both averages round to 0 milliseconds, because the sum is tiny, so look at Max and Throughput: the inline one has a higher Max and a lower Throughput, because it compiles a new script for every new value. With a bigger script and 500 threads, that extra compiling becomes real CPU load on the load generator.')}
+<h3>The recipe in a foreign language</h3>
+<p>A cook gets a recipe in Hungarian. He does not understand Hungarian, so he has it translated. This takes ten minutes. If he cooks the dish 300 times, he translates it once, hangs up the translation, and looks at it each time.</p>
+<p>But now imagine that somebody has written the date into the text of the recipe. &ldquo;Today, on 4 March, take three eggs.&rdquo; On the next day it says 5 March. For the cook it is a new sheet, and he has it translated again. 300 days, 300 translations, for the same three eggs.</p>
+<p>This is precisely what happens if you write ${{n}} into the text of a script. JMeter puts the value in before Groovy sees the script. So for Groovy there is a different text every time. And each time it is translated anew.</p>
 {jplan('cache', 'Inline ${n} against vars.get("n"), 300 loops', CACHE, notes=[
     ('Inline variable', 'Script text with ${n} inside. The text changes every loop, so Groovy compiles 300 different scripts.'),
     ('vars.get', 'One script text, compiled once and taken from the cache 299 times.')], show_log=False)}
+<h3>Reading the comparison</h3>
+<p>Two scripts do the same thing, 300 times each. One with ${{n}} in the text, one with vars.get(&ldquo;n&rdquo;).</p>
+<p>The average is 0 in both. This sounds as though it did not matter. But look further to the right. The slowest took 86 ms and 22. And the throughput was 1,224 per second against 1,898. So the second one is about one and a half times as quick, although the sum in it is tiny.</p>
+<p>With 500 users and a longer script this is the difference between a computer that measures calmly and one that is only busy translating. And besides, each translation needs space. 300 of them are lying around in the memory.</p>
+<p>The first line with 326 ms is the waking up of the language. This is why there is a setUp group here: it takes the blow, so that the comparison is fair. This is a trick that you can use as well.</p>
 {cfg('JSR223 element fields', [
     ('Language', 'groovy', 'Choose groovy (Groovy 3.0.20 in JMeter 5.6.3)'),
     ('Parameters', '100 pen', 'Read as Parameters (whole text) or args[0], args[1]'),
@@ -142,31 +189,57 @@ K.lesson('cache', 'Fast scripts: cache and no ${} inside', f'''
     ['Use JsonSlurper or the JSON Extractor', 'Parse JSON with your own string code'],
     ['Write props rarely, guard shared writes', 'Have every thread write props every loop'],
     ['<code>log.info</code> while debugging, then remove', 'Log every sample in a load run']])}
+<h3>The two rules</h3>
+<p>Tick &ldquo;Cache compiled script if available&rdquo;. It is ticked by default, leave it.</p>
+<p>And no ${{...}} in the script. If you need a value from outside, then either vars.get(&ldquo;n&rdquo;) or by way of the field &ldquo;Parameters&rdquo;. There you may write ${{n}}, since the parameters are not part of the text that is translated. In the script it is then called args[0].</p>
 {note('The cache holds 100 compiled scripts by default (jsr223.compiled_scripts_cache_size=100 in jmeter.properties). If you use Groovy without the cache tick, the manual says to start JMeter with -Dgroovy.use.classvalue=true because of a known Groovy memory leak.', 'exam')}
 ''', kw=['Cache compiled script', 'inline variables', 'compile cost', 'jsr223.compiled_scripts_cache_size', 'groovy.use.classvalue'])
 
 K.lesson('recipes', 'Handy Groovy recipes', f'''
-{talk('Here are small scripts testers write again and again. Each one is a few lines. Put them in the right element: a PreProcessor when the value is needed by the request, a PostProcessor when it comes from the answer, an Assertion when it decides pass or fail.')}
+<h3>Six cards for the recipe box</h3>
+<p>You will need the same small scripts again and again. Copy them and keep them.</p>
 {show('Today as text, in a PreProcessor', 'vars.put("today", new Date().format("yyyy-MM-dd"))', lang='groovy')}
+<p>Today&rsquo;s date as text. Belongs in a PreProcessor.</p>
 {show('A random email for a sign up', 'vars.put("email", "user" + ctx.getThreadNum() + "_" + System.currentTimeMillis() + "@example.test")', lang='groovy')}
+<p>An address that nobody has yet. It is put together from the number of the user and the milliseconds. Two users cannot have the same number, and one user cannot be there twice in the same millisecond. The ending example.test is chosen on purpose. It is reserved for tests, and no real person can ever get mail by mistake. Please never use real endings.</p>
 {show('Build a JSON body', 'import groovy.json.JsonOutput\nvars.put("body", JsonOutput.toJson([productId: 1, qty: 2]))', lang='groovy')}
+<p>A piece of JSON, built properly. You could also stick text together with quotation marks. But if there is a quotation mark in a name, it breaks. JsonOutput takes care of this.</p>
 {show('Fail a slow sample, in an Assertion', 'if (prev.getTime() > 500) {\n    AssertionResult.setFailure(true)\n    AssertionResult.setFailureMessage("took " + prev.getTime() + " ms")\n}', lang='groovy')}
+<p>An examiner for time, with a sentence of its own.</p>
 {show('Stop this thread when login failed, in a PostProcessor', 'if (prev.getResponseCode() != "200") {\n    log.warn("login failed, stopping thread " + ctx.getThreadNum())\n    prev.setStopThread(true)\n}', lang='groovy')}
+<p>&ldquo;If the sign-in did not work, this user may go home.&rdquo; setStopThread(true) ends only this one user, not the test. With this one avoids 200 errors that all have the same cause.</p>
 {show('Base64 for a Basic auth header', 'vars.put("basic", ("asha:secret").bytes.encodeBase64().toString())', lang='groovy')}
+<p>User name and password, packed for a certain kind of sign-in. You will see in the next chapter what it is needed for. By the way, this is not encryption. Anybody can unpack it again.</p>
 {deep('Groovy in five minutes for Java people', '<p>Groovy runs Java code, and adds short forms. <code>def</code> declares a variable without a type. Strings in double quotes can hold <code>$x</code>, but inside JMeter that clashes with JMeter variables, so join with plus. <code>list.min { it.price }</code> takes a small block of code, called a closure. <code>?:</code> gives a default when the left side is empty. <code>as int</code> converts text to a number.</p>')}
+<h3>Three pieces of advice for beginners</h3>
+<p>Begin with a log.info at the top and one at the bottom. If the first comes and the second does not, you know in between where it stopped.</p>
+<p>If something goes wrong, look in jmeter.log. There it says which line. In the window you often only see a red shield.</p>
+<p>And copy scripts from the internet only if you can say what each line does. A script in JMeter can do everything that you can do on this computer: delete files, read passwords. Treat it like a program from a stranger.</p>
 ''', kw=['recipes', 'JsonOutput', 'Base64', 'setStopThread', 'closure', 'Elvis operator'])
 
 K.lesson('levels', 'From beginner to expert', f'''
-{talk('A beginner logs a variable with log dot info. A student reads and writes vars and props and parses JSON with JsonSlurper. A professional keeps scripts small and cached, passes values through Parameters, and fails samples with clear messages. An expert keeps shared scripts in files under version control and checks their cost in a real run.')}
+<h3>Where you stand</h3>
 {ladder(
     '<p>log.info and vars.get in a JSR223 Sampler.</p>',
     '<p>PreProcessor, PostProcessor and Assertion with vars, props, prev and args.</p>',
     '<p>Cached Groovy only, no ${} inside scripts, own failure messages, props written rarely.</p>',
     '<p>Script files in git, measured script cost, Groovy only where a built in element cannot do the job.</p>')}
 {grow('Log a variable.', 'Pick the cheapest product with JsonSlurper.', 'Fail samples by your own rule with a message.')}
+<h3>A second example: the interpreter&rsquo;s slips at the hospital</h3>
+<p>Dr Okonjo runs an outpatient department. Many patients speak a different language, and there is a machine at the entrance that can do a lot: it prints numbers, shows the way, asks for the insurance card. All with buttons.</p>
+<p>But some rules have no button. &ldquo;Whoever has been waiting for more than two hours and has a child with them goes first.&rdquo; So a nurse, Kemi, stands next to the machine. She is the script. She has a small instruction sheet.</p>
+<p>There are three moments at which she can act. Before somebody goes to the machine: she tells them which button. After it: she looks at the slip and writes something on it. And at the door: she says, &ldquo;You may go in,&rdquo; or, &ldquo;Not yet, and here is the reason.&rdquo; These are PreProcessor, PostProcessor and Assertion.</p>
+<p>In the first week she only says &ldquo;no&rdquo; at the door, and people get angry. Dr Okonjo asks her to say a sentence each time. &ldquo;Not yet, since the X-ray is still missing. It will take about ten minutes.&rdquo; After that hardly anybody is angry. This is setFailureMessage.</p>
+<p>Each patient carries their own slip, on which she notes things. On the wall there is a board on which it says how many people came today. Every nurse who sends somebody in crosses out the number and writes a new one. On a busy Monday two of them do it at the same time. Both read 41, both write 42. In the evening 60 people were there and the board says 57. From then on there is one single pen, on a string. Whoever does not have it waits. This is synchronized. They also agree to write on it only once an hour, since the queue for the pen was becoming longer than the one for the doctor.</p>
+<p>And then there are the instructions in Portuguese. They come from the head office by e-mail every morning, and the first thing somebody does is have them translated. It takes 20 minutes. After three weeks Kemi puts two of them next to each other. They are the same, word for word, except for the top line: &ldquo;Good morning, today is the 14th.&rdquo; She writes to the head office: &ldquo;Please leave out the date, we have a calendar.&rdquo; From then on the translation hangs on the wall and is valid until something really changes.</p>
+<p>A trainee suggests that Kemi could do everything, then one would not need the machine at all. Dr Okonjo watches this for half a day. The queue goes out into the street. What the machine does in two seconds takes Kemi 40. The rule on the staff room door now says, &ldquo;First ask whether there is a button for it.&rdquo;</p>
+<h3>A wrong belief</h3>
+<p>&ldquo;Whoever can write scripts is a real professional, so I will do as much as possible in Groovy.&rdquo; It is the other way round. The professional takes the ready-made element wherever there is one, since it has been tested, it is quick, and everybody can read it. A JSON Extractor with one line is better than eight lines of Groovy which do the same. If more than a quarter of your plan consists of scripts, ask yourself whether JMeter is still the right tool, or whether you should take one in which one writes from the beginning.</p>
 ''', kw=['beginner', 'expert'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<p>Take the script that finds the cheapest product and change it so that it finds the most expensive one. Then one that counts how many cost less than 100, and writes the number into the log. For both, first write in your own words what each line is to do, and only then the code.</p>
+<p>After that run the animation with 4 users and 3 rounds, first with vars and then with props. Say beforehand what will come out at the end. And think about which of the two you would take for: a basket number, the number of the test run, the name of the user, the address of the server.</p>
 {recap([
     '<b>JSR223 with Groovy</b> is the advised way to script JMeter. BeanShell is the slow old way.',
     '<b>Objects</b>: vars (one thread), props (all threads), log, ctx, prev, sampler, args, SampleResult, AssertionResult.',
