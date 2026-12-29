@@ -201,6 +201,9 @@ K.lesson('move', 'move closures and returning values', f'''
 <h3>Taking it along and bringing something back</h3>
 <p>With <code>move</code> the list belongs to the thread. It adds up 1, 2 and 3, prints it, and its last expression is 60. <code>join</code> hands over this 60. So a thread is a function that begins immediately and whose answer you fetch later.</p>
 <p>Afterwards you cannot use <code>v</code> in main any more. If you still need it, make a copy before: <code>let v2 = v.clone();</code>. Or you use what comes in the next section.</p>
+<h3>When the thread falls over</h3>
+<p><code>join</code> hands back a <code>Result</code>, and in the examples there is always <code>unwrap()</code> behind it. This means: if the other one has crashed, I crash as well. For a small program that is honest. For a server it is not enough, because one broken job should not take the other thousand with it.</p>
+<p>There you look at the answer: <code>match handle.join()</code>. In the error case you write a line into the log and start a new worker. What you must not do is throw the answer away with <code>let _ = ...</code>. Then a worker disappears in silence, after a few days a second one, and at some point nobody is working any more while the queue gets longer and longer.</p>
 ''', kw=['move', 'E0373', 'thread return value', 'join Result'])
 
 K.lesson('scope', 'Scoped threads', f'''
@@ -242,6 +245,10 @@ K.lesson('chan', 'Message passing with channels', f'''
 <h3>The line that everyone forgets</h3>
 <p>Two threads each send three messages, six in all, neatly mixed. Every thread has received its own sender by <code>clone</code>. But <code>main</code> still has the original. If that were not thrown away with <code>drop(tx)</code>, the loop would wait for ever, since there would still be somebody who might send something.</p>
 <p>If your program prints everything correctly and then does not end, look for this line first. It is by far the most common reason.</p>
+<h3>Channel or shared drawer</h3>
+<p>There are two ways in which threads can work together. They share a thing and take turns, or they send each other things. The second one is usually easier to think about, since at every moment it is clear who has what.</p>
+<p>A rule of thumb: if something is handed on, such as a job, a picture, a line, take a channel. If something is there for all of them and only gets looked up or counted, take a shared one with a lock, as in the next chapter. Many programs have both, and that is fine.</p>
+<p>It also helps to give the messages a type of their own. <code>enum Message {{ Photo(Path), Stop }}</code> says more than a text in which you have to look for the word &ldquo;stop&rdquo;. And if another kind is added, the compiler shows you every receiver that does not know it yet.</p>
 ''', kw=['channel', 'mpsc', 'tx', 'rx', 'send', 'recv', 'multiple producers', 'message passing'])
 
 K.lesson('bounded', 'Bounded channels and timeouts', f'''
