@@ -8371,7 +8371,7 @@ function coreAiModules() {
         sections: [
         { id: "why", title: "Why agents need probability", emoji: "", group: "Lesson", keywords: ["uncertainty", "degree of belief", "Kolmogorov axioms", "Dutch book", "conditional probability", "qualification problem"] },
         { id: "jointdist", title: "The full joint distribution and inference by enumeration", emoji: "", group: "Lesson", keywords: ["random variable", "full joint distribution", "marginalisation", "conditioning", "normalisation", "alpha", "inference by enumeration"] },
-        { id: "bayesrule", title: "Bayes' rule", emoji: "", group: "Lesson", keywords: ["Bayes' rule", "prior", "likelihood", "posterior", "total probability", "base rate fallacy", "odds", "likelihood ratio"] },
+        { id: "bayesrule", title: "Bayes’ rule", emoji: "", group: "Lesson", keywords: ["Bayes' rule", "prior", "likelihood", "posterior", "total probability", "base rate fallacy", "odds", "likelihood ratio"] },
         { id: "indep", title: "Independence, conditional independence and naive Bayes", emoji: "", group: "Lesson", keywords: ["independence", "conditional independence", "naive Bayes", "Laplace smoothing", "spam filter", "factoring the joint"] },
         { id: "maths", title: "The maths: rules every probability step uses", emoji: "", group: "Lesson", keywords: ["product rule", "chain rule", "expected value", "variance", "Monty Hall", "frequentist", "Bayesian"] },
         { id: "compare", title: "Probability compared with other ways to handle uncertainty", emoji: "", group: "Lesson", keywords: ["comparison", "certainty factors", "fuzzy logic", "Dempster Shafer", "default logic", "spam filter"] },
@@ -8427,7 +8427,7 @@ function coreAiModules() {
         sections: [
         { id: "ladder", title: "Seeing, doing and imagining: the ladder of causation", emoji: "", group: "Lesson", keywords: ["causality", "causal network", "ladder of causation", "association", "intervention", "counterfactual", "do operator", "correlation is not causation"] },
         { id: "dooper", title: "The do operator and graph surgery", emoji: "", group: "Lesson", keywords: ["do operator", "graph surgery", "truncated factorisation", "manipulation", "average causal effect", "randomised controlled trial"] },
-        { id: "backdoor", title: "Confounders, the back door criterion and Simpson's paradox", emoji: "", group: "Lesson", keywords: ["confounder", "back door path", "back door criterion", "adjustment formula", "Simpson's paradox", "mediator", "collider", "Berkson's paradox"] },
+        { id: "backdoor", title: "Confounders, the back door criterion and Simpson’s paradox", emoji: "", group: "Lesson", keywords: ["confounder", "back door path", "back door criterion", "adjustment formula", "Simpson's paradox", "mediator", "collider", "Berkson's paradox"] },
         { id: "counterfactual", title: "Counterfactuals with structural causal models", emoji: "", group: "Lesson", keywords: ["counterfactual", "structural causal model", "abduction action prediction", "do calculus", "front door adjustment", "identification"] },
         { id: "maths", title: "The maths: adjustment, front door and effects", emoji: "", group: "Lesson", keywords: ["back door formula", "front door formula", "inverse probability weighting", "average causal effect"] },
         { id: "compare", title: "Ways to learn what causes what", emoji: "", group: "Lesson", keywords: ["comparison", "randomised trial", "instrumental variables", "causal discovery", "PC algorithm", "A/B test", "fairness"] },
