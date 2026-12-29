@@ -243,6 +243,7 @@ K.lesson('levels', 'From beginner to expert', f'''
     '<p>Script files in git, measured script cost, Groovy only where a built in element cannot do the job.</p>')}
 {grow('Log a variable.', 'Pick the cheapest product with JsonSlurper.', 'Fail samples by your own rule with a message.')}
 <h3>A second example: the interpreter&rsquo;s slips at the hospital</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
 <p>Dr Okonjo runs an outpatient department. Many patients speak a different language, and there is a machine at the entrance that can do a lot: it prints numbers, shows the way, asks for the insurance card. All with buttons.</p>
 <p>But some rules have no button. &ldquo;Whoever has been waiting for more than two hours and has a child with them goes first.&rdquo; So a nurse, Kemi, stands next to the machine. She is the script. She has a small instruction sheet.</p>
 <p>There are three moments at which she can act. Before somebody goes to the machine: she tells them which button. After it: she looks at the slip and writes something on it. And at the door: she says, &ldquo;You may go in,&rdquo; or, &ldquo;Not yet, and here is the reason.&rdquo; These are PreProcessor, PostProcessor and Assertion.</p>

@@ -222,6 +222,7 @@ K.lesson('levels', 'From beginner to expert', f'''
     '<p>Multimodal agents, evaluation sets for documents and speech, provenance, watermarking and consent policy.</p>')}
 {grow('Know what multimodal models do.', 'Use images and audio in apps.', 'Build safe multimodal systems.')}
 <h3>A second example: Auntie Folasade&rsquo;s market stall in Ibadan</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
 <p>Auntie Folasade sells cloth in Ibadan, 300 patterns, all in piles up to the ceiling. She cannot read well, but she knows each pattern by its name. Her nephew gives her a telephone with a helper.</p>
 <p>The first try: a customer sends a photograph of a dress. &ldquo;Do you have this?&rdquo; The helper is to look through her 300. Her nephew has photographed each pattern once. No names, no description. The photograph of the dress is laid next to the 300, and the three nearest ones come. The second is right. Auntie Folasade claps her hands. &ldquo;It has eyes!&rdquo;</p>
 <p>With two blue patterns it always gets confused. One has small birds and the other small fish. In the picture, which her nephew has made small to save money, both are dots. &ldquo;You have to go closer,&rdquo; she says. Now he sends a piece the size of a hand as a second photograph, not made smaller. The fish are fish.</p>

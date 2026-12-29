@@ -210,6 +210,7 @@ K.lesson('levels', 'From beginner to expert', f'''
     '<p>Contrastive training (InfoNCE with hard negatives), Matryoshka representations, quantised and binary vectors, anisotropy of embedding spaces, and bias measurement.</p>')}
 {grow('Explain embeddings and cosine similarity.', 'Build semantic search with an embedding model.', 'Choose, tune and evaluate embeddings for production retrieval.')}
 <h3>A second example: Mr Fofana sorts the spices</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
 <p>Mr Fofana takes over a spice shop with 340 jars. They stand in alphabetical order. This is tidy and no help at all. A customer says, &ldquo;I would like something like cumin, but a bit fresher,&rdquo; and he runs along the shelves: cumin stands between cress and curry.</p>
 <p>He empties the whole shop and starts again. On the floor he lays the jars out, at first anywhere. Then he smells. Two that smell alike he pushes a bit closer together. Caraway to cumin. Fennel to aniseed. After three evenings there is an order that nobody has ever written down. In one corner everything that is warm: cinnamon, cloves, nutmeg. In another everything green. The chillies far away at the back.</p>
 <p>Now he can help. &ldquo;Like cumin, but fresher?&rdquo; He goes to the cumin and from there three steps in the direction of the green ones. There is coriander seed. The customer smells it and is amazed.</p>

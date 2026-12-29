@@ -172,6 +172,7 @@ K.lesson('levels', 'From beginner to expert', f'''
     '<p>Old planning ideas such as preconditions, effects and verification make modern agents safer.</p>')}
 {grow('Tell the story of agents.', 'Explain each era’s method.', 'Use old ideas to fix new problems.')}
 <h3>A second example: how people found their way</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
 <p>The history of agents can be told once more with something that everybody knows: finding the way in a strange town.</p>
 <p>The first way was the written description. &ldquo;Turn left at the church, then the third street on the right, then as far as the mill.&rdquo; It is precise. If you follow it exactly, you arrive. But woe betide you if the mill has been pulled down. Then the description is worthless, and whoever wrote it has to write a new one. This is Shakey&rsquo;s age. Everything was right as long as the world looked the way that somebody had written it down.</p>
 <p>The second way is the taxi driver who has been driving in the same city for 30 years. He never looks at a map. He feels which street will be blocked at five. He cannot explain how he knows. Nobody is better than he is, in this city. If you put him in another one, he is a beginner. This is the age of AlphaGo.</p>

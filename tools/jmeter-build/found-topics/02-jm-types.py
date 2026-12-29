@@ -175,6 +175,7 @@ K.lesson('levels', 'From beginner to expert', f'''
 {grow('Name six test types.', 'Build their shapes in JMeter.', 'Choose tests from business risk.')}
 {deep('closed and open workload models', '<p>In a closed model a fixed number of users loop, so when the server slows down, they send fewer requests. In an open model new users arrive at a fixed rate whatever the server does, which is closer to the real internet. A closed test can hide overload, because slow responses automatically slow the load. The Open Model Thread Group and the Constant Throughput Timer help create open style load in JMeter.</p>')}
 <h3>A second example: water for a new district</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
 <p>A town has built a new district with 800 flats. Before the people move in, the engineer for the waterworks, Mr Mbeki, has to say whether the pipes are sufficient.</p>
 <p>First he turns on one single tap in the last house. Does water come out, and is it clear? It is brown. Somebody had forgotten to flush the pipe. It would have been embarrassing to find this out with 800 taps. This was the smoke test.</p>
 <p>Then the ordinary morning. Between half past six and half past seven everybody showers. His colleagues open 300 taps in empty flats, for one hour. The pressure on the top floor stays above the limit that is laid down. Passed. There was a limit, it was known beforehand, and there is a yes.</p>

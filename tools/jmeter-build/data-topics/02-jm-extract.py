@@ -217,6 +217,7 @@ K.lesson('levels', 'From beginner to expert', f'''
     '<p>Cheap extractors at scale, shared patterns kept in modules, no Debug elements in load runs.</p>')}
 {grow('Extract the csrf token three ways.', 'Loop over all ids with ForEach.', 'Assert that no extracted value equals NOT_FOUND.')}
 <h3>A second example: Mateo goes to the authorities</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
 <p>Mateo needs a residence permit for his grandmother. He takes a day off and a folder with everything that is written on the website: form, photograph, passport.</p>
 <p>At counter 1 he gets a slip. &ldquo;Waiting number 4-117.&rdquo; He puts it in his pocket without looking. In the waiting room numbers are shown. After an hour he looks at his slip for the first time. 4-117 was called 20 minutes ago. He has to go back. The value was there, but he had not saved it.</p>
 <p>The second time he writes everything down in a small notebook, with a heading. &ldquo;Waiting number: 4-131.&rdquo; At room 12 a woman gives him a sheet with a lot of text. Somewhere in it there is a file number. &ldquo;You need this downstairs at the till.&rdquo; Downstairs he reads out the first number that he finds on the sheet. It is the telephone number of the office. The man at the till looks at him. So he makes a rule for himself: &ldquo;The number after the words &rsquo;File ref.&rsquo;, up to the end of the line.&rdquo; This is the boundary extractor. Left &ldquo;File ref.&rdquo;, right the end of the line.</p>

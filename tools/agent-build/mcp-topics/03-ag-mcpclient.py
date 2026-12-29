@@ -250,6 +250,7 @@ K.lesson('levels', 'From beginner to expert', f'''
     '<p>Gateways using Mcp-Method and Mcp-Name, idempotent tools, tracing.</p>')}
 {grow('Pick a transport.', 'Write a client.', 'Run tools in an agent.')}
 <h3>A second example: the kitchen of a wedding</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
 <p>Three hundred guests, a large hall, a kitchen in the cellar and a cake that comes from a confectioner on the other side of town. The person in charge, Ms Moreau, has to talk to both.</p>
 <p>She talks to the kitchen through a hatch. A note goes down, a note comes up. One order per note. There is an agreement: nothing apart from orders goes through the hatch. In the first year a cook put a slip in with the football result, and a waiter carried &ldquo;2 to 1&rdquo; to table seven, as it were. Since then the cooks have had a board on the wall for everything else. This is stdio, and the board is stderr.</p>
 <p>Sometimes a long order is written on two notes, since it does not fit on one. The first says, &ldquo;For table 12: 4 times fish without&rdquo;. A new waiter once ran off with it at once. Four times fish without fish? Now there is a line at the bottom of each finished order, and as long as there is no line, one waits for the second note.</p>

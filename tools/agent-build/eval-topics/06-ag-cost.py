@@ -204,6 +204,7 @@ K.lesson('levels', 'From beginner to expert', f'''
     '<p>Designs that need fewer steps, cost plans at scale.</p>')}
 {grow('Know where money goes.', 'Cut it safely.', 'Plan it at scale.')}
 <h3>A second example: the electricity bill of a bakery</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
 <p>The Okafor bakery has an electricity bill of 3,800 a month. Mrs Okafor asks an adviser, a quiet woman named Solveig. She does not begin with advice. She sticks small measuring devices on all the machines and says, &ldquo;In a week I will come back.&rdquo;</p>
 <p>After a week there is a list. The large oven: 61 per cent. The cold store: 22. The dough machine: 6. Lighting: 4. The coffee machine: 3. The rest is small stuff.</p>
 <p>&ldquo;I have been turning off the light behind everybody for years,&rdquo; says Mrs Okafor. Solveig nods. &ldquo;That was good for 15 a month.&rdquo; Without measuring she would have continued with it for another ten years. This is the trace with the costs in it.</p>

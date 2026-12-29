@@ -295,6 +295,7 @@ K.lesson('levels', 'From beginner to expert', f'''
 {f"Notebook for 90 days: {90*8} MB, everything recorded: {90*200/1000:.0f} TB, a ratio of 1 to {90*200*1000//(90*8):,}"}
 <p>For one twenty-five thousandth of the space one gets most of the answers that one needs in an emergency. There are few such good bargains in this field.</p>
 <h3>A second example: the lock at the Göta Canal</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
 <p>The Göta Canal runs across Sweden, from one side to the other, with 58 locks. In summer the holidaymakers come through with their boats. At one of the locks near Töreboda works Elsa Nyström. She opens the gates, takes the ropes, and writes. Name of the boat, time, direction, how deep it lies in the water.</p>
 <p>&ldquo;Why do you write this down?&rdquo; a trainee once asked. &ldquo;Nobody reads it.&rdquo; &ldquo;Nobody reads it today,&rdquo; said Elsa.</p>
 <p>She has a list from the canal company, with boats to look out for. Stolen ones, some that have not paid. If one of these comes, then she calls. This happens three times a summer. &ldquo;For this I would not need a notebook,&rdquo; she says. &ldquo;A photo on the wall is enough for that.&rdquo;</p>

@@ -199,6 +199,7 @@ K.lesson('levels', 'From beginner to expert', f'''
     '<p>Run history, release comparisons, alerts, retention settings.</p>')}
 {grow('See JMeter lines in a catcher.', 'Watch a live Grafana dashboard.', 'Put server CPU and JMeter numbers on one screen.')}
 <h3>A second example: the greenhouse of the Lindgrens</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
 <p>The Lindgrens grow tomatoes in three greenhouses. For years Arne went through once in the morning and once in the evening and wrote down the temperature. One night in April the heating of house 2 failed at eleven. At six in the morning he opened the door. 4,000 plants. On his sheet everything was right: &ldquo;18:00, 21 degrees. 06:00, 3 degrees.&rdquo;</p>
 <p>After that his daughter Signe builds something. In each house there is a small sensor which measures all the time and sends one line every five minutes: which house, average, lowest, highest. In the beginning she had wanted to have every single measurement sent, ten per second. The box in the kitchen, which stores everything, was full after two days, and nobody had ever looked at it.</p>
 <p>On an old tablet next to the coffee machine there are three curves. Arne grumbles, &ldquo;I do not need that, I have a feel for it.&rdquo; After a week he looks at it before he pours the milk.</p>

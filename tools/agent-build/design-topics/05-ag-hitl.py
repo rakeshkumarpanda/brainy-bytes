@@ -230,6 +230,7 @@ K.lesson('levels', 'From beginner to expert', f'''
     '<p>Policy tuned with data, approval fatigue watched, dangerous tools removed.</p>')}
 {grow('Know when to ask.', 'Pause and resume.', 'Design approvals people trust.')}
 <h3>A second example: the medicine in the nursing home</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
 <p>In a nursing home an assistant system helps with the medicines. It reads the doctors&rsquo; letters, notices changes and prepares the plan for the day. The head of nursing, Ms Okoro, had to decide on what it may do by itself.</p>
 <p>The manufacturer&rsquo;s first suggestion was a button for everything: &ldquo;Confirm all changes&rdquo;. In the first week she watched. There were 60 changes a day. After three days people pressed the button without having opened the list. She turned it off.</p>
 <p>Then she sat down with a sheet of paper. What happens there every day? Reading letters: may run. Reminding somebody that a packet will be empty in five days: may run. Moving the time of a vitamin tablet from 8 to 9: may run, but it is on a list that somebody looks at in the evening. Changing a dose: ask. Starting a new medicine: ask, two people. Stopping a medicine for the heart: this does not exist in the system. For this you have to call the doctor.</p>

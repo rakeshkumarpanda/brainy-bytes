@@ -191,6 +191,7 @@ K.lesson('levels', 'From beginner to expert', f'''
 {grow('Find every part of the window.', 'Predict the run order of any tree.', 'Design clean, reusable plans.')}
 {deep('why order by type', '<p>Ordering by type makes plans predictable: a timer always waits before its sampler and an extractor always runs before the assertions, whatever order someone dragged them into. The price is that the tree does not read top to bottom like a script, which is why scope mistakes are the most common JMeter bug.</p>')}
 <h3>A second example: the running order of a school fete</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
 <p>Mr Adeyemi organises the summer fete of a primary school. There are 12 stalls, and each class goes round all of them. Last year he wrote a sheet with everything on it, from the top to the bottom. &ldquo;Stall 1: throwing tins. Put on sun hats. Stall 2: sack race. Drink something. Stall 3...&rdquo; The children put on their hats after stall 1, and class 2b only drank something once in three hours, since it said so only once.</p>
 <p>This year he divides it differently. He takes two kinds of paper.</p>
 <p>On white paper there is what is done one after another. Throwing tins. Sack race. Face painting. These are the samplers. The order is the order on the sheet.</p>

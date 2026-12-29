@@ -182,6 +182,7 @@ K.lesson('levels', 'From beginner to expert', f'''
     '<p>Saved plans, resume on failure, rainbow deployments, prompts tuned from traces.</p>')}
 {grow('Delegate.', 'Brief well.', 'Run it reliably.')}
 <h3>A second example: spring cleaning in a shared house</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
 <p>Eight people live in a house, and once a year there is a big cleaning day. In the first year Pavla said at breakfast, &ldquo;Today we are cleaning everything. Off you go!&rdquo; In the evening three people had cleaned the kitchen, one after another. Nobody had cleaned the cellar. Two had argued about whether the sofa should be thrown away. Everybody was exhausted and cross.</p>
 <p>In the second year she sat down with a piece of paper on the evening before. She did not clean herself on this day. That took some courage, and at first there were remarks.</p>
 <p>She wrote slips. &ldquo;Jonas: bathroom on the first floor. Finished means: tiles, toilet, mirror, floor, and the bin is empty. The cleaning things are in the blue bucket. Not the washing machine, Mei is doing that.&rdquo; &ldquo;Mei: washing machine and everything to do with laundry. Finished means...&rdquo; Each slip had four lines.</p>

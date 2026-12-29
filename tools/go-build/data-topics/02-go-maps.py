@@ -203,6 +203,7 @@ K.lesson('levels', 'From beginner to expert', f'''
         '<p>Swiss table internals, hash flooding protection with a random seed per map, and when a sorted slice or an array beats a map.</p>')}
 {grow('Store and look up pairs.', 'Count, group and dedupe.', 'Pick the right structure for speed.')}
 <h3>A second example: the seed library of Mrs Petrova</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
 <p>In Plovdiv Mrs Petrova looks after a seed library. People borrow seeds in spring and bring some back in autumn. For years she had a long list in a notebook, in the order in which the seeds had come in. If somebody asked about &ldquo;Ox heart&rdquo;, she ran her finger down eleven pages.</p>
 <p>Her grandson Kiril builds her a cabinet with small drawers, 64 of them. &ldquo;But I have 90 kinds,&rdquo; she says. &ldquo;And the alphabet will not work out. Under T there are 40 tomatoes, and under Q nothing.&rdquo; He thinks about it. &ldquo;Add up the letters. A is one, B is two. And then take the remainder when dividing by 64.&rdquo; She finds this mad. Then she tries it. &ldquo;Ox heart&rdquo; gives 91, remainder 27. She opens drawer 27, and there it lies. She does not have to remember anything. She only has to be able to add up.</p>
 <p>In some drawers there are two or three bags. So that she does not have to read each one, Kiril sticks a coloured dot onto each, also according to a rule. Now a glance is enough. Only where the colour is right does she read the name.</p>

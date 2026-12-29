@@ -210,6 +210,7 @@ K.lesson('levels', 'From beginner to expert', f'''
     '<p>Speculative decoding, constrained decoding to grammars, min p and typical sampling, and scaling test time compute for reasoning.</p>')}
 {grow('Explain temperature and greedy decoding.', 'Implement and tune sampling filters.', 'Design decoding and context strategies for production.')}
 <h3>A second example: Radio Baltimar and the night presenter</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
 <p>At Radio Baltimar the night programme is presented by Teodor. People ring up, wish for a song, and he says something about it. He has 5,000 songs in his head, and for each moment he has a feeling: this one would be a nine, that one a seven, that one a two.</p>
 <p>In his first year he always played the nine. After a rainy call there came the same rain song every time. The listeners could set their clocks by it. &ldquo;Reliable,&rdquo; wrote one. &ldquo;Asleep,&rdquo; wrote another.</p>
 <p>His boss builds a small box with a wheel for him. If it is turned to the left, he takes the highest number. If it is turned to the right, he sometimes takes a seven, sometimes a five. On Friday nights they turn it to the right. For the wedding wishes on Saturday to the left, since there nobody wants any experiments.</p>

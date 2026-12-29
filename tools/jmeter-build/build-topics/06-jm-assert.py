@@ -202,6 +202,7 @@ K.lesson('levels', 'From beginner to expert', f'''
     '<p>Cheap checks at scale, failure messages grouped and reported automatically in CI.</p>')}
 {grow('Add a text check to every request.', 'Check an API with a JSON Assertion.', 'Turn your response time target into Duration Assertions.')}
 <h3>A second example: Mrs Achterberg checks the care home kitchen</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
 <p>Mrs Achterberg&rsquo;s mother lives in a care home. The home has a contract with a kitchen that delivers 90 lunches a day. In the contract it says, &ldquo;Delivery by 12:15.&rdquo; For a year there is a tick in the list every day. The management is satisfied.</p>
 <p>Her mother is getting thinner. Mrs Achterberg asks whether she may be there when lunch is delivered. The driver comes at 12:09, puts down the boxes, gets his signature. She lifts a lid. Soup. It is lukewarm. In the second box there is a portion with nuts, and on the lid is the name of a man who is allergic to nuts. In the third there is nothing at all, only the cutlery.</p>
 <p>&ldquo;But it was delivered,&rdquo; says the head of the home, and shows the list.</p>

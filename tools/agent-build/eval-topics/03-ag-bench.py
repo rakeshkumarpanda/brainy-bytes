@@ -190,6 +190,7 @@ K.lesson('levels', 'From beginner to expert', f'''
     '<p>Know each benchmark’s flaws and trust private evals more.</p>')}
 {grow('Know them.', 'Read them fairly.', 'Look past them.')}
 <h3>A second example: choosing a hospital for a new knee</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
 <p>Mr Da Silva is 71 and needs a new knee. There are three hospitals within reach. His granddaughter Bea is a student of statistics, and she looks at the figures with him.</p>
 <p>On the website of the first it says, &ldquo;98 per cent of our patients are satisfied.&rdquo; He is impressed. Bea asks, &ldquo;How many were asked?&rdquo; At the very bottom in small letters: 41. She does a quick calculation. With 41 people this can also be 90. Moreover, the ones who are annoyed probably did not fill in the sheet.</p>
 <p>The second has a certificate, &ldquo;Among the best 10 in the country.&rdquo; In what? They find the list. It is for heart operations. &ldquo;A fine thing,&rdquo; says Mr Da Silva, &ldquo;but I have got it in my knee.&rdquo; A decathlon.</p>

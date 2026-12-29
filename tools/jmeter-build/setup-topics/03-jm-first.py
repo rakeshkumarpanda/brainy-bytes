@@ -198,6 +198,7 @@ K.lesson('levels', 'From beginner to expert', f'''
 {grow('Build and run the first plan.', 'Debug with View Results Tree.', 'Run everything from the CLI.')}
 {deep('why add assertions from day one', '<p>A server can answer 200 OK with an error page, a login page or an empty list. Without assertions, JMeter counts these as successes and the test looks perfect while users would see failures. A cheap text check on every request turns these into real errors.</p>')}
 <h3>A second example: testing a new bus line</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
 <p>A town is planning a new bus line, number 14, from the station to the hospital. Before it is announced, Mrs Haddad from the transport office wants to test it.</p>
 <p>First she needs a road on which she may practise. On Sunday morning at six there is nobody on the streets, and she has asked for permission. This is the pool.</p>
 <p>Then she writes down what is to be tested, in one sentence. &ldquo;Five passengers get on, one minute apart, each goes to the hospital and back, twice.&rdquo; Then she writes the settings on a sheet once so that nobody has to ask: line 14, ticket 2.50, driver Tarek. These are the defaults.</p>

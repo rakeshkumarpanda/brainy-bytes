@@ -225,6 +225,7 @@ K.lesson('levels', 'From beginner to expert', f'''
     '<p>Long horizon agents with memory and sub agents, benchmark driven improvement, and injection resistant designs.</p>')}
 {grow('Understand the agent loop.', 'Build a safe tool using agent.', 'Run measured, hardened agents in production.')}
 <h3>A second example: Tilda and the lost piano</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
 <p>Tilda works in a small removal firm in Malmö. On a Monday a man rings. His grandmother&rsquo;s piano should have arrived in Oslo on Friday. It did not. &ldquo;Find it,&rdquo; says her boss and goes to lunch.</p>
 <p>Her predecessor had left a list for such cases. &ldquo;1. Look in the system. 2. Ring the driver. 3. Tell the customer.&rdquo; Tilda goes through it. In the system it says &ldquo;delivered&rdquo;. The driver says, &ldquo;Delivered, sure.&rdquo; She could now tell the customer that it has been delivered. The list is finished. The piano is still gone.</p>
 <p>So she puts the list to one side and thinks. &ldquo;If he delivered it, then where?&rdquo; She has the delivery note shown to her. The signature is &ldquo;K. Berg&rdquo;. The customer&rsquo;s name is Lund. She looks at the address: Storgata 14. The customer lives in Storgata 41. She rings number 14. Nobody there. She finds the name of the caretaker, rings him, and he says, &ldquo;Oh, the piano! It is standing in the stairwell. We were wondering.&rdquo;</p>

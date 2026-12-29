@@ -237,6 +237,7 @@ K.lesson('levels', 'From beginner to expert', f'''
     '<p>A swappable model interface, logged and repeatable runs, local and hosted models side by side.</p>')}
 {grow('Run the browser programs.', 'Install the lab and call a model.', 'Make the lab safe and repeatable.')}
 <h3>A second example: setting up a kitchen for a cookery course</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
 <p>A community centre wants to offer a cookery course for beginners. The first idea: a large professional kitchen, with everything. It would be open in a year. Ms Lindqvist, who is to lead the course, has a different idea. She begins on Tuesday with two hotplates.</p>
 <p>But she thinks about a few things before that, and they are exactly those in this chapter.</p>
 <p>Each group gets its own box with knives, spoons and spices. At first she had one large drawer for everybody, and after ten minutes somebody was looking for the only peeler. This is the virtual environment.</p>

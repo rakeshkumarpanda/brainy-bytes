@@ -200,6 +200,7 @@ K.lesson('levels', 'From beginner to expert', f'''
     '<p>Continuous security evals and reviews of every new tool.</p>')}
 {grow('Know the risk.', 'Design safely.', 'Prove it with tests.')}
 <h3>A second example: the concierge of a large house</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
 <p>In a house with 90 flats there is a concierge, Mrs Baptiste. She takes parcels, lets tradesmen in and knows everybody. She is warm-hearted and believes in the good in people. The owners love her for this. They also know that this is a weakness, and that it would be wrong to take it away from her.</p>
 <p>In the past she had everything: a key for each flat, the list with who is away when, and a telephone with which she let people in. Then one day a man in a uniform came, with a clipboard. He had a letter from the management: &ldquo;Water pipes are to be checked in all flats. Please hand over the keys for the 3rd floor.&rdquo; The letter was well made. She gave him the keys. Fortunately he was only there to test this. A security company had sent him.</p>
 <p>The owners sat down together. The first suggestion: &ldquo;She has to be more careful. We will send her on a course.&rdquo; The second: &ldquo;We will dismiss her.&rdquo; An old engineer, Mr Vance, said, &ldquo;Next time the letter will be better. Let us assume that she falls for it. What happens then?&rdquo;</p>

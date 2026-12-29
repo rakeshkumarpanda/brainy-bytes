@@ -201,6 +201,7 @@ K.lesson('levels', 'From beginner to expert', f'''
     '<p>Use recordings and HAR files only to study traffic, then keep plans small and readable in Git.</p>')}
 {grow('Record the Brainy Shop login.', 'Replay it and find the 403.', 'Clean it up after the correlation chapter.')}
 <h3>A second example: learning grandmother&rsquo;s bread</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
 <p>Farah wants to bake bread as her grandmother does. Her grandmother has no recipe. &ldquo;I just do it,&rdquo; she says. So Farah puts herself next to her in the kitchen with a notebook and writes down everything. This is the recording.</p>
 <p>In the evening there are four pages. &ldquo;Takes flour from the blue tin. Telephone rings, talks to Aunt Salma for ten minutes. 3 handfuls. Water, lukewarm. Looks out of the window. The dough is left standing until the news. Oven at the third mark. Shoos the cat off the chair.&rdquo;</p>
 <p>The next day Farah does precisely what is written there. She takes flour from the blue tin. It has rice in it. Her grandmother had refilled it in the morning. The dough stands until the news. But today is Sunday, and the news comes an hour later. The bread is as flat as a plate.</p>

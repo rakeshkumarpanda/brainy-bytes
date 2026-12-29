@@ -270,6 +270,7 @@ K.lesson('levels', 'From beginner to expert', f'''
     '<p>Framework neutral designs, MCP for tools, evaluation across frameworks, and keeping up as libraries change.</p>')}
 {grow('Know what frameworks do.', 'Build agents with two frameworks.', 'Choose and run them well in production.')}
 <h3>A second example: Mei Lin&rsquo;s food stall in Penang</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
 <p>Mei Lin sells noodles in Penang. At the beginning she has a gas cooker, a pan and a folding table. She knows every screw. If the flame is yellow, she turns the valve a quarter to the left. For 40 bowls an evening it is perfect.</p>
 <p>Then 200 people come. She has six orders in her head, one customer has left and comes back, one wants to pay later. One evening it rains, and the slips of paper get wet. She does not know any more who had what. &ldquo;I need something so that I can go on where I stopped,&rdquo; she says to her brother.</p>
 <p>Her brother is enthusiastic about a complete kitchen on wheels. It can do everything: steam, fry, cool, print receipts. It costs as much as a flat. She borrows it for a week. The first evening goes badly. The oven does something by itself which she did not want, and nobody can tell her why. The noodles taste of something. After three days she finds a small switch at the back, &ldquo;Automatic seasoning: on&rdquo;.</p>

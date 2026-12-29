@@ -200,6 +200,7 @@ K.lesson('levels', 'From beginner to expert', f'''
     '<p>Remote mode or independent runs by need, containers and cloud fleets.</p>')}
 {grow('Run two servers locally.', 'Run one test on three real machines.', 'Run independent CLI tests and merge the reports.')}
 <h3>A second example: the beach clean-up</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
 <p>An environmental group wants to clean a stretch of coast, 12 kilometres. Priyanka organises it. In the first year she writes a sheet: &ldquo;Collect 1,000 bags of rubbish,&rdquo; and sends it to five groups along the coast. In her head she divides it, 200 each. On the sheet it does not say so.</p>
 <p>In the evening the calls come in. Each group had tried to fill 1,000 bags. Two are completely exhausted, one had driven to the next town to buy more bags, and at the collection point there are 3,800 of them where there was room for 1,000. &ldquo;But it said so on the sheet,&rdquo; says everyone, and they are right.</p>
 <p>In the second year it says, &ldquo;200 bags per group.&rdquo; And because she had learned from that, she sends the number separately, by a message to all the leaders, at seven in the morning: &ldquo;Today 150.&rdquo; Once she wrote it only in her own notebook and wondered why everybody still collected 200. This is the difference between -J and -G.</p>

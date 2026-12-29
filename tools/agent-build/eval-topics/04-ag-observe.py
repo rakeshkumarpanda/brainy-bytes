@@ -230,6 +230,7 @@ K.lesson('levels', 'From beginner to expert', f'''
     '<p>Turn traces into evals and continuous improvement.</p>')}
 {grow('Read traces.', 'Instrument agents.', 'Close the loop.')}
 <h3>A second example: the slow post office</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
 <p>In a small town people were complaining about the post office. &ldquo;You wait for ever.&rdquo; The manager, Mr Novotny, had a measurement made. Average waiting time: 6 minutes. That was within the guidelines. He hung it up at the entrance. People were even angrier.</p>
 <p>Then came a trainee, Ifeoma. She did not measure an average. She followed people. With a stopwatch and a pad she accompanied one customer after another from the door to the door, and wrote down each section. &ldquo;10:02 enters. 10:02 to 10:09 queue. 10:09 to 10:10 says what she wants. 10:10 to 10:14 clerk goes into the back room. 10:14 to 10:15 pays.&rdquo; This was a trace, with spans.</p>
 <p>After 30 people she laid the sheets next to one another. Most were out after four minutes. But among them there were three who had needed 25, 31 and 28 minutes. The average had swallowed them. And it was exactly these three who had been telling everybody in town about it.</p>

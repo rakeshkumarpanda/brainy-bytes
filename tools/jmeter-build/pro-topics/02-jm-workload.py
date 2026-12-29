@@ -225,6 +225,7 @@ K.lesson('levels', 'From beginner to expert', f'''
     '<p>Open or closed models chosen on purpose, shapes driven by properties, a signed off workload document.</p>')}
 {grow('Read a mix from a log.', 'Turn orders per hour into threads.', 'Run the same peak in a closed and an open model and explain the difference.')}
 <h3>A second example: the ferry terminal of Captain Ilves</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
 <p>A town on an island gets a new ferry terminal. Before the opening they are supposed to test it. The planner, a nice person from the mainland, has 500 volunteers come on a Wednesday. They get a ticket, walk through, board. It takes 22 minutes. &ldquo;Excellent,&rdquo; he says.</p>
 <p>Captain Ilves has been going across for 31 years. She has been standing at the rail the whole time. &ldquo;Who were they?&rdquo; she asks. &ldquo;Volunteers.&rdquo; &ldquo;Without luggage. Without children. All with a ticket in their hand. All came on the same bus.&rdquo; The planner looks at his list. &ldquo;On a Friday in July,&rdquo; says Ilves, &ldquo;every third one has a pushchair, a dog or a bicycle. Half of them buy their ticket here. And one always wants to pay with coins.&rdquo;</p>
 <p>So they sit down over the old books. The harbour master has written everything down for years. On the busiest Friday 480 people, 95 cars, 60 bicycles. 52% bought their ticket on the spot. The planner writes a new list: so and so many with a pushchair, so and so many without a ticket.</p>

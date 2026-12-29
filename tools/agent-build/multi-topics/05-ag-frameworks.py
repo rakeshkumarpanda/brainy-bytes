@@ -247,6 +247,7 @@ K.lesson('levels', 'From beginner to expert', f'''
     '<p>Move between frameworks, or drop them when simpler is better.</p>')}
 {grow('Know what they do.', 'Choose well.', 'Stay free to switch.')}
 <h3>A second example: a theatre group looks for a stage</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
 <p>An amateur theatre group has always played in the school gym. They had built everything themselves: curtains on a washing line, two lamps on ladders, a prompter behind a box. Now they are allowed to use the municipal theatre for a season. It has a revolving stage, 80 spotlights and a lighting desk with programmed moods.</p>
 <p>The first rehearsal is a triumph. Somebody presses &ldquo;Sunset&rdquo;, and it is a sunset. In the gym they had tried for a week with orange foil.</p>
 <p>At the second rehearsal the director, Yasmin, wants the light to go out slowly on the left while it stays on at the right. The desk does not have this mood. The technician is not there. They press things. Suddenly everything is green. Nobody knows why. In the gym she would have gone to the left-hand ladder and turned the lamp.</p>

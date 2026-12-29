@@ -224,6 +224,7 @@ K.lesson('levels', 'From beginner to expert', f'''
     '<p>Designs servers for scale and safety, tracks spec revisions, reviews others’ servers.</p>')}
 {grow('Know why MCP exists.', 'Read the messages.', 'Build and vet servers.')}
 <h3>A second example: the hospital and its laboratories</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
 <p>A hospital works with several laboratories. One examines blood, one tissue, one X-ray pictures. In the past each ward had its own arrangement with each of them. The surgeons sent a fax to the blood laboratory. The children&rsquo;s ward telephoned. The emergency department had a messenger. With eight wards and five laboratories these were 40 ways, and each new doctor had to learn &ldquo;how we do it here&rdquo;.</p>
 <p>Then somebody introduced one form. On it is a number, what is to be examined and the details. The answer has the same number and either a result or the reason why it was not possible. All the wards fill in the same form, all the laboratories read the same form. 40 became 13.</p>
 <p>In the ward somebody sits at the hatch who hands out the forms and takes them in. This is the client. The laboratory is the server. The doctor who decides which examination is needed is the model. And the hospital as a whole, which decides on who may see which results, is the host. The blood laboratory never learns what the X-ray showed. It does not need to know, and it is nobody&rsquo;s fault if it does not leak anything.</p>

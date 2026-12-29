@@ -218,6 +218,7 @@ K.lesson('levels', 'From beginner to expert', f'''
     '<p>Platform wide guardrails, governance with NIST and the EU AI Act, incident response, research on new attacks.</p>')}
 {grow('Know the risks.', 'Add guardrails.', 'Own LLM security.')}
 <h3>A second example: the pick-up list of the Sunflower kindergarten</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
 <p>In the Sunflower kindergarten in Porto Alegre a new helper starts, Tiago, 19, good-natured. In his first week a man stands at the door. &ldquo;I am Bia&rsquo;s uncle. Her mother rang, I am to pick her up.&rdquo; He knows Bia&rsquo;s name, her teacher&rsquo;s name, and that she likes dinosaurs. Tiago fetches her jacket.</p>
 <p>The head, Dona Célia, is just coming round the corner. &ldquo;Is he on the list?&rdquo; He is not. The man is friendly, he is really the uncle, and the mother really had forgotten to ring. He waits for ten minutes until somebody has reached her. &ldquo;Better so,&rdquo; he says.</p>
 <p>Tiago is embarrassed. &ldquo;He knew everything about her.&rdquo; &ldquo;That is just it,&rdquo; says Dona Célia. &ldquo;Knowing something is not permission. Permission is on the list.&rdquo;</p>

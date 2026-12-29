@@ -209,6 +209,7 @@ K.lesson('levels', 'From beginner to expert', f'''
     '<p>Measures success against context choices, cache aware design.</p>')}
 {grow('Know the window.', 'Keep it lean.', 'Engineer it for long tasks.')}
 <h3>A second example: the investigator and the wall</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
 <p>In films detectives have a wall with photographs, red threads and slips of paper. In reality Inspector Halvorsen once had such a wall too, in a case with 3,000 pages of files. After four months he took a photograph of it and had everything taken down.</p>
 <p>&ldquo;I no longer saw anything,&rdquo; he says. &ldquo;There were 200 things hanging there. Each of them had been important at some point.&rdquo; On the empty wall he hung up five sheets. What we know for certain. What we have decided. Which three questions are open. What we have already ruled out, and why. Who is doing what until Friday.</p>
 <p>The files were not gone. They stood in the cupboard, with numbers. On the sheets it said, &ldquo;Statement of the neighbour, file 14, page 220.&rdquo; If somebody needed it, they fetched it, read it, and put it back.</p>

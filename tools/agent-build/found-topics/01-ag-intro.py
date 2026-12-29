@@ -236,6 +236,7 @@ K.lesson('levels', 'From beginner to expert', f'''
     '<p>Design agent systems end to end: tool interfaces, context and memory, evaluation suites and security against injected instructions.</p>')}
 {grow('Explain an agent with an everyday job.', 'Build the six parts in Python or TypeScript.', 'Choose autonomy and safety rules for a real product.')}
 <h3>A second example: the housekeeper</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
 <p>Let us go through everything once more with a completely different picture, and this time you do the assigning.</p>
 <p>A family with two children employs a housekeeper, Mr Alvarez. On the first day the mother says, &ldquo;Please make sure that there is something warm on the table at six.&rdquo; This is the goal. She does not say what, and she does not say how.</p>
 <p>Mr Alvarez looks into the fridge. There are eggs, half a cabbage and no rice. He thinks of something. For this he needs rice. He goes shopping with the household purse. In it are 500 rupees. When he comes back, one of the children says that they have been allergic to eggs since last week. So he starts again. At ten to six he notices that the gas is empty. He could now order a new bottle for 1,100 rupees. He is not allowed to spend that much without asking. So he calls. The mother says yes. At twenty past six they eat.</p>

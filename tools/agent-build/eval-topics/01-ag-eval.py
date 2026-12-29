@@ -211,6 +211,7 @@ K.lesson('levels', 'From beginner to expert', f'''
     '<p>Evals that predict user success, kept honest over time.</p>')}
 {grow('Know why.', 'Build a harness.', 'Run evals like a pro.')}
 <h3>A second example: the fire drill at a primary school</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
 <p>At a primary school there is a sheet in every classroom: &ldquo;In case of fire: windows shut, line up, go down the left-hand staircase, gather at the lime tree.&rdquo; The headmaster, Mr Eriksen, had asked the teachers at a meeting, &ldquo;Does everybody know what to do?&rdquo; Everybody nodded. In the transcript of this meeting it says, &ldquo;All informed.&rdquo;</p>
 <p>Then he held a drill. That is the outcome. The first bell rang. Class 3b went down the right-hand staircase. In 4a nobody closed the windows. After seven minutes 212 children were standing at the lime tree. There should have been 214. Two were in the toilet and had not heard anything.</p>
 <p>He did not say, &ldquo;Well, that went quite well.&rdquo; He wrote down tasks. &ldquo;All the windows are shut.&rdquo; &ldquo;All children at the tree within four minutes.&rdquo; &ldquo;Nobody is missing.&rdquo; Each one with a rule as to how it is checked: somebody goes through the building and looks. Nobody asks the class.</p>

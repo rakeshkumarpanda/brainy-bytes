@@ -217,6 +217,7 @@ K.lesson('levels', 'From beginner to expert', f'''
     '<p>Scripted runs with dated output, own pass or fail checks, one plan for every environment.</p>')}
 {grow('Run a plan in CLI mode.', 'Change users and duration with -J only.', 'Stop a run with shutdown.sh and make a report with -f -e -o.')}
 <h3>A second example: the night baker</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
 <p>Tomasz has a bakery. At first he does everything by hand and with his eyes. He stands next to the oven, opens the door, presses the dough, changes the temperature. This is how his best recipe came into being. It took two months.</p>
 <p>But now he wants to sleep at night. The oven has a control panel, and one can enter a program. So for the first time he has to say exactly what he has always done by feel. &ldquo;Which rolls? How many? What temperature? How long? Where should the tray go?&rdquo; These are the letters behind the command.</p>
 <p>He writes it on a slip: &ldquo;Recipe 4, 200 pieces, 230 degrees, 18 minutes, tray 2.&rdquo; When he changes only the number, 200 to 350 before the holidays, everything else stays the same. The recipe itself is not touched any more. In the past, he had written a new recipe for each number, and once somebody had baked &ldquo;rolls 200 new&rdquo; with the salt from &ldquo;rolls 350 old&rdquo;.</p>

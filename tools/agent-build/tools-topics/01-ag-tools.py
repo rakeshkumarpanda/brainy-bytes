@@ -262,6 +262,7 @@ K.lesson('levels', 'From beginner to expert', f'''
     '<p>Evaluate tools with agent transcripts and improve labels from measured failures.</p>')}
 {grow('Write a tool label.', 'Design a clean tool set.', 'Improve tools from evaluation data.')}
 <h3>A second example: the medicine cabinet</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
 <p>In a care home there are 40 residents and a cabinet with medicines. For years everybody had simply been trained to be careful. Then a new manager came, Mrs Nowak, and she looked at the cabinet with the eyes of somebody who builds tools.</p>
 <p>The boxes were labelled with the names of the substances. Two of them differed in only two letters. She did not write a warning. She put one of them on a different shelf, and on the label she wrote in addition what it is for: &ldquo;For blood pressure, in the morning.&rdquo; This is a distinct name and a description.</p>
 <p>On a third she wrote, &ldquo;Not together with the green box.&rdquo; This is the line &ldquo;when not to use it&rdquo;.</p>

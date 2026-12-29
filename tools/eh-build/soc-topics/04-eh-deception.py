@@ -241,6 +241,7 @@ K.lesson('levels', 'From beginner to expert', f'''
 {f"Average with decoys, roughly: {0.77*2 + 0.23*10:.1f} days instead of 10"}
 <p>This is a rough estimate, and it is on the cautious side, since people do not look around by chance. Even so it is six days fewer for 600 dollars. Hardly any other line in the budget can do this.</p>
 <h3>A second example: the orchid house in Loja</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
 <p>In Loja, in the mountains in the south of Ecuador, grow more species of orchid than almost anywhere else. In a private garden there Marisol Quizhpe looks after a glasshouse with 900 plants. Some of them exist only on one single mountain. Collectors pay for such a plant what a teacher earns in a year.</p>
 <p>Every few months one was missing. On Sundays there were 300 visitors, all of them bending over plants, for that is what they come for. &ldquo;I could not watch 300 people bending over,&rdquo; says Marisol. &ldquo;Everybody looks as if they were about to pinch something.&rdquo;</p>
 <p>Her nephew studies botany and had an idea. In a corner in which one can hardly be seen they put a plant that looked shabby. An ordinary orchid, there are thousands of them. On the small sign they wrote a Latin name that does not exist, and below it in small letters, &ldquo;Only known specimen, not yet described. Please do not photograph.&rdquo; No visitor would notice it. It was not even beautiful. Only somebody who knows about such things would stop there.</p>

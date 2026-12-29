@@ -172,6 +172,7 @@ K.lesson('levels', 'From beginner to expert', f'''
         '<p>The scheduler, the garbage collector, escape analysis, the memory model, profiling and large system design.</p>')}
 {grow('Write and run small Go programs.', 'Build tested web services and tools.', 'Design and tune large Go systems.')}
 <h3>A second example: the ferry on Lake Inari</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
 <p>On a lake in Finland a small ferry company has three boats and one program that sells tickets. It was written by a student in a language with many packages. Each time a boat gets a new computer somebody has to come from the town, a four hour drive. He installs the language, then eleven packages, then something does not match, then he rings somebody. In winter the road is closed.</p>
 <p>The daughter of the owner, Aino, is learning Go. She rewrites the program, in the evenings, over two months. It gets a bit longer than the old one. &ldquo;Where you have three lines I have nine,&rdquo; she tells the student. &ldquo;Then why are you doing it?&rdquo; &ldquo;Because I can still read the nine in spring.&rdquo;</p>
 <p>The first evening she curses. The program will not build. She has a variable that is called harbour, and she does not use it. She finds this fussy. Then she sees that she had wanted to print it on the ticket and had forgotten to. In the old program this mistake would have been noticed by a passenger.</p>

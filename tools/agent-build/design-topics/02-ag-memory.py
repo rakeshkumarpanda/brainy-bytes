@@ -236,6 +236,7 @@ K.lesson('levels', 'From beginner to expert', f'''
     '<p>Memory at scale, measured benefit, poisoning defences, privacy by design.</p>')}
 {grow('Know the two memories.', 'Write a memory file.', 'Run safe memory.')}
 <h3>A second example: the guest book of a small guesthouse</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
 <p>Mr and Mrs Castellano have a guesthouse with nine rooms. People come back for 20 years. When somebody arrives they say, &ldquo;The room at the back, as always? And no onions.&rdquo; The guests are moved to tears. Behind the reception there is a box with cards.</p>
 <p>On each card there are at most five lines. &ldquo;Family Petit. Quiet room. He gets up early, coffee from 6. Daughter allergic to nuts. Come at Whitsun.&rdquo; That is all. In the first few years there had been much more on them. Who had argued. What was drunk. Who had arrived with whom. One evening Mrs Castellano read through a card and had the feeling of reading somebody else&rsquo;s diary. She sat down and crossed out for three evenings. &ldquo;Would the guest be happy if they saw the card?&rdquo; This was her only rule. If not, out with it.</p>
 <p>There is a second book, the calendar. In it there is what happened, day by day. &ldquo;14 June, room 3, heating broken, repaired.&rdquo; This is the episodic memory. Nobody reads it before a guest arrives. But when the heating breaks down for the third time, they look it up and see: always in June, always room 3.</p>

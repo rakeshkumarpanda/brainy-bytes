@@ -235,6 +235,7 @@ K.lesson('levels', 'From beginner to expert', f'''
 {f"{1e9/1e3/86400*1e6/365:,.0f} years"}
 <p>These are rough numbers, and somebody can rent more cards. But the direction is clear. Nothing was added that costs you anything. You only chose a different word in one line of the program.</p>
 <h3>A second example: the exam papers of Musanze</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
 <p>In Rwanda all the pupils in the country write their final examination on the same day, at the same hour. The papers are printed weeks beforehand. In between they have to travel to hundreds of schools, through the mountains, in cars that break down, past people who would give a lot to see them for five minutes.</p>
 <p>In the district of Musanze Claudine Uwase is responsible for 26 schools. When she took over the job, there was a strong steel box for each school, with a good lock. The key was sent along, in an envelope, taped to the lid. &ldquo;So that it does not get lost,&rdquo; said her predecessor.</p>
 <p>&ldquo;The box was perfect,&rdquo; says Claudine. &ldquo;One could have thrown it off a bridge.&rdquo;</p>

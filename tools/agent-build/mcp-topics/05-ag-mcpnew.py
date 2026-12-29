@@ -233,6 +233,7 @@ K.lesson('levels', 'From beginner to expert', f'''
     '<p>No hidden state anywhere, plans deprecations, reads and writes spec proposals.</p>')}
 {grow('Know what changed.', 'Read the new messages.', 'Migrate a server.')}
 <h3>A second example: the emergency department at a change of shift</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
 <p>In a hospital a patient comes in at 6 in the evening with stomach pains. Dr Lindgren examines him. She has a suspicion, orders a blood test, and thinks, &ldquo;If this value is high, then we do an ultrasound.&rdquo; At 8 her shift ends.</p>
 <p>In the first version of this hospital she has all this in her head. If she forgets to tell her colleague, he begins again from the beginning at 8. The patient tells his story for the third time. The blood value arrives, and nobody knows why it was ordered. This was not carelessness. The system had simply put its memory in a place that goes home at 8.</p>
 <p>In the second version there is a chart at the foot of the bed. In it is everything: what was found, what was ordered, and also why, &ldquo;if above 60, then ultrasound&rdquo;. The colleague comes, reads for one minute, and carries on. At 11 a third takes over since there was an accident and the second is needed. Nobody notices.</p>

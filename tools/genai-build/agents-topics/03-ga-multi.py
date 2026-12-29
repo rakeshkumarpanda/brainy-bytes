@@ -219,6 +219,7 @@ K.lesson('levels', 'From beginner to expert', f'''
     '<p>Hierarchies and debate, end to end and per agent evaluation, memory governance, and agent to agent protocols.</p>')}
 {grow('Understand agents and memory.', 'Build a lead with subagents and memory.', 'Run reliable, governed multi agent systems.')}
 <h3>A second example: the search for the painter</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
 <p>In an attic in Ghent a painting is found, a woman with a red scarf, signed &ldquo;M.V. 1911&rdquo;. The museum gives Dr Peeters three weeks. In the past she would have done it alone. This time she has four students.</p>
 <p>On the first day she says, &ldquo;Find out who M.V. is.&rdquo; On the third day all four come with the same name, Maurice Vandael, first hit in the same catalogue. He died in 1903. Dr Peeters laughs, and then she sits down and writes four slips.</p>
 <p>Ines gets the exhibitions: &ldquo;All exhibitions in Ghent and Bruges from 1909 to 1913, lists of participants, only names with M and V. One page. By Thursday.&rdquo; Joost gets the scarf: who wore something like that, where. Kofi gets the canvas and the stamp on the back. Lena the residents of the house since 1900. At the bottom of each slip: &ldquo;The others are doing the rest. If you find nothing after two days, come.&rdquo;</p>

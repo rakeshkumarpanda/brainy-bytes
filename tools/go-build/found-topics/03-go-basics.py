@@ -262,6 +262,7 @@ K.lesson('levels', 'From beginner to expert', f'''
         '<p>How types are laid out in memory with alignment and padding, and how the compiler treats constants and escape analysis.</p>')}
 {grow('Make variables and print them.', 'Pick the right type every time.', 'Reason about memory layout.')}
 <h3>A second example: the storeroom of the Ndiaye pharmacy</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
 <p>Mrs Ndiaye runs a pharmacy in Saint-Louis. Her storeroom is legendary. Each drawer has a label, and on the label there are always two things: what is in it, and of which kind. &ldquo;Paracetamol, tablets.&rdquo; &ldquo;Cough syrup, millilitres.&rdquo;</p>
 <p>A new assistant, Ousmane, wants to put 20 tablets in the drawer with the millilitres, because it is just empty. &ldquo;They fit in,&rdquo; he says. &ldquo;Of course they fit in,&rdquo; says Mrs Ndiaye. &ldquo;And tomorrow somebody reads 20 and pours 20 millilitres.&rdquo;</p>
 <p>When a new drawer is set up, she writes a 0 on the sheet, even if nothing has arrived yet. Ousmane finds this unnecessary. &ldquo;It is empty anyway.&rdquo; &ldquo;An empty sheet can mean two things,&rdquo; she says. &ldquo;None there. Or, nobody has counted. With a 0 I know.&rdquo;</p>

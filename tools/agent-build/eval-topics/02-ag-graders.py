@@ -240,6 +240,7 @@ K.lesson('levels', 'From beginner to expert', f'''
     '<p>Grading that matches user value, watched for drift.</p>')}
 {grow('Know the graders.', 'Build them.', 'Trust them for good reasons.')}
 <h3>A second example: the cake competition at the village fair</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
 <p>Every August there is a cake competition in the village. For a long time the mayor tasted everything and said who had won. It was always somebody who had voted for him. So the club decided to do it properly. Mrs Lindholm, a retired chemist, took the matter in hand.</p>
 <p>First she asked what can be measured. Is the cake there by ten o&rsquo;clock? Does it weigh at least a kilo? Is it baked through? For the last one she put in a wooden skewer. If dough sticks to it, it is out. Nobody has to taste for this, and nobody can argue about it. Of 31 cakes 4 were already out after ten minutes. These were the code graders.</p>
 <p>Then came the taste. Here there is no skewer. She found six people and gave each a sheet: crust, filling, sweetness, appearance, 1 to 5 each, with an example for each number. &ldquo;Sweetness 5: one would like to have a second piece. Sweetness 1: one looks for a glass of water.&rdquo; In the previous year the sheet had only said, &ldquo;Overall impression,&rdquo; and everybody had given 7 out of 10.</p>

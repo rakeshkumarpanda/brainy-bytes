@@ -233,6 +233,7 @@ K.lesson('levels', 'From beginner to expert', f'''
         '<p>Grapheme clusters, normalisation (NFC and NFD), and zero copy tricks the compiler applies to string and []byte conversions.</p>')}
 {grow('Handle text.', 'Parse and format.', 'Handle every language correctly.')}
 <h3>A second example: the engraver Mr Haddad</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
 <p>Mr Haddad engraves name plates in Marseille. He charges by the letter, 2 euros each. &ldquo;How do you count them?&rdquo; asks Mrs Lefèvre. &ldquo;With the machine.&rdquo; He has bought a new engraving machine, and it shows a number. &ldquo;LEFÈVRE. Eight.&rdquo; Mrs Lefèvre counts on her fingers. Seven. &ldquo;The machine says eight.&rdquo; He sees it himself now. For the È it has two strokes stored, and it counts strokes.</p>
 <p>After her comes a man who wants a plate for his restaurant, in Chinese, two characters. &ldquo;Six,&rdquo; says the machine. From then on he counts with his finger.</p>
 <p>A customer calls. On the plate there is &ldquo;Lefevre&rdquo;, without the accent. Could he quickly add it? &ldquo;It is brass,&rdquo; says Mr Haddad. &ldquo;I cannot add anything to brass. I can make you a new one.&rdquo; &ldquo;But it is only one tiny stroke.&rdquo; He makes a new one. The old one he keeps, nobody can say that it has changed.</p>

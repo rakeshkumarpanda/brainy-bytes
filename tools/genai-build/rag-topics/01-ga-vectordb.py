@@ -242,6 +242,7 @@ K.lesson('levels', 'From beginner to expert', f'''
 <p>Then there is the trick of rounding. If each number gets one byte instead of four, 61 become 15. The results get hardly worse. With an even stronger compression a list of 768 numbers fits into 96 bytes, so a thirty-second part.</p>
 <p>Work this out before you choose the model with the most dimensions. The difference between 384 and 3,072 is a factor of eight, in memory, in time and on the bill.</p>
 <h3>A second example: the button drawers of Mrs Kowalczyk</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
 <p>In Łódź there is a shop that sells nothing but buttons. Mrs Kowalczyk has 11,000 different ones. People come with a coat on which one is missing and hold it out to her.</p>
 <p>When she took over the shop from her mother, all the buttons lay sorted by name. &ldquo;Baltic amber 14&rdquo;, &ldquo;Dora&rdquo;, &ldquo;Cavalry&rdquo;. Whoever knew the name was served in ten seconds. But nobody knows the name of their button. They say, &ldquo;Something brown, a bit shiny, for a winter coat.&rdquo;</p>
 <p>She begins to give each button numbers. How large, how dark, how shiny, how thick, how many holes, how old it looks. Six numbers on each drawer. If somebody holds out a button, she estimates the six numbers for it as well and looks for the drawer that comes closest. Suddenly she finds things that she herself had forgotten.</p>

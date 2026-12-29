@@ -209,6 +209,7 @@ K.lesson('levels', 'From beginner to expert', f'''
     '<p>Measures planning methods on real tasks, knows when not to plan at all.</p>')}
 {grow('Know why plans matter.', 'Write a ReAct loop.', 'Choose and measure planning styles.')}
 <h3>A second example: a mountain rescue</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
 <p>At 16:20 a call comes in. Two walkers have not returned. Ana Kovač leads the operation. She has eleven people, one dog, and two and a half hours until it is dark.</p>
 <p>She does not run off. She takes three minutes, and everybody finds these three minutes unbearable. On a board she writes: &ldquo;Aim: find them before dark, nobody from our side gets hurt.&rdquo; Then come the steps. She begins with what is the most uncertain and changes the most: &ldquo;Which path did they take? The landlord may know.&rdquo; If one only finds out after two hours that they were on the other side, everything was for nothing.</p>
 <p>Then she divides it up. One group to the hut, one along the stream. Agreement: everybody reports in every 20 minutes. If nobody has found anything by 17:40, they meet and think again. This is the most important point of the plan, and it is not about where to search. It is about when the plan is to be doubted.</p>

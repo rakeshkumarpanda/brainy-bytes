@@ -205,6 +205,7 @@ K.lesson('levels', 'From beginner to expert', f'''
     '<p>Measured cost per thread and sample, OS limits raised, calibrated threads per machine.</p>')}
 {grow('Disable heavy listeners and run in CLI.', 'Move the save settings to user.properties.', 'Measure 100 and 1000 threads and find your number per machine.')}
 <h3>A second example: Mrs Tanaka counts passengers</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
 <p>A transport company wants to know how many people get on at the central station. Mrs Tanaka gets a folding chair, a clipboard and a pencil. For each person a stroke. In the morning at six it is easy. At half past seven a train comes with 900 people. She makes strokes, does not look up any more, makes strokes. In the evening it says, &ldquo;07:30 to 07:35: 212 people.&rdquo;</p>
 <p>In the office they are surprised. &ldquo;Only 212? Then we can shorten the train.&rdquo; The driver of this train laughs so loudly that he can be heard in the corridor.</p>
 <p>Mrs Tanaka is annoyed. She had worked as fast as she could, and this was precisely the mistake. The number did not say how many had come. It said how quickly she can draw strokes.</p>

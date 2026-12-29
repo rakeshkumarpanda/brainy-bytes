@@ -272,6 +272,7 @@ K.lesson('levels', 'From beginner to expert', f'''
     '<p>Long running harnesses with context management, checkpoints and measured success rates.</p>')}
 {grow('Explain the loop.', 'Write a working harness.', 'Make the harness robust and measured.')}
 <h3>A second example: an operation with a checklist</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
 <p>Let us look at the loop in a place where nobody can afford a mistake.</p>
 <p>In an operating theatre the surgeon says, &ldquo;Clamp.&rdquo; The nurse hands it over and says, &ldquo;Clamp.&rdquo; She repeats what she is handing over. Why? So that wish and result can be matched, even when three things are asked for at the same time. This is the number on the receipt.</p>
 <p>The surgeon does not take anything out of the cupboard himself. He asks. In between is somebody who looks. If he asks for a medicine that the patient is allergic to, she says, &ldquo;Allergy, according to the file.&rdquo; He may be the most famous surgeon in the country. The check does not depend on how clever he is.</p>

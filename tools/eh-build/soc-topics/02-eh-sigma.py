@@ -302,6 +302,7 @@ K.lesson('levels', 'From beginner to expert', f'''
 <p>If on the second day you invest a further four hours and with this get it down from two alerts a day to two a week, then it costs 17 hours a year. So these four hours have saved about a hundred. Nobody praises you for making something quieter. But it is the best paid work in the entire department.</p>
 <p>And if you do this for 50 rules, then you have not saved time. You have given three people their attention back.</p>
 <h3>A second example: the old library in Coimbra</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
 <p>The town of Coimbra in Portugal has one of the most beautiful libraries in the world, with gilded shelves and bats which eat the bookworms at night. Our story plays in a much smaller reading room a few streets away, where people work with old atlases. In one winter six maps disappeared, cut out cleanly with a blade. On the open market such a page is worth as much as a small car.</p>
 <p>The head of the reading room is Leonor Teixeira. After the second case she had a slip hung up for the supervisors. &ldquo;Man, about 50, grey beard, brown leather bag.&rdquo; For a week they looked at every beard. In that week the third map disappeared. The person had probably shaved.</p>
 <p>Then she wrote down his name from the user card. It was forged. The next one had a different name. &ldquo;I am always hunting the man from last week,&rdquo; she said.</p>

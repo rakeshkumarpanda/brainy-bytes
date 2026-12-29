@@ -213,6 +213,7 @@ K.lesson('levels', 'From beginner to expert', f'''
     '<p>Bottleneck hunting, capacity planning, plan reviews, clear reports, mentoring.</p>')}
 {grow('Finish the Brainy Shop project end to end.', 'Publish it as a portfolio with a pipeline.', 'Find, fix and prove one real bottleneck with a team.')}
 <h3>A second example: Benedikt inspects bridges</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
 <p>Benedikt is 24 and begins with a firm that checks bridges. On the first day he gets a small hammer. He walks along under a bridge and taps. A clear sound is good, a dull one is bad. He puts a chalk cross on it. For three weeks he taps. In the evening he hears tapping in his dreams.</p>
 <p>&ldquo;This is boring,&rdquo; he says to old Mrs Falk, who has been doing it for 35 years. &ldquo;Yes,&rdquo; she says. &ldquo;What does the third pillar sound like?&rdquo; He thinks about it. &ldquo;Differently from the others. Not dull. But differently.&rdquo; She puts down her coffee cup. They go there. There is water in it.</p>
 <p>In the firm there are newer devices as well, one with ultrasound, one with a camera on a drone. Two colleagues argue all through lunch about which is best. Mrs Falk listens for a while. &ldquo;What is the bridge made of?&rdquo; she asks. Both fall silent. The one is of steel, the other of stone.</p>

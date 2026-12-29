@@ -219,6 +219,7 @@ K.lesson('levels', 'From beginner to expert', f'''
     '<p>Threat models tool poisoning, rug pulls and injection, reviews servers.</p>')}
 {grow('Know why sign in matters.', 'Follow the flow.', 'Secure a server.')}
 <h3>A second example: the key service for a holiday home</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
 <p>The Berg family has a house by the sea. Sometimes a cleaner comes, sometimes a craftsman, sometimes friends. For years there was one key, under the third flower pot. Everybody knew where it was. One day the television was gone, and there were eleven people who could have taken it.</p>
 <p>After that Mrs Berg set up something new. There is an electronic lock and a key service in the village, run by old Mr Dimitriou. If the plumber is supposed to come, she does not give him a key. She calls Mr Dimitriou. &ldquo;Tomorrow somebody from Papadakis plumbing is coming. He may go into the bathroom and the cellar, from 9 to 12.&rdquo;</p>
 <p>The plumber comes to the house first, by mistake. On the door there is a small sign: &ldquo;Keys from Mr Dimitriou, Harbour Street 4.&rdquo; He goes there. This is discovery.</p>

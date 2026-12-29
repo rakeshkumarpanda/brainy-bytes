@@ -233,6 +233,7 @@ K.lesson('levels', 'From beginner to expert', f'''
     '<p>Fresh sandboxes per task with no secrets, tested isolation and monitoring.</p>')}
 {grow('Never run agent code unprotected.', 'Build the simple layers.', 'Pick and test real isolation.')}
 <h3>A second example: the kitchen of a television show</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
 <p>In a television show amateurs cook. They are nervous, the lights are hot, and sometimes something burns. The production manager, Mr Ferreira, has to make sure that the studio is still standing in the evening. Let us look at how he has thought about it.</p>
 <p>Before the recording somebody goes through the recipes. &ldquo;You want to flambé with half a bottle of rum? No.&rdquo; This is the check beforehand. It catches what is obvious. It does not catch that somebody forgets a tea towel on the stove.</p>
 <p>Each cooker has a clock. After 60 minutes the power goes off, no matter what is in the pot. There was a lot of discussion about that. A candidate once lost her cake because of it. But since then nobody has had to run back into the studio at night because of a hotplate that was left on. This is the time limit.</p>

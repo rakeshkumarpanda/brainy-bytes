@@ -222,6 +222,7 @@ K.lesson('levels', 'From beginner to expert', f'''
     '<p>Fine tuned embedders and rerankers on in domain pairs, ColBERT style late interaction, learned sparse retrieval.</p>')}
 {grow('Combine keyword and vector search.', 'Fuse, rerank and diversify results.', 'Tune and train a retrieval stack.')}
 <h3>A second example: the spare parts of Mr Nakamura</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
 <p>Mr Nakamura repairs old sewing machines in Osaka. In his shed there are 40,000 parts from three estates, and in his computer there is a list which his son has made. For two years they have had a search in which one can simply write what one needs.</p>
 <p>An e-mail comes from Portugal. &ldquo;I am looking for the small bent hook that catches the thread at the bottom, for my mother&rsquo;s machine.&rdquo; The search finds it straight away. It is called &ldquo;looper&rdquo;, and the word had not been in the e-mail. Mr Nakamura is impressed.</p>
 <p>The next day a colleague from Kyoto writes. &ldquo;Please 2 x 15-91-B.&rdquo; The search brings 15-88-A, 15-91, 66-B and a book about sewing. 15-91-B is not there. &ldquo;It lies in drawer 212,&rdquo; says Mr Nakamura. &ldquo;I could have told it that with my eyes shut.&rdquo; His son finds out that for the search all of these are &ldquo;some number for a sewing machine&rdquo;.</p>

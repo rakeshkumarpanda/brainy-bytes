@@ -218,6 +218,7 @@ K.lesson('levels', 'From beginner to expert', f'''
         '<p>How the compiler rewrites the loop body into a closure, the cost compared with a plain loop, and when inlining makes it just as fast.</p>')}
 {grow('Use iterators.', 'Write them.', 'Chain them efficiently.')}
 <h3>A second example: Grandmother Nyambura&rsquo;s stories</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
 <p>In the evening Grandmother Nyambura tells stories in Nyeri, in the highlands of Kenya. There are eleven grandchildren. When a visitor from the radio comes, he wants to have &ldquo;all the stories&rdquo;. &ldquo;How many are there?&rdquo; he asks. She laughs. &ldquo;I do not know. I make the next one when you have heard this one.&rdquo;</p>
 <p>This makes him nervous. He has a tape for 60 minutes. &ldquo;Then I tell until you raise your hand,&rdquo; she says. After four stories he raises it. She stops in the middle of a breath, and there is no fifth one anywhere.</p>
 <p>The visitor before him was from a publishing house. He had wanted to have everything written down before he read the first one. It took two years, it became a book of 600 pages, and he read three.</p>

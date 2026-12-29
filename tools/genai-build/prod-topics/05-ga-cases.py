@@ -179,6 +179,7 @@ K.lesson('levels', 'From beginner to expert', f'''
     '<p>Portfolio of AI programs, incident learning, policy on where AI must not decide.</p>')}
 {grow('Know the landmark cases.', 'Design from them.', 'Lead AI programs.')}
 <h3>A second example: the bicycle cooperative in Groningen</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
 <p>The cooperative Het Spaakje repairs bicycles, 14 people, a yard full of wheels. At the annual meeting somebody says that one should do something with AI. Everybody has an idea. They write them on a wall.</p>
 <p>&ldquo;A camera that sees what is broken!&rdquo; Applause. &ldquo;A robot voice for the telephone.&rdquo; &ldquo;Something for the invoices.&rdquo; &ldquo;It could decide who gets a bicycle on credit.&rdquo; Right at the bottom, in small letters, Annelies has written, &ldquo;Which spare part fits which bike.&rdquo;</p>
 <p>Joost, who does the accounts, makes a cross behind each: how often, how bad if wrong, what do we have. With the camera they notice that they have not got a single photograph. With the credit there is silence for a moment. &ldquo;If it is wrong there, then Mr Bakker is standing in the rain,&rdquo; says somebody. That one gets crossed out.</p>

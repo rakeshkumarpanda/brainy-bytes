@@ -223,6 +223,7 @@ K.lesson('levels', 'From beginner to expert', f'''
     '<p>Server metrics at the knee, one change at a time, baseline comparison, a clear verdict.</p>')}
 {grow('Read the four numbers of a run.', 'Find the knee of the slow shop with 5 runs.', 'Name the bottleneck with server metrics and prove a fix.')}
 <h3>A second example: the vaccination hall and Mr Dos Santos</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
 <p>In a gymnasium people are being vaccinated. There are complaints about the waiting times. The town sends Mr Dos Santos. He has a stopwatch, a counter and a folding chair.</p>
 <p>On the first day the mayor calls. &ldquo;Well, how long do they wait?&rdquo; &ldquo;42 minutes.&rdquo; &ldquo;Terrible!&rdquo; &ldquo;That was at eleven. At two it was nine minutes.&rdquo; He does not say an average. He draws four lines below one another: how many arrive, how many leave, how long they are inside, how many go away without having been vaccinated.</p>
 <p>He sees something. Up to 60 people per hour everything runs smoothly. From 60 on, the number of those who leave does not rise any more. 80 come, 60 go. 100 come, 60 go. &ldquo;The hall can do 60,&rdquo; he writes. This is the knee.</p>

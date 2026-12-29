@@ -229,6 +229,7 @@ K.lesson('levels', 'From beginner to expert', f'''
     '<p>Request mix, connection reuse and caching matched to real traffic.</p>')}
 {grow('Send a POST with JSON.', 'Add the four managers.', 'Compare a run with and without the cache.')}
 <h3>A second example: ordering medicines</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
 <p>Mrs Nkemelu runs a pharmacy in a village. Three times a day she orders from the wholesaler. The wholesaler wants to know whether its new ordering department is good enough, and asks her to help with a test.</p>
 <p>At first the wholesaler lets a computer send orders, one after another. &ldquo;Article 4471, one packet.&rdquo; Again and again. The department is very quick. Everybody is satisfied. Then the real pharmacies are connected, and on the first day nothing works.</p>
 <p>Mrs Nkemelu looks at the test cards. &ldquo;None of us would order like this,&rdquo; she says, and explains.</p>

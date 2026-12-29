@@ -252,6 +252,7 @@ K.lesson('levels', 'From beginner to expert', f'''
 {f"{50000/2:,.0f} dollars a year against {6000:,} dollars"}
 <p>and the 15 rules, the leaking jar and the hole behind the shelf are not yet included.</p>
 <h3>A second example: the cellars of Tokaj</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
 <p>In Tokaj in Hungary the wine lies in cellars that were dug into the rock 400 years ago. Low passages, kilometres long, and on the walls there grows a black, soft mould that is good for the wine. In one of these cellars Zsófia Lakatos is responsible for 1,100 barrels.</p>
 <p>There are instruments. If the temperature rises, then a lamp lights up in the office. If a barrel leaks badly, then the floor becomes wet and somebody slips. &ldquo;This is all well and good,&rdquo; says Zsófia. &ldquo;It tells me what somebody has thought of.&rdquo;</p>
 <p>Each Thursday she goes down without there being any reason to. With a lamp, a small hammer and a sentence. She thinks up the sentence in the morning over coffee. &ldquo;Suppose that somewhere a barrel is leaking so slowly that nobody notices.&rdquo; What would one then see? Not a puddle. But the mould would be lighter at that place, as it does not like alcohol dripping on it. So on this day she looks only at the mould. &ldquo;If I looked at everything, I would see nothing.&rdquo;</p>

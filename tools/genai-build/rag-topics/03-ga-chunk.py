@@ -234,6 +234,7 @@ K.lesson('levels', 'From beginner to expert', f'''
     '<p>Semantic chunking, parent and child chunks, contextual retrieval with caching, and incremental re-chunking at scale.</p>')}
 {grow('Split documents sensibly.', 'Keep context and structure with each chunk.', 'Tune chunking with measurements on real data.')}
 <h3>A second example: the recipe box of the Ferreira family</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
 <p>In the Ferreira family there is an exercise book. The great-grandmother began it in 1931, and four generations have written in it. 212 pages, with stains. The granddaughter Beatriz wants to make something out of it that one can ask. &ldquo;How long does the lamb take?&rdquo; She photographs everything, has it read, and puts each page into the box as one piece.</p>
 <p>She asks about the lamb. She gets page 88. On page 88 there is the lamb, but also a cake, the telephone number of a plumber, and a remark about Uncle Zé. The answer: &ldquo;180 degrees, 40 minutes.&rdquo; That was the cake.</p>
 <p>So she cuts it up. Every five lines. Now she asks again. &ldquo;Turn it over and leave it for another two hours.&rdquo; Turn what over? In which oven? It was the lamb, but it could just as well be a mattress.</p>

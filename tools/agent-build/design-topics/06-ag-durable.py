@@ -236,6 +236,7 @@ K.lesson('levels', 'From beginner to expert', f'''
     '<p>Durable agent platforms, versioned deterministic workflows, full compensation.</p>')}
 {grow('Know the danger.', 'Record and retry.', 'Run durable agents.')}
 <h3>A second example: the baton of the night nurses</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
 <p>Nurse Amara takes over a ward at ten in the evening. At bed 7 lies a man who is to be given an infusion in five steps during the night. After each step she writes the time and her initials on the sheet at the bed. Not at the end of the shift. Straight after each step.</p>
 <p>At half past one there is an emergency at bed 3. She runs over. It takes 50 minutes. A colleague, Joon, comes from another ward to help. He has never seen the man at bed 7. He takes the sheet. Step 1, 22:10, A. Step 2, 23:00, A. Step 3, 00:15, A. The fourth line is empty. He does the fourth, writes 01:55, J. The man is asleep. He does not notice that somebody else has taken over.</p>
 <p>Then comes the hard question. Imagine that Amara had given the medicine of step 3, and at exactly this moment the alarm rang. She runs. No entry. Joon comes and sees that line 3 is empty. Has it been given or not? If he gives it again, it may be a double dose. If he does not, the man may not have had any.</p>

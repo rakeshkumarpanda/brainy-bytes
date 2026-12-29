@@ -214,6 +214,7 @@ K.lesson('levels', 'From beginner to expert', f'''
 <p>The device has a shiny brochure and a salesperson who invites you to lunch. The keys come in a cardboard box. Without the calculation many would have chosen A, and nobody could have reproached them. With the calculation you even have 28,000 left over, and a second suggestion with which you can go to your boss.</p>
 <p>And of course the percentages are estimated. Then take the most pessimistic values that somebody in the room still believes. If B wins even then, then the discussion is over.</p>
 <h3>A second example: the mosquito nets at Lake Malawi</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
 <p>At the southern end of Lake Malawi there is a health station with four rooms and a mango tree under which the people wait. Chikondi Banda is a nurse there. The most frequent illness is malaria, and against malaria a net above the bed helps, treated so that mosquitoes do not like it.</p>
 <p>An aid organisation had delivered nets, and every quarter it wanted to have a number. &ldquo;Nets distributed.&rdquo; In the first year Chikondi reported 2,400. The people in the capital were delighted. In the second year she reported 2,900. There was a certificate.</p>
 <p>&ldquo;But at the station I had just as many children with fever as before,&rdquo; she says.</p>

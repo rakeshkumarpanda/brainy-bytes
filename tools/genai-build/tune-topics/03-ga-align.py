@@ -191,6 +191,7 @@ K.lesson('levels', 'From beginner to expert', f'''
     '<p>Constitutions and RLAIF, verifiable rewards for reasoning, safety and honesty evaluations.</p>')}
 {grow('Understand alignment.', 'Run preference tuning.', 'Design alignment pipelines.')}
 <h3>A second example: Mr Tanaka and the lift voice</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
 <p>In a large department store in Nagoya the lift speaks. &ldquo;Second floor, ladies&rsquo; clothing.&rdquo; The voice is right and unpleasant. The management asks Mr Tanaka, who has been working there for 40 years, how it should speak instead. He thinks for a long time. &ldquo;Different,&rdquo; he says. He cannot describe it.</p>
 <p>So they do it the other way round. He gets two versions through headphones and presses left or right. After 20 pairs his wife presses too, then the cleaning staff, then customers. After a month there are 6,000 presses. Nobody has written a single rule. But when the technician goes through them, he sees what people like. A little pause before the number. The voice going down at the end. No &ldquo;please&rdquo;, as that sounds impatient.</p>
 <p>He builds a small device which has learned from the 6,000 presses and gives marks. Now the voice can practise at night without anybody pressing anything. In the morning it has a mark of 9.8. They let it speak. It pauses for four seconds before each number, dramatically, and whispers. The device had liked pauses. More pause, more points. In the lift nobody can bear it.</p>

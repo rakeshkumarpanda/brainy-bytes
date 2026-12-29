@@ -181,6 +181,7 @@ K.lesson('levels', 'From beginner to expert', f'''
     '<p>Lead projects and teams, mentor, shape responsible AI use in your organisation.</p>')}
 {grow('Pick a direction.', 'Build and show your work.', 'Lead and mentor.')}
 <h3>A second example: Amara at the reception desk</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
 <p>Amara works at the reception of a clinic in Kumasi. She is 34 and has two children. She knows which doctor is always late and which form nobody understands. On the bus she hears two students talking about AI. &ldquo;For that you have to have studied maths,&rdquo; says one of them.</p>
 <p>She begins all the same, with a course on the telephone, half an hour on the bus in each direction. After three weeks her first program says good morning. She shows it to her daughter. &ldquo;That is all?&rdquo; says her daughter.</p>
 <p>She makes a plan, eight hours a week. In the second month her son is ill, and it is two. In the third she wants to stop. She does not understand why there is a formula with a square root in it. A friend says, &ldquo;Do you understand how the bus works?&rdquo; She leaves the formula for the time being and goes on. Half a year later she comes back to it, and suddenly it is quite simple.</p>

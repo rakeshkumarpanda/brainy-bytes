@@ -216,6 +216,7 @@ export default function () {
 <h3>A wrong belief</h3>
 <p>&ldquo;I changed four things, and now it works.&rdquo; This feels good, and you have learned nothing. Which of the four was it? Perhaps three were superfluous, and one of them does damage that you will only notice in March. Change one thing, start it, look. If it did not help, undo it. This sounds slower. It is quicker, since after an hour you know what was going on, and you do not have to begin again next week.</p>
 <h3>A second example: the child with a stomach ache</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
 <p>A child has a stomach ache every Tuesday. The parents take away the milk, then the bread, then everything at once. On Wednesday it is better. They are relieved: it was the food.</p>
 <p>The next Tuesday it comes back, although it hardly ate anything. The grandmother asks different questions. &ldquo;Since when? Only on Tuesdays? What is on Tuesdays?&rdquo; Swimming lessons. &ldquo;Is it there in the holidays as well?&rdquo; No. &ldquo;And on the Tuesday on which the teacher was ill?&rdquo; Not on that one either.</p>
 <p>She did not know anything about medicine. She did three things: she looked for when it occurs and when it does not, she compared two cases that differ in only one point, and she did not let herself be satisfied with the first explanation that seemed to work. With this you find mistakes in scripts, in servers and in cars. The commands in this chapter are only the torch. This is the way to search.</p>

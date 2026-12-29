@@ -214,6 +214,7 @@ K.lesson('levels', 'From beginner to expert', f'''
     '<p>user.properties for the team, series filters, date windows, reports kept per build.</p>')}
 {grow('Make a report.', 'Explain APDEX and the 95th percentile to a teammate.', 'Rebuild the report with -g for only the steady state window.')}
 <h3>A second example: Mrs Oduya&rsquo;s year at the farm shop</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
 <p>Mrs Oduya runs a farm shop and has a till that prints everything on a long roll. At the end of the year there are eleven rolls, 38,000 lines. The bank would like to know how it is going, since she wants to borrow money for a cold store.</p>
 <p>In the first year she took the rolls along. The man at the bank smiled. &ldquo;I have 20 minutes.&rdquo;</p>
 <p>This year her niece Adaeze makes one page out of them. At the top there is a number between 0 and 1. For each day she had looked at how long people had to wait at the till: under three minutes a laughing face, up to eight a straight one, above that a sad one. The result is 0.86. &ldquo;Is that good?&rdquo; asks Mrs Oduya. &ldquo;It depends on the three minutes,&rdquo; says Adaeze. &ldquo;If I take five, it is 0.97.&rdquo; They leave the three, since the customers had said it themselves.</p>

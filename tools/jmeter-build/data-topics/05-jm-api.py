@@ -259,6 +259,7 @@ K.lesson('levels', 'From beginner to expert', f'''
     '<p>Contract based tests, rate limits, error budgets per endpoint, API tests in CI.</p>')}
 {grow('Send a GET and check one JSON field.', 'Test create, update and delete of one cart.', 'Run a 10 user API mix with negative tests.')}
 <h3>A second example: the night counter at the pharmacy</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
 <p>At night a pharmacy is locked. There is a small window with a drawer. You put in a prescription, the drawer goes in, the drawer comes out. The pharmacist, Mr Baptiste, has worked at this window for 20 years, and his successor, Leonie, is supposed to learn the job in one night.</p>
 <p>&ldquo;There are only five things that people want here,&rdquo; he says. &ldquo;They ask what we have. They hand in a prescription. They change it. They say, actually twice as many. Or they take it back.&rdquo; Those are GET, POST, PUT, PATCH, DELETE.</p>
 <p>&ldquo;And there are only a few answers. Here it is. I have made a note of it. That is not legible. I do not know you. You are not allowed to have that. We do not have that. And: come back later, there are too many of you.&rdquo;</p>

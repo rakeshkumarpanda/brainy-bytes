@@ -239,6 +239,7 @@ K.lesson('levels', 'From beginner to expert', f'''
     '<p>Token refresh, header and encoded values, JSR223 for values built by JavaScript, shared modules.</p>')}
 {grow('Fix the csrf of a recorded login.', 'Carry token, cartId and orderId through a checkout.', 'Refresh the token when it expires.')}
 <h3>A second example: the relay with the sealed envelopes</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
 <p>A scout group plays a night game. Five stations in the wood. At each one there is a leader who gives you an envelope if you say the right word, and in the envelope is the word for the next station.</p>
 <p>Last year Jonah&rsquo;s group won. This year he does not take part any more, but he has kept his notes: &ldquo;Station 1: nothing. Station 2: say &rsquo;heron&rsquo;. Station 3: say &rsquo;lantern&rsquo;. Station 4: &rsquo;plum&rsquo;. Station 5: &rsquo;seven&rsquo;.&rdquo; He gives them to his little sister Mina. &ldquo;With this you will be through in ten minutes.&rdquo;</p>
 <p>Mina runs to station 1, gets her envelope and puts it in her rucksack without opening it. She does not need it, she has the notes. At station 2 she says &ldquo;heron&rdquo;. The leader shakes his head. She thinks that he is in a bad mood, and runs on to station 3. &ldquo;Lantern.&rdquo; No. Station 4, &ldquo;plum&rdquo;. No. She comes back in tears. &ldquo;All four are against me!&rdquo;</p>

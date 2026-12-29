@@ -211,6 +211,7 @@ K.lesson('levels', 'From beginner to expert', f'''
     '<p>Speculative decoding, prefix caching, multi LoRA fleets, Kubernetes autoscaling, cost per token engineering.</p>')}
 {grow('Understand serving.', 'Run a model server.', 'Run an inference platform.')}
 <h3>A second example: the night laundry in Osaka</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
 <p>Mr Ogawa has a laundry with four large machines. For a long time he took small orders just as they came. A restaurant brings 20 tablecloths, he fills a machine, starts it. Another brings a single wedding dress. Second machine. In the evening he has worked for 14 hours and looks at the water bill.</p>
 <p>His niece Emi works with him in the summer. She draws small squares on a sheet, one row for each machine, one box for each quarter of an hour. She colours in when it was full. There is a lot of white. &ldquo;You wash air,&rdquo; she says.</p>
 <p>They begin to collect. But then the restaurants complain, because they have to wait until the machine is full. He tries it with a clock: at the latest after half an hour it starts, full or not. This suits everybody.</p>

@@ -194,6 +194,7 @@ K.lesson('levels', 'From beginner to expert', f'''
         '<p>Pin toolchains in CI, run reproducible builds with -trimpath, cross compile release binaries for many platforms.</p>')}
 {grow('Get Go running.', 'Set up a real project.', 'Make builds reproducible for a team.')}
 <h3>A second example: the computer room of Mr Bello</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
 <p>Mr Bello teaches at a school in Kaduna. The computer room has 18 machines, some with Windows, three old ones with Linux, and he has brought along his own Mac. On Thursday 18 children are to write their first Go program. It is Tuesday.</p>
 <p>He starts with one of the Windows machines. Double click, next, next, finished. He types <code>go version</code> in the window that has been open the whole time. &ldquo;Not recognised.&rdquo; He installs it once more. The same. His niece Hauwa, 12, is sitting next to him eating groundnuts. &ldquo;At home I always close it and open it again,&rdquo; she says. &ldquo;With what?&rdquo; &ldquo;With everything.&rdquo; He closes the window and opens a new one. There it is.</p>
 <p>He writes on the board in large letters: NEW WINDOW.</p>

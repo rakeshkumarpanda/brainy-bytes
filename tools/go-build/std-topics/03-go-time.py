@@ -236,6 +236,7 @@ K.lesson('levels', 'From beginner to expert', f'''
 <p>A token is valid for 15 minutes. Created at 10:00:00, checked at 10:15:00 exactly. Valid or not? <code>now.Before(expiry)</code> says no. <code>!now.After(expiry)</code> says yes. Choose one and write a test for precisely this second.</p>
 <p>And how old is somebody born on 29 February 2008, on 28 February 2026? 17 or 18? In different countries the law gives different answers. Time is a subject in which the difficult part is not the calculating.</p>
 <h3>A second example: Pilar&rsquo;s night train to Lisbon</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
 <p>Pilar Quintana is the conductor on a night train from Madrid to Lisbon. Portugal is an hour behind Spain. The train crosses the border at about three.</p>
 <p>In her first month she writes in her book, &ldquo;2:55 left the station of Badajoz. 2:20 arrived in Elvas.&rdquo; Her boss reads it twice. &ldquo;You arrived before you left?&rdquo; She had written down what was hanging on the station wall each time. Now she has two watches. On the left wrist one that she never changes. With this she writes the report. On the right one for the passengers.</p>
 <p>&ldquo;When shall we be there?&rdquo; asks a man. She says, &ldquo;In five hours and ten minutes.&rdquo; He wants to know the time. &ldquo;Which one?&rdquo; she asks. &ldquo;The one on your telephone or the one in your stomach?&rdquo;</p>

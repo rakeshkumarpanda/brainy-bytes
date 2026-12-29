@@ -209,6 +209,7 @@ K.lesson('levels', 'From beginner to expert', f'''
     '<p>Think times taken from analytics, achieved rate checked against the target after every run.</p>')}
 {grow('Add a Uniform Random Timer to your plan.', 'Hit 300 per minute with a Constant Throughput Timer.', 'Compare with the Open Model Thread Group.')}
 <h3>A second example: the new coffee machine</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
 <p>An office with 80 people is to get a new coffee machine. The salesman says, &ldquo;It can do 120 cups per hour.&rdquo; Is this enough? The caretaker, Mr Osei, is supposed to try it out.</p>
 <p>He asks four colleagues to help. &ldquo;Each one fetches coffee, again and again.&rdquo; After five minutes the machine is overheated. They had fetched a cup, poured it into the plant, and got in line again. In five minutes 14 cups. &ldquo;Useless,&rdquo; says one of them.</p>
 <p>Mr Osei thinks about it. Who drinks a coffee in 20 seconds? He watches one floor for a morning. Everybody drinks about three cups per day, and they come around every two and a half hours. So he does the sum: 80 people, 150 minutes between two cups.</p>

@@ -225,6 +225,7 @@ K.lesson('levels', 'From beginner to expert', f'''
     '<p>Measured reliability on real flows, hybrid API and screen agents.</p>')}
 {grow('Know what computer use is.', 'Build a safe loop.', 'Measure and harden it.')}
 <h3>A second example: the certificate from the town hall</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
 <p>A small association needs a certificate from an authority every quarter. The website is from 2011. Log in, choose a year, click through six pages, download the certificate as a PDF. It takes 25 minutes, and Mrs Petrovic, who does it, hates it. Her nephew Luka wants to build her an agent.</p>
 <p>He begins with the right question: is there another door? He writes to the authority. &ldquo;Is there an interface for this?&rdquo; The answer comes after two weeks: no. Good, now he knows.</p>
 <p>He looks at the page with the tree. Most of it is all right. &ldquo;Text box, user name.&rdquo; &ldquo;Button, Continue.&rdquo; On page four there is a problem. The button for the download is a picture without a name. In the tree it only says &ldquo;Button&rdquo;. For this one place he uses the picture. Everywhere else the tree.</p>

@@ -184,6 +184,7 @@ K.lesson('levels', 'From beginner to expert', f'''
     '<p>Grow autonomy gradually from measured data, with clear audit trails and rollback.</p>')}
 {grow('Know agents are not always needed.', 'Choose a design with the four questions.', 'Prove the choice with measurements.')}
 <h3>A second example: the lost property office</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
 <p>A railway company has a lost property office. Every day 300 messages arrive: &ldquo;I left my umbrella on the train.&rdquo; Somebody has the idea of building an agent that takes care of everything. It should read the message, search the database, ask questions, write to the station, arrange the dispatch. Let us go through the four questions with them.</p>
 <p>Does it need more than one step? Yes. Can the steps be written down? They sit down with Mrs Haddad, who has been working there for 19 years, and ask her what she does. &ldquo;I look at what was lost, when, and on which train. If one of the three is missing, I ask. Then I look in the list. If I find it, I write that it can be picked up. If I do not find it, I write that we will keep looking for ten days.&rdquo; They write it down. It is seven steps with two branches.</p>
 <p>And for how many of the 300 messages is this true? She thinks. &ldquo;For 270, I would say.&rdquo; And the others? &ldquo;Oh, the others.&rdquo; Somebody left a dog on the train. Somebody describes a bag in which there is medicine that they need today. Somebody writes in Finnish.</p>

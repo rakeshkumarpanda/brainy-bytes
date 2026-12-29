@@ -278,6 +278,7 @@ K.lesson('levels', 'From beginner to expert', f'''
     '<p>Plans, user.properties and plugins pinned in Git and installed by CI, identical on every load machine.</p>')}
 {grow('Copy one setting into user.properties.', 'Make your first plan read -Jusers.', 'Create env-test and env-staging property files.')}
 <h3>A second example: a choir on tour</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
 <p>A choir gives the same concert in eleven towns. The conductor, Mrs Oyelaran, used to have one copy of the programme on which everything was written: the songs, the hall, the time, the number of chairs. For each town she crossed something out and wrote something else over it. In the seventh town nobody could read it any more, and the choir was standing in front of the wrong church.</p>
 <p>Now there are three sheets. The first is printed and is never changed: &ldquo;Songs, order, clothes black, 60 minutes.&rdquo; This is the manufacturer&rsquo;s setting. On it, in some places, there are gaps with a suggestion: &ldquo;Place: ______ (if nothing is entered: rehearsal room)&rdquo;. This is __P with its emergency setting. If somebody forgets to fill in the town, the choir goes to the rehearsal room. This is annoying but harmless.</p>
 <p>The second sheet belongs to the choir: &ldquo;We take our own music stands. Drinks without ice.&rdquo; It applies everywhere, and it is only half a page.</p>

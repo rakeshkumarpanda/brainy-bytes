@@ -269,6 +269,7 @@ K.lesson('levels', 'From beginner to expert', f'''
         '<p>Performance of shape stenciling, avoiding over abstraction, and designing generic library APIs that stay readable.</p>')}
 {grow('Use generic helpers.', 'Write generic code.', 'Know when not to.')}
 <h3>A second example: the label printer of the Kowalczyk brewery</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
 <p>In the Kowalczyk brewery in Wrocław there is a machine for labels. It was built for beer. Bottle in, label on, bottle out. When the family begins to make lemonade, old Mr Kowalczyk has a second machine built. It is the same, only on the side it says &ldquo;Lemonade&rdquo;. For the apple juice there comes a third.</p>
 <p>In the hall it gets cramped. Then a part breaks in all three, one after the other, since they are all the same. The mechanic, Jagoda, repairs the first on Monday, the second on Tuesday, and forgets the third. On Friday there are 800 bottles of apple juice with crooked labels.</p>
 <p>&ldquo;Why do you have three?&rdquo; she asks. &ldquo;Because one is beer and one is lemonade,&rdquo; says Mr Kowalczyk. &ldquo;Does the machine know that?&rdquo; He has never thought about it. She paints over the writing on the side. &ldquo;Bottle goes in here.&rdquo;</p>

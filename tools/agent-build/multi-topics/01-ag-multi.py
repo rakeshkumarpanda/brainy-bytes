@@ -186,6 +186,7 @@ K.lesson('levels', 'From beginner to expert', f'''
     '<p>Prove it with evaluations, and fall back to one agent when the gain is small.</p>')}
 {grow('Know what a team is.', 'Know when it fits.', 'Prove it is worth the cost.')}
 <h3>A second example: a school newspaper gets bigger</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
 <p>At a school there is a newspaper with four pages. Leila makes it on her own. She writes, she takes photographs, she lays out the pages. It takes her two weeks, and it is a good newspaper. Everything in it sounds like Leila.</p>
 <p>For the school&rsquo;s 100th birthday it is supposed to have 40 pages. She does the sum. Twenty weeks. So a team.</p>
 <p>She takes the plan apart. A page with interviews with old pupils. One with old photographs from the archive. A history of the building. A quiz. The result of the 1974 football tournament. These have nothing to do with one another. Five people get five sheets. On each it says what is wanted, how long, by when, and what somebody else is already doing. After a week she has five half pages in front of her. 20 people were able to work at the same time. Nobody was in anybody else&rsquo;s way.</p>

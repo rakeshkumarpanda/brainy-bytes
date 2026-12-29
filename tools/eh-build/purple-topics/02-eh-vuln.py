@@ -214,6 +214,7 @@ K.lesson('levels', 'From beginner to expert', f'''
 {f"By severity: {1400/100:.0f} weeks until all are done, about {1400/100/2:.0f} weeks on average for each dangerous one. By risk: {60/100*5:.0f} working days for all of them"}
 <p>The same people, the same hours, the same list. Nobody has worked faster. Only the order was a different one, and the dangerous ones are gone after three days instead of after seven weeks. In hardly any other place in this whole subject can one achieve so much by sorting.</p>
 <h3>A second example: the bus workshop in Valparaíso</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
 <p>Valparaíso in Chile lies on 40 hills, and some of the streets are so steep that new visitors close their eyes in the bus. Ximena Rojas runs the workshop for 38 buses. Every evening the drivers hand in a sheet with what they noticed. On some evenings there are 50 points on them.</p>
 <p>When she took over, the sheets were lying in a pile, and the mechanics took them from the top. The bus with the squeaking door had the best door in the city. &ldquo;They were hard-working,&rdquo; says Ximena. &ldquo;They had never had so many crossed-off sheets as in the week in which bus 17 only just managed to stop above the harbour.&rdquo;</p>
 <p>The sheet from bus 17 had been in the pile for nine days. On it there stood, &ldquo;Brakes a bit soft.&rdquo; It did not say &ldquo;bad&rdquo;. The driver was a modest man.</p>

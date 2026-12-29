@@ -221,6 +221,7 @@ K.lesson('levels', 'From beginner to expert', f'''
     '<p>Test Fragments and modules shared across plans, mix taken from real traffic.</p>')}
 {grow('Wrap each page in a Transaction Controller.', 'Add Once Only login and an If Controller.', 'Build a 70, 20, 10 mix.')}
 <h3>A second example: the guided tour through the castle</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
 <p>Mr Lindqvist trains new guides at a castle. For ten years there was one sheet with everything that is to be said, room after room. The guides learned it by heart. And yet the tours were bad, and it took him a while to understand why.</p>
 <p>The sheet said what, but not when. A new guide welcomed the visitors in every room, since &ldquo;Welcome to our castle&rdquo; was on the sheet for each. The visitors giggled in the third room. Mr Lindqvist wrote next to it, &ldquo;Once, at the beginning.&rdquo; This is the Once Only Controller.</p>
 <p>In the gallery there are 40 pictures. &ldquo;Explain picture 1. Explain picture 2...&rdquo; It took two hours. Now it says, &ldquo;Choose three pictures.&rdquo; This is a loop with a random choice.</p>

@@ -273,6 +273,7 @@ K.lesson('levels', 'From beginner to expert', f'''
 {f"From {200*199:,} possible ways to 8 that somebody has thought about"}
 <p>And if a computer in the office is taken over? In the flat network 199 others are within reach. In the divided one there are 60 in the same zone. If in addition office computers may not talk to each other, then it is none. This last rule costs one line and is one of the best there are.</p>
 <h3>A second example: the tomato houses in the Westland</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
 <p>Between The Hague and Rotterdam there is a landscape made of glass. In the greenhouses of the Westland they grow tomatoes, peppers and flowers. Femke de Wit runs one of them, eleven hectares. She grew up in it. &ldquo;When I was a child it was one hall,&rdquo; she says. &ldquo;You could see from one end to the other. It was beautiful.&rdquo;</p>
 <p>Then came a virus that attacks tomatoes. It does nothing to people, but the plants stop bearing properly. It is carried by hands, knives and jackets. In a neighbouring business it came in through a crate in the first row. After nine days it had got to the last one. Four hectares had to be cleared.</p>
 <p>Femke had walls put in. There are now eight compartments, each with its own door, its own knives and its own coats. The coats have colours. Somebody in a green coat in the yellow compartment is noticed at once, by everybody, without any technology.</p>

@@ -236,6 +236,7 @@ K.lesson('levels', 'From beginner to expert', f'''
     '<p>LLM gateways, team budgets, shared observability, platform governance.</p>')}
 {grow('Watch an app in production.', 'Optimise and harden it.', 'Run an LLM platform.')}
 <h3>A second example: the ferry canteen of Mrs Oduya</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
 <p>Mrs Oduya runs the canteen on a ferry that crosses a lake four times a day. The first summer goes brilliantly. In the second the complaints come. &ldquo;The soup took ages!&rdquo; She looks at her watch, asks around, and gets an average of six minutes. That is all right. The complaints keep coming.</p>
 <p>Her son is studying something with statistics and is on board for the holidays. He writes down for two days on the back of the order slips when what happened. Ordered, soup taken out, bread cut, paid, brought to the table. In the evening he spreads out the slips. Most people wait for four minutes. Some wait for nineteen. &ldquo;The average is nobody,&rdquo; he says.</p>
 <p>What do the nineteen have in common? It is not the soup. It is the bread. It is only cut when somebody orders, and if three order at once, they stand in the queue. Mrs Oduya had been about to buy a second stove.</p>

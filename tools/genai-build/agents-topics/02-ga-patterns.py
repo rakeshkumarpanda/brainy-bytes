@@ -217,6 +217,7 @@ K.lesson('levels', 'From beginner to expert', f'''
     '<p>Hybrid workflow and agent systems, model routing by difficulty, and agent computer interface design tested at scale.</p>')}
 {grow('Pick the simplest shape.', 'Build the five patterns.', 'Combine and tune patterns in production.')}
 <h3>A second example: the letters to Santa Claus in Himmelpforten</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
 <p>In December 40,000 letters to Santa Claus arrive at a post office in the north of Germany. For decades volunteers have been answering them. In 2025 the leader, Frau Jansen, is given a computer with a language model and a nephew.</p>
 <p>The nephew wants to build an agent. &ldquo;It reads the letter, thinks, and decides for itself!&rdquo; On the first evening it writes a six-page letter to a boy of four about reindeer farming, and orders a pony in the post office&rsquo;s name, in a test system, thank goodness. Frau Jansen puts her glasses on. &ldquo;What do we do with a letter? Always the same.&rdquo; She counts on her fingers. &ldquo;Read it. What is the child called, what does it want, is there anything else in it. Write an answer. Read it through. Envelope.&rdquo; &ldquo;That is a chain,&rdquo; says the nephew, a bit disappointed.</p>
 <p>It works from the second evening on. After &ldquo;read it&rdquo; they put in a check: is there a name and an address? If not, then onto the pile with the blue slip.</p>

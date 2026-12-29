@@ -243,6 +243,7 @@ K.lesson('levels', 'From beginner to expert', f'''
     '<p>Distillation pipelines, continual retraining, licence and privacy reviews, evaluation at scale.</p>')}
 {grow('Know when to fine tune.', 'Run a fine tune well.', 'Plan tuning programs for a company.')}
 <h3>A second example: Radio Aurora and the weather lady</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
 <p>Radio Aurora in Tromsø has read its weather in the same way for 30 years. &ldquo;Up on the ridge they are holding on to their hats. In the harbour a jumper is enough.&rdquo; The listeners love it. The woman who wrote it, Solveig, is retiring.</p>
 <p>The station tries it with a large language model. &ldquo;Write the weather report in a cosy style.&rdquo; Out comes, &ldquo;Good morning, dear listeners! Grab a cup of cocoa!&rdquo; Letters arrive. They put five of Solveig&rsquo;s old reports in front of it. Better. The hats come back. But on every fourth day the cocoa is there again.</p>
 <p>Somebody suggests training a small model. &ldquo;How many of her reports do you still have?&rdquo; asks the technician. 9,000, on floppy disks. They are delighted. Solveig is not. &ldquo;In the nineties I was in a bad mood for two winters,&rdquo; she says. She sits down with a red pencil and a pot of coffee. After three weeks there are 412 left. &ldquo;I would sign these.&rdquo;</p>

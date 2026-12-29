@@ -231,6 +231,7 @@ K.lesson('levels', 'From beginner to expert', f'''
     '<p>DoRA and other variants, quantization error, adapter libraries per customer, cost planning.</p>')}
 {grow('Know what LoRA does.', 'Run LoRA and QLoRA.', 'Run adapter fleets in production.')}
 <h3>A second example: the organ of Saint Willibrord</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
 <p>In the church of Saint Willibrord there is an organ from 1782 with 2,300 pipes. A specialist would like to rebuild it so that one can play modern music on it. Each pipe would be altered. Two years, 800,000 euros. The parish council turns pale. &ldquo;And if we want Bach again?&rdquo; &ldquo;Then you would have to build it back.&rdquo;</p>
 <p>The organist, Hanneke, has another idea. She does not touch a single pipe. Next to the keyboard she builds a small wooden box with a few rods. If one plugs it in, then with certain keys a second pipe sounds along, very softly. That is all. If one pulls it out, the organ is again from 1782.</p>
 <p>On the first day the box is connected, but all the rods are set to zero. &ldquo;I do not hear anything,&rdquo; says the priest. &ldquo;Precisely,&rdquo; says Hanneke. &ldquo;It should begin as it was.&rdquo; Then she turns, a tiny bit each day. After three weeks the gospel choir sings to it, and somebody cries.</p>

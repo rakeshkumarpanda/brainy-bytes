@@ -266,6 +266,7 @@ K.lesson('levels', 'From beginner to expert', f'''
     '<p>Regions chosen on purpose, engine health and server metrics together, pipeline driven, cost aware.</p>')}
 {grow('Run three engines on your machine and merge the results.', 'Write a Kubernetes Job or an Azure config.yaml for your plan.', 'Run a pipeline that fails on the criteria.')}
 <h3>A second example: the singing record of Porto Alto</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
 <p>A coastal town wants to set a record: 10,000 people sing the same song at the same time. In the town itself there are 6,000. Conductor Beatriz has an idea: ten places along the coast, 1,000 each, and all sing at noon.</p>
 <p>She sends off a sheet with the song. The first answer comes from the lighthouse village. &ldquo;We are 1,000 and will sing the first tenth.&rdquo; Beatriz has to laugh. &ldquo;No! Everybody sings everything!&rdquo; From this day on it says in capital letters at the top: &ldquo;WHOLE SONG.&rdquo;</p>
 <p>Next the solo. In the song there is a line that one person sings alone, &ldquo;I am Maria from the harbour.&rdquo; With ten places there would be ten Marias from the harbour. So each place gets its own line. Maria from the harbour, João from the lighthouse, Rosa from the mill.</p>

@@ -275,6 +275,7 @@ K.lesson('levels', 'From beginner to expert', f'''
     '<p>Trends and build to build comparison, dedicated runners, performance in the definition of done.</p>')}
 {grow('Run JMeter in GitHub Actions.', 'Fail the build with a gate.', 'Flag a 10 percent slowdown against the last good run.')}
 <h3>A second example: the bridge for the forest railway</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
 <p>A narrow gauge railway carries visitors through a forest, over a wooden bridge that is 90 years old. Once a year an engineer came and looked at it. In one year she said, &ldquo;Everything is fine,&rdquo; and in the next, &ldquo;Close it at once.&rdquo; Nobody could say when it had happened.</p>
 <p>The new manager, Rosalind, does not want to have to wait for a whole year. Each morning before the first train the small shunting engine drives slowly over the bridge. A measuring rod under the middle shows how far the wood bends. It takes three minutes. For the full check with the heavy engine and sand-filled wagons they take the first Sunday of the month. And once a year the engineer comes for a whole day. Often and small, seldom and large.</p>
 <p>In the first weeks Petr drives the engine. He comes back every morning and says, &ldquo;I have driven across.&rdquo; It is written in the book: &ldquo;Test done.&rdquo; After five weeks Rosalind asks, &ldquo;And how much did it bend?&rdquo; He does not know. He was supposed to drive across, and he had. This is JMeter&rsquo;s 0.</p>

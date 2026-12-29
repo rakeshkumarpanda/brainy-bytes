@@ -253,6 +253,7 @@ K.lesson('levels', 'From beginner to expert', f'''
     '<p>Runs a team skill library, measures selection, keeps context small.</p>')}
 {grow('Know what a skill is.', 'Write one.', 'Run a skill library.')}
 <h3>A second example: the volunteer fire brigade</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
 <p>A village has a volunteer fire brigade with 30 members. By day they are bakers, teachers, electricians. When the siren goes, seven of them turn up, and nobody knows beforehand which seven.</p>
 <p>In the vehicle there is a folder. On the front there is a sheet with twelve lines: &ldquo;Fire in a house. Accident with trapped persons. Oil on the water. Animal in distress. Gas smell...&rdquo; Behind each there is a tab.</p>
 <p>The call comes, &ldquo;Oil on the stream behind the saw mill.&rdquo; On the way there the person in the passenger seat opens the front page, finds the line and turns to the tab. One page. &ldquo;1. Find out where it comes from. 2. Lay out the barrier downstream and not at the source. 3. Inform the water authority, number at the bottom.&rdquo; It is about half a page. Nobody has to read about fires in houses now.</p>

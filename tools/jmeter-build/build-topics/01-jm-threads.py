@@ -238,6 +238,7 @@ K.lesson('levels', 'From beginner to expert', f'''
     '<p>One group or arrival rate per user journey, shaped from production traffic and checked against it.</p>')}
 {grow('Run a plan with duration instead of loops.', 'Add setUp and tearDown groups.', 'Try the same test in closed and open model and compare.')}
 <h3>A second example: the ferry to the island</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
 <p>A ferry company wants to know whether its new landing stage will be good enough for the summer. Nadia plans the trial.</p>
 <p>She has 60 volunteers. Her first plan is simple. Everybody crosses to the island, gets off, walks round the lighthouse, and comes back. As soon as they are back, they get in line again. In the morning one of the two gangways jams. Everything takes twice as long. Nadia looks at the queue on the landing stage. It has not become any longer. &ldquo;It works even with one gangway!&rdquo; she writes down.</p>
 <p>Her grandfather, who was a ferryman for 40 years, looks at it and shakes his head. &ldquo;In July they come by train. Every half hour 200 people get off, whether your gangway is working or not. Your 60 are always the same ones. If they are waiting on the island, they cannot be waiting here.&rdquo;</p>

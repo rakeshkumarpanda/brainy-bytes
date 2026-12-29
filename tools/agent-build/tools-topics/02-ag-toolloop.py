@@ -249,6 +249,7 @@ K.lesson('levels', 'From beginner to expert', f'''
     '<p>Tune timeouts, concurrency and caches from measured latency and failure data.</p>')}
 {grow('Spot independent calls.', 'Return results correctly.', 'Make retries and side effects safe.')}
 <h3>A second example: a pharmacy orders its stock</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
 <p>Mr Mensah runs a pharmacy. Every evening he orders from the wholesaler. For a few weeks now an agent has been helping him with this. Let us go through one evening on which nearly everything goes wrong.</p>
 <p>At 18:30 it needs three things: today&rsquo;s sales, the stock on the shelves and the wholesaler&rsquo;s price list. None depends on another, so it asks for all three at once. The price list takes 4 seconds, the other two less than one. After 4 seconds it has everything. The price list comes from the cache of the last hour, by the way. No, wait. Today there is a new month, and the prices change on the first. The note has expired at midnight. So it is fetched anew. Somebody thought about this.</p>
 <p>At 18:31 it asks for the delivery times. 503. Wait for half a second. 503. Wait for 1.3 seconds. Then it works. Mr Mensah did not notice anything of it.</p>

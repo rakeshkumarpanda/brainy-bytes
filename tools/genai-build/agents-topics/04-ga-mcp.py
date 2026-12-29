@@ -301,6 +301,7 @@ K.lesson('levels', 'From beginner to expert', f'''
     '<p>Spec version changes such as the stateless 2026-07-28 release, gateways and registries for a company, sandboxed servers, and defence against poisoning and injection.</p>')}
 {grow('Understand MCP.', 'Build and connect servers.', 'Run MCP safely at scale.')}
 <h3>A second example: the hatch at the Brunnmatt school kitchen</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
 <p>At the Brunnmatt school in Bern there is one kitchen and five places that want something from it. The nursery, the afternoon care, the staff room, the sports club, the old people&rsquo;s home next door. For years each one had its own way. The nursery rang. The afternoon care sent a child. The staff room had a list on the door. The sports club wrote e-mails, which nobody read. The cook, Signora Rossi, once had to count 14 different ways of asking for soup.</p>
 <p>Then the caretaker builds a hatch in the wall, with a pad of forms. At the top &ldquo;What is there today?&rdquo; Below it &ldquo;I would like:&rdquo;, a number for the order, and &ldquo;For how many?&rdquo; Now everybody uses the same thing. When the bakery next door also wants to offer something, it gets a hatch of its own with the same pad, and all five know at once how it works. The afternoon care does not have to learn anything new.</p>
 <p>Every order has a number. In the first week, without numbers, the sports club received the nursery&rsquo;s mashed carrots.</p>

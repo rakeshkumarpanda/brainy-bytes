@@ -218,6 +218,7 @@ K.lesson('levels', 'From beginner to expert', f'''
         '<p>Escape analysis of slices, bounds check elimination, and choosing between a slice of structs and a slice of pointers for cache friendly code.</p>')}
 {grow('Use slices daily.', 'Know when they share memory.', 'Tune them for speed.')}
 <h3>A second example: the marquee of the Ferreira brothers</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
 <p>The Ferreira brothers rent out marquees for weddings in Minas Gerais. When a couple says how many guests are coming, it is never the final number. &ldquo;About 40.&rdquo; On the evening there are 130.</p>
 <p>In the first year they brought a tent for exactly 40. When the forty-first came, they took it down, fetched one for 41, and put it up. That is a joke, but only just. In truth they fetched one for 60 at nine o&rsquo;clock, and one for 80 at ten. With each change everybody had to stand outside with their plates. The bride did not speak to them any more.</p>
 <p>In the second year they learned it. &ldquo;If it gets too small, we fetch one that is twice as large straight away.&rdquo; From 40 to 80 to 160. Twice in one evening and no more. A few tables stood empty. Nobody complained about empty tables. And to the couples who sent them a list beforehand they came with the right one from the start.</p>

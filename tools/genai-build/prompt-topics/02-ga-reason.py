@@ -235,6 +235,7 @@ K.lesson('levels', 'From beginner to expert', f'''
     '<p>Tree of thoughts style search with verifiers, DSPy (Khattab et al. 2023) to compile and tune prompts from data, and effort tuning on reasoning models.</p>')}
 {grow('Ask for steps and a clear final answer.', 'Choose a reasoning method per task.', 'Build, measure and tune reasoning pipelines.')}
 <h3>A second example: the quiz team of the Blue Heron</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
 <p>In the pub called the Blue Heron there is a quiz every Tuesday. The team at table four has been last for a year. There are five of them, and Marek always calls out the answer. He is quick. He is also often wrong.</p>
 <p>The landlady, Orla, feels sorry for them. &ldquo;Marek,&rdquo; she says, &ldquo;just tell the others how you get there.&rdquo; The next question: &ldquo;How many Olympic Summer Games were there between 1950 and 2000?&rdquo; In the past he would have said &ldquo;Ten!&rdquo; Now he mutters, &ldquo;Every four years. 1952, 56, 60...&rdquo; At 1972 his neighbour begins to count along with her fingers. 13. It is right. &ldquo;You knew it all along,&rdquo; says Orla. &ldquo;You only never listened to yourself.&rdquo;</p>
 <p>It does not help with everything. &ldquo;What is the capital of Mongolia?&rdquo; &ldquo;Well, first of all, Mongolia is in Asia...&rdquo; says Marek, and everybody groans. Either one knows it or one does not.</p>

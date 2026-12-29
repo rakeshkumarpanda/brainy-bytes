@@ -292,6 +292,7 @@ K.lesson('levels', 'From beginner to expert', f'''
     '<p>Job shaped tool sets, low token cost, security review, versioned releases.</p>')}
 {grow('Run a server.', 'Write tools.', 'Ship a tested server.')}
 <h3>A second example: the caretaker&rsquo;s telephone</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
 <p>In a block with 60 flats there is a caretaker, Mr Osei. He knows everything: when the bins are emptied, who has the key to the bicycle cellar, how the heating is vented. His telephone rings all day long. The housing association would like the agent in the tenants&rsquo; app to answer the simple questions, and asks a student, Femke, to build an MCP server for this.</p>
 <p>She does not begin with the database. She sits next to Mr Osei for one day and makes a mark for each call. In the evening she has 47 marks. &ldquo;When are the bins collected?&rdquo; 14 times. &ldquo;The light in the stairwell is broken.&rdquo; 11. &ldquo;Can I have the laundry room on Saturday?&rdquo; 9. &ldquo;The heating is not working.&rdquo; 6. The other seven are all different.</p>
 <p>So four tools: waste_dates, report_damage, book_laundry_room, heating_help. Not 47 and not 15. Four.</p>

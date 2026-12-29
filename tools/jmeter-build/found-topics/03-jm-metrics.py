@@ -213,6 +213,7 @@ K.lesson('levels', 'From beginner to expert', f'''
 {grow('Read response time and errors.', 'Use percentiles and throughput.', 'Size tests and explain bottlenecks.')}
 {deep('coordinated omission', '<p>Gil Tene named this trap. If a closed test waits for each slow response before sending the next request, it sends fewer requests exactly while the system is slow, so the slow period is under sampled and percentiles look better than reality. Open arrival models, constant throughput timers and comparing with server side histograms reduce it.</p>')}
 <h3>A second example: the ambulance service</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
 <p>The manager of an ambulance service, Ms Kowalczyk, has to report every year how quickly her vehicles are on the spot. For a long time the report had one line: &ldquo;Average time until arrival: 8 minutes. Goal: 10. Fulfilled.&rdquo; Everybody was satisfied, except for the people in the three villages up in the hills.</p>
 <p>She has the 1,200 journeys of the last year printed out and sorts them by length. This takes a morning. The one in the middle: 6 minutes. In the town half of the people have help after six minutes, an excellent figure. The 1,080th, so p90: 13 minutes. The 1,140th, p95: 21. And the last twelve took more than 40.</p>
 <p>The average had been right. 8 minutes. It was made up of very many good ones and a few terrible ones, and with an ambulance it is the terrible ones that matter.</p>

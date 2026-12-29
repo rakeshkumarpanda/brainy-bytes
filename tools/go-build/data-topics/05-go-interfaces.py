@@ -245,6 +245,7 @@ K.lesson('levels', 'From beginner to expert', f'''
         '<p>Method tables (itabs) and the cost of dynamic calls, devirtualisation by the compiler, and how interfaces enable mocks in tests.</p>')}
 {grow('Use interfaces.', 'Design small ones.', 'Know their cost and traps.')}
 <h3>A second example: the village fair at Kirkwall</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
 <p>Every August there is a fair in Kirkwall, and Isla Rendall organises it. In the first year she wrote to people by name. The accordion player, the potter, the woman with the honey. When the accordion player broke his wrist, there was no music. &ldquo;I had asked for Magnus,&rdquo; says Isla, &ldquo;and not for music.&rdquo;</p>
 <p>The next year there are notices on the board in the harbour. &ldquo;Stage, 3 pm: somebody who can entertain people for twenty minutes.&rdquo; Seven people turn up. A fiddler, two children who juggle, and an old fisherman who tells stories. He had never thought of himself as an entertainer. He only stood there and talked, as he does every evening. &ldquo;Can you do it for twenty minutes?&rdquo; asks Isla. &ldquo;I have never managed it in less than two hours,&rdquo; he says.</p>
 <p>For the generator the notice says, &ldquo;Anything with a blue plug.&rdquo; A tea urn gets connected, a loudspeaker, and a machine for candy floss from 1974. The generator does not know what candy floss is.</p>

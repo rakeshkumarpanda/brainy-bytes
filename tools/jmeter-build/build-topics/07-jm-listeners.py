@@ -208,6 +208,7 @@ K.lesson('levels', 'From beginner to expert', f'''
     '<p>Live metrics with the Backend Listener, raw results stored for trend analysis.</p>')}
 {grow('Read every column of the Aggregate Report.', 'Load a results file into a listener.', 'Run without listeners and compare JMeter CPU use.')}
 <h3>A second example: the counting of the birds</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
 <p>Once a year, on a Sunday in January, people all over the country count birds in their gardens for one hour. Samir organises it for his town. 300 gardens take part.</p>
 <p>In the first year everybody sent him what they liked. Some sent films. Some sent a sentence: &ldquo;There was a lot going on.&rdquo; One sent 400 photographs, and Samir&rsquo;s mailbox was full before noon. The other 200 reports did not arrive any more. This was the View Results Tree under load.</p>
 <p>In the second year there is one slip for each bird. Time, kind, garden, how many, seen or only heard. Nothing else. 300 gardens, and in the evening he has a table with 9,000 rows. It is tiny, 400 KB. This is the results file.</p>

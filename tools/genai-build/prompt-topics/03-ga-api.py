@@ -300,6 +300,7 @@ K.lesson('levels', 'From beginner to expert', f'''
     '<p>Rate limit budgets, queueing, model routing and fallbacks, async clients for high concurrency, and cost and latency monitoring in production.</p>')}
 {grow('Make your first API call.', 'Stream, handle errors and count tokens.', 'Run reliable, cheap LLM calls at scale.')}
 <h3>A second example: the translation office of Mr Benedetti</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
 <p>Mr Benedetti has a small translation office in Trieste, with three employees and a cat. In January his nephew says, &ldquo;Uncle, we ought to have the drafts made by a model.&rdquo; The nephew builds something in an afternoon. It works at once. In February the bill comes.</p>
 <p>They look at it together. 412 euros. &ldquo;For what?&rdquo; The nephew looks through it. Each morning they had sent the whole glossary of the shipping company along, 180 pages, with every single letter. With &ldquo;Dear Sir or Madam&rdquo; as well. &ldquo;It is as if I sent the whole dictionary along by post with every postcard,&rdquo; says Mr Benedetti. The glossary now stays lying ready. In March it is 96.</p>
 <p>One of the employees, Lucia, notices something else. The catalogues of the furniture company never have to be finished before the next day. &ldquo;Why are we paying the express rate?&rdquo; From then on they hand them in as a bundle at six in the evening. Half price.</p>

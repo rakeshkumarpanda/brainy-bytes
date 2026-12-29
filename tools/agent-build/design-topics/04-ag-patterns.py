@@ -229,6 +229,7 @@ K.lesson('levels', 'From beginner to expert', f'''
     '<p>Picks the right shape fast, knows the failure modes, avoids needless agents.</p>')}
 {grow('Name the patterns.', 'Build two.', 'Choose and measure.')}
 <h3>A second example: a publishing house for school books</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
 <p>A small publisher brings out exercise books for children. The editor, Mrs Novák, would like to have help. She describes what happens to a book, and while she is telling it the five patterns turn up one after another, without her knowing their names.</p>
 <p>&ldquo;First somebody writes a list of topics. I look at it. If fractions are missing, it goes back straight away. I would never let somebody write 80 pages and only then notice that fractions are missing.&rdquo; This is a chain with a gate.</p>
 <p>&ldquo;Then the exercises are divided up. Arithmetic goes to Pavel, texts go to Jana. Pavel cannot write texts. I once let him.&rdquo; This is routing.</p>
