@@ -434,6 +434,10 @@ K.lesson('project', 'A project and its apps', f'''
 {note('A <b>project</b> is the whole website with its settings. An <b>app</b> is one feature, such as books, accounts or payments. A good app does one thing, so you could even reuse it in another project.', 'tip')}
 <h3>The line that everybody forgets</h3>
 <p>After <code>startapp</code> the shop exists, but the centre does not know about it. It has to be entered in <code>INSTALLED_APPS</code>. If you forget this, <code>makemigrations</code> says &ldquo;No changes detected&rdquo;, and you spend half an hour looking for the error in your model. Remember this sentence. When you see it although you have changed something, the app is not in the list.</p>
+<h3>What happens when you type runserver</h3>
+<p><code>python manage.py runserver</code> looks like magic, and there are only four steps behind it. Django reads the settings. It loads each app that is listed there. It checks whether everything fits together, and if a name is written wrongly, it tells you now and not only when somebody visits. Then it waits on port 8000, and if you save a file, it restarts by itself.</p>
+<p>Look at the first lines that appear. &ldquo;You have 18 unapplied migration(s)&rdquo; is not an error. It means: the plan for the tables is there, but nobody has built them yet. <code>python manage.py migrate</code> does that. Many people read past this line and are then surprised by a message saying that a table does not exist. It had been announced beforehand.</p>
+<p>And remember what the output itself says: this server is for development. For real visitors one takes a different one, as with Flask.</p>
 ''', kw=['startproject', 'startapp', 'manage.py', 'settings.py', 'INSTALLED_APPS', 'project', 'app', 'runserver', 'makemigrations', 'migrate', 'createsuperuser'])
 
 K.lesson('urls', 'URLs and views', f'''
@@ -466,6 +470,10 @@ K.lesson('urls', 'URLs and views', f'''
 {note('The test client does not check CSRF tokens unless you ask it to, so the POST in the example works without one. In a real project CsrfViewMiddleware is on, and every POST form needs <code>&#123;% csrf_token %&#125;</code>. The animation above shows what happens without it.', 'exam')}
 <h3>A class instead of a function</h3>
 <p>At the bottom there is <code>StatusView</code>, a class with a method <code>get</code>. If a page has to do different things for GET and POST, this is tidier than an <code>if</code>. And Django has finished classes for common cases: show a list, show one thing, a form for creating. With <code>ListView</code> a page with a list is two lines long. Begin with functions nevertheless. When you have written the same function for the third time, you will understand what the finished classes are good for.</p>
+<h3>One path for reading Django code of others</h3>
+<p>If you open a Django project by somebody else, there are fifty files, and one does not know where to begin. There is a fixed path, and it is the same in every project, because Django prescribes the places.</p>
+<p>Begin with <code>urls.py</code> in the main folder. It is the table of contents. Follow one address, for example <code>/orders/</code>, into the <code>urls.py</code> of the app. There stands the name of a view. Open it. It asks a model and names a template. Open both. After four files you have seen one complete way through the house, and all the others go the same way.</p>
+<p>This is the real advantage of a framework with firm habits. Whoever has understood one project finds their way around in the next one after an hour. In a kitchen the forks are in the top drawer in most flats, too.</p>
 ''', kw=['urlpatterns', 'path', 'path converters', 'reverse', 'view', 'HttpRequest', 'HttpResponse', 'JsonResponse', 'Http404', 'redirect', 'class based views', 'APPEND_SLASH', 'CSRF'])
 
 K.lesson('templates', 'Templates', f'''
@@ -561,6 +569,10 @@ K.lesson('maths', 'The maths: URL matching, pages, queries and hashing', f'''
     'Book.objects.select_related("author") joins the two tables, so one query reads everything: about 3 ms.',
     eq('51 queries &rarr; 1 query, about 34 times faster')])}
 <p>Each journey takes only a few milliseconds. But 51 of them add up, and with five hundred books the page hangs. The remedy is one word, <code>select_related</code>, and the next chapter tells you all about it. For now only remember the feeling: if a page gets slower and slower the more data there is, count the journeys.</p>
+<h3>Three commands with which you try things out</h3>
+<p>Three commands belong to everyday life with Django, and not every introduction mentions them.</p>
+<ul><li><code>python manage.py shell</code> opens Python with your entire project already loaded. You type <code>Book.objects.count()</code> and get an answer. Here you try out queries before you write them into a view.</li><li><code>python manage.py check</code> looks through everything without starting anything. With <code>--deploy</code> it also names settings that would be dangerous on a real server.</li><li><code>python manage.py createsuperuser</code> makes the first person who may enter the admin.</li></ul>
+<p>And you can write commands of your own, in the folder <code>management/commands</code>. &ldquo;Send all the reminders&rdquo; or &ldquo;delete everything older than a year&rdquo; are typical ones. A nightly job then calls them, and they have the whole of Django at their disposal without a browser being involved.</p>
 ''', kw=['URL matching', 'pagination', 'OFFSET', 'N+1 problem', 'select_related', 'PBKDF2', "Little's law", 'workers'])
 
 K.lesson('levels', 'From beginner to expert', f'''
