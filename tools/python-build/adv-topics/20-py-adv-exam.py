@@ -527,6 +527,9 @@ K.lesson('paper_a', 'Paper A: advanced object oriented programming', f'''
     ['11', '[1, 2, 9] [1, 2] False True', 'A shallow copy is a new outer list that shares the inner lists. deepcopy copies them too (1.4)']]) + run('paper_a'))}
 <h3>If more than three were wrong</h3>
 <p>Then do not carry on with paper B at once. Take the chapters on special methods and class design, build a small class of your own with <code>__add__</code>, <code>__eq__</code> and <code>__hash__</code>, and come back in two days. A pause between two attempts is worth more than two attempts on the same evening.</p>
+<h3>How a mistake becomes knowledge</h3>
+<p>Take question 2 on paper A, <code>{{V(1)}}</code> gives a TypeError. Suppose you had written <code>{{V(1)}}</code>. What do you do now? Many people read the explanation, nod and go on. Three days later the same thing happens to them again.</p>
+<p>Do four small things instead. Type the class in and look at the error with your own eyes. Add <code>__hash__</code> and look at it disappearing. Then change something: what happens if two objects are equal but have different hash values? And at the end explain it in one sentence to somebody who does not know it, or to a chair. It takes ten minutes. After that it stays, because you have not read it but done it.</p>
 ''', kw=['special methods', '__hash__', 'MRO', 'super', 'classmethod', 'staticmethod', 'property', 'abc', 'decorator', 'metaclass', '__slots__', 'deepcopy'])
 
 K.lesson('paper_b', 'Paper B: generators, context managers and exceptions', f'''
@@ -595,6 +598,10 @@ K.lesson('paper_d', 'Paper D: functions, data classes and modern syntax', f'''
     ['9', 'True 3 1 2 3', ':= assigns inside an expression. *x unpacks the list into separate arguments'],
     ['10', 'x is 1', 'The first case needs x == 0. The second captures the value in x0'],
     ]) + run('paper_d'))}
+<h3>Reading instructions for tricky questions</h3>
+<p>People who write examination questions are not malicious. They want to find out whether you look closely, and they have a few favourite places for this.</p>
+<ul><li>The order of printing. First all the values in the brackets are worked out, then printing takes place. If one of them prints something itself, that comes first.</li><li>What a function returns if nothing is returned. None. It occurs in every second paper.</li><li>Texts or numbers. <code>'3'</code> and <code>3</code> look the same on the screen when they are printed alone. In a list one sees the difference.</li><li>Is there an error at all? Among the answers there is often &ldquo;the code raises an exception&rdquo;. Take it seriously and ask it as the first question for each snippet.</li></ul>
+<p>If you know these four places, you read a snippet differently. Not from top to bottom, but like a customs officer who knows in which pocket people like to put things.</p>
 ''', kw=['lru_cache', 'partial', 'reduce', 'wraps', 'dataclass', 'Enum', 'positional only', 'keyword only', 'annotations', 'walrus', 'match'])
 
 K.lesson('bugs', 'Find the bug', f'''
@@ -670,6 +677,9 @@ K.lesson('plan', 'Exam technique and a study plan', f'''
 <p>A week before the date they do the mock quiz together with a kitchen clock between them. Matija gets 80 percent. Zala gets 55 and is shocked. &ldquo;But I know all that.&rdquo; She knew it when she saw the answer.</p>
 <p>She throws the yellow pen into the drawer. For seven days she only does questions, with a sheet of paper and covered answers, and explains to Matija aloud why each thing is as it is. Three times she notices in the middle of a sentence that she does not know it after all. These three are the most valuable moments of the week.</p>
 <p>Both of them pass. Afterwards in the café Zala says: &ldquo;Reading is like watching other people swim.&rdquo;</p>
+<h3>The evening before</h3>
+<p>Do not learn anything new. What you do not know at eight in the evening you will not know at nine in the morning either, but you will be tired. Read your slip with your own traps once. Lay out what you need: identity card, address, the times of the trains, or with an examination at home a tidy table and a tested camera. Then do something with your hands, cook, go for a walk, repair the bicycle.</p>
+<p>And have a sentence ready for the moment when you see a question and nothing comes. &ldquo;Mark it, next one.&rdquo; This moment comes to everybody. It is only bad for those who are not prepared for it.</p>
 <h3>A wrong belief: whoever has the certificate can program</h3>
 <p>A certificate shows that you know the rules. It does not show that you can design something, find an error in a stranger&rsquo;s code, or say no when something does not make sense. That does not make it worthless. It forces you to look into corners into which you would not have looked otherwise, and in an application it can open a door. But the person behind the door will ask: &ldquo;What have you built?&rdquo; Therefore keep two things going in these four weeks: the papers, and one small program of your own that somebody really uses.</p>
 ''', kw=['exam technique', 'time per question', 'pass mark', 'study plan', 'PCPP2'])
