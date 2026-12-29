@@ -101,6 +101,11 @@ K.lesson('provenance', 'Content credentials and watermarks', f'''
 <h3>What the absence means</h3>
 <p>Here is the most important sentence of this lesson. If a picture has no mark, then you know nothing. It does not mean that it is genuine. Those who want to deceive simply use a program that does not set any marks, or remove them. These marks help honest people to show their honesty. They do not catch dishonest ones.</p>
 <p>This is why the interesting use is precisely the other way round: a newspaper attaches its seal to every real photograph. Then one day the missing seal will make people suspicious, as with a banknote without a watermark.</p>
+<h3>Counting green words by hand</h3>
+<p>How can one hide something in a text without anybody seeing it? Let us do it in miniature. We agree on a secret rule: a word is &ldquo;green&rdquo; if it has an even number of letters. In an ordinary text about half of them will be.</p>
+<p>Now I write a sentence with a slight preference for green words: &ldquo;My good aunt will bake us four warm buns.&rdquo; Count: My 2, good 4, aunt 4, will 4, bake 4, us 2, four 4, warm 4, buns 4. Nine of nine are green. Nobody who does not know the rule would find anything about it strange. Whoever knows it says at once: that is not chance. With fair coins, nine times heads in a row happens once in 512 attempts.</p>
+<p>A real watermark works in the same way, only the rule is more complicated and changes from word to word, so that nobody can guess it. And the preference is weaker, so that the text does not suffer. This is why you need more words to be sure.</p>
+<p>And with this small example you also understand the limits. If somebody replaces &ldquo;aunt&rdquo; by &ldquo;auntie&rdquo; and &ldquo;buns&rdquo; by &ldquo;rolls&rdquo;, nothing much happens. If they have the text translated into French and back, all the words are new and the mark is gone. If there is only one possible word, such as the capital of France, nothing can be hidden there. And whoever knows the secret rule can put the mark into a text by a human being and accuse that person. So the rule has to be guarded like a key.</p>
 ''', kw=['C2PA', 'Content Credentials', 'provenance', 'SynthID', 'invisible watermark', 'text watermarking', 'metadata stripping'])
 
 K.lesson('detect', 'Detection, and why process beats it', f'''
@@ -119,6 +124,11 @@ K.lesson('detect', 'Detection, and why process beats it', f'''
     ['Sudden spread of a clip of a leader or celebrity', 'Platform trust and safety', 'Check provenance, label, slow sharing'],
     ['Reports of sexual images made without consent', 'Platform reporting tools', 'Remove fast, preserve evidence, support the victim']])}
 {note('Never upload a private photo of someone else to a “face swap” or “undress” app. Making or sharing sexual deepfakes of real people is a crime in many countries, including under India’s IT rules and the US TAKE IT DOWN Act.', 'warn')}
+<h3>A script for the telephone</h3>
+<p>It helps to have the words ready, since in the moment itself you will be excited. Here is a small script that you can hang up beside the telephone at home or at work.</p>
+<p>If somebody asks for money, a password or secrecy, say: &ldquo;I will ring you back in a minute.&rdquo; Hang up. Do not press &ldquo;call back&rdquo; but dial the number that you have had for a long time. If nobody answers, call a second person who might know. Do not do anything before you have reached one of the two.</p>
+<p>The person at the other end will try to prevent precisely this. &ldquo;There is no time.&rdquo; &ldquo;Do not tell anybody.&rdquo; &ldquo;My telephone is broken.&rdquo; These three sentences are the true sign. They are older than any AI, and they appear in nearly every fraud, because they are intended to stop you from checking. A real emergency can stand a delay of a minute. A real boss will be pleased.</p>
+<p>For video calls there is a simple addition. Ask something that only the real person can know and that is nowhere on the internet, for example what you both laughed about at lunch. And in a company you need no trick at all if the rule is clear: above a certain amount nobody pays because of a call, no matter who is calling. Then the employee does not have to be brave. They only have to say, &ldquo;I am sorry, the system does not let me.&rdquo;</p>
 ''', kw=['deepfake detection', 'callback verification', 'second approver', 'code words', 'false positives', 'NCII'])
 
 K.lesson('law', 'The new labelling laws', f'''
@@ -141,6 +151,10 @@ K.lesson('law', 'The new labelling laws', f'''
     ['Takedown process', 'Meets legal hours for removal', 'Trust and safety team'],
     ['Payment verification', 'Stops deepfake fraud regardless of quality', 'Finance process']])}
 <p>Laws change quickly in this field. The dates here are from the time when this chapter was written. Before you rely on one of them, look at the official source.</p>
+<h3>A day in a small editorial office</h3>
+<p>What does all this mean in practice? An editorial office of six people puts out an online newspaper. They use a program to create pictures for articles, and another one that suggests headlines.</p>
+<p>A picture of a fantasy city for an article about the future: it gets the note &ldquo;Created with AI&rdquo; below it, and the invisible mark is put in by the program itself. A photograph from a demonstration that was made brighter: that is ordinary editing, no note necessary. A photograph from which a person was removed: this changes what can be seen, so it is not published as a news picture at all. A headline suggested by a machine and then checked and altered by an editor: a human being is responsible for it. A video sent in by a reader: before it is published, somebody looks for the original, asks the sender for the file from the camera, and compares the weather and the shadows with the place.</p>
+<p>They have written these five cases on one page. It hangs in the kitchen. New colleagues read it on their first day. Rules that one has understood by means of five examples are followed. Rules that stand in a 40-page document are not.</p>
 ''', kw=['labelling laws', 'EU AI Act Article 50', 'India IT Rules 2026', 'China labelling measures', 'TAKE IT DOWN Act', 'takedown'])
 
 K.lesson('levels', 'From beginner to expert', f'''
