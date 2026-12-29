@@ -284,6 +284,9 @@ K.lesson('idea', 'Exceptions, copies and saved objects', f'''
 {note('Give your package one base exception (ShopError) and children for each problem. Callers can then catch one specific error, or everything from your package with one except.', 'tip')}
 <h3>Why a parent of one&rsquo;s own</h3>
 <p>Imagine that you use somebody else&rsquo;s package. It can raise twelve different exceptions. If all of them have a common parent, you write one single <code>except ShopError</code> and have covered everything that can go wrong in this shop, while a mistake of your own, a wrong name for example, still comes through undisturbed. That is considerate towards the people who will use your code.</p>
+<h3>What belongs in an exception and what does not</h3>
+<p>A good exception answers three questions: what was attempted, what was in the way, and with which values. &ldquo;pen: wanted 5, only 3 left&rdquo; answers all three in seven words. &ldquo;Error in stock&rdquo; answers none.</p>
+<p>There is one thing that should never be in it. Passwords, card numbers and other secrets have no business in an error message. Exceptions are written into log files, the log files are copied to other computers, and are read by people who were never meant to see them. Write the number of the customer in it and not their address.</p>
 ''', kw=['custom exception', 'exception hierarchy', 'serialisation', 'copy', 'pickle', 'err.args'])
 
 K.lesson('chain', 'Chaining: __cause__ and __context__', f'''
@@ -309,6 +312,9 @@ K.lesson('trace', 'Tracebacks, notes and exception groups', f'''
 <h3>A note on the file</h3>
 {run('notes')}
 <p>&ldquo;invalid literal for int(): &rsquo;thirty&rsquo;&rdquo; is correct. In a file with 40,000 rows it is of no help. <code>add_note</code> sticks a note on the exception that is just flying past: &ldquo;while reading row 2&rdquo;. The exception stays the same and flies on, only now one knows where to look.</p>
+<h3>Why not simply write a new exception</h3>
+<p>One could catch the error and raise a new one with a longer sentence. That works too, and sometimes it is right. But then the type changes, and somebody further up who was waiting for a <code>ValueError</code> no longer catches it. With a note everything remains as it was, and only the information is added. It is like the sticky note on a letter that is passed on. The letter is not rewritten for it.</p>
+<p>The bare <code>raise</code> at the end of the branch is important here. It sends the same exception on its way again. If you forget it, the error has been swallowed, and the row with &ldquo;thirty&rdquo; would be missing without anybody noticing.</p>
 <h3>All mistakes at once</h3>
 <p>You fill in a form online, press Send, and it says: &ldquo;Name missing.&rdquo; You add the name, press Send: &ldquo;Age is wrong.&rdquo; You correct it: &ldquo;The email address is not valid.&rdquo; After the fourth time you would like to throw the computer out of the window.</p>
 {run('groups')}
@@ -347,6 +353,10 @@ K.lesson('copying', 'Shallow and deep copies', f'''
 <p><code>b = a</code> is the shelf. <code>c = a.copy()</code> is the new binder with the old drawings, a shallow copy. <code>d = copy.deepcopy(a)</code> is copied right down to the last sheet, a deep copy.</p>
 <p>Now the output becomes readable. <code>c[0].append(9)</code> draws in a shared drawing, and so the 9 is in <code>a</code> too. <code>c.append([5])</code> puts a new sheet in the binder of c, and <code>a</code> knows nothing about it. d has remained untouched by everything.</p>
 <p>The last part contains a small curiosity: a list that contains itself. A naive copier would run for ever. <code>deepcopy</code> keeps a list of what it has already copied and notices that it is going round in circles.</p>
+<h3>Drawing the picture yourself</h3>
+<p>If you are unsure what a line does, take a pencil. Draw a circle for each list and an arrow for each place in it. For <code>a = [[1, 2], [3, 4]]</code> there are three circles: one outer and two inner ones. Two arrows go from the outer one to the inner ones.</p>
+<ul><li>With <code>b = a</code> no circle is added. Only a second name with an arrow to the same outer circle.</li><li>With <code>a.copy()</code> one circle is added, the outer one. Its two arrows go to the old inner circles.</li><li>With <code>deepcopy</code> three circles are added.</li></ul>
+<p>Now the question of who sees a change can be answered by following the arrows. Whoever can reach the changed circle by any path sees the change. There is no more to it than that, and it also holds for objects in objects and dictionaries in lists.</p>
 <h3>When shallow is enough</h3>
 <p>If the inside consists only of numbers, texts and tuples, a shallow copy is always enough. Nobody can scribble on a number. It only becomes dangerous when there are lists or dictionaries inside. A rule of thumb: one level, shallow. Several levels in which something is to be changed, deep. A deep copy costs time, since every single sheet goes through the machine. With a large structure in a loop you will feel it.</p>
 <h3>When an object should decide for itself</h3>
@@ -381,6 +391,9 @@ K.lesson('pickling', 'pickle and shelve: save objects', f'''
 {note('A shelf returns copies. db["ravi"]["tags"].append("work") changes a copy that is thrown away. Read the value, change it and assign it back (or open with writeback=True).', 'exam')}
 <h3>A wrong belief: with a copy one is always on the safe side</h3>
 <p>Some people, after a bad experience, write <code>deepcopy</code> everywhere. This makes the program slow, and it hides the real question: who is allowed to change this list? If a function should not change anything, it is better if it does not change anything. Then nobody needs a copy. Copy at the border, where data come in from outside or go out, and inside trust that everyone sticks to the agreement.</p>
+<h3>Which jar for what</h3>
+<p>Ask three questions before you store something. Who will read it? If it is another program or another person, take JSON or CSV. How long does it have to last? If it is longer than your program will remain unchanged, take a format that does not depend on your classes. Does it come from outside? Then never pickle.</p>
+<p>What remains is a small area in which pickle is unbeatable: the result of a long calculation that you want to have at hand again tomorrow, on the same computer, with the same program. For that it is one line, and it preserves everything, down to the date and the set inside the object.</p>
 ''', kw=['pickle', 'dumps', 'loads', 'dump', 'load', 'protocol', 'shelve', 'security', 'json vs pickle', 'writeback'])
 
 K.lesson('maths', 'The maths: retries, copies and sizes', f'''
