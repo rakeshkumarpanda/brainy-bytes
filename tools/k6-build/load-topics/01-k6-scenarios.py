@@ -208,6 +208,16 @@ export function checkout() { http.get('http://localhost:3333/api/health'); }   #
 
 K.lesson('levels', 'From beginner to expert', f'''
 <h3>Where you stand</h3>
+<h3>A second example: a wedding with four groups</h3>
+<p>Take a sheet of paper and plan a wedding with us. There are four groups of people, and each comes in a different way.</p>
+<p>The family is there from the beginning to the end. 20 people, from two in the afternoon until midnight. Always the same number, always the same people. This is a group with a constant number of users.</p>
+<p>The guests for the reception come between four and five, little by little, stay for a while and leave little by little. This is a number that rises, stays and falls, so stages.</p>
+<p>The kitchen sends out a plate every ten seconds from six o&rsquo;clock on, for half an hour, whether somebody has finished their soup or not. This is not a number of people. It is a pace. So it is an arrival rate.</p>
+<p>And the photographer has a list: 30 pictures. He begins at three and goes when he has finished, whether that is after one hour or after two. This is a fixed number of rounds.</p>
+<p>If you were to put these four into one group, &ldquo;80 people from two to midnight&rdquo;, the plan would be wrong at every hour of the day. At three in the afternoon there would be far too many, at half past six far too few in the right place.</p>
+<p>Now write next to each group when it begins. Family 14:00, photographer 15:00, reception 16:00, kitchen 18:00. In k6 this is startTime, and it is calculated from the start of the whole test: 0, 1 hour, 2 hours, 4 hours. Then lay the bars on top of each other. When are the most people there? At half past four, since the family, the photographer and the reception are all there. This is when the toilets are full. In your test this is the moment at which you should look at the memory of the server.</p>
+<p>And write a rule next to each group. For the family: nobody goes home hungry. For the kitchen: no plate stands for longer than two minutes. For the photographer: all 30 pictures. You would never use the rule for the kitchen for the photographer. In exactly the same way, in k6 you give each scenario its own threshold with its name in the curly brackets. &ldquo;All in all it was quite nice&rdquo; is not a result for a wedding, and it is not one for a load test either.</p>
+<p>If tomorrow somebody asks you for a load test for a shop, begin in just this way. Do not begin with the code. Who comes? In which way: a fixed number, a rising number, a pace, or a list to be worked off? When does each group begin? And what does &ldquo;good&rdquo; mean for each of them? When these four columns are full, the options are only a matter of typing.</p>
 {ladder(
     '<p>Write options.scenarios with one scenario and an executor, and read the plan line k6 prints.</p>',
     '<p>Run two groups with exec and tags, and give each its own threshold.</p>',
