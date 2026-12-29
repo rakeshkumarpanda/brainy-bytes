@@ -99,7 +99,10 @@ for (const a of asks) console.log(`${a.text}: ${respond(a)}`);'''
 
 # ------------------------------------------------------------------------------------------------ lessons
 K.lesson('why', 'Why saying no is part of the job', f'''
-{talk('Imagine a builder who agrees to every extra the family asks for: another window, a bigger kitchen, a new shed, all for the same price and the same finish date. The house ends up late, over budget and badly built, and the family is angrier than if the builder had said no on day one. An FDE is a skilled engineer sitting inside a customer, so every team brings its wish list. Saying yes to all of it feels kind, but it breaks the promise you already made. A good FDE says no often, but always with a reason and with something they can do instead.')}
+<h3>The neighbour with the drill</h3>
+<p>Somebody in the house owns a good drill and is helpful. First they put up a shelf for the family on the second floor. Then a lamp, then a curtain rail. After three months people ring on Sunday mornings, and their own kitchen, which they had promised to finish by Easter, still has no worktop. At home the mood is bad.</p>
+<p>Nobody has done anything wrong here. Each single request was small and friendly. And the sum of all of them was the kitchen.</p>
+<p>An FDE is the neighbour with the drill. You are sitting in the middle of the customer&rsquo;s office, you can do things nobody else there can do, and you are nice. This is exactly how one ends up doing twelve little things and failing at the one for which one came.</p>
 {wwh('Pushback means turning a request you cannot or should not take on into a clear trade: what you will do, what it costs in time or scope, and who decides.',
      'Scope creep and quiet yeses are the main way engagements slip. Customers also start to treat the FDE as free extra staff, which stops the work that was signed and sold.',
      'Hear the need, check it against the signed outcome, size it, then offer options with a trade, and let the account owner or sponsor decide anything commercial.')}
@@ -109,31 +112,56 @@ K.lesson('why', 'Why saying no is part of the job', f'''
     ['A custom report for one manager', 'Helps one person, not the outcome', 'Log it for the account owner, offer a template'],
     ['A promise on the product roadmap', 'You do not own the roadmap', 'Pass the need to product with evidence, promise no dates'],
     ['A price or a discount in the meeting', 'FDEs do not own the commercial terms', 'Say a quote will come through the account owner within a day']])}
+<h3>A yes is a withdrawal</h3>
+<p>Imagine the promise you have made as an account. Each additional yes takes something off it. It does not hurt at once. It hurts on the day on which the first promise becomes due and there is nothing left.</p>
+<p>That is why a no is not unfriendly. It protects a yes that you gave earlier, often to the same person. &ldquo;I can&rsquo;t do this now, because I promised you the forecast for the 14th, and I would like to keep that.&rdquo;</p>
 {note('The Pragmatic Engineer reported in March 2026 that some FDE roles drift into staff augmentation, where the customer treats the engineer as extra headcount. PostHog\u2019s FDE handbook puts the line plainly: a deliverable that doubles in scope is a new quote, not an informal extension.', 'warn')}
+<h3>When it is quietly turning into something else</h3>
+<p>There is a slow kind of slide. In the first month you build the system. In the third you also look after the spreadsheet of a head of department. In the sixth you are on the holiday list. The customer is pleased, and your own company is getting an hourly wage for something that it wanted to sell as a product.</p>
+<p>A simple check once a month: write down what you did in the last week, and make a mark beside what belongs to the agreed result. If it is less than two thirds, talk to your account owner before somebody else does.</p>
 ''', kw=['saying no', 'pushback', 'scope creep', 'free consulting', 'staff augmentation', 'change request'])
 
 K.lesson('triangle', 'Scope, time and quality: trade, do not concede', f'''
-{talk('Every piece of work has three dials: how much you build, when it is ready, and how good it is. If someone turns one dial up, another must move. More scope by the same date means lower quality, unless the date moves. The mistake is to give something away for nothing, which is called a concession. The skill is to trade: I can add the portal if the forecast slips a week, or I can keep the date if the portal moves to phase two. You never trade away safety or the tests that prove the system works, because that only hides the cost until later.')}
+<h3>The suitcase</h3>
+<p>A suitcase has a certain size. If you want to put in another pair of boots, a jumper has to come out, or you take a second suitcase. Sitting on it and pulling at the zip works too. Then it bursts open at the airport.</p>
+<p>With work the suitcase is the time until the date. What is to go in is the scope. And sitting on the lid is what happens to the quality.</p>
 {story('Thirteen days of work into nine', 'FDE interview course', '<p>An FDE interview course from DesignGurus uses this case. There are 9 working days until a board meeting. The committed forecast needs about 7 more days. Then the customer asks to connect a supplier portal the engineer has never seen, about 6 days of work. Saying yes promises 13 days of work in 9. Saying a flat no leaves nothing new to show the board. The answer is a trade.</p>', 'https://www.designgurus.io/course-play/grokking-the-forward-deployed-engineer-interview/doc/pushing-back-on-scope-and-deadlines')}
 {viz('fdpushtrade')}
+<h3>Four answers to the same question</h3>
+<p>Nine days are left. The promised work takes seven. Then comes the request for the portal, six more. 7 plus 6 is 13, and 13 does not go into 9. Four days too many.</p>
+<p>The animation calculates four answers. Say yes to everything: 4 of 9 days over, 44 percent risk, and trust falls from 9 to 5, since the promise will be broken. First the promised thing and then the portal: no risk, trust 8. Move the date: no risk either, but trust 6, because the board meeting is on that day. And leave out the tests: it fits exactly, 9 days, and trust is only 3, because the mistakes will come later and hit the users.</p>
+<p>Try the case &ldquo;a go live with room to spare&rdquo; under &ldquo;Example&rdquo;. 15 days, 10 and 4. Here a yes is the right answer. This is important. It is not about saying no as often as possible. It is about calculating first.</p>
 {run('trade')}
 {table(['Dial', 'Trade you can offer', 'Trade you must not offer'], [
     ['Scope', 'Move a feature to phase 2, ship a thinner slice first', 'Drop the part that makes it safe, such as human review'],
     ['Time', 'Move the date by the overload, with a new P90', 'A new date you do not believe'],
     ['Quality', 'Fewer nice to have polish items, a plainer screen', 'Skipping tests, evals or the security review'],
     ['People', 'The customer adds a person who knows the portal', 'Working every weekend as the plan']])}
+<h3>Trade and do not give away</h3>
+<p>If you simply fulfil a request, the other side learns that it costs nothing. If you trade, they learn that there is a suitcase. &ldquo;With pleasure. Then the export function comes out, or we move by four days. Which would you prefer?&rdquo;</p>
+<p>It is astonishing how often the answer is: &ldquo;Oh, then leave it.&rdquo; The request was real, but it was not worth four days. You would never have found this out if you had said yes.</p>
+<p>Two things are not up for trade: the tests and everything that concerns safety. They look like a reserve because nobody would notice at first. They are the lock on the suitcase.</p>
 {note('The OpenAI FDE post asks candidates to make trade-offs between scope, speed and quality. Interviewers listen for a named trade, not for heroics.', 'tip')}
 ''', kw=['scope time quality', 'iron triangle', 'trade', 'concession', 'phase 2', 'overload'])
 
 K.lesson('noand', 'No, and here is what I can do', f'''
-{talk('A plain no closes a door and leaves the other person stuck. A good no keeps the door open. It has three parts. First, show you understood the need behind the request, in their words. Second, say clearly what you cannot do and why, in one sentence. Third, offer two options you can do, and let them choose. This works with customers, with your own sales team and with your manager. It also protects your time from becoming free help for everything, because each option names a cost.')}
+<h3>The baker without rye bread</h3>
+<p>You ask for rye bread, and there is none left. One baker says &ldquo;All gone&rdquo;. Another says: &ldquo;The rye is sold out. The spelt with seeds is just as dark, and tomorrow from seven there will be fresh rye. Shall I put one aside for you?&rdquo; In both cases you leave without rye bread. With one of them you will come back.</p>
 {script('No, and here is what I can do', [
     ['Customer', 'Can you also connect the supplier portal before the board meeting? It would make the forecast look complete.'],
     ['FDE', 'I see why. The board wants to see supplier delays in the forecast. Doing both by the 14th would mean shipping the forecast without its tests, and I will not do that.'],
     ['FDE', 'Two options. One, the forecast ships on the 14th as planned, and I show a mock up of the portal link with real dates for phase 2. Two, we move the board demo a week and ship both, tested.'],
     ['Customer', 'The board date is fixed. Let us do option one.'],
     ['FDE', 'Great. I will send the recap today and log the portal as a change request for the account owner to plan.']])}
+<h3>Three parts of a good no</h3>
+<p>In the conversation you can see them one after another.</p>
+<p>First: understood. &ldquo;The board wants to see the delays of the suppliers.&rdquo; This is not politeness. It shows that you have understood the reason, and it prevents the other person from explaining it a second time and more loudly.</p>
+<p>Then the no, short, with one reason. &ldquo;Both by the 14th would only work without tests, and I won&rsquo;t do that.&rdquo; No &ldquo;unfortunately&rdquo;, no &ldquo;difficult&rdquo;, no three reasons. With three reasons the other person looks for the weakest and argues against it.</p>
+<p>Then two options. Not one, because that would be an ultimatum. Not five, since then nobody decides. With two, the person has a choice, and people who have a choice are less angry.</p>
 {viz('fdpushask')}
+<h3>Four questions in a fixed order</h3>
+<p>Can you reset the passwords for the helpdesk every week. The animation goes through four questions. Does it concern rules, law, price or contract? No. Is it part of what was agreed, and small? No. Should their own team do it? Yes. This decides it: &ldquo;No, and here are instructions.&rdquo;</p>
+<p>Change the request. If you tick that it touches rules or the contract, it ends at the very first question, no matter what else is true. If it is useful for others and new work, it becomes a change request with a price in days. That the order is fixed has an advantage that is easily overlooked: if three FDEs work for the same customer, all three give the same answer. Otherwise people very quickly find out whom they have to ask.</p>
 {table(['Instead of', 'Say'], [
     ['Sure, no problem', 'Yes, and that moves the forecast to Tuesday. Shall I go ahead'],
     ['That is impossible', 'Not by Friday. By Friday I can do this part'],
@@ -141,46 +169,73 @@ K.lesson('noand', 'No, and here is what I can do', f'''
     ['I will try', 'I will have an answer on effort by 3pm'],
     ['We will have it in the next release', 'I will pass this to our product team with your example. I cannot promise a date']])}
 {run('creq')}
+<h3>Writing it down makes it easier</h3>
+<p>The program shows how requests are recorded. The motor claims: a change, 6 days, 6,000 dollars, or something of the same size comes out. The export for a single manager: a template or their own team. The wrong date in the screen belongs to the agreed work and is simply done.</p>
+<p>A list like this takes the edge off things. The request has not been turned down. It is number 14, it has a size, and on Thursday the account owner looks at it with the customer. About half of them settle themselves by then.</p>
 {ts('respond.ts', RESPOND_TS, {2: 'Each request carries the facts the triage needs.', 5: 'Policy, law or contract terms are never negotiated by the FDE alone.', 7: 'Work their own team should own gets a guide, not a quiet yes.', 8: 'Work that helps other customers becomes a change request with a trade.', 18: 'Prints one answer per request.'})}
 ''', kw=['no and', 'two options', 'wording', 'free consulting', 'change request log', 'account owner'])
 
 K.lesson('interests', 'Interests, positions and your fallback', f'''
-{talk('Two children argue over one orange. Their mother cuts it in half. Later she finds one child ate the fruit and threw away the peel, and the other used the peel for a cake and threw away the fruit. They both wanted the orange, which was their position. But they needed different parts of it, which were their interests. Negotiation goes better when you ask why someone wants something. A sponsor who demands a feature by Friday may really need something to show the board. Knowing that, you can often meet the interest with much less work.')}
+<h3>The window in the reading room</h3>
+<p>Two people are sitting in a library. One wants the window open, the other shut. They argue about how wide: a crack, half, three quarters. The librarian asks one of them why. &ldquo;I need fresh air.&rdquo; And the other? &ldquo;There&rsquo;s a draught, and my papers are flying about.&rdquo; The librarian goes into the next room and opens a window there. Fresh air, no draught.</p>
+<p>As long as one talked about the window, one of them had to lose.</p>
 {table(['Idea', 'Plain meaning', 'At a customer'], [
     ['Position', 'What someone says they want', 'The portal by the 14th'],
     ['Interest', 'Why they want it', 'The board must see supplier delays'],
     ['Options', 'Different ways to meet the interest', 'A live portal, a mock up with real dates, a one page summary'],
     ['BATNA', 'Best alternative to a negotiated agreement: what you do if you do not agree', 'Ship the forecast alone on the 14th as signed'],
     ['Objective criteria', 'A fair standard both sides accept', 'The signed scope, the eval threshold, the change process']])}
-{deep('Know your fallback before the meeting', '<p>BATNA comes from the book Getting to Yes by Roger Fisher and William Ury. If you know what happens when there is no agreement, you are calmer and you do not accept a bad deal out of fear. For an FDE the fallback is usually the signed scope and the change process. If the customer will not trade, you deliver what was signed and the new ask goes to the account owner as a change request. The customer has a fallback too, such as building it themselves. Knowing theirs helps you offer something better than it.</p>')}
+<h3>Asking why without annoying anybody</h3>
+<p>What somebody demands is the position. Why they want it is the interest. You only get to the second with a question, and &ldquo;Why?&rdquo; on its own quickly sounds like an accusation. Better: &ldquo;What will you be able to do once you have it?&rdquo; Or: &ldquo;Who asked you for it?&rdquo; Or: &ldquo;What happens if it isn&rsquo;t there on Friday?&rdquo;</p>
+<p>With the last question you often find out that nothing at all happens on Friday. The date was there because a date had to be there.</p>
 {field('interests behind common demands', [
     ['Make it fully automatic by next month', 'The manager has a headcount target. Show the hours saved at the advise rung and the plan to climb'],
     ['Use our own model, not yours', 'Legal worries about data leaving the company. Offer the data flow and the approved hosting options'],
     ['We need it in Arabic too', 'Half the users write in Arabic. Add Arabic cases to the evals first, then plan the work'],
     ['Put it in front of all 2,000 staff', 'The sponsor wants visible impact. Offer one team live with measured results first']])}
+<p>Go through the examples in the box and cover up the right-hand side. &ldquo;Put it in front of all 2,000 employees.&rdquo; What could be behind it. Probably somebody who has to show in their own company that something is moving. For this 2,000 are not needed. One team with a measured result and a photo in the company newsletter does it better.</p>
+{deep('Know your fallback before the meeting', '<p>BATNA comes from the book Getting to Yes by Roger Fisher and William Ury. If you know what happens when there is no agreement, you are calmer and you do not accept a bad deal out of fear. For an FDE the fallback is usually the signed scope and the change process. If the customer will not trade, you deliver what was signed and the new ask goes to the account owner as a change request. The customer has a fallback too, such as building it themselves. Knowing theirs helps you offer something better than it.</p>')}
+<h3>The exit you know</h3>
+<p>Before an important conversation answer one question for yourself: what happens if we do not agree? In most cases the answer is not bad at all. What was signed gets delivered, and the new thing is discussed separately.</p>
+<p>Whoever knows this speaks more calmly. Whoever does not know it believes that everything depends on this conversation, and agrees to things at which they shake their head on the way home.</p>
 ''', kw=['interests', 'positions', 'BATNA', 'objective criteria', 'options', 'negotiation'])
 
 K.lesson('dates', 'Dates with confidence: P50 and P90', f'''
-{talk('When someone asks when will it be done, a single date is a guess dressed up as a promise. A better answer gives two numbers. The P50 date is the date you hit half the time. The P90 date is the date you hit nine times out of ten. You plan your own work around P50, and you commit to the customer on P90. Then you usually deliver early, which builds trust. This is different from sandbagging, which means padding an estimate far beyond any real risk so you always look good. Customers notice that quickly, and then they stop believing any of your dates.')}
+<h3>How long to the airport</h3>
+<p>A friend asks how long it takes to the airport. On average 40 minutes. You could say 40. But if they have a flight, this is a bad answer, since every second time it takes longer. So you say: &ldquo;Usually 40. Allow 65.&rdquo; Now they have two numbers, and each is good for something.</p>
+<p>The first is called P50. In 50 of 100 cases it is done by then. The second is P90, in 90 of 100. You plan with the first and promise with the second.</p>
 {run('p90')}
+<h3>Why the sum comes out too small</h3>
+<p>Each task has three estimates, low, likely and high. Add up the likely ones and you get 12 days. Then the program plays through the plan 2,000 times, with a bit of chance in each task. In half of the runs it is finished after 14.2 days, in nine out of ten after 16.5.</p>
+<p>So even the middle is more than two days above the sum. This is not pessimism, and there is a simple reason for it. A task that usually takes three days may be finished in two if all goes well. If it goes badly, it takes eight. Upwards there is much more room than downwards. If you add up five such tasks, the bad surprises do not cancel out against the good ones.</p>
+<p>This is the reason why nearly every plan is too short in which somebody has honestly added up the likely values.</p>
+{note('Look at the output: the P50 is later than the sum of the likely estimates, because tasks can run late by more than they can run early. The estimates in the program are made up. Use low, likely and high numbers from the people doing the work, and update them each week as tasks finish.', 'tip')}
 {versus('Under-promise or sandbag', ['', 'Committing on P90', 'Sandbagging'], [
     ['How the date is set', 'From real estimates and their spread', 'Doubled or tripled by gut feel'],
     ['Shared with the customer', 'Both numbers and the main risks', 'One padded date, no reasons'],
     ['When you finish early', 'Ship early, explain why', 'Hold it back to look busy'],
     ['Effect on trust', 'Grows, because dates are honest', 'Falls, once they notice the padding']],
     'Share the range and the risks. A P90 commitment is honest padding, sandbagging is not.')}
-{note('Look at the output: the P50 is later than the sum of the likely estimates, because tasks can run late by more than they can run early. The estimates in the program are made up. Use low, likely and high numbers from the people doing the work, and update them each week as tasks finish.', 'tip')}
+<h3>Padding and lying</h3>
+<p>One could think that a P90 is just a polite word for exaggerating. The difference is whether you show it. &ldquo;Most likely the 19th. We promise the 23rd. The four days are for the data feed, which has been late twice before.&rdquo; The other person can work with this. They can even say: &ldquo;I&rsquo;ll take care of the data feed.&rdquo;</p>
+<p>Whoever says &ldquo;end of June&rdquo; without a reason and is finished in May wins once. The next time their dates are cut in half as a matter of course.</p>
 {see('fde', 'fd-scope', 'Scope, estimates and the statement of work', 'The Discovery and scoping part teaches estimation, P50 and P90 and the statement of work in full.')}
 ''', kw=['P50', 'P90', 'confidence', 'estimate', 'under-promise', 'sandbagging', 'Monte Carlo'])
 
 K.lesson('slip', 'Resetting expectations after a slip', f'''
-{talk('Even good plans slip. A data feed arrives late, a test finds a real bug, or a key person is ill. When it happens, the worst thing is silence, and the second worst is a vague promise to catch up. Reset the expectation the day you know: what changed, the new date with a confidence level, what you are doing to protect it, and any decision the customer needs to make. Take responsibility for your part, without blaming the customer\u2019s team in front of their boss. If your own sales team promised too much, fix it with them first, then reset the plan with the customer together.')}
+<h3>The cake for Saturday</h3>
+<p>You ordered a cake for a birthday on Saturday. On Thursday the confectioner phones: the oven is broken. &ldquo;I can make you a cold cake for Saturday, or the one you ordered from my colleague in the next town, for which I would pay the difference. What do you prefer?&rdquo; This is annoying for five minutes.</p>
+<p>If the call had come on Saturday at eleven, you would have told the story for years.</p>
+<p>The oven was broken in both cases. What is different are the two days in which you could still do something.</p>
 {steps('Resetting a date', [
     '<b>Same day</b>: tell the sponsor in person or by phone, then confirm in writing.',
     '<b>Facts</b>: what changed, in one or two sentences, with no blame.',
     '<b>New date</b>: a P50 and a P90, and the main risk to each.',
     '<b>Options</b>: hold the date with less scope, or hold the scope with a later date.',
     '<b>Protect it</b>: what you are doing so it does not slip again, and when the next update comes.'])}
+<h3>On the same day</h3>
+<p>Most people wait. First they want to see whether they can catch up. This is human, and it takes away the most valuable thing the customer has, namely time to react. So a simple rule: as soon as you yourself believe that it will no longer work, the other person knows it before the evening.</p>
+<p>First by phone and then in writing. In writing alone looks as if you wanted to avoid it. By phone alone, and three weeks later each of you remembers a different new date.</p>
 {tmpl('Expectation reset email', """Subject: Triage go live moves from 12 May, new date and options
 
 What changed: the claims feed arrived 8 days late, so user testing starts on 6 May, not 28 April.
@@ -191,16 +246,24 @@ Options:
 What we are doing: testing on the first 500 real claims now, daily check with your data team.
 Decision needed: A or B by Thursday.
 Next update: Thursday 4pm.""")}
+<h3>Reading the email</h3>
+<p>&ldquo;The claims feed arrived 8 days late&rdquo; is a fact. It does not say who is to blame. The customer knows it. If you write it in front of their boss, you have a true sentence and one enemy more.</p>
+<p>After that come two dates with their probability, two options with a recommendation, what is being done, what is to be decided by when, and when the next message comes. It is twelve lines. Whoever reads them has no question left except A or B.</p>
 {field('slips and resets', [
     ['The sales team promised June for everything', 'Agree the real plan with the account executive first, then reset it with the customer as one team'],
     ['The customer\u2019s delay caused the slip', 'State the dependency as a fact and the new date. Do not name the person who was late'],
     ['Second slip on the same project', 'Raise the confidence level you quote, and show what changed in the plan, not just the date'],
     ['The customer asks you to keep the date at any cost', 'Show what it would cost in quality or safety, and ask the sponsor to choose in writing']])}
+<h3>The second time</h3>
+<p>A date may slip once. If it slips a second time, it is no longer about the date but about whether you know what you are doing. Then a new number is not enough. Show what has changed in the way you plan: &ldquo;We had estimated the tests by feeling. Now we have measured how long 100 cases take, and calculated from that.&rdquo;</p>
+<p>And take the higher number. A third time does not exist.</p>
 {see('fde', 'fd-stakehold', 'Stakeholders, champions and hard conversations', 'How to correct an over-promise from your own side, and the escalation ladder.')}
 ''', kw=['reset expectations', 'slip', 'new date', 'over-promise', 'own sales team', 'responsibility'])
 
 K.lesson('escalate', 'When to stop negotiating and escalate', f'''
-{talk('Some things are not yours to negotiate. If a customer asks you to change the contract, give a discount, skip a security control, use data in a way the agreement does not allow, or build something that breaks your company\u2019s usage policy, the answer is not a trade. It is a polite stop and a handover to the person who owns that decision. The same is true when you have said no twice and the pressure keeps coming. Then it is no longer a scope question. It is a relationship question for the account owner and the sponsor.')}
+<h3>The referee</h3>
+<p>A referee can discuss a throw-in with the players. If somebody suggests playing with 13, there is nothing to discuss. The referee is not stubborn. It is simply not up to them.</p>
+<p>You too will be asked about things that you do not decide. A discount, a change to the contract, leaving out a check. In such cases there is no trade. There is a friendly stop and the name of the person responsible.</p>
 {table(['Situation', 'Negotiate or escalate', 'To whom'], [
     ['A new feature that fits the outcome', 'Negotiate: trade scope, time or people', 'You, then the sponsor'],
     ['Price, discount or contract terms', 'Escalate', 'Your account owner'],
@@ -213,11 +276,39 @@ K.lesson('escalate', 'When to stop negotiating and escalate', f'''
     ['FDE', 'I do not set prices, so I will not give a number in this room. I will ask our account owner to call you this afternoon.'],
     ['Customer', 'Can you at least tell me what is possible?'],
     ['FDE', 'I can tell you what the next phase includes and how long it takes. The account owner will talk you through the commercial side.']])}
+<h3>Not a number, not even a small one</h3>
+<p>In the conversation the customer tries it twice. &ldquo;Can you at least tell me what is possible?&rdquo; This is a clever question, because it sounds harmless. If you say &ldquo;Well, 10 percent has been known to happen&rdquo;, then 10 percent is the starting point from now on, and your colleague in sales will phone that afternoon and be amazed.</p>
+<p>Say what you do know: what is included, how long it takes. And say who is calling and when. &ldquo;This afternoon&rdquo; is a better answer than any number.</p>
+<h3>Twice clearly and then higher</h3>
+<p>If someone asks the same thing for the third time, it is no longer about the thing. Perhaps they are under pressure that you do not see. Perhaps they have learned that a yes comes in the end if one only asks often enough. In both cases you are the wrong person for it.</p>
+<p>Tell them that you are passing it on. &ldquo;We have talked about this twice, and I can&rsquo;t solve it at our level. I will bring it up with your boss and my colleague on Thursday.&rdquo; It is not a threat. It relieves both of you.</p>
 {note('Escalating is not failing. It puts the decision with the person who owns it, and it keeps your relationship with the users about the work.', 'tip')}
 {see('fde', 'fd-interview', 'FDE interviews and the decomposition round', 'Pushback and scope questions are among the most common behavioural questions in FDE interviews.')}
+<h3>What the friendly yes costs</h3>
+<p>Let us take six small requests a month, on average a day and a half each. This is 9 days, almost half of the working time. If a project was planned with 60 days for one person, it lasts almost twice as long. At a rate of 1,000 dollars a day these are 9,000 dollars a month that nobody ordered and nobody pays for.</p>
+<p>Now with the list. Of the six, two belong to the agreed work. Two are settled with instructions, half a day together. One is no longer needed after a week. One becomes an order with a price. It is 3.5 days instead of 9. And the last of the six brings in money.</p>
+<p>The no that is the most expensive is the one you did not say.</p>
+<h3>A second example: the coffee cooperative in Huehuetenango</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>Marisol Tzoc worked for a company that makes software for tracing goods. Her customer was a cooperative in Huehuetenango, in the highlands of Guatemala, with 640 small farmers. Buyers in Europe wanted to know from which plot each sack comes. The agreement said: 640 farmers recorded, a code on each sack, ready for the harvest on 10 January.</p>
+<p>In October the head of the cooperative, Don Efraín, came with the first request. Could the app also show the coffee price of the day. It was half a day, and it helped everybody. Marisol did it.</p>
+<p>In November there were four. The weather. A list of who still owes money for fertiliser. A page for the visitors from Italy. And printing the codes in colour, because the neighbouring cooperative did. Each time it was just &ldquo;a little thing&rdquo;. She was in her second week of working on them when she counted. Until 10 January there were 34 working days left. Recording the farmers alone would take 28, since many lived three hours away on foot. The little things came to 17.</p>
+<p>She drew a suitcase on a sheet of paper. On the left what was already in it, 28. On the right four pairs of boots. She laid it in front of Don Efraín and asked which jumper should come out.</p>
+<p>He looked at it for a while. Then he said that the weather was not important, everybody looked at the sky. And the colour was vanity. With the list of debts she had to stop him. This concerned money and people, and it was not in the contract. She said that she would not decide on it and would pass it on. Her account owner found out that the statutes of the cooperative did not permit it at all. That settled the matter.</p>
+<p>What remained was the page for the Italians. &ldquo;Why do you need it?&rdquo; It turned out that the buyers were coming on 12 December and that he was afraid of standing there with empty hands. It was not a page he needed but something to show. Marisol suggested taking the buyers along to a farmer and scanning a sack in front of them. Preparing this took two hours.</p>
+<p>On 12 December the network was down up there. She had printed the page out. The buyers said that they had never seen anything like it.</p>
+<p>At the beginning of January it rained for four days, and 31 farmers could not be reached. She had known since the third day of rain that it would be tight, and phoned Don Efraín in the evening. Two options: begin on the 10th with 609 farmers and add the rest within a week, or everything on the 17th. He took the first. She had promised the 10th because it was her P90, and with this one change it held.</p>
+<p>At the end he asked whether she would come back next year for the list of debts, &ldquo;in a proper way, with a contract&rdquo;. She said that she would pass it on.</p>
+<h3>A wrong belief: whoever says no loses the customer</h3>
+<p>Behind most of the wrong yeses there is fear. The customer could be annoyed, the contract could be lost.</p>
+<p>Ask people who buy such projects what annoyed them in the past. Hardly anybody tells of a no. They tell of dates that were not kept, of silence, of the sentence &ldquo;That&rsquo;s as good as done&rdquo;. They lost trust because of a yes that was not one.</p>
+<p>A clear no in October made it possible for the codes to be on the sacks in January. And that is what Don Efraín remembers.</p>
 ''', kw=['escalate', 'contract', 'discount', 'policy', 'repeated pressure', 'polite stop'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<h3>What you should take with you</h3>
+<p>Calculate before you answer: what is in the suitcase and what is to go in. Trade, and never give anything away for nothing. A good no has understood, says it in one sentence and offers two ways. Ask what is behind a demand. Name two dates and promise the second. When something slips, the other person knows it on the same day. And what does not belong to you goes to the one it belongs to.</p>
+<p>Something for today: count what you have said yes to in the last two weeks without checking the calendar. Then take the next request that comes and answer: &ldquo;Gladly. What should come out for it?&rdquo; Watch what happens.</p>
 {recap([
     '<b>Saying no is part of the job</b>: scope creep and free consulting break the promise you already made.',
     '<b>Trade, do not concede</b>: scope, time and quality move together. Never trade away tests, evals or safety.',
