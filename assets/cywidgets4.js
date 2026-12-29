@@ -59,7 +59,7 @@ const CYP = (() => {
   const { trace, D } = MLZ;
   const { cbox } = CYZ;
   const { face, party, zap, banner, tint, sha } = CYP;
-  trace('cychain', {
+  trace('cyblocks', {
     title: 'Build a chain of blocks, then try to cheat',
     sub: 'Each block holds some payments, the fingerprint (SHA-256 hash) of the block before it, and its own fingerprint. The hashes here are real SHA-256 values worked out in your browser. Type your own payments, one per line.',
     W: 640, H: 360,

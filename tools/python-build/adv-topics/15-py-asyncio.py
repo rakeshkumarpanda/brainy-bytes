@@ -232,7 +232,7 @@ K.lesson('idea', 'asyncio: many waits in one thread', f'''
 {wwh('<b>asyncio</b> runs many tasks in <b>one thread</b>. A function written with <b>async def</b> is a <b>coroutine</b>: it can pause at every <b>await</b> while it waits for something, and an <b>event loop</b> runs another coroutine in the meantime.',
      'A web server or a crawler may have thousands of network connections open, each waiting most of the time. One thread per connection costs memory and needs locks. asyncio handles them all in one thread, and because a task can only be paused at an await, shared data cannot change in the middle of a line.',
      'You write normal looking code with await in front of anything that waits: await asyncio.sleep(1), await client.get(url). The event loop keeps a queue of tasks that are ready to run, and a list of tasks that wait for a time or for network data. asyncio.run(main()) starts the loop. asyncio.gather and TaskGroup run coroutines at the same time.')}
-{viz('pyloop')}
+{viz('pyeventloop')}
 {local('async_basics', WHY)}
 {note('Calling make_tea(...) only creates a coroutine object, it runs nothing. The code runs when it is awaited, or when it is wrapped in a task (gather, create_task, TaskGroup). Forgetting await is the most common asyncio bug: Python warns "coroutine ... was never awaited".', 'warn')}
 {table(['Word', 'Means'], [

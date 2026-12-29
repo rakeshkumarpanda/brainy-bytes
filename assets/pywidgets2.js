@@ -993,7 +993,7 @@
     add({ run: '', line: -1, done: true }, 'Total 0.3 s instead of 0.5 s: the two waits happened at the same time, in one thread, with no locks.');
     return S;
   }
-  trace('pyloop', {
+  trace('pyeventloop', {
     title: 'Inside the asyncio event loop',
     sub: 'One thread, one loop. Watch tasks move between running, ready and waiting while the clock advances.',
     W: 600, H: 410,

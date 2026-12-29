@@ -3207,7 +3207,7 @@
   TRAIN.forEach(([t, y]) => t.split(' ').forEach(w => { cnt[y][w] = (cnt[y][w] || 0) + 1; tot[y]++; }));
   const V = new Set([...Object.keys(cnt[0]), ...Object.keys(cnt[1])]);
   const pw = (w, y) => ((cnt[y][w] || 0) + 1) / (tot[y] + V.size);
-  trace('cybayes', {
+  trace('cymailbayes', {
     title: 'A naive Bayes phishing filter reads an email word by word',
     sub: 'Trained on 8 tiny emails (4 phish, 4 safe, 31 different words). Each known word adds log(P(word | phish) / P(word | safe)) to the score. Above 0 means phishing is more likely. Unknown words are skipped.',
     W: 600, H: 340,
