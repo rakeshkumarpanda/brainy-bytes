@@ -218,6 +218,14 @@ K.lesson('inspector', 'The MCP Inspector and your folders', f'''
     ['evals/', 'Test tasks and graders, from the Evaluation section']])}
 <p>Three folders for three kinds of things, and each in Git. The most important row is the last. evals is for test tasks, together with the right answers. Nobody creates it on the first day, since there is nothing in it yet. Create it all the same. Each time your agent does something stupid, put this case in there: what was asked, what should have come out. After three months you have 40 real cases, and this is worth more than any collection that you could buy.</p>
 {see('agents', 'ag-mcpserver', 'Build your first MCP server', 'Use the Inspector there to call your own tools.')}
+<h3>The first five faults and what they mean</h3>
+<p>In the first week you will see red text. This is normal, and nearly always it is one of five things. Read the last line first, since it is there that it says what happened.</p>
+<p>&ldquo;Module not found&rdquo; or &ldquo;No module named anthropic&rdquo;. The tool is not in this box. Either you forgot uv add, or you started the program without uv run, so with the big shared toolbox in place of your own.</p>
+<p>&ldquo;Authentication error&rdquo; or the number 401. The key was not found or is wrong. Usually the window is an old one that was opened before you set the key. Open a new one and run the small check program from above.</p>
+<p>&ldquo;Rate limit&rdquo;, number 429. Too many calls in a short time. Wait for a minute. If it comes again and again with a program that is supposed to make only one call, then there is a loop in it that you do not know about.</p>
+<p>&ldquo;Model not found&rdquo;, number 404. There is a typing error in the name of the model, or the listing is old and the model has been retired. Look up the current names on the provider&rsquo;s page.</p>
+<p>&ldquo;Connection refused&rdquo; with Ollama. The program in the background is not running. Start it, and try again.</p>
+<p>Write each new one that you meet on a sheet, with the solution next to it. After a month you will hardly look at it any more. But the colleague who begins after you will copy it.</p>
 ''', kw=['MCP Inspector', 'npx', 'project layout', 'Git'])
 
 K.lesson('levels', 'From beginner to expert', f'''
