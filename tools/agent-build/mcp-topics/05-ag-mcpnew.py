@@ -131,6 +131,11 @@ K.lesson('what', 'Why MCP went stateless', f'''
 <p>In the animation you see three copies of a server. First play the new version. Three calls go to three different copies, and each can answer.</p>
 <p>Now take the second suggestion: the old version, and after the first call copy 1 is restarted. Watch what happens to the second call. It has to go to copy 1, since the session is there. But copy 1 has just woken up and knows nothing. &ldquo;Session unknown.&rdquo;</p>
 <p>Then the third: the new version, the same restart. Nothing. Nobody noticed it. And think about how often copies are restarted in reality. With each new version of the software, with each fault, and in the cloud often simply because at night fewer are needed. It is not the exception. It happens several times a day.</p>
+<h3>What a restart costs, in numbers</h3>
+<p>Let us work out how much the old way cost. A server runs in three copies, and at the moment 300 people are connected, about 100 at each. In the evening a new version is put online. This is done one copy after another so that there is always something running.</p>
+<p>Copy 1 goes off. The 100 people whose session was there get &ldquo;Session unknown&rdquo; and have to begin again. Some of them land at copy 2, others at copy 3. Then copy 2 goes off. Now those who had just fled there are affected again, together with the original ones. Then copy 3.</p>
+<p>In the end nobody has got through without an interruption, and some were hit twice. This happened with a planned update, without any fault at all. If a team puts something new online five times a day, it happens five times a day.</p>
+<p>In the new way the same evening looks like this. Copy 1 goes off, the distributor sends the requests to 2 and 3. Then 2, then 3. 300 people, no interruption. And if at six in the evening there are twice as many, a fourth copy is started, and it takes on a quarter of the work from the first second on. In the old way it would have stood around idly, since all the sessions were already with the other three.</p>
 ''', kw=['2026-07-28', 'stateless', 'sessions removed', 'Mcp-Session-Id', 'initialize', 'load balancer', 'replicas'])
 
 K.lesson('meta', 'What each request carries', f'''
@@ -189,6 +194,12 @@ K.lesson('more', 'The other changes', f'''
 <h3>How to read a table like this</h3>
 <p>Nobody learns such a table by heart. Read it like a list of roadworks. You look for the streets that you use. If you build a server that only offers tools and answers quickly, just two rows concern you: the first and the second. If you use Sampling or Roots, then the last one. The packages deal with nearly all the others.</p>
 <p>And note how it was done. Nothing was switched off overnight. What is being dropped keeps on working for at least twelve months. This is good manners, and you should do the same with your own server. Other people&rsquo;s agents depend on it, and they cannot ask you.</p>
+<h3>Choosing the right time</h3>
+<p>How long should such a note be valid? Think of two mistakes, one on each side.</p>
+<p>If it is too short, one second for example, then it saves hardly anything. If it is too long, a week for example, then a new tool only appears after a week, and one that has been removed is still being called.</p>
+<p>So ask, &ldquo;How long may somebody have old information without any harm?&rdquo; With a list of tools that changes with each new version, an hour is fine. With the number of free seats on a train it is perhaps five seconds. With a bank balance it is nothing at all.</p>
+<p>The saving can be worked out. Suppose that a client needs the list 60 times an hour. With a time of 60 seconds it is fetched at most 60 times, so you have gained nothing. With 5 minutes it is 12 times. With an hour, once. From 60 to 12 is a big step. From 12 to 1 is a small one, and for it you accept old information for an hour. Often the value in the middle is the best one.</p>
+<p>It is the same with the notice on the swimming pool. A new one every day would be a nuisance. One for the whole year would be wrong on the first public holiday.</p>
 ''', kw=['ttlMs', 'cacheScope', 'subscriptions/listen', 'tasks extension', 'deprecated', 'twelve months'])
 
 K.lesson('migrate', 'Moving an old server to the new revision', f'''
