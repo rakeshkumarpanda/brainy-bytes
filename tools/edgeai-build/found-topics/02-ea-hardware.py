@@ -58,22 +58,31 @@ for name, (watts, ms) in chips.items():
 ''')
 
 K.lesson('chips', 'The four kinds of chip', f'''
-{talk('Inside a modern phone there is not one processor but a team of them, all on one chip called a system on chip. The CPU is the manager: a few clever cores that can do anything, one step after another. The GPU is a crowd of simple workers that all do the same thing at once, first built for drawing pixels. The NPU, the neural processing unit, is a specialist built only for the multiply and add work of neural networks, using small numbers such as 8 bit integers. Some chips also have a DSP, a digital signal processor, good at sound and sensor streams. And at the far small end there are microcontrollers, tiny chips in toys and sensors with a few hundred kilobytes of memory, that run for months on a coin battery.')}
+<h3>A workshop with four people</h3>
+<p>In a small workshop four people work. The master can do everything: talk to customers, plan, repair, calculate. But he does one thing after another. Beside him are thirty apprentices who can do only simple things, but all at once. If a hundred boards have to be painted, they are finished before the master has opened the tin. Then there is a specialist who can do one single movement, tightening screws, faster than anybody and hardly getting tired. And at the door sits a night watchman who does almost nothing, needs almost nothing, and never sleeps.</p>
+<p>In your telephone they all sit on one piece of silicon that is no larger than a fingernail. It is called a system on chip.</p>
+<p>The master is the CPU. The apprentices are the GPU, which was originally built to colour in millions of dots on the screen at the same time. The specialist is the NPU, the neural processing unit. The night watchman is a tiny processor that waits for a word or a movement while everything else is asleep.</p>
 {wwh('Edge devices have several kinds of compute: a CPU for general work, a GPU for parallel work, an NPU built for neural networks, sometimes a DSP, and in tiny devices a microcontroller.',
      'Each chip is fast and power efficient at different jobs. Running a model on the right one can make it ten times faster and use ten times less battery.',
      'A runtime such as LiteRT, ONNX Runtime or Core ML splits the model and sends each part to the chip that supports it, through delegates or execution providers.')}
+<h3>What the specialist can do</h3>
+<p>Why was it worth building a part of its own for neural networks? Because they do the same small thing billions of times: multiply two numbers and add the result to a sum. This is called multiply accumulate, MAC for short.</p>
+<p>Let us calculate a tiny part of a network by hand. Inputs 2, 3, 1. Weights 0.5, −1, 4. So 2 × 0.5 = 1, then 3 × (−1) = −3, sum −2, then 1 × 4 = 4, sum 2. Three MACs. A network for recognising pictures does this about 300 million times for one photo.</p>
+<p>A CPU that does this fetches an instruction for every step, decides what is to be done, fetches the numbers, calculates, puts away the result. Most of the energy is spent on fetching and deciding. The NPU leaves out the deciding. In it there are thousands of tiny calculators in rows, and the numbers flow through them like water through a pipe. It can hardly do anything else. But this it can do with a fraction of the electricity.</p>
 {table(['Chip', 'Good at', 'Number types it likes', 'Example'], [
     ['CPU', 'Anything, small models, control logic', 'float32, int8 with SIMD (Arm NEON, x86 AVX)', 'Arm Cortex-A cores in phones'],
     ['GPU', 'Big parallel maths, vision models', 'float16, float32', 'Qualcomm Adreno, Arm Mali, Apple GPU'],
     ['NPU', 'Neural network layers at low power', 'int8, int4, float16', 'Apple Neural Engine, Qualcomm Hexagon NPU'],
     ['DSP', 'Audio and sensor signals', 'fixed point, int8', 'Qualcomm Hexagon DSP, Cadence HiFi'],
     ['Microcontroller', 'Tiny always on models', 'int8', 'Arm Cortex-M4, ESP32-S3, with an Ethos-U55 microNPU']])}
+<p>Look at the third column, the kinds of numbers. A float32 is a number with many decimal places that takes up 32 bits. An int8 is a whole number between −128 and 127 in 8 bits. The NPU likes the small ones. If you offer it the large ones, it often refuses, and the work goes back to the CPU. This is one reason why making numbers smaller, quantisation, has two whole chapters of its own later.</p>
 ''', kw=['CPU', 'GPU', 'NPU', 'DSP', 'microcontroller', 'system on chip', 'SoC', 'Neural Engine', 'Hexagon'])
 
 K.lesson('tops', 'TOPS: counting operations', f'''
-{talk('Chip makers love one number: TOPS, trillions of operations per second. Apple’s first Neural Engine in 2017 did 600 billion operations per second. The M4 chip in 2024 claims 38 trillion. Microsoft says a Copilot plus PC needs at least 40. NVIDIA’s Jetson Orin Nano Super board claims 67. These numbers are peaks. They usually count one multiply and one add as two operations, they are measured with 8 bit integers, and sometimes they assume half the weights are zero. A real model often gets only a third of the peak, because data cannot arrive fast enough. So TOPS tells you the ceiling, not the speed you will see.')}
+<h3>The number in the advertisement</h3>
+<p>With cars it was horsepower, with cameras megapixels. With AI chips it is TOPS: how many trillion simple calculations per second? A trillion is a 1 with 12 zeros.</p>
 {fx('Peak operations per second', 'TOPS = ' + frac('MAC units &times; 2 &times; clock (Hz)', '10<sup>12</sup>'), 'One multiply accumulate (MAC) counts as 2 operations.', key=True)}
-{fx('Compute time, the best case', 'time = ' + frac('operations of the model', 'TOPS &times; 10<sup>12</sup> &times; utilisation'), 'Utilisation is the share of the peak you really get, often 20 to 50 percent.')}
+<p>Let us build such a number. A chip has 16,384 of the small calculators. Each one can do a MAC in every beat, and the clock beats 1.2 billion times a second. A MAC is a multiplication and an addition, so it is counted as two. 16,384 × 2 × 1,200,000,000 = 39.3 trillion. That is 39 TOPS, and so it can be printed on the box.</p>
 {budget([
     ['Apple A11 Neural Engine (2017)', '0.6 TOPS', 'phone memory', 'a few watts', 'Face ID'],
     ['Apple M4 Neural Engine (2024)', '38 TOPS', '120 GB/s unified memory', 'laptop and tablet', 'small LLMs, image models'],
@@ -81,27 +90,51 @@ K.lesson('tops', 'TOPS: counting operations', f'''
     ['Jetson Orin Nano Super (2024)', '67 TOPS', '102 GB/s', '7 to 25 W', 'robots, smart cameras'],
     ['Coral Edge TPU', '4 TOPS', 'tiny on chip memory', 'about 2 W', 'int8 vision models'],
     ['Cortex-M4 microcontroller', 'about 0.0002 TOPS', '256 KB SRAM', 'milliwatts', 'wake words, gestures']])}
+<p>Look at the ends of this table. The first Neural Engine from 2017 had 0.6 and was enough for Face ID. Seven years later a chip has more than sixty times as much. And at the bottom is the microcontroller with 0.0002. Between it and the NPU of a laptop is a factor of 200,000. Nevertheless both do useful work, only with different models.</p>
+<h3>Why you never get it</h3>
+<p>If a road is built for 200 kilometres an hour, that does not mean that you will arrive at 200. There are junctions, traffic jams, and other people.</p>
+{fx('Compute time, the best case', 'time = ' + frac('operations of the model', 'TOPS &times; 10<sup>12</sup> &times; utilisation'), 'Utilisation is the share of the peak you really get, often 20 to 50 percent.')}
+<p>The last word in the formula is the honest one: utilisation. How much of the possible speed do you really get? Often it is only 20 to 50 per cent. The calculators have to wait until the numbers have arrived. Some layers do not fit the pattern. And sometimes the manufacturer counted with weights half of which are zero, and those can be skipped. Yours are perhaps not zero.</p>
 {run('tops')}
+<p>The program takes a small picture model with 0.6 billion operations. On the CPU: 0.6 billion ÷ (0.5 trillion × 0.5) = 2.4 milliseconds. On the NPU with 35 TOPS and a utilisation of 30 per cent: 0.057. On the microcontroller 2,500, so two and a half seconds. The same model, the same answer, and between the fastest and the slowest is a factor of over 40,000.</p>
+<p>Read the comment in the first line of the program as well: &ldquo;if only compute mattered&rdquo;. Whether that is the case, the next lesson shows. The 0.057 milliseconds are a dream value. In practice such a model takes perhaps half a millisecond to a millisecond on this NPU. So with TOPS you find out what is impossible. What is really possible you find out only by measuring.</p>
 ''', kw=['TOPS', 'MAC', 'multiply accumulate', 'peak', 'utilisation', 'Jetson', 'Coral Edge TPU', 'M4'])
 
 K.lesson('memory', 'Memory bandwidth and the roofline', f'''
-{talk('A chip can only multiply numbers that have arrived. Bringing weights and activations from memory takes time, measured by memory bandwidth in gigabytes per second. A phone might move about 60 gigabytes per second, a laptop more. The roofline model, from Williams, Waterman and Patterson in 2009, says each piece of work is limited by whichever is slower: doing the maths, or moving the data. Work that does many operations per byte, such as a big convolution, is compute bound. Work that touches each weight only once, such as generating one token with a language model, is memory bound. That is why language models on phones are judged by memory bandwidth more than TOPS.')}
+<h3>The cook who waits for vegetables</h3>
+<p>A cook can chop two hundred carrots a minute. The assistant brings forty from the cellar. How many are chopped per minute? Forty. You can give the cook a sharper knife, and it is still forty.</p>
+<p>This is the situation of most language models on telephones. The chip calculates faster than the numbers arrive. How many bytes come from the memory per second is called memory bandwidth. A telephone manages perhaps 60 gigabytes per second.</p>
 {fx('Arithmetic intensity', 'intensity = ' + frac('operations', 'bytes moved'), 'High intensity: compute bound. Low intensity: memory bound.', key=True)}
+<p>To know who is waiting for whom, you ask: how much do I calculate with every byte that I fetch? If the cook cuts a hundred slices from every carrot, he has a lot to do, and the assistant can keep up. If he makes a single cut in each, he will be waiting. This ratio is called arithmetic intensity.</p>
 {fx('Roofline time', 'time = max( ' + frac('operations', 'peak ops per second') + ' , ' + frac('bytes moved', 'bandwidth') + ' )', 'The slower of the two decides.')}
+<p>And the time is decided by whoever takes longer. This idea is called the roofline model, and it comes from a paper of 2009. The name comes from the diagram, which looks like the roof of a house: first a slope, where the memory decides, then a flat part, where calculating decides.</p>
 {viz('eachips')}
+<p>Follow the first example. A layer of a picture model does 0.231 billion operations and needs only 438 kilobytes for this. That is 528 operations for every byte, a great deal of cutting for each carrot. Calculating: 0.231 billion ÷ (35 trillion × 0.4) = 0.0165 milliseconds. Fetching: 438 kilobytes ÷ 60 gigabytes per second = 0.0073. Calculating takes longer, so it is compute bound. A faster chip would help.</p>
+<p>Now choose the second suggestion, one word piece from a language model. Everything turns round. Every weight is fetched and used once, and then the next one. Only a few operations for each byte. The cook stands there with his knife and waits. After that take the CPU instead of the NPU. Hardly anything changes, although it calculates seventy times more slowly on paper. The memory is the same.</p>
 {run('roof')}
+<p>Here is something to be puzzled about, and it is instructive. The program says for the first layer &ldquo;memory&rdquo;, the animation said &ldquo;compute&rdquo;. Which is right? Both. The program calculates with the full 35 TOPS, and then calculating takes only 0.0066 milliseconds, a little less than the 0.0073 for fetching. The animation calculates with 40 per cent of it, and then calculating takes longer. So this layer lies right at the edge of the roof. A small assumption tips it over.</p>
+<p>The second line is not a close call at all. A model with 1 billion weights at half a byte each is 0.5 gigabytes. 0.5 ÷ 60 = 0.0083 seconds, so 8.3 milliseconds for each word piece. That is at most 120 per second. Now you can estimate the speed of any language model on any device in your head: bandwidth divided by the size of the file. This is probably the most useful formula in the entire subject.</p>
 {see('cuda', 'roofline', 'FLOPs, bandwidth and the roofline', 'The GPU Programming subject draws the roofline in detail for CUDA kernels. The same idea decides speed on phones and NPUs.')}
 ''', kw=['memory bandwidth', 'roofline', 'arithmetic intensity', 'compute bound', 'memory bound', 'LPDDR'])
 
 K.lesson('power', 'Power, heat and battery', f'''
-{talk('On a phone, speed is only half the story. Energy is power multiplied by time. An NPU might use a third of the power of the CPU and finish ten times sooner, so it uses about thirty times less energy for the same answer. That matters because a phone that gets hot slows itself down, which is called thermal throttling. A model that is fast for ten seconds may get slower after a minute of continuous use. Always measure over minutes, not one run.')}
+<h3>Running and strolling</h3>
+<p>You can cover the way to the station in four minutes, running, or in fifteen, strolling. When running you need more strength per minute, but for fewer minutes. For which one do you need more bread afterwards? You have to multiply.</p>
 {fx('Energy per inference', 'energy (J) = power (W) &times; time (s)', '1 watt hour = 3,600 joules.', key=True)}
+<p>Power, in watts, is how greedy something is at this moment. Energy, in joules, is what was eaten in the end. A battery stores energy. So what counts is not which chip uses less power but which one needs less for the finished task.</p>
 {run('energy')}
+<p>The CPU takes 3 watts and needs 40 milliseconds. 3 × 0.04 = 0.12 joules, that is 120 millijoules. The NPU takes 1 watt and needs 4 milliseconds: 4 millijoules. It is ten times faster and uses only a third of the power, and the two advantages multiply to 30 times less energy.</p>
+<p>What does it mean for the battery? 15 watt hours are 54,000 joules. With the CPU they are enough for half a million answers, with the NPU for 13.5 million. Now imagine a function that looks at the camera 10 times a second. In an hour that is 36,000 answers. With the CPU 4,320 joules, 8 per cent of the battery per hour. With the NPU 144 joules, about a quarter of a per cent. The first would be thrown off the telephone by the users within a week. The second nobody notices.</p>
+<h3>The telephone gets warm</h3>
+<p>There is something else. Every watt that goes in comes out again as heat. A laptop has a fan. A telephone has only its case and your hand. If it becomes too warm, it slows itself down to protect itself. This is called thermal throttling.</p>
+<p>So a telephone has two speeds: that of the first minute and that of the tenth. If you measure for only five seconds, you know only the first one. For a photo that is right, since it takes a moment. For a navigation system that looks at the road for an hour, only the second counts.</p>
 {gotcha('Benchmarking a phone for five seconds on a cool desk. Real use in a warm pocket, with the screen on, can be much slower because of thermal throttling. Run long tests and watch the temperature.')}
 ''', kw=['energy', 'power', 'joules', 'battery', 'thermal throttling', 'watts'])
 
 K.lesson('delegate', 'How a model reaches the right chip', f'''
-{talk('You do not usually write code for the NPU yourself. The runtime does it. In LiteRT, the part that hands work to a GPU or NPU is called a delegate. In ONNX Runtime it is called an execution provider. The runtime looks at each layer of the model, asks which chip supports it, and splits the model into pieces. Layers the NPU cannot run fall back to the CPU. Every jump between chips costs time, because data must be copied. So a model whose every layer the NPU supports is much faster than one that keeps falling back.')}
+<h3>Who shares out the work</h3>
+<p>Back to the workshop. An order comes in: a table with a drawer and a carving. Somebody has to decide who does what. The apprentices sand, the specialist does the screws, the carving can only be done by the master. Each time the piece changes hands it has to be carried across the room.</p>
+<p>On the device this foreman is the runtime. You give it the model file. It goes through the list of layers, asks each chip, &ldquo;Can you do this?&rdquo; and shares it out.</p>
 {steps('What the runtime does when it loads a model', [
     'Read the model file and its list of layers, also called operators or ops.',
     'Ask each accelerator which ops it supports and with which number types.',
@@ -114,11 +147,16 @@ K.lesson('delegate', 'How a model reaches the right chip', f'''
     ['ONNX Runtime', 'Execution provider (EP)', 'CPU, CUDA, DirectML, QNN, OpenVINO, CoreML, WebGPU'],
     ['Core ML and Core AI (Apple)', 'Compute units', 'CPU, GPU, Neural Engine'],
     ['ExecuTorch (PyTorch)', 'Backend', 'XNNPACK, Core ML, Qualcomm, Vulkan, Arm Ethos-U']])}
+<p>Each manufacturer has its own word for the same thing. With LiteRT it is a delegate, with ONNX Runtime an execution provider, with ExecuTorch a backend. If you know that all of them mean &ldquo;the plug to the chip&rdquo;, then you will understand every manual.</p>
+<h3>The layer in the middle</h3>
+<p>Now comes the mistake that costs the most time in practice. Your model has 50 layers. The NPU can do 49. The one that it cannot do is in the middle, an unusual activation function that somebody found interesting in a paper.</p>
+<p>What happens? The first 25 layers run on the NPU. Then the intermediate result is carried to the CPU, converted from int8 to float32, calculated, converted back and carried to the NPU. Then the remaining 24. Suppose that all of it on the NPU would take 4 milliseconds. The one layer on the CPU takes 1, and each of the two moves with converting takes 2. Suddenly it is 9 milliseconds, more than twice as long, because of one layer out of fifty.</p>
+<p>If you exchange this layer for an ordinary one that the NPU knows, you will perhaps lose 0.2 per cent of accuracy and be back at 4 milliseconds. So always look at the list of supported layers before you train, and not after.</p>
 {ondevice('If you see a model run slower on the NPU than on the CPU, look for fallback. One unsupported op in the middle can cut the model in two and add two copies per inference.')}
 ''', kw=['delegate', 'execution provider', 'fallback', 'partition', 'operator support', 'XNNPACK', 'QNN'])
 
 K.lesson('levels', 'From beginner to expert', f'''
-{talk('A beginner knows phones have special AI chips. A student can estimate time from TOPS and bandwidth. A professional picks the right delegate, finds fallbacks and measures energy. An expert reads the chip’s operator tables and shapes the model so every layer stays on the accelerator.')}
+<h3>Where you stand</h3>
 {ladder(
     '<p>Phones have a special chip for AI called an NPU. It is fast and saves battery.</p>',
     '<p>TOPS, utilisation, bandwidth, compute bound versus memory bound, energy = power times time.</p>',
@@ -126,9 +164,12 @@ K.lesson('levels', 'From beginner to expert', f'''
     '<p>Operator coverage per NPU, tiling and on chip memory, sparsity and mixed precision support, compiler partitioning.</p>')}
 {grow('Name the chips.', 'Estimate time and energy.', 'Shape models for the NPU.')}
 {deep('why NPUs are so efficient', '<p>Most of the energy in computing goes into moving data, not into the arithmetic. NPUs keep weights and partial sums in large on chip buffers and use systolic arrays, grids of multiply accumulate units that pass numbers to their neighbours. Using 8 bit numbers instead of 32 bit ones cuts the data moved by four and the energy of each multiply by much more.</p>')}
+<h3>A wrong belief</h3>
+<p>&ldquo;A chip with 80 TOPS is twice as fast as one with 40.&rdquo; For a language model both are often equally fast, since both wait for the same memory. When you compare devices, ask three questions in this order: how fast is the memory, does the NPU support my layers, and only then, how many TOPS?</p>
 ''', kw=['beginner', 'expert', 'systolic array', 'on chip memory'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<p>Look up two numbers for your telephone or laptop: the memory bandwidth in gigabytes per second, and the memory it has. Divide the first by 2 gigabytes, the size of a language model with 4 billion parameters at 4 bits. The result is the most word pieces per second that you can hope for. Keep this number. In the chapter on local language models you will measure how close you come to it.</p>
 {recap([
     '<b>Chips</b>: CPU (anything), GPU (parallel), NPU (neural layers at low power), DSP (signals), microcontroller (tiny).',
     '<b>TOPS</b>: peak trillions of operations per second. One MAC = 2 operations. Real use gets 20 to 50 percent.',
