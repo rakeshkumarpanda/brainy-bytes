@@ -390,7 +390,7 @@ K.lesson('recap', 'Chapter summary', f'''
 <p>She calculated. A double booking cost around 60 dollars, once a week in the season, 30 times: 1,800 a year. A small battery for the laptop and the router cost 140. A rule cost nothing: whoever books says the number of the boat aloud, and the other one repeats it.</p>
 <p>For the theft she did the maths too. The laptop was worth 300. What was on it was worth a season. She bought two memory sticks, one for Odalys&rsquo;s handbag, one for the chair. Every evening they swapped.</p>
 <p>The hurricane she wrote down as well. &ldquo;Accepted. If it comes, take the stick and leave.&rdquo; Below it the chair signed. He said that this was the first time that somebody had written down what one does not do.</p>
-<p>115 dollars were left over. They bought rain jackets.</p>
+<p>230 dollars were left over. They bought rain jackets.</p>
 <h3>A wrong belief: with risk one can only guess, so one can also leave it</h3>
 <p>&ldquo;These are all just estimated numbers.&rdquo; That is true. And from it people conclude that one might as well decide by gut feeling.</p>
 <p>But the gut feeling is an estimate too. It is only one that nobody has said out loud. If the chair says &ldquo;I want the box&rdquo;, then behind it stands an assumption about how often a hurricane comes. As long as it is not on the table, no one can contradict it. As soon as it says &ldquo;twice in 20 years&rdquo;, Odalys can say: &ldquo;I have been here for 30 years, it was only once.&rdquo;</p>
