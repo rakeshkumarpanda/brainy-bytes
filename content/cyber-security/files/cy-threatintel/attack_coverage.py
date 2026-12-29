@@ -5,14 +5,14 @@
 
 # Map detection rules to MITRE ATT&CK tactics and find the gaps
 TACTICS = ["Reconnaissance", "Resource Development", "Initial Access", "Execution", "Persistence",
-           "Privilege Escalation", "Defense Evasion", "Credential Access", "Discovery", "Lateral Movement",
-           "Collection", "Command and Control", "Exfiltration", "Impact"]
+           "Privilege Escalation", "Stealth", "Defense Impairment", "Credential Access", "Discovery",
+           "Lateral Movement", "Collection", "Command and Control", "Exfiltration", "Impact"]
 
 rules = {
     "Phishing attachment opened": ("T1566", "Initial Access"),
     "PowerShell encoded command": ("T1059.001", "Execution"),
     "New Run key": ("T1547.001", "Persistence"),
-    "Event log cleared": ("T1070.001", "Defense Evasion"),
+    "Event log cleared": ("T1685.005", "Defense Impairment"),
     "Brute force": ("T1110", "Credential Access"),
     "LSASS memory read": ("T1003.001", "Credential Access"),
     "Admin share login": ("T1021.002", "Lateral Movement"),
