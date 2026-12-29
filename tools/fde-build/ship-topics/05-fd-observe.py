@@ -259,7 +259,9 @@ Next: look at why 2 handlers stopped using it, with their team lead on Tuesday.'
 
 # ------------------------------------------------------------------------------------------------ lessons
 K.lesson('why', 'Seeing a system you do not own', f'''
-{talk('Imagine you built a garden watering system for a neighbour and then went home. If the plants die next month, you want to know why without climbing the fence every day. So before you leave, you put in a few gauges they can read too: how much water flowed, which pipe leaked, how much it cost. Observability is those gauges for software. At a customer it has two readers. Your team needs to find problems fast, often without access to the machines. The customer needs numbers they trust: is it up, is it good, is it worth the money. This chapter teaches the field part. The full mechanics of tracing agents and running LLM systems live in other chapters, linked below.')}
+<h3>The thermometer on the neighbour&rsquo;s greenhouse</h3>
+<p>You have set up a greenhouse for your neighbour. Now you are at home 300 kilometres away. In May the neighbour writes: &ldquo;The tomatoes do not look good.&rdquo; Too hot? Too dry? Since when? If you hung up a thermometer that remembers the night, you know in two minutes. If not, you start guessing, and they start watering, and perhaps this was exactly the mistake.</p>
+<p>You have to hang up the thermometer while you are still there.</p>
 {see('agents', 'ag-observe', 'Observability for agents', 'Traces, spans and tool calls of an agent in full detail.')}
 {see('genai', 'ga-llmops', 'LLMOps', 'Running LLM applications in production: monitoring, versions, feedback and cost.')}
 {see('rag', 'rg-perf', 'RAG performance', 'Latency and throughput of retrieval and generation, measured step by step.')}
@@ -273,22 +275,32 @@ K.lesson('why', 'Seeing a system you do not own', f'''
     ['The sponsor', 'Is this worth what we pay', 'A business dashboard: use, hours saved, quality, cost per task'],
     ['Security and privacy', 'Does telemetry leak data', 'Redaction rules, retention and where the data goes'],
     ['Finance', 'Will the bill surprise us', 'Cost per task, a monthly forecast and a cap enforced in code']])}
+<h3>Five readers</h3>
+<p>This is the most important table in the chapter. One and the same system, and five people with five different questions. At three in the morning somebody wants to know: &ldquo;What do I do?&rdquo; At the end of the quarter somebody wants to know: &ldquo;Was it worth it?&rdquo; If you give both the same page with 40 graphs, neither is helped.</p>
+<p>Before you build a gauge, ask who will read it, and what they will do differently afterwards. If the answer is &ldquo;nothing&rdquo;, leave it out.</p>
 {note('Only 2 of the 12 FDE job posts in this course\u2019s market study name observability, Cohere and Salesforce. Cohere\u2019s post says agents must be reliable, observable, safe and auditable from day one. It is rarely in the job title and always in the job.', 'tip')}
 ''', kw=['observability', 'telemetry', 'monitoring', 'Agentforce Observability', 'sponsor', 'on call'])
 
 K.lesson('signals', 'Logs, metrics and traces', f'''
-{talk('There are three kinds of gauges. Logs are a diary: one line for each thing that happened, with the time and the details. Metrics are counters and meters, like the speedometer in a car: how many requests a second, how many errors, how long they took. Traces are a map of one journey: a single request, followed through every part of the system, with the time spent in each part. You need all three. Metrics tell you something is wrong, traces tell you where, and logs tell you why.')}
+<h3>The car journey</h3>
+<p>After a long journey with the family there are three kinds of information. The speedometer and the petrol gauge: numbers, at every moment. The route on the map with times: until Lyon it went well, then we stood still for an hour. And your daughter&rsquo;s diary: &ldquo;Dad took the wrong exit because a wasp was in the car.&rdquo;</p>
+<p>The first tells you that something is wrong. The second where. Only the diary tells you why.</p>
 {table(['Signal', 'What it is', 'Good for', 'Watch out for'], [
     ['Logs', 'Timestamped events, best as one JSON object per line', 'The why: error messages, decisions, ids', 'Personal data in messages, and the volume bill'],
     ['Metrics', 'Numbers over time: counters, gauges, histograms', 'Alerts and dashboards, cheap to keep for months', 'Too many label values, such as a user id as a label'],
     ['Traces', 'A tree of timed spans for one request', 'The where: which hop was slow or failed', 'Sampling: keep the errors and slow ones, not only a random few']])}
 {run('logredact')}
+<h3>A diary that does not gossip</h3>
+<p>Look at the two lines. Where there was an email address, it now says <code>[EMAIL]</code>, and where there was a card number, <code>[CARD]</code>. What is left is enough to find the fault: which customer, which model, how long, how many tokens. And there is a number, <code>4bf92f35</code>. If somebody reads this number to you over the phone, you find everything that belongs to it.</p>
+<p>Do the blacking out while writing, not afterwards. What is once in the log is also in the backup, in the search, and in the email that somebody sent round.</p>
 {versus('Two short checklists for metrics', ['', 'RED, for each service', 'USE, for each resource'], [
     ['R or U', 'Rate: requests per second', 'Utilisation: how busy, for example CPU or GPU percent'],
     ['E or S', 'Errors: failed requests per second', 'Saturation: queued work, for example requests waiting for the model'],
     ['D or E', 'Duration: latency as percentiles, p50 and p95', 'Errors: device or resource errors'],
     ['AI extras', 'Tokens in and out, model errors by type, refusals', 'Rate limit headroom with the provider, GPU memory']],
     'RED for what users feel, USE for what the machines feel.')}
+<h3>Two short lists</h3>
+<p>With the first one you ask as a guest: how many are coming, how many leave angry, how long do they wait? With the second as the kitchen: how busy is the oven, how many orders are hanging there, is something broken? If the guests are waiting and the oven is empty, then it is not the oven.</p>
 {field('signals at a customer', [
     ['Logs must stay on site for privacy reasons', 'Ship logs to the customer\u2019s own log store, and send your team only counts and error codes'],
     ['The customer uses Splunk, you use something else', 'Emit standard formats (JSON logs, OpenTelemetry) and let their tools read them'],
@@ -299,7 +311,9 @@ K.lesson('signals', 'Logs, metrics and traces', f'''
 ''', kw=['logs', 'metrics', 'traces', 'structured logging', 'JSON logs', 'redaction', 'RED', 'USE', 'cardinality', 'percentiles'])
 
 K.lesson('otel', 'OpenTelemetry and the collector', f'''
-{talk('OpenTelemetry, OTel for short, is an open standard for telemetry. Think of it as a universal plug. Your code uses the OTel library to make logs, metrics and traces in one shared format. A program called the collector receives them, cleans them, for example by removing private fields, and sends them on to whatever tool the customer already uses. If the customer changes tools next year, you change one line of collector config, not your code. For AI calls, OTel also has naming rules, called semantic conventions, so every team names things like the model and the token counts the same way.')}
+<h3>The adapter for the socket</h3>
+<p>Whoever travels a lot buys one adapter that fits everywhere. The hairdryer stays the same. In the next country you only turn something on the adapter.</p>
+<p>The customer has a tool for monitoring, and it is not the one that you know. The next customer has a third. You do not want to rebuild your program each time because of this.</p>
 {steps('The path of one span', [
     '<b>SDK in your app</b>: starts a span for the request and child spans for retrieval, the model call and the write back.',
     '<b>Context</b>: the trace id travels to other services in the traceparent header.',
@@ -307,7 +321,13 @@ K.lesson('otel', 'OpenTelemetry and the collector', f'''
     '<b>Collector</b>: receivers take data in, processors limit memory, redact and batch, exporters send it out.',
     '<b>Backend</b>: the customer\u2019s tool (for example Grafana, Datadog, Splunk or their cloud\u2019s monitor) stores and shows it.'])}
 {ts('trace.ts', TRACE_TS, {2: 'A span records a name, a duration, its parent and some attributes.', 8: 'The model call carries GenAI attribute names, so any OTel tool can chart tokens per model.', 13: 'Walk the tree from the root, indenting each child.', 23: 'The slowest child tells you where to look first.'})}
+<h3>2,650 milliseconds, broken down</h3>
+<p>In the output there is one request from start to finish. In total 2,650. Of these 180 for looking something up, 120 for writing the answer back. And 2,300 for the model: 87 percent.</p>
+<p>Now somebody comes to you and says: &ldquo;The database is slow, we need a bigger one.&rdquo; You show them these four lines. Even if the database took no time at all, nobody would notice. Without the breakdown somebody would have bought a database.</p>
 {cfg('otel-collector.yaml', COLLECTOR_YAML, {2: 'OTLP is the OpenTelemetry protocol. 4317 is gRPC and 4318 is HTTP.', 9: 'Refuse data before the collector runs out of memory.', 12: 'The attributes processor deletes the prompt and hashes the email before anything leaves.', 20: 'The file exporter is in the contrib build. It writes a local copy for a support bundle.', 22: 'The customer\u2019s own backend, inside their network.', 28: 'Order matters: limit memory first, redact, then batch.'})}
+<h3>The post room</h3>
+<p>The collector in the middle is like the post room in a company. Everything that goes out passes through there. Somebody checks if there is something in the envelope which must not leave the building, crosses it out, and then puts the letters into the right bag. If the company changes its postal service, it is only the post room that has to know about it.</p>
+<p>And because this is one single place with one file, you can show it to the security department. &ldquo;This is everything that leaves the building.&rdquo; It is a page long. They like this.</p>
 {table(['GenAI attribute (OTel naming)', 'Holds'], [
     ['<code>gen_ai.operation.name</code>', 'The kind of call, for example chat or embeddings'],
     ['<code>gen_ai.request.model</code>', 'The model you asked for'],
@@ -323,14 +343,25 @@ K.lesson('otel', 'OpenTelemetry and the collector', f'''
 ''', kw=['OpenTelemetry', 'OTel', 'OTLP', 'collector', 'receiver', 'processor', 'exporter', 'span', 'traceparent', 'semantic conventions', 'gen_ai attributes'])
 
 K.lesson('slo', 'SLA, SLO, SLI and the error budget', f'''
-{talk('Three words sound alike and mean different things. An SLI, a service level indicator, is a measurement, such as the share of requests that worked. An SLO, an objective, is the target you aim for, such as 99.9 percent over 30 days. An SLA, an agreement, is the promise in the contract, with money or credits if you miss it. The customer\u2019s lawyer reads the SLA, your engineers live by the SLO, and both depend on the SLI being measured the same way. Set the SLO tighter than the SLA, so you see trouble before it costs money. The gap between the SLO and perfect is the error budget: the amount of failure you are allowed, which you can spend on releases and experiments.')}
+<h3>How often the bus may be late</h3>
+<p>A bus company could promise: never late. This would be a lie, or it would drive with an empty second bus behind each one. It can say: 99 out of 100 on time. Now the passenger knows what to expect, and the company knows how many it can afford. One a day is fine. Three days running, and somebody takes a look.</p>
 {table(['Word', 'What it is', 'Example', 'Who reads it'], [
     ['SLI', 'A measurement', 'Share of answer requests without a 5xx, at the customer\u2019s load balancer', 'Engineers'],
     ['SLO', 'An internal target over a window', '99.9 percent over a rolling 30 days', 'Both teams'],
     ['SLA', 'A contract promise with a remedy', '99.5 percent per month, or a service credit', 'Lawyers and procurement'],
     ['Error budget', '1 minus the SLO', '0.1 percent of requests, about 43 minutes of full outage in 30 days', 'Whoever decides to ship']])}
+<h3>Three words, three readers</h3>
+<p>What was measured: 98.7 on time. What we want: 99. What is in the contract: 97, otherwise there is money back. The three numbers must be different, and in this order. If your own aim is the same as the contract, you only notice that you are too low when the invoice arrives.</p>
 {viz('fdobsbudget')}
+<h3>43 minutes a month</h3>
+<p>In the animation 99.9 percent is agreed. That sounds like &ldquo;always&rdquo;. Converted it is 43.2 minutes in a month in which nothing works. This is your pocket money.</p>
+<p>First incident: 25 minutes, everything down. 18 left. Second: 240 minutes, but only one in ten affected, so it counts as 24. Now the purse is empty. The third comes on top: 13 minutes over.</p>
+<p>What now? Now no new features. Not as a punishment, but because every new feature brings a small risk, and there is no pocket money left for it. If the customer and you agree on this in January, in June it is a calculation. If you do not agree on it, it is an argument.</p>
+<p>Set it to 99.5 and see how relaxed the same month becomes. Then ask yourself whether anybody would have noticed the difference.</p>
 {run('burnrate')}
+<h3>Three watchmen</h3>
+<p>The program has three watchmen. The first looks at the last hour and the last five minutes. If a lot is burning in both, it wakes somebody up: PAGE. The second looks at six hours. The third at three days, and it only writes a note: TICKET.</p>
+<p>Why two times for each? The long one makes sure that it is not just a hiccup. The short one makes sure that it is still burning. Without it, somebody would be woken up for something that was over 40 minutes ago. After the third time they put the phone on silent.</p>
 {table(['Budget used', 'Long window', 'Short window', 'Burn rate', 'Action'], [
     ['2 percent', '1 hour', '5 minutes', '14.4', 'Page'],
     ['5 percent', '6 hours', '30 minutes', '6', 'Page'],
@@ -347,8 +378,13 @@ K.lesson('slo', 'SLA, SLO, SLI and the error budget', f'''
 ''', kw=['SLI', 'SLO', 'SLA', 'error budget', 'burn rate', 'multiwindow alert', 'alert fatigue', 'on call routing', 'runbook', 'error budget policy'])
 
 K.lesson('drift', 'Quality and drift after go live', f'''
-{talk('An AI system can be up all day and still get worse. The users change, the documents change, a new team in another country starts using it, and the answers slowly drift away from what was tested. Nothing crashes, so normal alerts stay quiet. So you watch three more things. Data drift: are the questions different from the ones in the eval set. Usage drift: are fewer people using it, or using it in new ways. Quality drift: when you score a sample of real answers each week with the same graders the customer signed off, does the score fall.')}
+<h3>The favourite restaurant</h3>
+<p>Nobody can say when it happened. For years it was the best pizza in the district. The oven is the same, the sign, the waiter. At some point the dough was a little thicker. The owner is there less often. One day somebody says: &ldquo;Shall we go somewhere else for a change?&rdquo; There was never a day on which it was closed.</p>
+<p>An assistant that is getting worse does not ring. It is up all day and answers friendly.</p>
 {run('driftwatch')}
+<h3>Five weeks</h3>
+<p>Look at the lines from bottom to top. 33 people used to use it, now 24. Before this: 95, 94, 95, 91, 88 percent good answers. And right at the top: the languages have changed. A fifth of the questions are in one that was never tested.</p>
+<p>All three together tell a story. A new branch has been added, it asks in its own language, it gets worse answers, and the people stop asking. Each number on its own would have been a shrug of the shoulders. Nobody complained. People do not complain, they leave.</p>
 {table(['Drift', 'Signal to watch', 'What to do'], [
     ['Data', 'Language mix, input length, new topics, new document types, compared with launch', 'Add real cases to the eval set, re-run the suite, adjust prompts or retrieval'],
     ['Usage', 'Weekly active users, tasks per user, how often answers are edited or rejected', 'Talk to the team lead and users. A drop is often a process change, not a model problem'],
@@ -360,6 +396,8 @@ K.lesson('drift', 'Quality and drift after go live', f'''
     '<b>Score</b>: run the same graders and rubric as the acceptance suite, plus a human check on a small share.',
     '<b>Compare</b>: chart the score against the signed threshold, and the data mix against launch.',
     '<b>Feed back</b>: add new kinds of failure to the eval set, so the next release is tested on them.'])}
+<h3>200 answers on a Friday</h3>
+<p>It sounds like work, and it is, two hours. But this is the only way to find out whether it is still good. A machine can score most of them. Have a person look at 20. Not because the machine is bad, but because after a while nobody knows any more whether the machine is still strict.</p>
 {field('drift at a customer', [
     ['A new region starts using the assistant in a language you never tested', 'Measure quality for that language separately, and tell the sponsor the result before you widen access'],
     ['A policy document was replaced and answers still quote the old one', 'Watch index freshness: last re-index time and documents added or removed'],
@@ -370,7 +408,8 @@ K.lesson('drift', 'Quality and drift after go live', f'''
 ''', kw=['drift', 'data drift', 'usage drift', 'quality drift', 'PSI', 'production sampling', 'weekly active users', 'accept rate', 'quality incident'])
 
 K.lesson('dash', 'Dashboards the customer can read', f'''
-{talk('A dashboard is a page of gauges. Most engineering dashboards are full of graphs only engineers understand. The sponsor who signs the renewal wants five numbers in plain words: how many people used it, how much work it did, how much time it saved, how good the answers are, and what it cost. So build two dashboards. One for operations, with the RED metrics and alerts. One for the business, with the outcome the customer bought. Put the definitions on the page, so nobody argues about what a number means.')}
+<h3>The instruments in the cockpit</h3>
+<p>A pilot has 300 instruments in front of them. A passenger has a screen: &ldquo;Still 1 hour 40 minutes, outside temperature minus 52, we are over Greenland.&rdquo; Nobody would think of showing a passenger the oil pressure in engine two. In companies people do this every day.</p>
 {versus('Two dashboards', ['', 'Operations dashboard', 'Business dashboard'], [
     ['Reader', 'On call engineers, the FDE', 'Sponsor, team leads, finance'],
     ['Numbers', 'Requests, errors, p50 and p95 latency, saturation, provider errors, token rate', 'Active users, tasks done, hours saved, quality score, cost per task'],
@@ -384,15 +423,27 @@ K.lesson('dash', 'Dashboards the customer can read', f'''
     ['Hours saved', 'Tasks done times agreed minutes saved per task', 'The minutes figure, from a timed study with users'],
     ['Quality', 'Weekly sampled pass rate by the signed graders', 'Sample size and threshold'],
     ['Cost per task', 'Model and infrastructure cost divided by tasks done', 'Which costs are included']])}
+<h3>Agree on the word &ldquo;done&rdquo;</h3>
+<p>&ldquo;Tasks done: 1,840.&rdquo; Wonderful. What is a task? Is it done if somebody has started it? If the answer was displayed? If the person sent it off without changing it? The three numbers can be 1,840, 1,500 and 900.</p>
+<p>Write it down underneath, in small letters, before anybody sees it for the first time. If you do it afterwards, it looks like an excuse.</p>
 {tmpl('The weekly numbers note', WEEKLY_TMPL)}
 {note('Hours saved is an estimate built on an agreed number of minutes per task. Say so on the dashboard and show how it was measured, or the first sceptical finance person will knock the whole page down.', 'warn')}
+<h3>Show the bad number too</h3>
+<p>In the weekly note there is one place that beginners like to leave out. &ldquo;What did not go well.&rdquo; Leave it in, every week, even if it is only small. If for ten weeks there are only good things in it, nobody believes week eleven. If in week four it said &ldquo;Tuesday was bad, for this reason, and we did this&rdquo;, then they believe you when you say that week five was good.</p>
 {see('k6', 'k6-grafana', 'k6 with Grafana', 'Building Grafana dashboards from test and production metrics.')}
 ''', kw=['dashboard', 'business dashboard', 'operations dashboard', 'hours saved', 'cost per task', 'adoption metrics', 'weekly report'])
 
 K.lesson('cost', 'Cost tracking and token budgets enforced in code', f'''
-{talk('Model calls are paid by the token, so the bill grows with use. That is good news when people love the tool, and bad news when an agent gets stuck in a loop and calls the model thousands of times overnight. An alert email is like a smoke alarm in an empty house: it rings, but nobody comes until Monday. A budget enforced in code is like a fuse: when too much flows, it cuts off on its own. So track cost per task from the first day, set limits per task and per day inside the code that calls the model, and agree with the customer what happens when a limit is hit.')}
+<h3>The bath that is running</h3>
+<p>You turn on the tap for the bath, and the phone rings. An old friend. When you put it down, there is water in the hall. A bath has a small hole at the top for this very case. It does not call you. It does not send a message. It simply sees to it that it does not overflow.</p>
 {viz('fdobscost')}
+<h3>2.5 cents, 8,000 times</h3>
+<p>In the animation 400 people each do 20 tasks a day. One costs 2.5 cents. Nobody gets excited about 2.5 cents. Together it is 200 dollars a day, 4,400 a month. Then the saving comes: 30 percent less, as parts that repeat are no longer paid for in full. 3,080.</p>
+<p>Now double the people and take the saving away. The limit trips in the afternoon. Then ask yourself: what should the person see who comes at four o&rsquo;clock with their question? If you do not have an answer, you have not finished yet.</p>
 {run('tokenbudget')}
+<h3>Stopped after 13</h3>
+<p>An agent in the output does not find an end. It asks and asks. After 13 calls and 40,000 tokens the program says: enough. 20 cents. The task goes to a person.</p>
+<p>And below it says what would have happened with only an email: it would have been sent, and in the meantime it would have carried on. On Friday evening at seven nobody reads an email with &ldquo;80 percent reached&rdquo;. They read it on Monday, together with the second one.</p>
 {versus('Alerting or enforcing', ['', 'Budget alert', 'Budget enforced in code'], [
     ['What happens at the limit', 'A message is sent', 'The call is refused, queued or sent to a cheaper model'],
     ['Speed', 'As fast as a person reads email', 'Before the next call'],
@@ -406,6 +457,8 @@ K.lesson('cost', 'Cost tracking and token budgets enforced in code', f'''
     ['Per user per day', '200 tasks', 'Politely refuse until tomorrow, and log it'],
     ['Per tenant per day', '150 dollars', 'Queue or route to the small model, page the owner'],
     ['Per month', 'The budget finance approved', 'The forecast alert fires at 80 percent, the cap holds at 100']])}
+<h3>In one single place</h3>
+<p>The hole in the bath only helps if all the water flows into this bath. If there is a second tap somewhere that somebody quickly built in, it runs past it. So all calls to the model go through a single function. When you look at a project, search for how many places call the model directly. If there are more than one, you have found something.</p>
 {field('cost at a customer', [
     ['Finance asks what next quarter will cost', 'Forecast from cost per task times the adoption plan, with a range'],
     ['Retries after provider timeouts double the token use', 'Cap retries, back off, and count retried tokens as their own metric'],
@@ -416,6 +469,25 @@ K.lesson('cost', 'Cost tracking and token budgets enforced in code', f'''
 ''', kw=['token budget', 'cost per task', 'budget enforcement', 'runaway loop', 'rate limit', 'caching', 'model routing', 'forecast', 'FinOps'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<h3>What a missing gauge costs</h3>
+<p>An example calculation. The assistant gets slowly worse from the beginning of March. Nobody measures it. In the middle of May somebody mentions it at lunch. Two people look for three weeks, 24,000 euros. In the meantime a third of the users have gone back to their old way of doing things, and getting them back takes longer than winning them over did the first time.</p>
+<p>The two hours on Fridays cost 160 euros a week. It would have been noticed in the second week of March.</p>
+<h3>A second example: the avalanche service in Svaneti</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>In Svaneti in the Georgian mountains a service warns villages about avalanches. 22 observers send a report in each day: how much snow, how the wind is, what the snow looks like underneath. An assistant turned this into a bulletin that was read out on the radio at six in the morning. Levan Gelashvili had built it, and he lived in Kutaisi, four hours by car, if the road was open.</p>
+<p>Before he left in November he sat down with Nana, who was in charge of the service. &ldquo;What do you want to know when you come in here at five?&rdquo; She thought for a long time. &ldquo;If I can read it out.&rdquo; That was not a number. They talked about it for an hour, and at the end there were three: how many of the 22 reports had arrived. How old the youngest was. And how many sentences in the bulletin had no report behind them. On the screen they were the size of a hand. Below, in small letters, everything else, for him.</p>
+<p>On 9 January it said 22 reports, 40 minutes old, 0 sentences. All was well. But Levan saw something in his own numbers. Since New Year the reports had been getting shorter. In December 60 words, now 25. Nothing was broken. He called Nana. She laughed: there was a new man in Mestia, and he had shown the others that one can also just send numbers.</p>
+<p>They looked at the last ten bulletins. They were right. But one thing was missing which had been in all of the others: what the snow sounds like when you step on it. For the old people in the villages this was the sentence on which they decided. She called the man in Mestia.</p>
+<p>In February the line to the model failed for two nights. At 4:20 the phone of the woman on duty rang, only once, with one line: &ldquo;No bulletin tonight. Page 3.&rdquo; On page 3 was the text by hand from 2019 with gaps. She filled it in. At six it was read out. Nobody in the villages noticed anything, and Levan was asleep.</p>
+<p>In March the bill was twice as high. An observer had photographed his notebook instead of typing it in, each day all of the pages since November. The limit had stopped it on each day at 40 photos. Nana wrote to him that the last page was enough.</p>
+<p>In spring she sent Levan the numbers for the winter. 151 bulletins, 149 on time. She had written underneath by hand what the other two were about. He had not asked her to do that.</p>
+<h3>A wrong belief: the more we measure, the more we know</h3>
+<p>At the beginning there is often a day on which everything is recorded. Every number, every line, every step. After all, one never knows what one will need.</p>
+<p>After three months there are 600 graphs and 40 alarms a day. Nobody looks any more. On the day on which something really happens the right number is there, somewhere between number 380 and 420, and the alarm did ring too, as the 31st that morning.</p>
+<p>An alarm that nobody reacts to is worse than none. It teaches people to look away. Go through the alarms once a month and with each one ask: what did we do when it last rang? If it is &ldquo;nothing&rdquo; three times in a row, switch it off.</p>
+<h3>What you should take with you</h3>
+<p>Hang up the thermometer as long as you are there. Ask who is reading it. The speedometer says that, the map says where, the diary says why, and the diary does not gossip. One adapter for all customers and one post room that crosses things out. Calculate your pocket money in minutes, and agree beforehand on what happens when it is gone. Getting worse does not make a sound, so taste every Friday. Few and large numbers for those who pay. And a hole at the top of the bath.</p>
+<p>Something for today: think of a device at home which shows you a number, the electricity meter, the scales, the step counter. When did you last do something differently because of this number? If never, you know why most dashboards are empty.</p>
 {recap([
     '<b>Two readers</b>: the on call engineer needs alerts with runbooks, the sponsor needs use, hours saved, quality and cost.',
     '<b>Signals</b>: structured, redacted logs, RED and USE metrics, and traces across app, retrieval and model calls.',
