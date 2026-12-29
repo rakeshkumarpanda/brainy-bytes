@@ -32,6 +32,10 @@ K.lesson('why', 'What JSON is and why Go loves it', f'''
     ['<code>time.Time</code>', 'string in RFC 3339 form']])}
 <h3>Only seven kinds of thing</h3>
 <p>JSON knows text, numbers, true, false, null, lists and objects. That is all. No date, no amount of money, no difference between whole numbers and decimals. Everything else has to be turned into one of these. A <code>time.Time</code> becomes a text. Pictures become a long text of letters. It is little, and precisely this is why everybody understands it.</p>
+<h3>JSON inside JSON</h3>
+<p>Real answers are nested. A customer has an address, an order has items. In Go this is a struct in a struct, and a slice of structs. <code>Order</code> has the field <code>Items []Item</code>. The package goes down by itself, as deep as necessary.</p>
+<p>If you get a large, unknown answer from an API, then do not write down everything. Look for the three fields that you need, and only write structs for the way there. Whatever you do not mention is ignored. An answer from a weather service may have 200 fields. If you want to know the temperature, then your struct has two levels and one field.</p>
+<p>There are tools that make structs out of an example. They are good for a beginning. But look over the result. If in the example there happened to be <code>"price": 20</code>, then they write int, and tomorrow 20.5 comes.</p>
 ''', kw=['JSON', 'json.Marshal', 'json.Unmarshal', 'struct tags', 'API'])
 
 K.lesson('marshal', 'Marshal and struct tags', f'''
@@ -69,11 +73,15 @@ func main() {
       23: 'MarshalIndent makes it easy for people to read.'})}
 <h3>Comparing the two outputs</h3>
 <p>The first line is meant for machines. No spaces, no line breaks. <code>{{"name":"Asha","email":"asha@example.com"}}</code>. Look at what is missing. Age, because it is 0. Tags, because it is an empty list. And Password, because of the dash.</p>
-<p>This last one is the most important sticker in the whole chapter. In 2018 a large company had passwords in its log files, because somebody had written out complete objects. If a field must never leave the house, put a dash on it on the day on which you create it. Even better, use a type of its own for the outside, in which the field does not exist at all. Then nobody can forget it.</p>
+<p>This last one is the most important sticker in the whole chapter. In 2018 Twitter asked all of its users to change their passwords, because they had ended up in readable form in an internal log file. If a field must never leave the house, put a dash on it on the day on which you create it. Even better, use a type of its own for the outside, in which the field does not exist at all. Then nobody can forget it.</p>
 <p>The second output has indentations and is meant for people. Now Age is 30 and there is one tag, so both appear. For an API take the first. All these spaces cost time on the network and nobody reads them there.</p>
 {note('Marshal returns <code>[]byte</code>. Convert with <code>string(b)</code> to print it. A map is written with its keys sorted, so the output is stable.', 'tip')}
 <h3>The three ways of leaving something out</h3>
 <p>A dash: never. <code>omitempty</code>: if it is 0, &ldquo;&rdquo;, false or an empty list. <code>omitzero</code>, since Go 1.24: if it is the zero value of its type. The difference shows with a date. An empty <code>time.Time</code> is a struct, and for omitempty a struct is never empty. So for years &ldquo;0001-01-01T00:00:00Z&rdquo; stood in countless answers, the year 1. With omitzero it is gone.</p>
+<h3>Embedded and nested</h3>
+<p>If you embed an Address in a Person, without a name, as in the chapter on structs, then in the JSON the fields of the address stand directly beside the name. <code>{{"name":"Asha","city":"Pune"}}</code>. If you give it a name, <code>Address Address</code> with the sticker &ldquo;address&rdquo;, then it becomes an object of its own, <code>{{"name":"Asha","address":{{"city":"Pune"}}}}</code>.</p>
+<p>Both are allowed, and people mix them up. If somebody complains that a field is missing, which is nevertheless there, only one level deeper, then look for a missing or a superfluous name there. Print your struct with MarshalIndent once and put it next to the description of the other side. Two minutes, and you see each difference.</p>
+<p>A test for this is quickly written. Fill in a struct, turn it into JSON, and compare it with a text that you have agreed on with the others. If somebody later renames a field in Go and forgets the sticker, then the test is red before the customers are.</p>
 ''', kw=['json.Marshal', 'MarshalIndent', 'omitempty', 'omitzero', 'json tag', 'exported fields'])
 
 K.lesson('unmarshal', 'Unmarshal: JSON into Go values', f'''
@@ -131,6 +139,11 @@ func main() {
 <p>The fourth: strict. Somebody has written &ldquo;itme&rdquo; instead of &ldquo;item&rdquo;. Without the strictness the field would be ignored, the item would be empty, and somebody would get an order for nothing. With <code>DisallowUnknownFields</code> it says <code>unknown field "itme"</code>. For your own settings file this is right. For the post from outside mostly not.</p>
 <h3>Reading it in does not mean it is right</h3>
 <p>If a field is missing, then the zero value stands in the struct. No error. An order without a price costs 0. So after unmarshal comes the check: is there a name? Is the price above zero? JSON only looks at whether the form is legible. Whether it makes sense is your business.</p>
+<h3>Missing, null or zero</h3>
+<p>There are three different things that people like to mix up. The field is not there. The field is there and is null. The field is there and is 0. With <code>Age int</code> all three become 0. With <code>Age *int</code> the first two become nil and the third a pointer to 0.</p>
+<p>When does this matter? When changing something. Somebody sends <code>{{"name":"Asha R."}}</code>, &ldquo;please change my name&rdquo;. Age is missing. If you now write everything into the database that is in your struct, then Asha is 0 years old. For such changes, one takes pointers, and only changes what is not nil. This method is called PATCH, and this mistake has been made in nearly every company once.</p>
+<h3>Limit it</h3>
+<p>The body of a request comes from outside. Somebody can send you 10 gigabytes. Put a <code>http.MaxBytesReader</code> in front of it, one megabyte for example. After that it says, &ldquo;Enough,&rdquo; and your memory stays free. It is the tap from the last chapter.</p>
 ''', kw=['json.Unmarshal', 'map[string]any', 'float64', 'json.Decoder', 'DisallowUnknownFields'])
 
 K.lesson('stream', 'Streams, custom formats and json v2', f'''
@@ -223,6 +236,9 @@ func main() {
         'encoding/json/v2', ['Standard in Go 1.27', 'nil slice is []', 'Names match exactly', 'Duplicate names are an error, and it is faster'])}
 <h3>Which one should you take</h3>
 <p>In a new program v2. In an old one, only if you have a test for everything that goes out, since <code>null</code> and <code>[]</code> are different for whoever reads it. There is no hurry. The old one will still be there in twenty years.</p>
+<h3>One line per thing</h3>
+<p>For log files and for large exports one form has become common: one complete JSON object per line, without a list around it. It is called JSON Lines. The Encoder writes precisely this, since it ends each object with a line break.</p>
+<p>The advantage over one huge list: if at line 3 million something is broken, then you still have the 2,999,999 before it. With a list the whole file is unreadable as soon as the last bracket is missing. And one can cut it up, append to it, and count it with a simple tool. If you ever have the choice of how a large amount is to be delivered, then take this one.</p>
 ''', kw=['json.Encoder', 'json.Decoder', 'MarshalJSON', 'encoding/json/v2', 'stream', 'Go 1.27'])
 
 K.lesson('levels', 'From beginner to expert', f'''
