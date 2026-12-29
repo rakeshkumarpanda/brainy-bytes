@@ -77,6 +77,10 @@ K.lesson('why', 'Why every user needs different data', f'''
 {run('make')}
 <h3>Making a list yourself</h3>
 <p>The program writes five lines: user001 to user005, each with a search word at random. In reality you would let it write 5,000. This is the moment at which many people ask for a copy of the real customer data. Do not do it. In a test nobody needs to know what real people are called. Invented names work just as well, and if the file gets lost, nobody is harmed.</p>
+<h3>How different is different enough</h3>
+<p>Different data does not mean that everybody has to do something unique. In a real shop there are favourites. Of 10,000 products perhaps 200 are looked at all day long, and the others now and then. So a part of the requests really does come from the cache, and this is as it should be.</p>
+<p>If you take a different product for each request, all 10,000 of them equally often, then you are being unfair to the server in the other direction. You are testing a shop without favourites. It has to fetch everything from the cellar each time.</p>
+<p>The best list is one that looks like yesterday. Ask the people who look after the system for the search words of a day, without names, only the words and how often each came. &ldquo;pen&rdquo; 4,000 times, &ldquo;bag&rdquo; 2,500 times, &ldquo;left-handed scissors&rdquo; twice. Write the words into the file as often as they came, and shuffle it. With this you have favourites, rarities and everything in between, in the right mixture, and you did not have to invent anything.</p>
 ''', kw=['test data', 'data driven', 'parameterisation', 'cache', 'unique users'])
 
 K.lesson('fields', 'CSV Data Set Config, field by field', f'''
@@ -107,6 +111,10 @@ K.lesson('fields', 'CSV Data Set Config, field by field', f'''
 <p>&ldquo;Allow quoted data&rdquo;: needed if a comma occurs in a value, for example &ldquo;Bag, red&rdquo;. Then the value stands in quotation marks.</p>
 {gotcha('In a distributed test, each load machine reads its own copy of the file at the same relative path. Give each machine a different file, or every machine will use the same users.')}
 <p>With several computers, each has a roll of its own, and all begin with 1. So divide the file beforehand: the first gets lines 1 to 1,000, the second 1,001 to 2,000. Give each part the same file name, in the same folder, and the plan does not have to be changed.</p>
+<h3>Who gets which line</h3>
+<p>People often ask how one can make sure that user 1 always gets line 1. The honest answer is: with a shared roll, you cannot. Whoever comes first pulls first. If the test starts today with user 2 being a few thousandths of a second quicker, user 2 gets asha. This is like at the butcher&rsquo;s, and in most cases it does not matter at all.</p>
+<p>Sometimes it does matter. Perhaps each user is supposed to keep the same account for the whole day. Then there are three ways. The first: take &ldquo;Current thread&rdquo; and give each their own file, for example users_${{__threadNum}}.csv. The second: do without the file and build the name from the number of the user: user${{__threadNum}} makes user1, user2 and so on. The third: let each pull one line in the first round, keep it in a variable with a different name, and use only this one from then on.</p>
+<p>The second is the simplest, and it is enough for most cases. For this the accounts only have to be created with matching names, and this is what you do with the script from the first lesson.</p>
 ''', kw=['CSV Data Set Config', 'Variable Names', 'delimiter', 'Recycle on EOF', 'Stop thread on EOF', 'Sharing mode', 'EOF', 'quoted data'])
 
 K.lesson('real', 'Real runs: data driven users and running out of data', f'''
@@ -132,6 +140,11 @@ K.lesson('real', 'Real runs: data driven users and running out of data', f'''
 <p>200 × 15 = 3,000 lines</p>
 <p>If each user signs in once and remains the same person all the time: 200.</p>
 <p>The difference is a question of what you want to imitate. A shop with walk-in customers, or an office in which people work all day. For the second case you put the sign-in into a Once Only Controller. But take care. The CSV element still pulls a new line in every round! Your user has signed in as Asha, and in the second round the variable says &ldquo;Ravi&rdquo;, while the cookie is still Asha&rsquo;s. If you need the name later on, save it at the sign-in under a different name, or give each their own fixed line with the thread number.</p>
+<h3>Following one line through the test</h3>
+<p>Let us follow the third line, &ldquo;meera,box&rdquo;. JMeter opens the file at the beginning and has a finger on line 1. User 1 begins their first round, takes line 1, the finger moves on. User 2 takes line 2. User 3 begins and takes line 3. In this user there are now two variables: username is meera, and word is box.</p>
+<p>The first request is the sign-in. In its body it says ${{username}}, and JMeter replaces it by meera just before sending. The assertion below it says that the answer has to contain ${{username}} as well, so meera. This is clever, since with this it is checked whether the shop really let in this person and not somebody else.</p>
+<p>The second request searches for ${{word}}, so for box. Both belong together, since they come from the same line. This is the reason why one writes the two into one file next to each other and not into two files. If you took two files, meera would sometimes look for a box and sometimes for a pen, depending on who pulled first.</p>
+<p>Then the round is over, and with the next round the user forgets meera and pulls a new line.</p>
 ''', kw=['real run', 'users.csv', 'data driven login', 'EOF stop thread', 'variable in label'])
 
 K.lesson('funcs', 'Functions: data made during the test', f'''
@@ -161,6 +174,10 @@ K.lesson('funcs', 'Functions: data made during the test', f'''
 {note('Functions are worked out each time the field is used. In a JSR223 script, do not write functions or ${} inside the script text: pass them in the Parameters field like this, or use vars.get, because the script is compiled and cached once.', 'warn')}
 <h3>Where not to use a function</h3>
 <p>At a value which has to stay the same over several requests. If you write ${{__UUID()}} in the order and again in the question about the order, you get two different ones. Every call makes a new one. In such a case save it once in a variable and use that.</p>
+<h3>Dates, the quiet trap</h3>
+<p>Dates deserve a paragraph of their own, since they break more tests than anything else. Suppose you test a hotel. Arrival must be in the future, departure after arrival, and at the most 30 days. You write into the plan: 2027-01-10 to 2027-01-12. On that day everything is green. On 11 January everything is red, and it takes somebody half a morning to find out why.</p>
+<p>With the function it is ${{__timeShift(yyyy-MM-dd,,P7D,,)}} for the arrival and P9D for the departure. In a week, for two nights, no matter what day it is today.</p>
+<p>And if all your users ask for the same week, then you are testing the cache once more. Combine it with a random number: between 7 and 60 days from now. The Function Helper shows you how to put one function inside the other. Try it out there first, look at the result three or four times, and only then copy it into the plan.</p>
 ''', kw=['functions', '__Random', '__UUID', '__time', '__timeShift', '__threadNum', '__counter', '__RandomString', '__CSVRead', 'function helper'])
 
 K.lesson('more', 'Counter, Random Variable and other data tools', f'''
