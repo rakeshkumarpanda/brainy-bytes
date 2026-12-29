@@ -15,7 +15,10 @@ from lxkit import run, sample, lab, play, talk, cmdtable, shape
 K = Kit()
 
 K.lesson('virtual', 'Virtual memory, pages and page faults', f'''
-<p>Every process sees its own <b>virtual address space</b>, as if it had the whole memory to itself. The kernel and the CPU’s memory management unit (MMU) translate each virtual address to a real place in RAM, one <b>page</b> (4 KiB on x86-64) at a time, using the process’s <b>page table</b>.</p>
+<h3>The hotel with the numbered keys</h3>
+<p>A large hotel gives every guest a booklet with room vouchers. In it are vouchers numbered from 1 to 1,000. Every guest has a voucher with the number 7. Of course they do not all sleep in the same room. At the reception there is a separate list for each guest: &ldquo;Mr Aalto, voucher 7, that is room 312.&rdquo; &ldquo;Mrs Bakker, voucher 7, that is room 85.&rdquo; The guests know nothing of this. They only ever say &ldquo;seven&rdquo;, and each arrives in their own bed.</p>
+<p>And because experience shows that nobody uses all their vouchers, the hotel only reserves a room when somebody comes with the voucher. So it can hand out far more vouchers than it has rooms.</p>
+<p>That is virtual memory. Every program believes that it has the entire memory to itself, from address 0 up to a gigantic number. In truth there is a list for each one, the page table, which translates its addresses into real places. The voucher is a page of 4 KiB. The room is a frame, a piece of real RAM of the same size. And the translation is done by the processor itself, billions of times per second.</p>
 {table(['Term', 'Meaning'], [
     ['page and frame', 'a 4 KiB piece of virtual memory, and the 4 KiB piece of RAM that holds it'],
     ['VSZ (VmSize)', 'all virtual memory the process has mapped, used or not'],
@@ -23,7 +26,9 @@ K.lesson('virtual', 'Virtual memory, pages and page faults', f'''
     ['minor page fault', 'the page gets a frame without disk I/O (a fresh zero page, or a page already in the cache)'],
     ['major page fault', 'the page must be read from disk (swap or a file), which takes milliseconds'],
     ['ASLR', 'address space layout randomisation: the kernel puts stack, heap and libraries at random addresses each run (kernel.randomize_va_space = 2)']])}
+<p>What is all this effort for? For three things at once. Protection: no guest can get into the room of another, since there is no voucher in their booklet that leads there. Order: every program is laid out in the same way, no matter what else is running at the moment. And saving: whatever nobody uses does not take up any space.</p>
 {play('lx-vm')}
+<p>In the animation begin with &ldquo;allocate, then use&rdquo;. Watch the moment at which the program asks for memory: at the top pages appear, and at the bottom, in the RAM, nothing happens. Only when it writes something does a frame get occupied. After that take the other three. In each one another trick can be seen, and each will have a lesson of its own.</p>
 {run('Map 1 GiB, use 200 MiB, and count the page faults', """cat > lazy.py <<'EOF'
 import mmap, resource
 
@@ -43,11 +48,18 @@ m.close()
 show("unmapped")
 EOF
 python3 lazy.py""", note='Mapping 1 GiB raises VmSize by 1024 MiB at once, but RSS stays the same, because no page has a frame yet. Writing one byte in every 4 KiB page of the first 200 MiB causes one minor page fault per page: 200 × 256 = 51200 more faults, and RSS grows by 200 MiB. Unmapping gives everything back. This demand paging is why VSZ alone says little about how much RAM a program really needs.')}
+<p>Here you can read off the hotel trick in numbers. After the request VmSize jumps to 1,058 MiB. VmRSS stays at 10. A gigabyte of vouchers and not one single room. Then 200 MiB are touched, and RSS goes to 210.</p>
+<p>Now look at the column &ldquo;faults&rdquo;: 52,162 minus 962 makes 51,200. And 200 MiB divided by 4 KiB is exactly 51,200. For every page that was touched for the first time there was one page fault. The word sounds like a mishap, but it is entirely normal. The guest comes with a voucher for which no room has been assigned yet, the reception assigns one, and the guest notices nothing.</p>
+<p>From this follows the first practical rule. If you look in <code>top</code>, look at RES and not at VIRT. Some programs show 70 gigabytes under VIRT on a computer with 8. Those are vouchers.</p>
 {run('The memory map of a process', """grep -E 'grep|heap|stack|vdso|libc' /proc/self/maps | awk '{print $1, $2, $6}'""", note='Each line of /proc/PID/maps is one mapping: an address range, the permissions (r read, w write, x execute, p private copy on write), and what is behind it. The program file appears several times, once per part: code is r-xp, data rw-p. [heap] grows with brk and [stack] with function calls, and [vdso] is a small piece of kernel code mapped into every process so that calls such as clock_gettime need no system call. The addresses change on every run because of ASLR.')}
-{talk('Every process lives in its own virtual address space, as if it owned all the memory. The kernel and the C P U translate virtual addresses into real memory, one four kilobyte page at a time. Memory is handed out lazily: when a program asks for a gigabyte, the kernel only notes the range. Real memory is attached the first time each page is touched, through a page fault. That is why the virtual size of a program, V S Z, is often much bigger than its resident size, R S S. The demo maps one gigabyte, touches two hundred megabytes, and you can count exactly one fault per page. The memory map in slash proc shows each mapping: the program, its libraries, the heap and the stack.')}
+<p>This is the booklet of one single process, <code>grep</code>. You see its program file, its heap, on which it puts whatever it needs in the course of its work, the C library, and at the very bottom the stack, on which it notes where it was. Look at the letters. <code>r-x</code> may be executed but not written. <code>rw-</code> may be written but not executed. Never both at once. If an attacker manages to smuggle something in as data, it still cannot be run.</p>
+<p>If you call the command twice, the addresses are different each time. This is intentional. An attacker who has to know where something is lying has to guess anew every time.</p>
 ''', kw=['virtual memory', 'virtual address space', 'page', 'page frame', 'page table', 'MMU', 'VSZ', 'RSS', 'VmSize', 'VmRSS', 'page fault', 'minor fault', 'major fault', 'demand paging', 'mmap', 'brk', 'heap', 'stack', '/proc/PID/maps', 'vdso', 'ASLR', 'randomize_va_space'])
 
 K.lesson('cow', 'Copy on write and shared memory', f'''
+<h3>One newspaper for two</h3>
+<p>Two flatmates subscribe to one newspaper. Both read it. As long as they only read, one copy is enough. Only when one of them wants to solve the crossword puzzle do they make a photocopy of this one page. The rest they still share.</p>
+<p>You remember that <code>fork</code> makes a copy of the whole process. If a database with 20 gigabytes copies itself, that ought to take forever. It takes a few milliseconds. The kernel copies only the list, not the rooms. Both lists point to the same frames, and all of them are marked as &ldquo;for reading only&rdquo;. Only when one of the two wants to write does the kernel step in, copy this one page and let them continue. This is called copy on write.</p>
 {run('fork shares pages until someone writes', """cat > cow.py <<'EOF'
 import os, resource
 
@@ -68,24 +80,32 @@ if pid == 0:
 os.waitpid(pid, 0)
 EOF
 python3 cow.py""", note='After fork the child shares all 100 MiB with its parent. Reading every page costs almost nothing (the few faults come from Python’s own work). Writing 40 MiB causes about 40 × 256 = 10240 faults, one per page, because each written page must first be copied into a frame of the child’s own. The other 60 MiB stay shared. (flush=True matters here: os._exit skips the normal clean-up that would empty Python’s output buffer.)')}
+<p>The child reads all 100 MiB and causes 31 faults, that is practically none. Everything is already there. Then it writes 40 MiB, and there are 10,259. Do the sum: 40 MiB divided by 4 KiB is 10,240. Page by page, only what was really altered.</p>
 {table(['Memory that is shared', 'Example'], [
     ['code of programs and libraries', 'every bash process uses the same frames for /usr/bin/bash and libc'],
     ['copy on write pages after fork', 'web server workers forked from one master'],
     ['shared memory', 'shm_open, /dev/shm, PostgreSQL shared_buffers'],
     ['the page cache', 'a file read by ten programs is in RAM only once']])}
+<p>This idea of sharing is everywhere. On your computer there are perhaps forty programs running that all need the same C library. It is in memory once. Forty lists point there.</p>
+<p>And that is why one cannot simply add up. If you sum up the column RSS over all the processes, you get more than is built into the computer. Every one of the forty counts the shared library for itself. It is as if forty people were asked how many swimming pools are in their town, and one added up the answers.</p>
 {cmdtable([
     ('grep -E "^(Rss|Pss)" /proc/PID/smaps_rollup', 'RSS, and PSS, where each shared page is divided among the processes that share it', 'grep -E "^(Rss|Pss)" /proc/$$/smaps_rollup'),
     ('ps -o pid,vsz,rss,comm', 'VSZ and RSS in KiB per process', 'ps -o pid,vsz,rss,comm -C nginx'),
     ('ps aux --sort=-rss | head', 'The biggest users of RAM first', 'ps aux --sort=-rss | head -n 5'),
     ('pmap -x PID', 'The mappings with their RSS, a friendlier view of maps', 'pmap -x $$ | tail -n 3')])}
+<p>The first line has the honest number. PSS divides every shared page by the number of those who share it. If you add up all the PSS, it comes out right.</p>
 {note('Adding up the RSS of every process counts shared pages many times, so the sum can be bigger than the RAM in the machine. Use PSS when you need a fair total per program, or look at the cgroup’s memory.current for a whole service.', 'tip')}
-{talk('When a process forks, the kernel does not copy its memory. Parent and child share the same pages, marked read only. Only when one of them writes to a page does the kernel copy that page, which is called copy on write. That keeps fork fast, even for big programs. In the demo, the child reads one hundred megabytes for free, and writing forty megabytes causes one fault per copied page. Programs also share their code and libraries, and files in the page cache are in memory only once. That is why adding up the R S S of all processes gives too much. P S S divides each shared page fairly between the processes that use it.')}
 ''', kw=['copy on write', 'COW', 'fork memory', 'shared pages', 'shared memory', 'shm', '/dev/shm', 'PSS', 'smaps_rollup', 'pmap', 'ps --sort=-rss', 'vsz rss', 'shared libraries'])
 
 K.lesson('free', 'Reading free, meminfo and swap', f'''
+<h3>The full shelf that is really empty</h3>
+<p>This lesson is for everybody who has ever thought: &ldquo;My server has only 200 megabytes free, I have to buy more memory.&rdquo;</p>
 {shape('free -h on the practice server', """               total        used        free      shared  buff/cache   available
 Mem:           7.7Gi       2.1Gi       3.0Gi       120Mi       2.6Gi       5.3Gi
 Swap:          2.0Gi          0B       2.0Gi""", note='This is what free -h prints in the practice shell. used is memory programs hold, buff/cache is the page cache and kernel buffers, and available estimates how much new programs can get without swapping, cache that can be dropped included. A server with little free but plenty available is healthy.')}
+<p>Look at the three numbers on the right. <code>free</code>: 3.0. <code>buff/cache</code>: 2.6. <code>available</code>: 5.3. The column with the name &ldquo;free&rdquo; is not the one that answers your question.</p>
+<p>Think of a tray on a desk again, as in the last chapter. The kernel has all the files that were read recently lying around on the free space. If somebody asks for one again, it is there immediately. If a program needs the space, the kernel pushes them aside, in a thousandth of a second, since they are on the disk anyway. This space is occupied and at the same time available.</p>
+<p>A computer that has been running for a week therefore always has a small number under <code>free</code>. That is a good sign. It would be a pity about every gigabyte that lies there uselessly. What you want to know stands under <code>available</code>.</p>
 {table(['/proc/meminfo line', 'Meaning'], [
     ['MemTotal, MemFree', 'all usable RAM, and RAM that holds nothing at all'],
     ['MemAvailable', 'the kernel’s estimate of memory available for new work (what free calls available)'],
@@ -94,26 +114,33 @@ Swap:          2.0Gi          0B       2.0Gi""", note='This is what free -h prin
     ['AnonPages', 'memory with no file behind it: heaps and stacks'],
     ['SwapTotal, SwapFree', 'swap space and how much of it is unused'],
     ['Committed_AS, CommitLimit', 'memory promised to programs, and the limit used when overcommit is strict (mode 2)']])}
+<p>These are the numbers behind it, in detail. Two of them are worth remembering. <code>Dirty</code> is what is still lying on the tray for the cellar. If it is large, do not pull the plug. <code>AnonPages</code> is what belongs to the programs themselves and cannot simply be thrown away, since it is not on any disk. If that is growing day after day, some program has a leak.</p>
 {table(['Setting', 'Default on Ubuntu 24.04', 'What it does'], [
     ['<code>vm.swappiness</code>', '60', '0 to 200: how much the kernel prefers swapping anonymous pages over dropping cache. Lower it on databases, raise it with zram'],
     ['<code>vm.overcommit_memory</code>', '0', '0 heuristic overcommit, 1 always allow, 2 never promise more than CommitLimit'],
     ['<code>vm.vfs_cache_pressure</code>', '100', 'how eagerly the kernel frees cached inodes and folder entries'],
     ['<code>vm.min_free_kbytes</code>', 'set at boot from RAM size', 'memory the kernel keeps free for emergencies']])}
+<p>About the first line people have been arguing for twenty years. <code>swappiness</code> does not say from when on the computer swaps, as you often read. It says what the kernel would rather do when space gets tight: push aside pages of programs or throw away files from the tray. With 60 it does both, with a preference for the files. For most computers this is fine. Do not turn it because somebody on the internet has done so.</p>
 {steps('Is the machine short of memory', [
     'Look at <code>available</code> in free -h, not at free. Under about 10 % of total means pressure.',
     'Run <code>vmstat 1 5</code>. Non-zero <b>si</b> and <b>so</b> (swap in and out) in every line means the machine swaps all the time.',
     'Read <code>/proc/pressure/memory</code>. The some avg10 value is the share of the last 10 seconds in which at least one task waited for memory.',
     'Search the kernel log: <code>journalctl -k | grep -i "out of memory"</code>.',
     'Find the biggest users with <code>ps aux --sort=-rss | head</code> or <code>systemd-cgtop -m</code> per service.'])}
-{talk('Free shows the memory of the whole machine. Do not worry when free is small: Linux uses spare memory as page cache, shown as buff slash cache, and gives it back the moment programs need it. The column to watch is available. Slash proc slash meminfo has the details, such as how much memory is dirty and waiting to be written, and how much swap is used. Swappiness, sixty by default, sets how much the kernel prefers swapping out idle program memory over dropping file cache. To check for a real memory shortage, look at available, at the s i and s o columns of vmstat, which show swapping, at the memory pressure file, and at the kernel log for out of memory kills.')}
+<p>The third step names a newer number that is better than all the older ones: pressure. It does not ask how much is occupied. It asks how much of the time somebody had to wait because of it. That is the question that you really mean. A computer can be 95 per cent occupied and feel fine. If <code>some avg10</code> says 20, then in the last ten seconds somebody was waiting for memory in a fifth of the time, and you feel that.</p>
 ''', kw=['free', 'free -h', 'available memory', 'buff/cache', '/proc/meminfo', 'MemAvailable', 'MemFree', 'Dirty', 'AnonPages', 'Committed_AS', 'swap', 'swappiness', 'vm.swappiness', 'overcommit_memory', 'vfs_cache_pressure', 'min_free_kbytes', 'vmstat si so', 'PSI', '/proc/pressure/memory', 'memory pressure'])
 
 K.lesson('oom', 'The OOM killer and memory limits', f'''
+<h3>When every guest comes on the same day</h3>
+<p>The hotel has handed out more vouchers than it has rooms. On most days that goes well. But then comes the day of the great trade fair, and everybody turns up with their voucher. The reception first clears out the storerooms. Then it puts a few guests who are asleep in the annexe. And if even that is no longer enough, somebody has to go.</p>
+<p>This is the moment of the OOM killer. OOM stands for &ldquo;out of memory&rdquo;. It is not a fault and not malicious. It is the last way out, before nothing works at all any more.</p>
 {steps('What happens when memory runs out', [
     'The kernel first reclaims: it drops clean page cache, writes dirty pages back, and swaps anonymous pages out if there is swap.',
     'If that is not enough, the <b>OOM killer</b> (out of memory) gives every process a badness score, mainly from how much memory it uses, adjusted by <code>/proc/PID/oom_score_adj</code> from −1000 (never kill) to 1000 (kill first). <code>/proc/PID/oom_score</code> shows the result.',
     'It sends SIGKILL to the process with the highest score. The shell shows “Killed” and status 137, and the kernel log has a line “Out of memory: Killed process PID (name)”.',
     'With a cgroup memory limit, the same happens inside the group only: the service that hit its own limit is killed, and the rest of the machine is fine.'])}
+<p>Whom does it hit? The largest one. This is reasonable, since most space becomes free that way. But the largest one on a database server is the database. So often it is precisely the most important program that dies, although the actual culprit was a small script that has got out of control.</p>
+<p>And notice how it dies: with signal 9, without any warning. In its own log there is nothing. The last entry is a completely normal one, and then silence. If you see something like this, &ldquo;simply gone, no error message&rdquo;, look at once into the kernel log: <code>journalctl -k | grep -i "out of memory"</code>.</p>
 {run('A real OOM kill inside a 100 MiB memory cgroup', """mkdir /sys/fs/cgroup/memory/demo
 echo 100M > /sys/fs/cgroup/memory/demo/memory.limit_in_bytes
 cat /sys/fs/cgroup/memory/demo/memory.limit_in_bytes
@@ -124,17 +151,20 @@ b = bytearray(200 * 2**20); print(\\"250 MiB ok\\")"'
 echo "status $?"
 grep oom_kill /sys/fs/cgroup/memory/demo/memory.oom_control
 rmdir /sys/fs/cgroup/memory/demo""", note='The bash moves itself into the cgroup and then becomes Python (exec). The first 50 MiB fit inside the 100 MiB limit. The next 200 MiB do not, so the kernel kills Python with SIGKILL, and the shell reports status 137. The cgroup counts the kill (oom_kill 1), while the rest of the machine never noticed. The build container uses the older cgroup v1 files. On Ubuntu 24.04, which uses cgroup v2, the limit is the file memory.max and the kill count is in memory.events.', root=True)}
+<p>In this box it is done on purpose, in a small fenced-off area with 100 MiB. The first 50 fit in. With the next 200 it is over. <code>Killed</code>, status 137, and you know this number by now: 128 plus 9.</p>
+<p>The important thing about it is what did not happen. The computer had plenty of memory left. The fence was full, not the meadow. Nobody else was affected. The box uses the older form of these fences. On a new system, Ubuntu 26.04 for example, only the second version exists, and there the file is called <code>memory.max</code>. You will build such a fence yourself in the next chapter.</p>
 {shape('Limits for a service on Ubuntu 24.04 (systemctl edit shop.service)', """[Service]
 MemoryHigh=800M
 MemoryMax=1G
 MemorySwapMax=0
 OOMScoreAdjust=500""", note='MemoryHigh slows the service down and reclaims its memory hard when it goes above 800M. MemoryMax is the hard limit where the OOM killer acts inside the service. OOMScoreAdjust makes it the preferred victim if the whole machine runs out. systemctl status shows the memory in use and the peak, and systemd-cgtop shows all services.')}
+<p>And this is how you set it up in everyday life, with four lines for a service. <code>MemoryHigh</code> is the yellow line. From there on the service is slowed down and has to tidy up. <code>MemoryMax</code> is the red one. <code>OOMScoreAdjust</code> says how gladly one sacrifices this one. For the database put minus 900, for the report in the night 500. So you decide who has to go, on a quiet afternoon, and not the kernel at three in the morning.</p>
 {note('Java, Node.js and databases manage their own heaps. Set their limits (for example -Xmx for Java, --max-old-space-size for Node.js, shared_buffers for PostgreSQL) below the cgroup limit, or the kernel will kill them before they get a chance to clean up.', 'warn')}
-{talk('When memory really runs out, the kernel first drops cache and swaps. If that is not enough, the out of memory killer picks a victim, usually the process that uses the most memory, and kills it with SIGKILL. The program just dies with status one hundred thirty seven, and the kernel log names it. Oom score adj lets you protect important processes or offer others as victims. The best protection is a memory limit per service, using cgroups. In the demo, a real cgroup with a one hundred megabyte limit kills a Python program that asks for two hundred fifty megabytes, and nothing else on the machine is touched. On Ubuntu you set such limits with MemoryMax in a systemd unit.')}
 ''', kw=['OOM killer', 'out of memory', 'oom_score', 'oom_score_adj', 'OOMScoreAdjust', 'Killed', 'exit 137', 'cgroup memory limit', 'memory.max', 'memory.events', 'memory.limit_in_bytes', 'MemoryMax', 'MemoryHigh', 'MemorySwapMax', 'systemd-cgtop', 'reclaim', 'Xmx'])
 
 K.lesson('practice', 'Practice: check memory on the practice server', f'''
-<p>Find out how the practice server uses its memory and change one memory setting.</p>
+<h3>Your turn</h3>
+<p>You find out how much memory the practice server has, how much of it is really available, and how large your own shell is. Before you look: guess how much RAM a shell occupies that is doing nothing.</p>
 {lab('Memory facts', [
     ('Show memory and swap in human units.', 'free -h', [{'out': r'^Mem:\s+\S+Gi'}]),
     ('Show the MemAvailable line of /proc/meminfo.', 'grep MemAvailable /proc/meminfo', [{'out': r'^MemAvailable:\s+\d+ kB'}]),
@@ -147,17 +177,30 @@ K.lesson('practice', 'Practice: check memory on the practice server', f'''
     ('Read the value straight from /proc/sys.', 'cat /proc/sys/vm/swappiness', [{'out': '^10$'}]),
     ('Show the oom_score_adj of your shell.', 'cat /proc/$$/oom_score_adj', [{'out': '^0$'}]),
     ('Find the OOM kill in the kernel log (reading it needs sudo).', 'sudo journalctl -k | grep -i "out of memory"', [{'out': 'Killed process 2261'}])])}
-{talk('Now look at memory on the practice server. Show free in human units, and find MemAvailable in meminfo. Read the virtual size and the resident size of your shell in its status file, and list the V S Z and R S S of your processes with p s. Then look at swappiness and the overcommit mode with sysctl. Try to change swappiness as yourself, which is refused, then with sudo, and read the new value straight from slash proc slash sys. Finally check the O O M score adjustment of your shell and find the out of memory kill in the kernel log.')}
 ''', kw=['memory lab', 'free practice', 'sysctl practice', 'swappiness practice', 'oom practice'])
 
 K.lesson('levels', 'Memory from school to research', f'''
+<h3>Larger pages</h3>
+<p>4 KiB per page was generous in 1985. A database with 100 gigabytes today needs 26 million of them, and just as many lines in the list. The processor has a small notepad for the translations that it has just needed, the TLB. It holds a few thousand entries. If the program jumps back and forth between millions of pages, the notepad is of no use to it, and it has to look up the long list every time.</p>
+<p>For this there are huge pages of 2 MiB or even 1 GiB. One line instead of 512. Linux can even do it by itself for suitable programs. For databases and virtual machines it can bring several per cent, for a laptop you do not notice it. And sometimes it does harm, when a program uses only a corner of every large page.</p>
 {ladder(
     '<p>RAM is the computer’s fast working memory. Each program thinks it has its own memory, and the operating system quietly hands out real memory only for the parts it uses. When memory is full, the system can park unused parts on the disk (swap).</p>',
     '<p>Read free (watch available), meminfo, VSZ and RSS, maps and smaps_rollup, understand page faults and copy on write, set swappiness and overcommit with sysctl, recognise OOM kills (status 137, kernel log) and set MemoryMax for services.</p>',
     '<p>Performance engineers use huge pages (2 MiB and 1 GiB, transparent huge pages) for databases and virtual machines, NUMA placement with numactl on servers with several CPU sockets, zram and zswap for compressed swap, systemd-oomd with PSI to act before the kernel OOM killer does, and tools such as perf, bpftrace and valgrind to find leaks and faults.</p>',
     '<p>Research looks at memory tiering with CXL attached memory and persistent memory, multi-generational LRU (MGLRU, in Linux 6.1) for better reclaim decisions, memory safety (Rust, hardware tagging such as ARM MTE), and attacks on memory hardware such as Rowhammer, which flips bits in neighbouring rows of DRAM.</p>')}
 {scene('the nightly report that killed the database', '<p>Every night at 02:00 the PostgreSQL server of a shop restarted. The kernel log showed “Out of memory: Killed process (postgres)”. A new reporting job ran on the same machine and loaded a whole table into memory, but the OOM killer chose postgres because it used the most RAM. The team put the job in its own systemd service with MemoryMax=2G, set OOMScoreAdjust=-900 on PostgreSQL, and the next night only the report hit its limit, while the database stayed up.</p>')}
-{talk('Here is how understanding memory grows. At school you learn that each program believes it has its own memory, and that the system hands out real memory only for the parts in use. Professionals read free, meminfo and the memory map, know what page faults and copy on write mean, and set limits for services so one program cannot take the whole machine down. Performance engineers use huge pages, place memory close to the right C P U, compress swap with zram, and react to memory pressure before the kernel has to kill. Researchers build new kinds of memory tiers, better reclaim algorithms, and defences against attacks on the memory chips themselves.')}
+<h3>A second example: the ferry timetable at the lake</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>At a lake in Småland a small server shows the ferry timetable on eleven screens at the landing stages. It has 2 gigabytes of memory. Every six or seven days, always at night, the screens go black. In the morning somebody restarts it, and it is fine again.</p>
+<p>Tuva looks at it on a Thursday. <code>free -h</code>: free 90 megabytes. &ldquo;There we have it, too little memory,&rdquo; says a colleague and wants to order more. Tuva points to the last column: available 1.1 gigabytes. Now, on Thursday, nothing is short.</p>
+<p>She does not look at one number but at how it moves. A line in the crontab: every hour date and time and the largest process, <code>ps -eo rss,comm --sort=-rss | head -2 | tail -1</code>, into a file. On Monday she reads it. The program for the screens: Thursday 210 megabytes, Friday 480, Saturday 750, Sunday 1,020. 270 a day, as even as the hand of a clock. That is not a need. That is a leak.</p>
+<p>In the kernel log stands the night of the week before: &ldquo;Out of memory: Killed process 802 (timetable)&rdquo;.</p>
+<p>The company that wrote the program promises a repair &ldquo;in the next version&rdquo;. In the meantime Tuva writes two lines in the service: <code>MemoryMax=900M</code> and <code>Restart=always</code>. If it happens now, then it happens inside the fence, and after two seconds the program is there again. On top of that she adds a timer that restarts it every night at 3.30, when no ferry is running. The screens have not been black since. She did not buy any memory.</p>
+<h3>A wrong belief: cleaning the memory makes the computer faster</h3>
+<p>There is a command, <code>echo 3 &gt; /proc/sys/vm/drop_caches</code>, and there are people who have it run every hour so that &ldquo;more is free&rdquo;. Afterwards the number under <code>free</code> is beautifully large. And everything is slower, since all the files that were lying ready to hand now have to be fetched from the disk again. It is as if somebody were to clear your desk every hour and carry everything back to the cellar. For measuring disks the command is useful. For everything else leave it alone.</p>
+<h3>What you should take with you</h3>
+<ul><li>Every process has its own booklet of addresses. The page table translates them into real RAM.</li><li>Asking for memory costs nothing. Only touching it does. So look at RES and not at VIRT.</li><li><code>fork</code> shares everything until somebody writes.</li><li><code>available</code> is the number that counts. A small <code>free</code> is normal.</li><li>Killed without a word, status 137: look in the kernel log.</li><li>Decide beforehand who has a fence and who is protected, with <code>MemoryMax</code> and <code>OOMScoreAdjust</code>.</li></ul>
+<p>Something for today: type <code>free -h</code> and write down <code>available</code>. Then open your browser with ten pages, and look again. Close it and look a third time. You will see that <code>free</code> does not come all the way back, but <code>available</code> does. The difference is the tray on the desk, and it now contains the browser, in case you want it again.</p>
 ''', kw=['huge pages', 'transparent huge pages', 'THP', 'NUMA', 'numactl', 'zram', 'zswap', 'systemd-oomd', 'MGLRU', 'CXL', 'memory tiering', 'valgrind', 'memory leak', 'Rowhammer', 'ARM MTE'])
 
 K.quiz('e', 'How big is a normal memory page on x86-64 Linux?', ['512 bytes', '4 KiB', '1 MiB', '64 KiB'], 1, 'Four kilobytes.', 'Huge pages are 2 MiB or 1 GiB.')
