@@ -283,6 +283,11 @@ K.lesson('question', 'The ? operator', f'''
 <h3>The same with empty boxes</h3>
 <p>The question mark also works with <code>Option</code>. <code>text.lines().next()?</code> takes the first line or leaves with <code>None</code>. &ldquo;Hello, world&rdquo; ends in d. The empty text has no first line. And with the third there is a first line, but it is empty and has no last letter, so <code>None</code> as well.</p>
 <p>What does not work is mixing. In a function that gives back a <code>Result</code>, you cannot use a question mark on an <code>Option</code>, since there would be no reason to pass on. With <code>ok_or("no first line")</code> you turn an empty box into an error with a reason, and then it fits.</p>
+<h3>A whole basket of results</h3>
+<p>A common case: you have ten texts and want to turn all of them into numbers. Each one can fail. There are two sensible answers, and you have to choose.</p>
+<p>The strict one says: all or nothing. If you collect into <code>Result&lt;Vec&lt;i32&gt;, _&gt;</code>, you either get the complete list or the first error. That is right for an invoice, because an invoice with a missing line is wrong.</p>
+<p>The generous one says: take what is good and put the rest aside. With <code>filter_map(|t| t.parse().ok())</code> only the numbers remain. That is right for a search field in which people type in all sorts of things. But then count how many were thrown away, and say so. A list that silently lost 300 of 1,000 lines is a trap.</p>
+<p>Both take one line. The difference is not in the code but in the question of what a missing piece means for the people who use the result.</p>
 ''', kw=['? operator', 'question mark', 'propagate errors', 'early return', 'From'])
 
 K.lesson('mainres', 'main can return Result', f'''
@@ -314,6 +319,9 @@ K.lesson('custom', 'Your own error types', f'''
     ['thiserror', 'Libraries', 'A derive that writes Display, Error and From for your error enum'],
     ['anyhow', 'Applications', 'One easy error type, plus .context() to add a sentence at each level'],
 ], 'A common rule: thiserror for code other people call, anyhow for the main program that just reports errors.')}
+<h3>How many cases an error type should have</h3>
+<p>You can overdo it. An enum with 40 cases, one for each line that could fail, does not help anyone. Ask yourself what the caller would do differently. If the answer is the same for five cases, then they are one case with a text in it.</p>
+<p>For a small program of your own two or three are often enough, or <code>anyhow</code> alone. For a library that strangers use you should take more care, because they cannot look into your head. There a case that you remove later breaks their programs. With <code>#[non_exhaustive]</code> above the enum you can keep the possibility of adding more.</p>
 <h3>A second example: the kiosk at the Drava</h3>
 <p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
 <p>Nenad has a kiosk with ice cream and newspapers by the river Drava in Osijek. In the evening a small program is to read the takings of the day from a file that the till writes and send them to the tax adviser.</p>
