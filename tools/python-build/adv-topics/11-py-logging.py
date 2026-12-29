@@ -208,6 +208,9 @@ K.lesson('loggers', 'Loggers, handlers and formatters', f'''
 <h3>What goes wrong at the beginning</h3>
 <p>Three mistakes occur so often that it is worth knowing them.</p>
 <ul><li>Nothing appears. You write <code>logger.info(...)</code>, and the screen stays empty. The reason: without any settings only WARNING and above are shown. One <code>logging.basicConfig(level=logging.INFO)</code> at the start of the program solves it.</li><li>Everything appears twice. Both the logger and its parent have a pigeonhole for the screen. Take one away, or switch off the passing on with <code>propagate = False</code>.</li><li>The level seems to be ignored. There are two gates, one at the logger and one at the handler, and the message has to get past both. Set to DEBUG at the logger and to WARNING at the handler means that DEBUG does not arrive on the screen. In the animation at the top you can try out exactly this.</li></ul>
+<h3>One logger for each module, and why</h3>
+<p><code>logging.getLogger(__name__)</code> stands at the top of almost every good module, and one gets used to it without asking why. The name is the point. It says who is speaking.</p>
+<p>In a house with twenty bells it is a great help if each one sounds different. When a program with thirty modules writes something in the night, you see in the line <code>shop.payment</code> and know which door you have to go through. And you can turn up the volume for a single one: <code>logging.getLogger("shop.payment").setLevel(logging.DEBUG)</code>. All the others go on speaking quietly. If everybody used the same name, you would only have one volume control for the whole house.</p>
 ''', kw=['getLogger', '__name__', 'logger hierarchy', 'propagate', 'StreamHandler', 'FileHandler', 'Formatter', 'Filter', 'format fields'])
 
 K.lesson('practice', 'Good logging habits', f'''
@@ -247,6 +250,9 @@ K.lesson('config', 'Configuring logging for a whole app', f'''
     ['SysLogHandler, HTTPHandler', 'Sending logs to a central server']])}
 {note('Configure logging once, at program start, with dictConfig (or a file read into a dict, often YAML or TOML). Libraries must never call basicConfig: they only call getLogger(__name__), and the application decides what to show. dictConfig switches off loggers that already exist unless you set "disable_existing_loggers": False.', 'tip')}
 <p>One thing from the table is easily forgotten. A log file grows. For ever. On some night the disk is full, and then the program stops because of the log. <code>RotatingFileHandler</code> begins a new file when the old one is full and only keeps the last few.</p>
+<h3>Machines like to read differently from people</h3>
+<p>A line such as &ldquo;Order 1041 from Anna took 2.3 seconds&rdquo; is pleasant for people. A program that is to find all the slow orders has to take it apart laboriously. In larger systems one therefore writes each entry as a small JSON object, with fields such as <code>order</code>, <code>customer</code> and <code>seconds</code>. Then somebody can ask: all with more than two seconds, sorted, from yesterday.</p>
+<p>Begin with ordinary sentences. As soon as you notice that you are searching your logs with regular expressions, change over. Python can do it with a formatter of your own, and there are finished packages for it, such as <code>structlog</code>. The rule that remains the same is this: what changes from entry to entry should stand in a field of its own and not somewhere in the middle of the sentence.</p>
 ''', kw=['dictConfig', 'logging.config', 'RotatingFileHandler', 'TimedRotatingFileHandler', 'QueueHandler', 'library logging', 'disable_existing_loggers'])
 
 K.lesson('debugging', 'Debugging: print, assert and pdb', f'''
@@ -324,6 +330,9 @@ K.lesson('maths', 'The maths: log volume, rotation and bisecting', f'''
     'Thirty days: 864 MB &times; 30.',
     eq('25,920 MB, about 25.9 GB, unless you rotate and delete old files')])}
 <p>So do the calculation before you switch to DEBUG in the evening and go home. And when you set up a rotating log, choose the size in such a way that at least the last weekend fits into it. Most questions are asked on Monday.</p>
+<h3>The file that nobody looks at</h3>
+<p>Finally something about people and not about technology. A log that is only opened when there is a fire is like a smoke alarm in the cellar. Look into it for five minutes once a week, without a reason. You will see warnings that have been coming every night since March. You will see that the number of retries doubles each month. None of this is urgent, and all of it becomes urgent if nobody looks.</p>
+<p>And if a warning has come a hundred times and nobody has done anything about it, then decide: either it is a real problem, in which case repair it, or it is none, in which case remove the warning. Messages that one has learned to ignore are worse than none at all, because one also ignores the one next to them.</p>
 ''', kw=['log volume', 'storage', 'rotation', 'sampling', 'bisect', 'error budget', 'SLO'])
 
 K.lesson('levels', 'From beginner to expert', f'''
