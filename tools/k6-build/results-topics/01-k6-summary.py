@@ -189,7 +189,7 @@ export const options = {
   summaryTimeUnit: 'ms',
 };""")}
 <h3>A hint for the exercise</h3>
-<p>Begin by returning something completely simple, for example {{ stdout: &rsquo;hello\\n&rsquo; }}. If &ldquo;hello&rdquo; appears, the way is right. Then take the first real number and put it in. Then the second. If undefined appears somewhere, write the whole object into the output once and look for the right path. Do not forget the \\n at the end, otherwise your next command is stuck to the back of the line.</p>
+<p>Begin by returning something completely simple, for example <code>{{ stdout: 'hello' }}</code>. If &ldquo;hello&rdquo; appears, the way is right. Then take the first real number and put it in. Then the second. If undefined appears somewhere, write the whole object into the output once and look for the right path. At the very end add the sign for a new line, as the program above does, otherwise your next command is stuck to the back of the line.</p>
 {grow('Read the summary.', 'Shape it to your SLOs.', 'Turn it into reports and history.')}
 ''', kw=['beginner to expert', 'challenge'])
 

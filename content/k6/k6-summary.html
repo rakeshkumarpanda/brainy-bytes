@@ -17,34 +17,6 @@
 <link rel="stylesheet" href="../../assets/se.css">
 <link rel="stylesheet" href="../../assets/k6.css">
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 <!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
 <link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
@@ -63,9 +35,21 @@
   <section class="cv-pane" data-pane="learn" role="tabpanel">
     <ol class="cv-stepper" aria-label="Lessons"><li><a href="#modes" data-l="modes"><span class="n">1</span><span class="t">Three ways to see the summary</span></a></li><li><a href="#stats" data-l="stats"><span class="n">2</span><span class="t">Choosing the numbers for Trends</span></a></li><li><a href="#handle" data-l="handle"><span class="n">3</span><span class="t">Your own report with handleSummary</span></a></li><li><a href="#data" data-l="data"><span class="n">4</span><span class="t">What is inside the data object</span></a></li><li><a href="#levels" data-l="levels"><span class="n">5</span><span class="t">From beginner to expert</span></a></li><li><a href="#recap" data-l="recap"><span class="n">6</span><span class="t">Chapter summary</span></a></li></ol>
     <article class="cv-lesson" id="modes" data-l="modes" hidden><div class="cv-lno">Lesson 1 of 6</div><h2>Three ways to see the summary</h2>
-<div class="vt-talk" hidden>When a cricket match ends, the scoreboard shows the totals, but the full scorecard has every over. k6 works the same way. By default it prints a compact summary with the most useful numbers. --summary-mode full adds every k6 metric and a separate block for each group and scenario. --summary-mode disabled prints nothing, which is handy when a script writes its own report. The old --no-summary flag and the legacy mode were removed in k6 v2.0.</div>
+<h3>The scoreboard and the scorecard</h3>
+<p>A cricket match is over. On the large board at the ground there are three lines: India 287 for 6, Australia 254 all out, India won by 33 runs. Most of the people look up, nod and go home. They have what they wanted.</p>
+<p>But the trainer of the losing side does not go home. He asks for the scorecard. On it is every batsman with his runs, every bowler with his overs, and who was out in which over. There he sees that everything was fine until over 31, and that then four players were out within 20 balls. The board does not say this. The board only says that they lost.</p>
+<p>Both are reports about the same match. Which of the two is better depends on the question. If you only want to know who won, the scorecard is a nuisance. If you want to know why, the board is useless.</p>
+<h3>Three settings for the same test</h3>
+<p>k6 has exactly these two reports, and a third setting in which it says nothing at all.</p>
 <div class="tw"><table class="cvt "><thead><tr><th>Mode</th><th>Shows</th><th>Use it when</th></tr></thead><tbody><tr><td><code>compact</code> (default)</td><td>thresholds, checks and the key metrics by area</td><td>almost always</td></tr><tr><td><code>full</code></td><td>everything in compact, plus all metrics and per group and per scenario results</td><td>you want to know which journey was slow</td></tr><tr><td><code>disabled</code></td><td>nothing</td><td>handleSummary writes your own report</td></tr></tbody></table></div>
+<p>The compact one is the board. It is what you have seen at the end of nearly every program up to now: did the rules hold, how many checks passed, how long did it take, how many requests were there. The full one is the scorecard. It adds all the metrics that otherwise remain hidden, and it repeats the whole block for every group and every scenario. And with disabled k6 remains silent. This is useful if you write your own report, and you will do that further down on this page.</p>
+<p>If you find an older article on the internet, it may say <code>--no-summary</code> or &ldquo;legacy&rdquo;. Both were removed in version 2.0. If you type them today, k6 refuses to start, and that is better than silently doing something else.</p>
 <div class="cvz" data-viz="k6summary"></div>
+<h3>Build a report line by line</h3>
+<p>The animation lets you build a report yourself. You set how many users there are, how long the test lasts, how quickly the server answers and how long each user pauses. Then the report appears one line at a time, and each line is explained.</p>
+<p>Begin with the first suggestion: 5 users, 10 seconds, about 10 milliseconds, a pause of 1 second. Before you play it, calculate. One round lasts 0.01 + 1 = 1.01 seconds. In 10 seconds one user manages about 10 rounds, five manage about 49. Then look at the sixth line. There it says precisely this. You can work out most of what k6 reports in your head, and whenever your number and the report are far apart, there is something to discover.</p>
+<p>Then slow the server down to 1,000 milliseconds. Now a round lasts 2 seconds, and only about 25 are left. Nobody has reduced the number of users. The slow server has halved the number of visits by itself. Someone who only looks at &ldquo;requests per second&rdquo; would say, &ldquo;There was less going on today.&rdquo; In truth there was a traffic jam.</p>
+<p>And then take the pause away. The number of requests explodes. Five people who never pause make as much work as 500 who read what is on the page. Remember this when somebody proudly says that their system copes with &ldquo;only five users&rdquo;.</p>
 <div class="se-tri se-solo k6-ex" data-k="sum-full"><div class="cc-bar se-bar"><span class="lbl">The full summary with groups</span><span class="se-lts"><button type="button" class="se-lt on" data-lang="js" disabled>JavaScript</button></span><span class="grow"></span><button type="button" class="se-walk">Explain line by line</button><button type="button" class="se-copy">Copy</button><a class="k6-dl" href="./files/sum-full.js" download>Download</a></div><div class="se-pane" data-lang="js"><div class="se-file" data-lang="js"><div class="se-fname">script.js</div><pre class="cc-src se-src"><span class="ln">import http from &#x27;k6/http&#x27;;</span><span class="ln">import { group, check } from &#x27;k6&#x27;;</span><span class="ln"> </span><span class="ln">export const options = { vus: 2, iterations: 4 };</span><span class="ln"> </span><span class="ln">export default function () {</span><span class="ln" data-n="7">  group(&#x27;browse&#x27;, () =&gt; {</span><span class="ln">    check(http.get(&#x27;http://localhost:3333/api/menu&#x27;), { &#x27;menu 200&#x27;: (r) =&gt; r.status === 200 });</span><span class="ln">  });</span><span class="ln">  group(&#x27;search&#x27;, () =&gt; {</span><span class="ln">    check(http.get(&#x27;http://localhost:3333/api/search?q=dosa&#x27;), { &#x27;search 200&#x27;: (r) =&gt; r.status === 200 });</span><span class="ln">  });</span><span class="ln">}</span></pre><ol class="se-notes" hidden><li data-n="7">each group gets its own block in full mode</li></ol></div><div class="cc-cap">Real result of <code>k6 run --summary-mode full script.js</code> against Bytes Cafe (k6 v2.4.0)</div><pre class="cc-out">  █ TOTAL RESULTS
 
     checks_total.......: 8       180.126215/s
@@ -132,8 +116,18 @@
     http_req_tls_handshaking...: avg=0s      min=0s      med=0s      max=0s      p(90)=0s      p(95)=0s
     http_req_waiting...........: avg=12.56ms min=12.5ms  med=12.56ms max=12.61ms p(90)=12.61ms p(95)=12.61ms
     http_reqs..................: 4     90.063108/s</pre></div></div>
+<h3>Reading the scorecard</h3>
+<p>In this script each user does two things. In the group &ldquo;browse&rdquo; he fetches the menu, in the group &ldquo;search&rdquo; he looks for a dosa. Then the full report comes, and it is long. Do not be frightened. It consists of three blocks that are all built in the same way.</p>
+<p>At the top is everything together: 8 requests, on average 10.69 milliseconds. Then comes the block for browse: 4 requests, 8.76 milliseconds. Then the one for search: 4 requests, 12.62 milliseconds.</p>
+<p>Do you see what has happened? (8.76 + 12.62) ÷ 2 = 10.69. The number at the top is the mixture of the two. If somebody asked you, &ldquo;How quick is your cafe?&rdquo;, and you answered, &ldquo;10.7 milliseconds,&rdquo; there would not be a single visitor for whom that is right. The ones who look at the menu are quicker. The ones who search are slower. The average describes somebody who does not exist.</p>
+<p>With 9 and 13 milliseconds nobody cares. But imagine that it said 80 at the top, and behind it were 10 for the start page and 1,500 for paying, because the start page is called up twenty times as often. The board says, &ldquo;All is well.&rdquo; The scorecard says, &ldquo;Nobody can pay.&rdquo; This is what the full report is for: to find out which journey is the slow one.</p>
+<h3>The lines that you do not see otherwise</h3>
+<p>In the full report there are a few that are missing in the compact one: blocked, connecting, sending, receiving, waiting, tls_handshaking. You know them from the first chapters. They are the individual parts of a request.</p>
+<p>Look at http_req_connecting under browse: the middle value is 48.78 microseconds, the largest 222.88. Under search it is 0 throughout. Why? The first request in each user opens the line to the cafe. After that the line is open, and nobody has to dial any more. The search comes second, so it never dials. If you see large numbers for connecting in every request of a real test, then something is closing the line each time, and this costs you time for nothing.</p>
 <nav class="cv-lnav"></nav></article><article class="cv-lesson" id="stats" data-l="stats" hidden><div class="cv-lno">Lesson 2 of 6</div><h2>Choosing the numbers for Trends</h2>
-<div class="vt-talk" hidden>By default each Trend line shows avg, min, med, max, p(90) and p(95). Your SLO may talk about p(99), or your team may not care about min. summaryTrendStats picks the columns, and summaryTimeUnit prints every time in one unit so numbers are easy to compare.</div>
+<h3>What the tailor writes down</h3>
+<p>A tailor takes your measurements. He writes down the chest, the waist, the length of the arms. He does not write down your shoe size, although he could measure it. It would be right, and it would be of no use to him. The shoemaker, on the other hand, only wants this one number.</p>
+<p>With each time measurement k6 writes six numbers by default: the average, the smallest, the middle one, the largest, p(90) and p(95). This is a good selection for most cases. But if your company has promised its customers something about p(99), then the most important number is missing. And if nobody in your team has ever looked at the smallest, it takes up space.</p>
 <div class="se-tri se-solo k6-ex" data-k="sum-stats"><div class="cc-bar se-bar"><span class="lbl">Show p(99) and count, all in milliseconds</span><span class="se-lts"><button type="button" class="se-lt on" data-lang="js" disabled>JavaScript</button></span><span class="grow"></span><button type="button" class="se-walk">Explain line by line</button><button type="button" class="k6-try" data-k="sum-stats">Try it in the practice lab</button><button type="button" class="se-copy">Copy</button><a class="k6-dl" href="./files/sum-stats.js" download>Download</a></div><div class="se-pane" data-lang="js"><div class="se-file" data-lang="js"><div class="se-fname">script.js</div><pre class="cc-src se-src"><span class="ln">import http from &#x27;k6/http&#x27;;</span><span class="ln"> </span><span class="ln">export const options = {</span><span class="ln">  vus: 2,</span><span class="ln">  iterations: 20,</span><span class="ln" data-n="6">  summaryTrendStats: [&#x27;avg&#x27;, &#x27;p(95)&#x27;, &#x27;p(99)&#x27;, &#x27;max&#x27;, &#x27;count&#x27;],</span><span class="ln" data-n="7">  summaryTimeUnit: &#x27;ms&#x27;,</span><span class="ln">};</span><span class="ln"> </span><span class="ln">export default function () {</span><span class="ln">  http.get(&#x27;http://localhost:3333/api/slow?ms=120&#x27;);</span><span class="ln">}</span></pre><ol class="se-notes" hidden><li data-n="6">the columns for every Trend</li><li data-n="7">no mixing of s, ms and µs</li></ol></div><div class="cc-cap">Real result of <code>k6 run script.js</code> against Bytes Cafe (k6 v2.4.0)</div><pre class="cc-out">  █ TOTAL RESULTS
 
     HTTP
@@ -162,8 +156,20 @@ export const options = {
 export default function () {
   http.get(&#x27;http://localhost:3333/api/slow?ms=120&#x27;);
 }</pre></div>
+<h3>Choosing the columns</h3>
+<p>In summaryTrendStats you list what you want to see, in the order in which you want to see it. Here it is the average, p(95), p(99), the largest and the number of measurements. In the output exactly these five are there, and no others.</p>
+<p>And summaryTimeUnit: &rsquo;ms&rsquo; makes sure that everything is in milliseconds. This sounds like a trifle. But look back at the report above: there it says 143.26µs in one line and 10.69ms in the next, and in a slow test 1.21s as well. If you compare quickly, you see 143 and 10 and think that the first is larger. It is seventy times smaller. In a report that is read by people who do not look at such things every day, a single unit is a kindness.</p>
+<h3>What the numbers say here</h3>
+<p>The address /api/slow waits for 120 milliseconds before it answers. The average is 120.90, p(95) is 121.09, p(99) is 121.16, the largest 121.17. All of them are close together. This is a system without surprises. Each guest waits for the same length of time.</p>
+<p>Now imagine a second system with an average of 120 too, but with p(95) 400 and p(99) 2,900. The average is the same, and it is a completely different experience. Every hundredth guest waits for three seconds. With this one glance along the line, from left to right, you recognise the character of a system: does it stay flat, or does it shoot up at the end?</p>
+<h3>Why count belongs to it</h3>
+<p>The last column says 20. There were 20 measurements. This is a small and honest number, and it puts p(99) in its proper light. With 20 measurements there is no &ldquo;worst one per cent&rdquo;. One per cent of 20 is a fifth of a request. k6 calculates something between the largest and the second largest, and it looks precise with two decimal places. It is not worth anything.</p>
+<p>As a rule of thumb: for p(95) you want at least a few hundred measurements, for p(99) a few thousand, for p(99.9) tens of thousands. If you put count into your report, everybody can see at once how much weight the other numbers have. A doctor who says, &ldquo;In a study with three patients...&rdquo;, is listened to differently from one who says, &ldquo;with 30,000&rdquo;.</p>
 <nav class="cv-lnav"></nav></article><article class="cv-lesson" id="handle" data-l="handle" hidden><div class="cv-lno">Lesson 3 of 6</div><h2>Your own report with handleSummary</h2>
-<div class="vt-talk" hidden>handleSummary(data) is called once at the very end. data holds every metric with its values, the thresholds and the checks, as a plain object. Whatever object you return decides where reports go: the key stdout prints to the terminal, stderr to the error stream, and any other key is a file path. Return several keys to write several reports at once, for example a short line for the chat channel and a full JSON file for later.</div>
+<h3>The same accident, three reports</h3>
+<p>There was a small accident in a factory. In the evening three people have to be told. The boss gets a text message: &ldquo;Line 3 stood still for 20 minutes, nobody hurt.&rdquo; The insurance company gets a form with 40 fields. And in the canteen there is a note on the wall for the colleagues, in large letters with a drawing.</p>
+<p>It is the same event. But nobody would send the boss the form, or the insurance company the drawing. A good report is made for the one who reads it.</p>
+<p>With k6 the default report is for you, for the person who carried out the test. Your boss does not want to see it. The chat of your team would be flooded. And a program that is to draw a curve over the last 30 days cannot read it. For this there is handleSummary.</p>
 <div class="se-tri se-solo k6-ex" data-k="sum-handle"><div class="cc-bar se-bar"><span class="lbl">A one line report plus a JSON file</span><span class="se-lts"><button type="button" class="se-lt on" data-lang="js" disabled>JavaScript</button></span><span class="grow"></span><button type="button" class="se-walk">Explain line by line</button><button type="button" class="k6-try" data-k="sum-handle">Try it in the practice lab</button><button type="button" class="se-copy">Copy</button><a class="k6-dl" href="./files/sum-handle.js" download>Download</a></div><div class="se-pane" data-lang="js"><div class="se-file" data-lang="js"><div class="se-fname">script.js</div><pre class="cc-src se-src"><span class="ln">import http from &#x27;k6/http&#x27;;</span><span class="ln"> </span><span class="ln">export const options = { vus: 2, iterations: 10, thresholds: { http_req_duration: [&#x27;p(95)&lt;200&#x27;] } };</span><span class="ln"> </span><span class="ln">export default function () {</span><span class="ln">  http.get(&#x27;http://localhost:3333/api/menu&#x27;);</span><span class="ln">}</span><span class="ln"> </span><span class="ln">export function handleSummary(data) {</span><span class="ln">  const d = data.metrics.http_req_duration.values;</span><span class="ln">  const ok = data.metrics.http_req_duration.thresholds[&#x27;p(95)&lt;200&#x27;].ok;</span><span class="ln">  const line = `menu test: p95 ${d[&#x27;p(95)&#x27;].toFixed(1)} ms, ${data.metrics.http_reqs.values.count} requests, ${ok ? &#x27;PASS&#x27; : &#x27;FAIL&#x27;}\n`;</span><span class="ln">  return {</span><span class="ln" data-n="14">    stdout: line,</span><span class="ln" data-n="15">    &#x27;summary.json&#x27;: JSON.stringify(data, null, 2),</span><span class="ln">  };</span><span class="ln">}</span></pre><ol class="se-notes" hidden><li data-n="14">printed instead of the normal summary</li><li data-n="15">the whole data object, for tools and history</li></ol></div><div class="cc-cap">Real result of <code>k6 run script.js</code> against Bytes Cafe (k6 v2.4.0)</div><pre class="cc-out">     execution: local
         script: script.js
         output: -
@@ -188,6 +194,18 @@ export function handleSummary(data) {
     &#x27;summary.json&#x27;: JSON.stringify(data, null, 2),
   };
 }</pre></div>
+<h3>How it works</h3>
+<p>At the very end, when all the users have gone home, k6 calls this function once and hands it a large object with everything that it knows. You make something out of it, and you return something. What you return decides where it goes.</p>
+<p>This is the clever part. The names in the returned object are addresses. &rsquo;stdout&rsquo; means &ldquo;on the screen&rdquo;. &rsquo;summary.json&rsquo; means &ldquo;into a file with this name&rdquo;. You may have as many as you like. So one test writes a line for the chat, a file for the archive and a page for the boss, in a single pass.</p>
+<p>In our script two are returned. On the screen appears: &ldquo;menu test: p95 8.7 ms, 10 requests, PASS&rdquo;. One line. You read it in a second. This is suitable for a chat. And into summary.json goes everything, without anything being left out.</p>
+<p>Notice what is no longer there: the normal report. As soon as there is a handleSummary, k6 leaves the talking to you. If you want to have both, there is a small helper library that builds the normal text, and you put it in front of your own line.</p>
+<h3>Let us take the line apart</h3>
+<p><code>data.metrics.http_req_duration.values</code> is a small box with the numbers. From it &rsquo;p(95)&rsquo; is taken. Because there are brackets in the name, it has to be written as <code>d['p(95)']</code> and not as d.p(95).</p>
+<p>toFixed(1) rounds to one decimal place. Without it, it would say 8.698372. That looks precise and is only noise.</p>
+<p>And then <code>thresholds['p(95)&lt;200'].ok</code>. It says true or false, depending on whether the rule has held. The name has to be written exactly as it is in the options, down to the last space. If you change the rule to 300 up there and forget it down here, the function finds nothing and breaks. In a larger project you therefore do not write the name twice but go through all the rules in a loop.</p>
+<h3>One mistake that costs an entire night</h3>
+<p>handleSummary runs at the end. If there is a typing error in it, you only notice it when the test is over, perhaps after four hours. k6 is kind enough to print its normal report in this case. But your file is missing.</p>
+<p>So always try out this function with a test of two seconds. And one more thing: only what is in data can be put in the report. You cannot find out afterwards what happened at 14:07. The object holds sums and not a history. For the history you need the next chapter.</p>
 <div class="se-snip k6-conf" data-lang="javascript"><div class="se-fname">A small HTML report (save as report.html by returning it from handleSummary)</div><pre class="cc-src se-hl" data-hl="javascript">export function handleSummary(data) {
   const rows = Object.entries(data.metrics)
     .filter(([, m]) =&gt; m.type === &#x27;trend&#x27;)
@@ -197,20 +215,44 @@ export function handleSummary(data) {
     &#x27;report.html&#x27;: `&lt;h1&gt;k6 report&lt;/h1&gt;&lt;table&gt;&lt;tr&gt;&lt;th&gt;metric&lt;/th&gt;&lt;th&gt;p(95) ms&lt;/th&gt;&lt;/tr&gt;${rows}&lt;/table&gt;`,
   };
 }</pre></div>
+<h3>A page for the boss</h3>
+<p>The third example builds a small web page. It takes all the metrics, keeps only those of the type &ldquo;trend&rdquo;, so the time measurements, and makes one line in a table for each. The result is put into report.html. You can open it by double-clicking, attach it to an e-mail or print it out.</p>
+<p>It is not beautiful. But with ten more lines you give it a heading in red or green, the date, the name of the version and one sentence: &ldquo;Paying takes 0.8 seconds for 95 out of 100 customers. We promised 1.0.&rdquo; A report that begins with such a sentence is read. One that begins with http_req_blocked is not.</p>
 <div class="note note-tip"><b>Remember</b><div>To keep the normal text summary as well, the docs import textSummary from the jslib k6-summary library at https://jslib.k6.io/k6-summary/0.0.2/index.js and return it under stdout. handleSummary has 120 seconds to finish by default, which handleSummaryTimeout can change since k6 v2.2.</div></div>
 <nav class="cv-lnav"></nav></article><article class="cv-lesson" id="data" data-l="data" hidden><div class="cv-lno">Lesson 4 of 6</div><h2>What is inside the data object</h2>
+<h3>The filing cabinet</h3>
+<p>If you write your own report, you have to know in which drawer something is. The object data is a filing cabinet with three drawers.</p>
+<p>In the first, metrics, there is a folder for each metric. In each folder is a sheet that says what kind it is, a sheet with the values, and, if there were rules, one with the results. In the second drawer, root_group, are the checks and the groups, one inside the other like boxes. In the third, state, are a few facts about the run itself: how long it lasted, and whether somebody was sitting in front of a screen.</p>
 <div class="tw"><table class="cvt "><thead><tr><th>Path</th><th>Example</th><th>Meaning</th></tr></thead><tbody><tr><td><code>data.metrics.http_req_duration.type</code></td><td>'trend'</td><td>counter, gauge, rate or trend</td></tr><tr><td><code>data.metrics.http_req_duration.values</code></td><td>{ avg, min, med, max, 'p(90)', 'p(95)' }</td><td>the numbers, using summaryTrendStats</td></tr><tr><td><code>data.metrics.http_req_duration.thresholds</code></td><td>{ 'p(95)&lt;200': { ok: true } }</td><td>each rule and whether it passed</td></tr><tr><td><code>data.metrics.checks.values</code></td><td>{ rate, passes, fails }</td><td>check totals</td></tr><tr><td><code>data.root_group</code></td><td>groups and checks as a tree</td><td>per group checks</td></tr><tr><td><code>data.state</code></td><td>{ testRunDurationMs, isStdOutTTY }</td><td>about the run itself</td></tr></tbody></table></div>
+<h3>Four kinds of folders</h3>
+<p>You have to know which kind you have in front of you, since the values are different. With a trend, a time measurement, there are avg, max, &rsquo;p(95)&rsquo; and so on. With a counter there are count and rate: how many altogether, and how many per second. With a rate there are rate, passes and fails. With a gauge there are value, min and max.</p>
+<p>Beginners often take the wrong one and get undefined. If this happens to you, do not guess. Write JSON.stringify(data, null, 2) into a file once and look inside. You then have the whole cabinet in front of you, and find the path in ten seconds. This is the single most useful trick on this page.</p>
+<h3>What the third drawer is good for</h3>
+<p>isStdOutTTY sounds mysterious. It says whether the output is going to a real terminal in front of which somebody is sitting, or into a file. A terminal can show colours. A file cannot, and there you would find strange characters such as [32m. So you ask first: if somebody is watching, colourful, otherwise plain.</p>
+<p>And testRunDurationMs is the true duration. If you had planned 20 minutes and it says 3, then somebody stopped the test, or a rule with abortOnFail did. This belongs in every report. It belongs in the second line, since all the other numbers mean something different depending on it.</p>
 <div class="note note-warn"><b>Common mistake</b><div>--summary-export file.json still exists, but the docs now discourage it. handleSummary gives the same data and full control.</div></div>
 <nav class="cv-lnav"></nav></article><article class="cv-lesson" id="levels" data-l="levels" hidden><div class="cv-lno">Lesson 5 of 6</div><h2>From beginner to expert</h2>
+<h3>Where you stand</h3>
 <div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>Read the compact summary from top to bottom: thresholds, checks, then metrics.</p></div><div class="ld-p" data-ld="college" hidden><p>Use full mode for groups and scenarios, and set summaryTrendStats to match your SLOs.</p></div><div class="ld-p" data-ld="masters" hidden><p>Write handleSummary reports for chat, CI and files, including JUnit or HTML.</p></div><div class="ld-p" data-ld="research" hidden><p>Store every summary.json with the commit id, and chart p(95) across builds to catch slow drift.</p></div></div>
+<h3>A wrong belief</h3>
+<p>&ldquo;The report says PASS, so I do not need to look at it.&rdquo; A green line says that the rules that you wrote down have held. It does not say that they were the right ones. If your only rule concerns http_req_failed, then the test is green even if each page takes 30 seconds. If you had planned 50 users, and because of a typing error 5 came, the test is green as well.</p>
+<p>So look at three things in every report, even in a green one. Did as many requests come in as you had expected? Did the test last as long as it should? And are the checks at 100 per cent, and how many were there? It takes ten seconds. The most expensive mistakes in load testing are not the red ones. They are the green ones that nobody looked at.</p>
+<h3>A second example: the school report</h3>
+<p>A school gives out reports twice a year. For the parents it says &ldquo;Mathematics: good&rdquo;. For the child&rsquo;s teacher there is a sheet with all 14 test results, with the date and the topic. For the ministry it says, &ldquo;Year 7, 124 pupils, average 2.6.&rdquo;</p>
+<p>Three readers, three reports, the same data. Imagine now that they were swapped. The parents get 14 numbers and call the school to ask what it means. The ministry gets 124 individual sheets and nobody reads them. And the teacher gets &ldquo;good&rdquo; and does not know that the child does not understand fractions, although everything else is excellent.</p>
+<p>Now think of your own load test. Who will read it? The developer wants to know which of the 20 addresses became slow, so full, or the JSON file. The person who decides on the release wants to know yes or no, and why. The one who looks at it in half a year wants the date, the version and the number of users. Write these three down before you write a single line of handleSummary. The function is quickly written. Knowing for whom you are writing is the actual work.</p>
 <div class="k6-challenge" data-id="sum-ch"><b>Challenge: Show p(99) in milliseconds</b><pre class="k6-goal" hidden>{&quot;title&quot;: &quot;Show p(99) in milliseconds&quot;, &quot;task&quot;: &quot;Change the options so the summary shows avg, p(95), p(99) and max for every Trend, all in milliseconds.&quot;, &quot;starter&quot;: &quot;import http from &#x27;k6/http&#x27;;\n\nexport const options = {\n  vus: 2,\n  iterations: 10,\n};\n\nexport default function () {\n  http.get(&#x27;http://localhost:3333/api/menu&#x27;);\n}\n&quot;, &quot;args&quot;: &quot;&quot;, &quot;files&quot;: {}, &quot;goals&quot;: [{&quot;t&quot;: &quot;summaryTrendStats is set&quot;, &quot;test&quot;: &quot;Array.isArray(r.options.summaryTrendStats)&quot;}, {&quot;t&quot;: &quot;p(99) is one of the stats&quot;, &quot;test&quot;: &quot;(r.options.summaryTrendStats || []).includes(&#x27;p(99)&#x27;)&quot;}, {&quot;t&quot;: &quot;avg, p(95) and max too&quot;, &quot;test&quot;: &quot;[&#x27;avg&#x27;, &#x27;p(95)&#x27;, &#x27;max&#x27;].every(s =&gt; (r.options.summaryTrendStats || []).includes(s))&quot;}, {&quot;t&quot;: &quot;summaryTimeUnit is ms&quot;, &quot;test&quot;: &quot;r.options.summaryTimeUnit === &#x27;ms&#x27;&quot;}]}</pre><div class="k6-chost"></div><details class="k6-answer"><summary>Show one possible answer</summary><pre class="cc-src se-hl" data-hl="js">export const options = {
   vus: 2,
   iterations: 10,
   summaryTrendStats: [&#x27;avg&#x27;, &#x27;p(95)&#x27;, &#x27;p(99)&#x27;, &#x27;max&#x27;],
   summaryTimeUnit: &#x27;ms&#x27;,
 };</pre></details></div>
+<h3>A hint for the exercise</h3>
+<p>Begin by returning something completely simple, for example <code>{ stdout: 'hello' }</code>. If &ldquo;hello&rdquo; appears, the way is right. Then take the first real number and put it in. Then the second. If undefined appears somewhere, write the whole object into the output once and look for the right path. At the very end add the sign for a new line, as the program above does, otherwise your next command is stuck to the back of the line.</p>
 <div class="py-grow"><div class="pg-c pg-b"><b>Beginner</b><div>Read the summary.</div></div><div class="pg-c pg-m"><b>Intermediate</b><div>Shape it to your SLOs.</div></div><div class="pg-c pg-x"><b>Expert</b><div>Turn it into reports and history.</div></div></div>
 <nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recap" data-l="recap" hidden><div class="cv-lno">Lesson 6 of 6</div><h2>Chapter summary</h2>
+<p>Take a report from your everyday life that you get regularly: a bank statement, an electricity bill, a school report, the summary of your sports watch. For each line ask, &ldquo;Did I ever do anything because of this number?&rdquo; Cross out those for which the answer is no. Then write at the top the one sentence that you would really want to read. You will be surprised how short a good report can be.</p>
+<p>Then do the same with the last k6 report that you have. Which five lines remain? And which sentence would you put above them, if your boss had exactly ten seconds?</p>
 <ol class="rc"><li><b>--summary-mode</b>: compact (default), full, disabled. --no-summary and legacy were removed in v2.0.</li><li><b>summaryTrendStats</b> picks the Trend columns. <b>summaryTimeUnit</b> fixes the unit.</li><li><b>handleSummary(data)</b> returns { stdout, stderr, &#39;file&#39;: text }. It replaces the default output.</li><li><b>data.metrics</b> holds type, values and thresholds for every metric.</li><li><b>--summary-export</b> still works but is discouraged.</li></ol><p class="rc-next"><b>Next:</b> Results 11.2: JSON and CSV outputs and the web dashboard.</p>
 <nav class="cv-lnav"></nav></article>
   </section>
@@ -359,34 +401,6 @@ if __name__ == '__main__':
 <script src="../../assets/k6widgets.js"></script>
 <script src="../../assets/voiceteach.js"></script>
 <script src="../../assets/cv.js"></script>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 <!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
 </body>
