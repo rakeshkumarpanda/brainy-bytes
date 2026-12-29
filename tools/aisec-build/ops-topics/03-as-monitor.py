@@ -57,23 +57,47 @@ for kind in DAYS:
 ''')
 
 K.lesson('what', 'Why AI needs watching after launch', f'''
-{talk('An AI system that passed every test can still fail later, because the world changes. Customers change, fraudsters change tactics, language changes, and the data a model learned from grows old. Models also meet situations nobody tested. In 2016 Microsoft took its Tay chatbot offline within a day after users taught it offensive replies. In February 2024 a Canadian tribunal held Air Canada responsible for a refund rule its chatbot made up. In the same month Google paused its Gemini model’s generation of images of people after widely shared inaccurate results. Monitoring catches problems early. Incident response limits the harm when they happen.')}
+<h3>Milk in the fridge</h3>
+<p>You buy milk. You smell it, it is fresh. Three weeks later you put it into your coffee without smelling it. Nobody did anything to the milk. Time was enough.</p>
+<p>With an AI many people behave as if the smell on the first day were enough. It was tested, it was good, now it is running. But the world around it goes on changing. Customers buy different things, fraudsters think of something new, a law changes, a new word is on everybody&rsquo;s lips. The model stays as it was on the day when it finished learning. The distance between it and the world grows every day.</p>
 {wwh('Monitoring watches an AI system’s inputs, outputs and outcomes in production. Incident response is the plan for when something goes wrong.',
      'Data drifts, attackers adapt, and rare failures appear only at scale. Laws such as the EU AI Act require post market monitoring and incident reports.',
      'Log safely, track drift, quality, safety and abuse signals with alerts, keep a kill switch and rollback ready, and practise a written incident playbook.')}
+<h3>Three days that people remember</h3>
+<p>In March 2016 Microsoft put a chatbot called Tay on Twitter. It learned from what people wrote to it. Some of them taught it insults on purpose. After about 16 hours it had to be switched off.</p>
+<p>In February 2024 a tribunal in Canada decided on a small case with great consequences. The chatbot of Air Canada had told a mourning passenger that he could apply for the cheaper fare afterwards. This was not true. The airline argued that the chatbot was responsible for its own words. The tribunal did not accept that. The company had to pay.</p>
+<p>And in the same month Google stopped the creation of pictures of people with its model Gemini, after pictures that made no historical sense had gone round the world.</p>
+<p>All three were noticed by outsiders. This is the worst way to learn of a fault.</p>
 {risk('Without monitoring, a model can be wrong for weeks before anyone notices, and the first alert comes from a journalist, a regulator or an angry customer.')}
 ''', kw=['monitoring', 'incident response', 'Tay', 'Air Canada chatbot', 'Gemini image pause', 'post market monitoring'])
 
 K.lesson('drift', 'Drift and what to watch', f'''
-{talk('Data drift is when inputs change, such as a new group of customers. Concept drift is when the link between inputs and the right answer changes, such as new fraud tricks. A common measure of data drift is the population stability index (PSI). By a rule of thumb from credit risk, below 0.1 is stable, 0.1 to 0.25 is some shift, and above 0.25 is a major shift that needs action. For language model systems, also watch the rate of filter blocks, refusals, user complaints, groundedness on sampled answers, unusual tool calls, and cost per request, which can signal abuse. Log prompts and outputs carefully, masking personal data, because logs are both evidence and a privacy risk.')}
+<h3>Two kinds of ageing</h3>
+<p>There are two ways in which a model can grow old, and they are different.</p>
+<p>In the first case other people come. A shop for walking boots suddenly becomes popular with teenagers. The model has learned from people of fifty. The questions are new to it. That is called data drift: what goes in has changed.</p>
+<p>In the second case the same people come, but the right answer is a different one. Until yesterday an order at three in the morning was suspicious. Then the working hours change, and it is quite normal. The input looks the same, and what follows from it is different. This is called concept drift.</p>
+<p>The first can be seen immediately if you look at the inputs. The second is nasty. You notice it only when you compare the predictions with what really happened, and that often takes weeks.</p>
+<h3>Measuring how much has changed</h3>
+<p>Imagine that you sort your customers into boxes according to their age. In spring 25 per cent were in each of four boxes. In autumn it is 15, 20, 30 and 35. Clearly something has moved. But how much? For this there is a number, the population stability index.</p>
 {fx('Population stability index', 'PSI = &Sigma; (actual &minus; expected) &times; ln(actual / expected)', 'Summed over bands. Below 0.1 stable, 0.1 to 0.25 some shift, above 0.25 major shift.', key=True)}
-{viz('asmonitor')}
+<p>You calculate it for each box: the difference, times the logarithm of the ratio. For the first box: 0.15 − 0.25 = −0.10. The ratio is 0.6, its logarithm −0.51. Multiplied that is 0.051. For the last one: 0.10 × ln(1.4) = 0.10 × 0.336 = 0.034. The two in the middle: 0.011 and 0.009. Together about 0.105. So &ldquo;some shift&rdquo;, but no alarm.</p>
+<p>Do you see the clever thing about it? Whether a box becomes fuller or emptier, the result is always positive. So the changes add up and do not cancel each other out.</p>
 {run('psi')}
+<p>The program calculates a similar case and arrives at 0.119. That is a yellow light: look at it, do not panic.</p>
+{viz('asmonitor')}
+<p>In the animation you see twelve weeks. At first the value is around 0.03, completely calm. In week 6 it jumps to 0.35. The alarm goes off at once. But then a person has to read the message, understand it, decide and act. This takes two weeks, and during this time the model goes on deciding, wrongly. Now choose the automatic answer. As soon as the alarm comes, a simple safe rule takes over. Zero weeks of damage.</p>
+<p>After that try the slow drift with a high alarm threshold. There is no jump. It gets worse a little every week, and for a long time nobody notices anything. This is the milk.</p>
+<h3>With language models you watch other things</h3>
+<p>There you have no boxes with ages. But there is a lot to be counted. How often did the filter have to intervene? How often did the assistant refuse? How often did people ask for a human being? How much does a conversation cost? Did an agent call something that it has never called before?</p>
 {run('alerts')}
+<p>The program watches how often the filter steps in. In the first days it is about 1 per cent, that is the baseline. On day 6 it is 3.1, and on day 7 it is 3.4. That is three times as much, and the alarm goes off at double. What does this mean? Perhaps somebody is attacking. Perhaps an update made the filter oversensitive. The number does not say what it is. It says: look now.</p>
+<p>Be careful with what you record. The conversations are the best evidence and at the same time full of private things. So hide names and numbers, limit who can read it, and delete it after a set time.</p>
 ''', kw=['data drift', 'concept drift', 'PSI', 'population stability index', 'guardrail metrics', 'logging', 'privacy in logs'])
 
 K.lesson('respond', 'AI incident response', f'''
-{talk('An AI incident is any event where an AI system causes or nearly causes harm, from a data leak through prompt injection to a wave of unfair decisions. Use the same phases as security incident handling, such as those in NIST SP 800-61: prepare, detect and analyse, contain, eradicate, recover, and learn. Containment for AI has special tools: a kill switch or feature flag to turn the AI feature off, rolling back to the last good model or prompt, tightening filters, and switching to a human process. Keep evidence: the model version, prompt, retrieved documents and logs at the time. Tell affected people and regulators when required, and do a blameless review afterwards.')}
+<h3>The fire drill</h3>
+<p>At school you practised it: the bell rings, everybody goes out, meeting point by the big tree. It was fun, and you missed maths. The point of it was that in an emergency nobody has to think. In smoke nobody can think.</p>
+<p>With an incident it is the same. It is 11 o&rsquo;clock in the evening, the chatbot is telling customers something dangerous, and the person who built it is on a plane. Who may switch it off? How does one do it? If these questions are only asked now, an hour has passed quickly.</p>
 {steps('An AI incident playbook', [
     'Prepare: owners, on call rota, kill switch, rollback plan, contact list, report templates.',
     'Detect and analyse: alerts, user reports, red team findings. Confirm scope and severity.',
@@ -81,6 +105,13 @@ K.lesson('respond', 'AI incident response', f'''
     'Eradicate: fix the cause in data, prompt, model, tool permissions or retrieval sources.',
     'Recover: release the fix behind a flag, watch metrics closely, then widen.',
     'Learn: blameless review, new tests in the regression suite, update the risk register.'])}
+<h3>Stop first, understand later</h3>
+<p>People who build things have an instinct: they want to understand the fault. But if water is running through the ceiling, you first turn off the tap, and then you look for the hole.</p>
+<p>For AI there are four taps. You can switch off the feature, with a prepared switch, the kill switch. You can go back to the last good version. You can tighten the filter. Or you let human beings do it for a while, which is slow and safe. Which one is the right one depends on the case. But all four must have been prepared and tried out. A switch that nobody has ever pressed does not work, as experience shows.</p>
+<p>Before you change anything, save the evidence: which version, which instructions, which documents had been found, what was the conversation? With AI this is even more important than elsewhere, because the same question will perhaps give a different answer tomorrow.</p>
+<h3>An evening, minute by minute</h3>
+<p>10.50 p.m.: the number of complaints jumps. 10.55: the person on duty looks at three conversations. The bot is promising refunds that do not exist. 11.00: she presses the switch, and customers now see &ldquo;Please write to us, we will reply tomorrow&rdquo;. 11.10: she saves the conversations. Not until the next morning does the team find the cause: somebody had put an old price list into the documents. At noon the list is out, 40 new tests have been added, and the bot starts for 5 per cent of the customers. By the evening it is running for everybody.</p>
+<p>Ten minutes of damage. Without the switch it would have been ten hours. And in the weekly meeting nobody asks, &ldquo;Who was it?&rdquo; but &ldquo;Why was it possible to put in an old list without anyone noticing?&rdquo; This is called a blameless review. People who are afraid of punishment hide the next mistake.</p>
 {detect([
     ['Sudden rise in filter blocks or refusals', 'Guardrail dashboards', 'Check for an attack wave or a broken update'],
     ['PSI above 0.25 on key inputs', 'Drift monitor', 'Review model fitness, consider retraining or fallback'],
@@ -89,17 +120,24 @@ K.lesson('respond', 'AI incident response', f'''
 ''', kw=['AI incident', 'incident response', 'kill switch', 'rollback', 'feature flag', 'NIST SP 800-61', 'blameless review', 'containment'])
 
 K.lesson('report', 'Reporting incidents and learning from others', f'''
-{talk('Under the EU AI Act, providers of high risk systems must run post market monitoring (Article 72) and report serious incidents to authorities (Article 73), at the latest 15 days after becoming aware, 10 days if a person died, and 2 days for a widespread infringement or a serious disruption of critical infrastructure. General purpose models with systemic risk also have incident duties. You can also learn from other organisations’ incidents. The AI Incident Database, launched in November 2020, collects thousands of public reports of AI harms, and the OECD AI Incidents Monitor, launched in 2023, tracks incidents from news worldwide. Reading them is one of the cheapest ways to find risks you had not thought of.')}
+<h3>Telling others</h3>
+<p>A fault in a car is reported to an authority, so that all the cars of this type can be called back. For AI with a high risk something similar will apply in Europe, as soon as these duties begin.</p>
 {law([
     ['Article 72', 'Post market monitoring plan and system for high risk AI'],
     ['Article 73', 'Serious incidents: report within 15 days, 10 days for a death, 2 days for widespread or critical infrastructure events'],
     ['Article 55', 'Systemic risk GPAI providers track and report serious incidents']])}
+<p>15 days is the normal case. If somebody has died, 10. With very wide effects or if important supplies such as electricity fail, 2 days. The time begins when you learn of it. So it is important that the person who hears of it first also knows whom to tell.</p>
 {run('deadline')}
+<p>The program counts it for an incident that became known on 3 December. For the normal case the 18th, in the event of a death the 13th, for the widespread one the 5th. Two days are nothing. If you first have to look for the form and the person responsible, they are over.</p>
+<p>Notice also that several clocks can be ticking. If personal data have got out, you have the 72 hours from the GDPR too. And your customer may have something of their own in the contract.</p>
+<h3>Learning from other people&rsquo;s accidents</h3>
+<p>In aviation every accident is investigated and the report is published. This is why flying is so safe: every airline learns from the crash of another one. For AI something like this is being built up. In the AI Incident Database you can read what has gone wrong all over the world, and the OECD has a similar collection.</p>
+<p>Do the following once a month, it takes half an hour. Choose three reports and ask with each: could this happen to us? Would we notice it? What would we do in the first ten minutes? If you have no answer to one of these questions, you have found your next task. It costs nothing, since somebody else has already paid for it.</p>
 {see('ai-security', 'as-intro', 'What AI security and responsible AI are', 'The real incidents introduced in the first chapter are good material for playbook drills.')}
 ''', kw=['Article 72', 'Article 73', 'serious incident', 'AI Incident Database', 'OECD AI Incidents Monitor', 'reporting deadlines'])
 
 K.lesson('levels', 'From beginner to expert', f'''
-{talk('A beginner knows AI must be watched after launch. A student computes drift and sets alerts. A professional runs monitoring, on call and incident playbooks, and meets reporting duties. An expert designs organisation wide AI operations and learns from incidents across the industry.')}
+<h3>Where you stand</h3>
 {ladder(
     '<p>The world changes, so AI must be watched and fixed fast.</p>',
     '<p>Data and concept drift, PSI, alerts on safety signals.</p>',
@@ -107,9 +145,12 @@ K.lesson('levels', 'From beginner to expert', f'''
     '<p>AI operations programs, incident sharing, monitoring for agents at scale.</p>')}
 {grow('Watch after launch.', 'Monitor and respond.', 'Run AI operations.')}
 {deep('practise before it happens', '<p>Run tabletop exercises: a short meeting where the team walks through a made up incident, such as a chatbot leaking order details, and checks who does what, whether the kill switch works, and who talks to customers and regulators. Problems found in a drill are far cheaper than problems found in a real incident.</p>')}
+<h3>A wrong belief</h3>
+<p>&ldquo;No alarm, so everything is fine.&rdquo; Perhaps. Or the alarm is broken, or it is watching the wrong thing. A smoke detector is tested by pressing the button. So let something bad happen on purpose now and then, in the test environment, and look at whether it rings.</p>
 ''', kw=['beginner', 'expert', 'tabletop exercise'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<p>Think of the last thing that broke for you unnoticed, a freezer or a subscription that went on running. How could you have noticed it earlier? What would you have measured, and at what value should it have beeped? With this you have designed a monitoring system.</p>
 {recap([
     '<b>Why</b>: the world changes. Tay (2016), Air Canada (2024), Gemini images (2024).',
     '<b>Watch</b>: data and concept drift (PSI below 0.1 stable, above 0.25 major), blocks, refusals, complaints, tool calls, cost.',
