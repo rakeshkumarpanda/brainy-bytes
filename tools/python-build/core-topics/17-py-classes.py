@@ -309,12 +309,17 @@ print(round(math.degrees(math.acos(cos_angle)), 2), "degrees between a and b")
 ''')
 
 K.lesson('idea', 'Classes and objects', f'''
+<h3>The form at the vet&rsquo;s</h3>
+<p>At a vet&rsquo;s surgery there is a printed form. Name, species, age, last vaccination. The empty form is not an animal. But every animal that comes in gets a sheet of its own, filled in by its owner, and from then on there is Rex&rsquo;s sheet and Moti&rsquo;s sheet. If Rex has a birthday, only his sheet is changed.</p>
+<p>So far we have kept data in lists and dictionaries, and the functions that work on them lay somewhere else. A class puts both together. It is the printed form, and in addition it says what one can do with such a sheet. Each completed sheet is an object, and people also say instance.</p>
 {src('Python 3.14 tutorial chapter 9 "Classes", the data model reference section 3.3, and PCAP-31-03 section 3.')}
 {wwh('A <b>class</b> is a blueprint that describes a kind of thing: what data it holds (its <b>attributes</b>) and what it can do (its <b>methods</b>). An <b>object</b> (also called an <b>instance</b>) is one real thing made from that blueprint.',
      'Programs model the real world: students, bank accounts, shapes, orders. Keeping each thing as loose variables and separate functions gets messy fast. A class keeps the data and the code that works on it together in one place, so each object looks after itself.',
      'class Dog: makes a class object. Calling Dog("Rex", 3) makes a new empty object and runs __init__ on it to fill in its attributes. Every object has its own attributes but shares the methods of its class. When you write rex.bark(), Python finds bark on the class and passes rex in as self.')}
-{scene('a cake recipe and the cakes', '<p>A recipe says a cake has a flavour and a size and can be cut into slices. The recipe itself is not a cake. Each cake you bake from it is a separate cake with its own flavour and size. Cutting one cake does not change the others. The recipe is the class and each cake is an object.</p>')}
 {run('first')}
+<p>Read it in three portions. <code>class Dog:</code> prints the form. <code>__init__</code> is the moment of filling in: it runs by itself each time a new dog is made. <code>rex = Dog("Rex", 3)</code> makes a new sheet and fills in name and age. <code>bark</code> and <code>birthday</code> are the things that a dog can do.</p>
+<p>In the output you see the point of the whole matter. <code>rex.birthday()</code> makes Rex 4 years old. Moti remains 5. Both were made from the same form, and yet each has their own data.</p>
+{scene('a cake recipe and the cakes', '<p>A recipe says a cake has a flavour and a size and can be cut into slices. The recipe itself is not a cake. Each cake you bake from it is a separate cake with its own flavour and size. Cutting one cake does not change the others. The recipe is the class and each cake is an object.</p>')}
 {table(['Word', 'Meaning', 'In the program'], [
     ['class', 'The blueprint', 'Dog'],
     ['object or instance', 'One thing made from the class', 'rex, moti'],
@@ -322,10 +327,17 @@ K.lesson('idea', 'Classes and objects', f'''
     ['method', 'A function defined inside the class', 'bark, birthday'],
     ['constructor', 'The code that sets up a new object', '__init__'],
     ['self', 'The object a method is working on', 'self.name']])}
+<h3>When a class pays off</h3>
+<p>With one dog and two values it is too much effort. It pays off as soon as you notice that the same four values are handed to every function: <code>feed(name, age, weight, last_meal)</code>. This is a sign that these values belong together and want to have a name of their own.</p>
 ''', kw=['class', 'object', 'instance', 'attribute', 'method', 'blueprint', 'OOP', 'object oriented programming'])
 
 K.lesson('self', 'Methods, self and __init__', f'''
+<h3>The word &ldquo;me&rdquo; on the form</h3>
+<p>On a form it says: &ldquo;I hereby confirm that I have received the parcel.&rdquo; Everybody signs the same sentence. Who &ldquo;I&rdquo; is depends on who is holding the pen.</p>
+<p><code>self</code> is this &ldquo;I&rdquo;. The method is written once for all dogs, and when it runs, it has to know which dog it is about. <code>self.name</code> means: my name, whoever I am at the moment.</p>
 {run('self')}
+<p>The first two lines of the output are the same, and that is the whole secret. <code>rex.bark()</code> is a short way of writing <code>Dog.bark(rex)</code>. Python takes what stands in front of the dot and pushes it into the first place in the brackets. That is the reason why every method needs one more parameter in its first line than you hand over when calling.</p>
+<p>Now the two error messages at the bottom become clear as well. <code>Dog.bark()</code> without a dog: &ldquo;missing 1 required positional argument: &rsquo;self&rsquo;&rdquo;. Nobody is holding the pen. And <code>rex.hello()</code>, whose first line has no <code>self</code>: &ldquo;takes 0 positional arguments but 1 was given&rdquo;. Python had pushed the dog in, but there was no place for it. You will see this second message quite often in the first weeks. It nearly always means: <code>self</code> has been forgotten.</p>
 {note('self is not a keyword. It is only the name every Python programmer uses for the first parameter of a method. Python fills it in for you: rex.bark() becomes Dog.bark(rex). Forget self in the def line and the call fails with "takes 0 positional arguments but 1 was given".', 'exam')}
 {table(['You write', 'Python does'], [
     ['rex = Dog("Rex")', 'Makes an empty object, then calls Dog.__init__(that object, "Rex"), then names it rex'],
@@ -336,8 +348,13 @@ K.lesson('self', 'Methods, self and __init__', f'''
 ''', kw=['self', '__init__', 'constructor', 'method', 'bound method', '__new__', 'missing self'])
 
 K.lesson('attrs', 'Instance attributes and class attributes', f'''
+<h3>The notice in the stairwell</h3>
+<p>In a block of flats there is a notice in the stairwell: &ldquo;Quiet hours from 10 p.m.&rdquo; It hangs there once and applies to all flats. In flat 5 somebody has written on their own door: &ldquo;Quiet hours from 8 p.m., baby sleeping.&rdquo; Whoever stands in front of flat 5 reads the note on the door. In front of all the others the notice in the stairwell applies.</p>
+<p><code>species = "dog"</code> in the class is the notice. <code>self.name</code> is what is written on the individual door. When reading, Python looks at the door first and then in the stairwell.</p>
 {viz('pyclass')}
+<p>Choose the program with class attribute and instance attribute and follow the search. In the first step species is found on the class. After <code>a.species = "wolf"</code> there is a note on the door of a, and it covers the notice.</p>
 {run('attrs')}
+<p>Go through the output with this picture. a says wolf, b still says dog. Then the notice itself is changed to canine. For b this is visible at once. For a it is not, because the note on the door is still there. As soon as it has been taken off with <code>del</code>, a sees the notice again.</p>
 {versus('Two places an attribute can live', ['', 'instance attribute', 'class attribute'], [
     ['Made by', 'self.name = ... (usually in __init__)', 'name = ... in the class body'],
     ['Stored in', 'obj.__dict__', 'Class.__dict__'],
@@ -348,31 +365,50 @@ K.lesson('attrs', 'Instance attributes and class attributes', f'''
     'Look in obj.__dict__, the attributes of the object itself.',
     'If it is not there, look in the class of the object (and later in its parent classes, see 6.2).',
     'If it is still not found, raise AttributeError.'])}
+<p>The most important sentence is in the box below. Reading goes to the stairwell if there is nothing on the door. Writing through an object always writes on the door, never in the stairwell. If you want to change the notice, you have to say so: <code>Dog.species = ...</code>.</p>
 {note('Writing obj.attr = value never goes to the class. It always creates or changes the attribute on that one object. That is why a.species = "wolf" left b.species and Dog.species alone.', 'exam')}
 ''', kw=['instance attribute', 'class attribute', '__dict__', 'attribute lookup', 'shadowing', 'del attribute'])
 
 K.lesson('shared', 'The shared list trap', f'''
+<h3>One toothbrush for the whole class</h3>
+<p>On a school trip the teacher has packed a toothbrush. One. For everybody. On the first evening nobody notices.</p>
+<p>If you put a list into the class instead of into <code>__init__</code>, then there is exactly one list for all objects.</p>
 {run('shared')}
+<p>Rex learns to sit, and suddenly Moti can do it too. <code>a.tricks is b.tricks</code> says True: it is the same list. Two things come together here that you already know. <code>append</code> does not hang up a new note but changes the thing that is already hanging there. And there is only one of it.</p>
+<p>With the class Good each one gets its own list in <code>__init__</code>, because this function runs anew for every object. It is the same trap as with the lunch box, the list as a default value. The remedy is the same too: create it at the moment in which it is needed.</p>
 {note('A class attribute that holds a list, dict or set is ONE object for all instances. Changing it with append or update through any object changes it for every object. Create such data in __init__ with self.items = [] instead. This is the same trap as a mutable default argument (4.1).', 'warn')}
 ''', kw=['mutable class attribute', 'shared list', 'class attribute trap'])
 
 K.lesson('counter', 'Class attributes as counters', f'''
+<h3>The ticket roll at the counter</h3>
+<p>At the counter there is a roll with numbers. Each customer tears one off. The number belongs to the customer, the roll belongs to the counter. For this it is right that something exists only once.</p>
 {run('counter')}
+<p><code>Student.count</code> is the roll. Every new pupil turns it one further and notes down the current number. Three pupils, and the roll stands at 3. Asha has number 1, Meera number 3.</p>
+<p>What matters is the way of writing: <code>Student.count += 1</code> and not <code>self.count += 1</code>. The second one would read from the roll and write the result on the pupil&rsquo;s own door. The roll would remain at 0 for ever, and everybody would get the number 1.</p>
 {note('Inside a method, change a class attribute through the class name: Student.count += 1. Writing self.count += 1 reads the class value but then stores the result on the object, so the class counter would never change.', 'exam')}
 ''', kw=['class attribute', 'counter', 'instance count', 'self.count trap'])
 
 K.lesson('strrepr', '__str__ and __repr__', f'''
+<h3>The name badge and the entry in the register</h3>
+<p>At a conference a woman wears a badge with &ldquo;Dr Lena Wolf&rdquo; on it. In the register of the organisers it says: &ldquo;Wolf, Lena, born 1984, room 12, paid&rdquo;. Both describe the same person. One is for being addressed, the other for finding a mistake.</p>
 {run('strrepr')}
+<p><code>__str__</code> is the badge, <code>__repr__</code> is the register. If you write neither, Python prints something like <code>&lt;__main__.Plain object at 0x7f...&gt;</code>, which means &ldquo;some object at some address&rdquo;. Nobody can do anything with that.</p>
+<p>Look at the line with the list. Although <code>print</code> is used, the register entry appears for each element. Inside a list Python always wants to be exact. Otherwise you could not tell whether there is the text &ldquo;(3, 4)&rdquo; in it or a point.</p>
 {versus('Two ways to turn an object into text', ['', '__str__', '__repr__'], [
     ['Used by', 'print(obj), str(obj), f"{obj}"', 'repr(obj), f"{obj!r}", the REPL, items inside a list'],
     ['Written for', 'Users', 'Developers'],
     ['Good style', 'Short and friendly: (3, 4)', 'Clear and exact, ideally valid code: Point(3, 4)'],
     ['If missing', 'Python uses __repr__', 'Python shows the class name and memory address']],
     'always write __repr__. Add __str__ only when users need a friendlier form.')}
+<p>If you only have time for one of the two, write <code>__repr__</code>. It steps in when <code>__str__</code> is missing, and it is the one that you will thank yourself for when you are looking for an error late at night.</p>
 ''', kw=['__str__', '__repr__', 'print object', 'string representation', 'dunder method', 'magic method'])
 
 K.lesson('introspect', 'Introspection: looking inside objects', f'''
+<h3>Looking at an object with a torch</h3>
+<p>A customs officer does not know what is in the parcel. She can feel it, shake it and put it under the X-ray machine. Python has tools of this kind for objects that you do not know.</p>
 {run('introspect')}
+<p><code>type</code> tells you which form it was made from. <code>hasattr</code> asks whether there is a field with this name, and <code>getattr</code> fetches it. With a third value <code>getattr</code> behaves like <code>get</code> for a dictionary and does not fail when there is nothing.</p>
+<p>The last two lines show what this is good for. The name of the field stands in a variable: <code>field = "x"</code>. You could not write <code>p.field</code>, because that would look for a field called &ldquo;field&rdquo;. <code>getattr(p, field)</code> looks for what is in the variable. This is how a program sorts a table by the column that the user has just clicked on.</p>
 {table(['Tool', 'Answers'], [
     ['type(obj), obj.__class__', 'Which class made this object'],
     ['isinstance(obj, C)', 'Is obj a C (or a child class of C, see 6.2)'],
@@ -386,7 +422,12 @@ K.lesson('introspect', 'Introspection: looking inside objects', f'''
 ''', kw=['introspection', 'hasattr', 'getattr', 'setattr', 'isinstance', 'type', '__name__', '__module__', '__bases__', 'vars', 'dir'])
 
 K.lesson('private', 'Encapsulation, _private and name mangling', f'''
+<h3>The fuse box</h3>
+<p>In a flat there is a fuse box behind a small door. You may open it. But whoever just wants to have light uses the switch on the wall. The switch makes sure that nothing goes wrong. Whoever fiddles about in the box needs to know what they are doing.</p>
+<p>To let others use only the switches and to hide the wires is called encapsulation. Python does it with a sign on the door and not with a lock.</p>
 {run('private')}
+<p>One underscore says: internal, please do not touch. Two underscores do something more. Python renames the field secretly, <code>__balance</code> becomes <code>_Account__balance</code>. This is why <code>acc.__balance</code> fails from outside. But the last line shows that one can get in all the same if one knows the full name.</p>
+<p>So the double underscore is not a safe. It protects against accidents, above all when a child class happens to use the same name. Whoever wants to keep a password secret needs something quite different.</p>
 {table(['Name', 'Meaning', 'Enforced'], [
     ['balance', 'Public: anyone may use it', 'Not needed'],
     ['_balance', 'Internal: please use it only inside the class', 'No, a convention only'],
@@ -396,16 +437,28 @@ K.lesson('private', 'Encapsulation, _private and name mangling', f'''
 ''', kw=['encapsulation', 'private', 'name mangling', '_Account__balance', 'underscore', 'convention'])
 
 K.lesson('identity', 'Identity and equality of objects', f'''
+<h3>Two identical coins</h3>
+<p>Two coins lie on the table, both worth five. Are they the same? For the cash desk yes. For the collector who has scratched a mark in one of them, no. Both are right. They only mean different things.</p>
 {run('identity')}
+<p><code>is</code> is the collector: the very same object. <code>==</code> is the cash desk: the same value. For your own classes, however, Python does not know what &ldquo;the same value&rdquo; is supposed to mean. So as long as you say nothing, <code>==</code> behaves like <code>is</code>, and two boxes of size 5 are not equal.</p>
+<p>With <code>__eq__</code> you explain it. Two coins are equal if both are coins and the value is the same. From then on Python knows what to do.</p>
+<p>The last line, None, has a reason that you can work out. Whoever says that two objects are equal must also make sure that both land on the same hook in the cloakroom. Python does not dare to guess, and therefore takes away the ability to be a key until you write <code>__hash__</code> as well.</p>
 {note('a is b asks "are these the same object". a == b asks "are these equal". For your own classes == means the same as is until you write __eq__. Writing __eq__ sets __hash__ to None, so the objects can no longer be set items or dict keys unless you also write __hash__ (Advanced 1.1).', 'exam')}
 ''', kw=['is', '==', 'identity', 'equality', '__eq__', '__hash__', 'alias'])
 
 K.lesson('bank', 'Putting it together: a bank account', f'''
+<h3>An account that looks after itself</h3>
+<p>Now everything together. A bank account has an owner, a balance and a history. One can pay in and withdraw. And there are rules: nobody pays in minus 50, and nobody withdraws more than is there.</p>
 {run('bank')}
+<p>The rules stand in one place, inside the class. The attempt to withdraw 500 is refused, no matter whether it comes from a website, from a cash machine or from a test. If the rules stood outside, each of these three programs would have to repeat them, and one of them would forget one some day.</p>
+<p>Take the last line as a small lesson too. The refused attempt is not in the history, because the check comes before anything is changed. First check, then change. In the other order the account would be half changed when the exception flies.</p>
 {note('Each method keeps the object valid: deposit refuses amounts that are not positive and withdraw refuses to go below zero. Code outside the class never has to repeat these checks. That is the main gain of object oriented design.', 'tip')}
 ''', kw=['bank account', 'class design', 'validation', 'raise in method', 'history'])
 
 K.lesson('compare', 'Classes compared with other ways to group data', f'''
+<h3>The card index box and the clerk</h3>
+<p>A card index box contains data. If you want to know something, you look it up yourself. A clerk with a card index box answers questions. You do not have to know in which order the cards are.</p>
+<p>A dictionary is the box. An object is the clerk.</p>
 {versus('A student record three ways', ['', 'separate variables', 'a dict', 'a class'], [
     ['Example', 'name1, mark1, name2, mark2', '{"name": "Asha", "mark": 88}', 'Student("Asha", 88)'],
     ['Typing mistakes', 'Easy to mix up', 's["nmae"] fails only when run', 's.nmae fails, and editors warn early'],
@@ -420,10 +473,14 @@ K.lesson('compare', 'Classes compared with other ways to group data', f'''
     ['Reuse', 'Copy or call functions', 'Inheritance and composition (6.2)'],
     ['Good for', 'Short scripts, data pipelines', 'Bigger programs, games, GUIs, web frameworks']],
     'Python lets you mix both. Start with functions and move to a class when several functions keep passing the same data around.')}
+<p>There is no duty to put everything into classes. A short script that reads a file and prints a sum is better with two functions. Java forces you to build a class even for &ldquo;Hello&rdquo;. Python leaves the choice to you, and choosing means asking: is there something here that has data and rules of its own? Then a class is right.</p>
 ''', kw=['class vs dict', 'procedural vs object oriented', 'when to use a class', 'data and behaviour'])
 
 K.lesson('maths', 'The maths inside a class', f'''
+<h3>The way of the pigeon</h3>
+<p>A walker goes 3 blocks to the east and 4 to the north. How far away is he as the crow flies? 3 squared is 9, 4 squared is 16, together 25, and the root of it is 5. The arrow from the starting point to the destination is called a vector, and with it one can do more than measure its length.</p>
 {run('vector')}
+<p>The class contains the calculation once, and after that you can say <code>a.length()</code> as if the arrow could answer itself. <code>add</code> places the second arrow at the tip of the first. <code>dot</code> is a number that says how much two arrows point in the same direction. If they stand at right angles to each other, it is zero.</p>
 {fxs(fx('Length of a vector (Pythagoras)', '|v| = &radic;(x<sup>2</sup> + y<sup>2</sup>)', 'Vector(3, 4).length() is &radic;(9 + 16) = 5.', key=True),
      fx('Dot product', 'a &middot; b = a<sub>x</sub>b<sub>x</sub> + a<sub>y</sub>b<sub>y</sub>', '(3, 4) &middot; (1, 2) = 3 + 8 = 11.', key=True),
      fx('Angle between two vectors', 'cos &theta; = (a &middot; b) / (|a| |b|)', 'cos &theta; = 11 / (5 &times; 2.236) = 0.984, so &theta; = 10.3 degrees.'),
@@ -435,9 +492,11 @@ K.lesson('maths', 'The maths inside a class', f'''
     '|a| = &radic;25 = 5 and |b| = &radic;5 &asymp; 2.236.',
     'cos &theta; = 11 / 11.18 &asymp; 0.9839.',
     eq('&theta; = acos(0.9839) &asymp; 10.30 degrees, which the program printed')])}
+<p>The two arrows in the example point in almost the same direction, only 10 degrees apart. This little calculation is used in places where you would not expect it. When a music service says &ldquo;similar songs&rdquo;, it has turned each song into an arrow with hundreds of numbers and compares the angles.</p>
 ''', kw=['vector class', 'dot product', 'vector length', 'angle', 'name mangling rule', 'memory of objects'])
 
 K.lesson('levels', 'From beginner to expert', f'''
+<h3>From the form to the descriptor</h3>
 {ladder(
     '<p>A class is a blueprint and objects are things made from it. Write __init__ to set attributes with self, and call methods with dot notation.</p>',
     '<p>Tell instance attributes from class attributes, avoid the shared list trap, write __str__ and __repr__, use isinstance, hasattr and getattr, and protect data with methods and the underscore convention.</p>',
@@ -446,6 +505,17 @@ K.lesson('levels', 'From beginner to expert', f'''
 {grow('Write a class with __init__, attributes and methods, and make objects from it.',
       'Use class attributes correctly, write __str__ and __repr__, use introspection and encapsulation.',
       'Explain attribute lookup, bound methods, name mangling and the __eq__ and __hash__ contract.')}
+<h3>A second example: the boat hire on Lake Orta</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>In Pella, a village on Lake Orta in northern Italy, Chiara hires out rowing boats. Her program uses dictionaries: <code>boat = {{"name": "Luna", "free": True, "hours": 0}}</code>. That works until somebody writes <code>boat["fre"] = False</code> in a hurry. No error, only a boat that counts as free and is out on the lake. Two families stand at the jetty and want the same boat.</p>
+<p>She builds a class. A boat has a name, a state and the hours rowed. It can do two things: <code>rent(customer)</code> and <code>give_back(hours)</code>. In <code>rent</code> there is a check at the top: if it is already out, raise an exception with the name of the customer. From now on a boat cannot be hired out twice, no matter who is sitting at the computer.</p>
+<p>For the season she wants to count how often anything was hired out altogether. She writes <code>rentals = 0</code> in the class and, in the method, <code>self.rentals += 1</code>. In the evening <code>Boat.rentals</code> is 0, although it was a busy day. Every boat had begun a counter of its own on its door. With <code>Boat.rentals += 1</code> the roll at the counter turns.</p>
+<p>Then each boat gets a list of repairs. She writes <code>repairs = []</code> next to it in the class, and when &ldquo;Luna&rdquo; gets a new oar, all twelve boats have one. The toothbrush of the school trip. The list moves into <code>__init__</code>.</p>
+<p>At the end of the summer she prints the list of boats for the insurance and sees twelve times <code>&lt;__main__.Boat object at 0x...&gt;</code>. A <code>__repr__</code> with name and hours, three lines, and the insurance company has what it needs.</p>
+<p>Four mistakes in one season, and each is in this chapter. That is no coincidence. These four are made by nearly everybody.</p>
+<h3>What you should take with you</h3>
+<ul><li>A class is the form, an object is a completed sheet. Each has its own data.</li><li><code>self</code> is the &ldquo;I&rdquo; in the text. <code>rex.bark()</code> means <code>Dog.bark(rex)</code>.</li><li>When reading, Python looks at the door first and then in the stairwell. Writing always goes to the door.</li><li>Lists belong in <code>__init__</code>, otherwise everybody shares a single one.</li><li>Write a <code>__repr__</code>, you will be grateful to yourself.</li><li>First check, then change. That way an object remains in order.</li></ul>
+<p>Something for today: take an object from your desk, a pen or a cup for example. Which three pieces of information does it have, and which two things can one do with it? Is there a rule that must never be broken? Then you have already designed the class.</p>
 ''', kw=['beginner', 'expert', 'descriptors', '__getattribute__', 'type', '__slots__', 'metaclass'])
 
 lc(155, 'Min Stack', 'min-stack', 'm', 'Keep a second stack of minimums', 'Next to the normal stack, keep a stack whose top is always the smallest value so far. Push to it when the new value is not bigger.', r'''
@@ -689,6 +759,7 @@ class LRUCache:
 K.lesson('leetcode', 'LeetCode practice', leet('<p>LeetCode "design" problems ask you to write a class: you choose the attributes in __init__ and write the methods. They are the best practice for this chapter because each one is about keeping an object in a correct state.</p>'), kw=['LeetCode', 'design problems', 'min stack', 'queue', 'hash map', 'LRU cache', 'class design'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<h3>The chapter in short</h3>
 {recap([
     'A <b>class</b> is a blueprint, an <b>object</b> (instance) is one thing made from it. Calling the class makes an object.',
     '__init__(self, ...) sets up a new object. self is the object a method works on: obj.m() means Class.m(obj).',
