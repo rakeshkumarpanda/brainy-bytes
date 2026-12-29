@@ -108,6 +108,9 @@ K.lesson('why', 'Why not change every weight', f'''
 <p>Where do the 128 come from? While learning one needs not only the numbers themselves. For each number one also has to remember in which direction it should move, how strongly it has moved recently, and how much this fluctuates. Altogether about 16 bytes for each. If a number is not to move, all this is dropped. This is the actual saving. It is not that the model gets smaller but that one no longer has to keep a diary for each of the eight billion.</p>
 <p>4 gigabytes fit on the graphics card of an ordinary gaming laptop. From &ldquo;only for companies&rdquo; it became &ldquo;on a Sunday in the kitchen&rdquo;. Few ideas have changed so much for so many people.</p>
 {scene('sticky notes in a textbook', '<p>A student does not rewrite the whole textbook to add what the teacher said in class. They add a few sticky notes on the right pages. The book stays the same, the notes are small, and a friend can use the same book with different notes. LoRA adapters are those notes.</p>')}
+<h3>What this changed for ordinary people</h3>
+<p>Before 2021 fine tuning a large model was something for companies with a hall full of computers. A teacher in Bhopal who wanted a model that explains physics in the way of her school could forget it. Today she can do it with a free notebook in the browser, on a Sunday, with 300 examples that she has written herself.</p>
+<p>And the result fits on a USB stick. She can give it to a colleague, who has the same basic model. On the internet there are now tens of thousands of such small files. One makes a model write in old Tamil. Another draws in the style of children&rsquo;s books. Each is a few megabytes, and all of them sit on the same few basic models.</p>
 ''', kw=['PEFT', 'parameter efficient fine tuning', 'frozen weights', 'full fine tuning memory', 'adapters'])
 
 K.lesson('lora', 'LoRA: low rank adaptation', f'''
@@ -140,6 +143,10 @@ K.lesson('lora', 'LoRA: low rank adaptation', f'''
     ['learning rate', 'About 1e-4 to 2e-4', 'Usually higher than for full fine tuning']])}
 <h3>Which settings</h3>
 <p>Begin with rank 16, alpha 32, all the linear layers, a learning rate of 0.0002. This works for nearly everything. Only if it does not learn enough, try 32. If it learns by heart, take less, or more examples. Do not spend a week on these wheels. A day with better examples nearly always brings more.</p>
+<h3>An example with three columns</h3>
+<p>If you like numbers, here is the smallest one there is. W has 2 rows and 2 columns: 1, 0 in the first row and 0, 1 in the second. So it changes nothing. If (3, 5) goes in, then (3, 5) comes out.</p>
+<p>Now A is one row, (1, 1), and B is one column, (0.5, 0). A adds up what goes in: 3 + 5 = 8. B turns this into a correction: 8 × 0.5 = 4 in the first place, and 0 in the second. So altogether (3 + 4, 5) = (7, 5).</p>
+<p>The A asks a question: &ldquo;How much is there in total?&rdquo; The B says what is done with the answer: &ldquo;Raise the first one by half of it.&rdquo; This is what each of the 8 or 16 pairs does. A question to what is coming in, and a small consequence from it. Training finds out which questions are worth asking.</p>
 ''', kw=['LoRA', 'low rank adaptation', 'rank r', 'lora_alpha', 'target modules', 'B A', 'merge', 'Hu 2021'])
 
 K.lesson('qlora', 'QLoRA: LoRA on a 4 bit model', f'''
@@ -156,6 +163,10 @@ K.lesson('qlora', 'QLoRA: LoRA on a 4 bit model', f'''
 <p>With this they trained a model with 65 billion numbers on one single graphics card with 48 gigabytes. Before that one needed a whole cabinet full. For a model with 8 billion a free notebook on the internet is enough.</p>
 <p>Is it worse for that? In their tests hardly measurably. The rounded map has small errors, but while training, the notebook learns to correct these as well. A bit slower it is. With each step the numbers have to be unfolded once.</p>
 {note('Quantizing the base model loses a little accuracy. For most fine tunes the loss is small, but always compare on your test set.', 'tip')}
+<h3>How much is lost through rounding</h3>
+<p>Take the number 0.3372. With 16 bits it is 0.3372. With 4 bits perhaps 0.35. If one does this once, it does not matter. With eight billion numbers the errors partly cancel out, one is too large, the next one too small.</p>
+<p>It is like with a newspaper photograph. Look at it through a magnifying glass, and you see nothing but dots, black or not black. From arm&rsquo;s length it is a face.</p>
+<p>But there is a limit. With 2 bits there are four values. Then the face becomes a mask. This is why 4 has become the usual thing. Below that it quickly gets worse, above that one gains little.</p>
 ''', kw=['QLoRA', 'NF4', 'NormalFloat', 'double quantization', 'paged optimizers', 'bitsandbytes', 'BitsAndBytesConfig', 'Guanaco', 'Dettmers 2023'])
 
 K.lesson('run', 'Train, save, merge and serve adapters', f'''
@@ -182,6 +193,10 @@ K.lesson('run', 'Train, save, merge and serve adapters', f'''
 <p>If you have many, keep them apart. A company has 60 customers, and each wants its own tone. With 60 complete models one would need 60 large graphics cards. With one model and 60 stamps a single one is enough. A server such as vLLM keeps the model in memory and takes the right stamp for each request. The customers notice nothing of it. Each of them believes that they have a model of their own.</p>
 <h3>A mistake that costs an evening</h3>
 <p>The stamp fits only the paper for which it was made. If you have trained on version 2.5 of a model and put the stamp on version 3, then either there is an error, or, and this is worse, there is none and rubbish comes out. So write into the name what it belongs to. And keep the basic model. If it disappears from the internet one day, your stamp is worth nothing.</p>
+<h3>Checking whether it has really worked</h3>
+<p>Three small tests before you tell anybody about it. First: ask the basic model and then the one with the adapter the same question. If both answer exactly the same, then the adapter was not loaded. This happens more often than one would think, and without any error message.</p>
+<p>Second: ask something that has nothing to do with your examples. &ldquo;What is the capital of Peru?&rdquo; If the answer comes in the style of your customer letters, then it has learned too much.</p>
+<p>Third: add it in, and ask the first question again. The answers should be the same as with the adapter apart, up to tiny differences. If not, then something has gone wrong while merging, mostly because one half was compressed and the other was not.</p>
 ''', kw=['SFTTrainer peft_config', 'adapter file', 'merge_and_unload', 'multi LoRA serving', 'vLLM LoRA'])
 
 K.lesson('others', 'Other efficient methods', f'''
@@ -202,6 +217,9 @@ K.lesson('others', 'Other efficient methods', f'''
 <h3>What you should take</h3>
 <p>LoRA, or QLoRA if the memory is not enough. Not because the others are bad. But because all the tools know it, because for every error message somebody has already written the answer, and because the differences are small. If somebody shows you a table in which a new method is 0.4 points better, then ask how much better 100 more examples would have been.</p>
 {lab('Rank sweep', 'Fine tune the same small model with QLoRA at ranks 4, 16 and 64 on your ticket dataset from Tune 1.1. Record trainable parameters, adapter file size, training time and test accuracy. Plot accuracy against rank and say which rank you would choose and why.')}
+<h3>What all of them have in common</h3>
+<p>If you look at the table once more, you see the same idea in each row. The large thing is left in peace. Something small is learned. And the small thing can be taken off again.</p>
+<p>The last point is underestimated. If an adapter turns out to be bad, because somebody has overlooked something in the examples, then you pull it out. The model is as before. With full fine tuning you would have to find the old version again. If you have ever tried to get the salt out of a soup, then you know what it is worth when something can be undone.</p>
 ''', kw=['adapters', 'prefix tuning', 'prompt tuning', 'DoRA', 'PEFT methods'])
 
 K.lesson('levels', 'From beginner to expert', f'''
