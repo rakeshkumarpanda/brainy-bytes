@@ -130,20 +130,33 @@ driver.quit()  ## DELETE /session/{id}
 ''', why='Python is used here because its logging prints each request on one line. Java (java.util.logging at FINE for org.openqa.selenium.remote) and JavaScript (the webdriver.http logger) can show the same traffic.', expect='title is Web form')
 
 K.lesson('pieces', 'The pieces between your code and the browser', f'''
-<p>When you call <code>click()</code>, your code does not reach into Chrome and press the button. A message travels through three separate programs. Knowing them makes every error message later in this subject easy to read.</p>
+<h3>The slip from the optician</h3>
+<p>You have your eyes tested. The optician writes a slip: right eye minus 1.25, left eye minus 0.75, distance between the pupils 63 millimetres. The slip goes to a workshop in another town. There somebody grinds the lenses who has never seen you and who perhaps does not even speak your language. Two days later the glasses arrive, and they fit.</p>
+<p>This works because of the slip. It has a fixed form, and every optician and every workshop knows it. The optician does not have to know how to grind. The workshop does not have to know how to test eyes. And if you move to a different town, a different optician writes the same kind of slip.</p>
+<p>When you write <code>click()</code> in your program, it does not reach into Chrome and press the button. It writes a slip. Three other programs are involved until the button really goes down.</p>
 {flow(('Your test', 'Java, Python or JavaScript code that calls the Selenium API.'), ('Language binding', 'The Selenium library. The W3C spec calls it the local end.'), ('Driver', 'chromedriver, geckodriver, msedgedriver or safaridriver. The remote end.'), ('Browser', 'Does the real work and reports back.'))}
-<p>The Selenium documentation describes the driver as the component responsible for delegating down to the browser, and handling communication to and from Selenium and the browser. That split is deliberate: browser vendors take responsibility for driving their own browser, and Selenium ties all the drivers together behind one interface.</p>
+<p>The first is your own code. The second is the language binding. This is what the library for Java, Python or JavaScript is called, because it binds your language to the rest. It writes the slip. The third is the driver, a program of its own that runs beside the browser. For Chrome it is called chromedriver, for Firefox geckodriver, for Edge msedgedriver and for Safari safaridriver. It takes the slip and makes the browser carry it out. The fourth is the browser itself.</p>
+<p>The division is deliberate. Nobody knows Chrome better than the people who build it. So they look after chromedriver, just as others look after the driver for Firefox. Selenium for its part makes sure that the slip always looks the same.</p>
 {viz('se-wire')}
+<p>In the animation you can choose a command and a language and then follow the slip step by step. Take &ldquo;Find an element&rdquo; first. Watch how the answer comes back the same way, and how a long number becomes an object in your language. Then change the language. Only the first box looks different, the slip stays the same. At last tick &ldquo;Make it fail&rdquo; and look at where the mistake arises and where you get to see it.</p>
+<h3>The four words from the standard</h3>
+<p>In descriptions and error messages you will meet words that sound stiffer than they are.</p>
 {table(['Spec word', 'In practice', 'Example'], [
     ['Local end', 'The client side, usually a language library on top of the protocol', 'selenium for Python, selenium-java, selenium-webdriver for npm'],
     ['Remote end', 'The server side that carries out the commands', 'chromedriver, or Selenium Grid'],
     ['Intermediary node', 'A remote end that passes commands on to another remote end', 'Selenium Grid, which forwards to a node'],
     ['Endpoint node', 'The last remote end in the chain, built into or next to the browser', 'chromedriver driving Chrome']])}
+<p>Local end is the side on which you sit, the optician. Remote end is the side that carries it out, the workshop. This applies even if both are on the same computer. Remote here means only &ldquo;at the other end of the line&rdquo;. An intermediary node is a post office in between that merely passes on the slip, and an endpoint node is the last station, where the work is really done.</p>
 {scene('ordering in a restaurant', '<p>You tell the waiter "one masala dosa". The waiter writes it on a slip in a fixed format the kitchen understands, the kitchen cooks, and the waiter brings the plate back. You never enter the kitchen. Your code is the customer, the binding writes the slip, the driver is the kitchen pass that hands orders to the cook, and the browser is the cook. Whatever language you speak to the waiter, the slip looks the same.</p>')}
+<p>The picture with the restaurant shows the same thing from a different side. What matters in both cases is that between the person who wants something and the person who does it there is a piece of paper with a fixed form.</p>
+<h3>Why this is good for you</h3>
+<p>If something does not work, there are now four places where the reason can be. Is the wrong thing in your code. Does the library not fit. Is the driver missing, or is it too old. Or has the browser refused. Whoever knows only &ldquo;Selenium doesn&rsquo;t work&rdquo; searches everywhere. Whoever has these four boxes in mind reads the message and usually knows after the first line at which door to knock.</p>
 ''', kw=['architecture', 'local end', 'remote end', 'language binding', 'driver', 'chromedriver', 'geckodriver', 'intermediary node', 'endpoint node', 'client server'])
 
 K.lesson('protocol', 'The W3C WebDriver protocol', f'''
-<p>The messages between the binding and the driver follow the W3C WebDriver specification. It is a plain HTTP protocol: each command is one HTTP request, and each answer is one HTTP response with a JSON body.</p>
+<h3>Chess by post</h3>
+<p>Before there were telephones in every house, people played chess by post. On each card stood the number of the game and one move, &ldquo;knight g1 to f3&rdquo;. A few days later a card came back with the number of the game and the answer. Whoever had six games going at once kept them apart by the number. And because the way of writing the moves was the same everywhere, somebody in Lisbon could play against somebody in Riga without either of them understanding a word of the other&rsquo;s language.</p>
+<p>The conversation between the library and the driver is such a game. The agreement about how to write the moves is called the W3C WebDriver protocol. W3C is the organisation that writes standards for the web. The postcards are ordinary HTTP requests, the same kind that a browser sends when it fetches a page. One command is one request, and to every request there is one answer. What is on the card is written in JSON, a simple way of putting names and values on paper.</p>
 {table(['Command', 'Method', 'Path', 'What you write in Python'], [
     ['New Session', 'POST', '/session', '<code>webdriver.Chrome()</code>'],
     ['Delete Session', 'DELETE', '/session/{session id}', '<code>driver.quit()</code>'],
@@ -157,11 +170,15 @@ K.lesson('protocol', 'The W3C WebDriver protocol', f'''
     ['Set Timeouts', 'POST', '/session/{id}/timeouts', '<code>driver.implicitly_wait(2)</code>'],
     ['Execute Script', 'POST', '/session/{id}/execute/sync', '<code>driver.execute_script(...)</code>'],
     ['Take Screenshot', 'GET', '/session/{id}/screenshot', '<code>driver.get_screenshot_as_png()</code>']])}
-<h3>The shape of every answer</h3>
+<p>Look at the table a little more closely, as it is easier than it looks. In the column &ldquo;Path&rdquo; there is nearly always <code>/session/{{id}}</code>. That is the number of the game. With it the driver knows which of several browsers is meant. After that comes what it is about: <code>url</code>, <code>title</code>, <code>element</code>. And in front stands how it is meant. GET asks and changes nothing. POST does something. DELETE ends it.</p>
+<p>With this you can already guess a few that you have never seen. What does <code>GET /session/{{id}}/url</code> do. It asks which address is being shown at the moment.</p>
+<h3>Three kinds of answer</h3>
 {fxs(
     fx('Success', 'HTTP 200 and {"value": result}', 'The result is null for commands that only act, a string for text and titles, a list for Find Elements.', key=True),
     fx('Error', 'HTTP 4xx or 5xx and {"value": {"error", "message", "stacktrace"}}', 'error is a fixed code such as no such element. The binding turns it into an exception.', key=True),
     fx('Element reference', '{"element-6066-11e4-a52e-4f735466cecf": "f.C6…e.6"}', 'A web element travels as an object with this one fixed key. The value is an opaque id made by the driver.'))}
+<p>On the card that comes back there is always the word <code>value</code>. If everything went well, the result is in it. For a command that only does something, like a click, there is nothing to report, and so it says <code>null</code>. For the title it is a text.</p>
+<p>If it went wrong, <code>value</code> contains an error with a fixed name. That is the second box. And the third is the most curious one. If you have found an element, you do not get the element. How could you, it lives in the browser. You get a cloakroom ticket with a long number on it. If you later want to click on it, you hand in the ticket. The strange name <code>element-6066-11e4-a52e-4f735466cecf</code> is always the same, in every browser. It was laid down once and says only: here comes a cloakroom ticket.</p>
 {table(['Error code', 'HTTP status', 'Python exception you see'], [
     ['no such element', '404', 'NoSuchElementException'],
     ['stale element reference', '404', 'StaleElementReferenceException'],
@@ -172,38 +189,65 @@ K.lesson('protocol', 'The W3C WebDriver protocol', f'''
     ['timeout', '500', 'TimeoutException'],
     ['unexpected alert open', '500', 'UnexpectedAlertPresentException'],
     ['session not created', '500', 'SessionNotCreatedException']])}
+<p>These names are worth their weight. The driver sends &ldquo;no such element&rdquo; with the number 404, just as a web server says that a page does not exist. The library turns it into an exception in your language. So <code>NoSuchElementException</code> is nothing more than a card on which it says &ldquo;not found&rdquo;. In chapter 5.4 we go through the most common ones and what to do about them.</p>
 {note('The binding changes some locators before they leave your machine. The Python binding sends By.ID "x" as the CSS selector [id="x"], By.NAME as [name="x"] and By.CLASS_NAME as .x. Look for it in the log in the next lesson. That is why the W3C spec only needs five strategies: css selector, link text, partial link text, tag name and xpath.', 'tip')}
+<p>This box surprises many. You write <code>By.ID</code>, and on the card there is a CSS selector. The library translates for you, since the standard knows only five ways of searching. If you look for your id in a log and do not find it, look for square brackets.</p>
 {steps('Read one real request from the log', [
     'The binding sent <code>POST http://localhost:PORT/session/a443…/element</code>.',
     'Its body was <code>{"using": "css selector", "value": "[name="my-text"]"}</code>, made from <code>By.NAME, "my-text"</code>.',
     'chromedriver answered 200 with <code>{"value": {"element-6066-11e4-a52e-4f735466cecf": "f.C6C4…e.6"}}</code>.',
     'The binding wrapped that id in a WebElement object, so later calls such as send_keys know which element to name in their path.'])}
+<p>Go through the four steps with your finger, and compare them with the table above. Request, content, answer, cloakroom ticket. If you can follow this one exchange, you have understood all the others. There are only different words on the card.</p>
 ''', kw=['W3C WebDriver', 'protocol', 'HTTP', 'JSON', 'endpoint', 'session id', 'element reference', 'element-6066-11e4-a52e-4f735466cecf', 'error codes', 'HTTP status'])
 
 K.lesson('wire', 'See the wire for yourself', f'''
-<p>The best way to believe the protocol is simple is to drive Chrome without Selenium. The programs below start chromedriver, then send it the same requests a binding would, with nothing but the HTTP client of each language. They fill the web form and read the message on the next page. The output is what chromedriver really answered.</p>
+<h3>Baking one loaf without the machine</h3>
+<p>Somebody has had a bread machine for years. Flour in, water in, press the button. One day the machine breaks, and they bake by hand for the first time, with a bowl and a cloth. After that they buy a new machine, of course. But now they know what it is doing when it hums for twenty minutes.</p>
+<p>We are going to do the same. The following program does not use Selenium at all. It starts chromedriver and writes the postcards itself, with nothing more than what each language brings along for HTTP.</p>
 {RAW}
-<p>Every request gets an answer that starts with <code>{{"value":</code>. Without the Set Timeouts line, Find Element can run before the next page has loaded and answer no such element, which is the first taste of the waiting problem in chapter 4.1. The session id and element ids are random, so your run will show different ones.</p>
-<h3>The same traffic from a normal script</h3>
-<p>A real Selenium script sends exactly these requests for you. Turning on debug logging shows them. Note how <code>By.NAME</code> leaves your machine as a CSS selector.</p>
+<p>It looks longer than it is. The function <code>call</code> sends a card and prints what was asked and how the answer begins. Everything after that is a list of moves. New session. Set a time limit. Go to the address. Ask for the title. Find the field, type &ldquo;Selenium&rdquo; into it. Find the button, click it. Find the message on the next page and read it. End the session.</p>
+<p>Now read the output beside it. In the first line there is no number of a game yet, as it is only given out with this answer. From the second line on it stands in every path. The long texts beginning with <code>f.</code> are the cloakroom tickets. With every run they are different, so with you there will be others.</p>
+<p>In the program there is one line that seems unimportant: the time limit of 2,000 milliseconds. Without it the search for the message can come too early, while the next page is still loading. Then the answer is &ldquo;no such element&rdquo;, although everything is in order. This is the most common trouble in the whole of Selenium, and chapter 4.1 is devoted to it.</p>
+<h3>Listening in on your own program</h3>
+<p>You can also have the postcards of a perfectly normal program shown to you. All it takes is to turn on the log.</p>
 {WIRELOG}
+<p>The first line is the invitation to the game. The library asks for a session and says what kind of browser it would like. In the answer the driver lists what it has granted, with the exact version of Chrome and of chromedriver. Further on, look for the search with <code>By.NAME</code>. There it really does say <code>css selector</code>, as the box in the last lesson claimed.</p>
+<p>Do you need this every day? No. But if a test behaves in a way that nobody can explain, this log is like a recording of the telephone call. You no longer have to guess who said what.</p>
 {note('You will never write raw HTTP in real tests. The point is to see that nothing magic happens: Selenium is a polite HTTP client with good manners about waiting, errors and types. When a test fails with a strange message, picture the request that was sent and the error code that came back.', 'tip')}
 {deep('How chromedriver controls Chrome', '<p>The W3C spec only defines the HTTP side. How a driver controls its browser is up to the vendor. In the logged answer to New Session you can see <code>goog:chromeOptions</code> with a <code>debuggerAddress</code>: chromedriver connects to Chrome through its DevTools port. geckodriver uses the remote protocol built into Firefox, and safaridriver is built into macOS. This is why a driver version must match its browser: the inner protocol changes with each browser release.</p>')}
+<p>The box explains why a driver has to match its browser. The postcards are laid down in a standard and stay the same for years. But how chromedriver talks to Chrome after that is a matter between the two, and the people who build them change it with every version. The optician&rsquo;s slip stays, but the machines in the workshop are always being renewed.</p>
 ''', kw=['raw HTTP', 'chromedriver port 9515', 'curl', 'fetch', 'urllib', 'HttpClient', 'logging', 'debug log', 'wire log', 'debuggerAddress'])
 
 K.lesson('remote', 'Local, remote and Grid, plus BiDi', f'''
-<p>The documentation shows three ways the pieces can be arranged. The protocol is the same in all of them, which is why moving a test from your laptop to a Grid changes one line.</p>
+<h3>A piano at home, at the neighbour&rsquo;s and in the music school</h3>
+<p>You would like to play the piano. Perhaps you have one in your own living room. Perhaps the neighbour has one, and you go across. Or you go to the music school with its twenty practice rooms, where a porter at the entrance tells you which one is free. The sheet music you take along is the same each time.</p>
+<p>With Selenium there are the same three arrangements.</p>
 {table(['Layout', 'Where things run', 'Code difference'], [
     ['Direct', 'Your code, the driver and the browser on one machine.', '<code>new ChromeDriver()</code>, <code>webdriver.Chrome()</code>'],
     ['Remote', 'Your code on one machine, driver and browser on another, reached through Selenium Server or RemoteWebDriver.', '<code>new RemoteWebDriver(url, options)</code>, <code>webdriver.Remote(url, options=...)</code>'],
     ['Grid', 'Selenium Grid receives the commands and relays them to the driver on a node machine.', 'Same as remote, the URL points at the Grid']])}
-<h3>Why a second protocol, WebDriver BiDi?</h3>
-<p>Classic WebDriver is request and response: your code asks, the browser answers. The browser cannot start a conversation. That is fine for clicking and reading, but not for "tell me every time the page logs an error" or "tell me about every network request". WebDriver BiDi, a W3C standard made by the Selenium project and the browser vendors, adds a WebSocket connection so the browser can send events as they happen. Before BiDi, Selenium offered these features through the Chrome DevTools Protocol, which the docs call temporary until BiDi is implemented. Chapter 6.2 uses BiDi.</p>
+<p>In the first everything stands on one computer. That is how you will work while learning. In the second the browser is on another machine, perhaps because it runs a different operating system. In the third there are many machines with a porter in front of them, the Grid. Since the postcards look the same in all three cases, you change only the line in which the driver is created. Everything after that stays as it is. This is the reward for all the paper: whoever has written a hundred tests at home can send them to the music school without rewriting them.</p>
+<h3>The baby monitor</h3>
+<p>A father wants to know whether the baby is awake. He can go to the door every five minutes and listen. Mostly it is quiet, and he has gone for nothing. Sometimes the baby has been crying for four minutes. Or he puts up a baby monitor. Then he does not have to ask any more. He hears something as soon as there is something to hear.</p>
+<p>The postcards are the walk to the door. You ask, and the browser answers. By itself it never says a word. For clicking and reading this is fine. But some things happen without being asked: the page writes an error into its log, a request is sent to a server, a window opens. With questions alone you come too late for that or have to ask all the time.</p>
+<p>So there is a second protocol, WebDriver BiDi. BiDi stands for bidirectional, in both directions. For it a line is opened that stays open, and through it the browser may speak up by itself. This too is becoming a standard, and the makers of the browsers are taking part. Before that there was a way through the developer tools of Chrome, which worked only there. The documentation calls it a temporary solution. In chapter 6.2 you will use the new way.</p>
 {ladder(
     '<p>Your program sends small written orders to a helper program, and the helper makes the browser do them.</p>',
     '<p>The binding sends HTTP requests with JSON bodies to a driver. Each command has a fixed method and path, and every answer has a value or an error code.</p>',
     '<p>The W3C protocol is stateless HTTP with a session id in the path. Intermediary nodes such as Grid can route by that id without understanding the command. Capabilities in New Session negotiate the browser, version, platform and vendor extensions such as goog:chromeOptions.</p>',
     '<p>BiDi moves automation to an event driven model over WebSocket, with modules such as browsingContext, script, network and log. It lets one client subscribe to browser events across tabs, which classic WebDriver could only approximate by polling.</p>')}
+<h3>A second example: the shop for reindeer mittens</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>Marit and Aslak sell mittens and caps in Karasjok in the north of Norway, and a relative of theirs, a student, has written tests for the website. One Tuesday morning all 34 are red. On Monday they were green. Nobody has changed anything.</p>
+<p>Marit&rsquo;s first thought is that the shop is down. She opens the page, and it works. The student reads the first line of the message on the telephone: &ldquo;session not created&rdquo;. He thinks of the four boxes. A session is the first postcard. If it already fails there, no page has been opened yet. So it cannot be the shop. It cannot be the fields and the buttons either.</p>
+<p>He reads on: this version of the driver supports only Chrome 147. So it is between the third and the fourth box. Chrome had renewed itself in the night, as it does every few weeks. The driver, which somebody had once copied into a folder by hand, had stayed the same. He deletes the old file. Since then Selenium has looked for a suitable one by itself. How this works is told in the next chapter.</p>
+<p>On Thursday two tests are red. This time it says &ldquo;no such element&rdquo;. That is a different door. The session is there, the page has been opened, and something was not found on it. He looks at the postcard in the log. The search is for <code>[id="size"]</code>. Aslak had renamed the field to &ldquo;glove-size&rdquo; the evening before, because the caps now have sizes as well.</p>
+<p>&ldquo;How do you know so quickly where to look?&rdquo; asks Marit. He shows her a slip on which four boxes are drawn in a row with a line through the middle. On the left it says &ldquo;nothing opens&rdquo;, on the right &ldquo;opens, but doesn&rsquo;t find&rdquo;. She sticks it to the edge of the screen.</p>
+<h3>A wrong belief: the driver is the browser</h3>
+<p>Because in the code it says <code>driver.get(...)</code>, many people think that <code>driver</code> is the browser. It is not even the driver. It is an object in your program that writes postcards. Behind it there is a second program that receives them, and only behind that is the browser. This sounds like splitting hairs until something remains running. Your program can be over while chromedriver and Chrome go on living quite happily. That is why there is a last postcard, the one with DELETE on it, and why it must never be forgotten.</p>
+<h3>What you should take with you</h3>
+<p>Between your code and the browser there is a slip with a fixed form. Four boxes stand in a row, and each has its own kind of mistake. The game has a number, every card has one move, and to every card there is an answer. Elements stay in the browser, and you get a cloakroom ticket. At home, at the neighbour&rsquo;s and in the music school you play from the same notes. And for whatever happens unasked there is now a baby monitor.</p>
+<p>Something for today: take the table with the commands and cover the column &ldquo;What you write in Python&rdquo;. Try to guess from the method and the path what each command does. After that draw the four boxes on a sheet and write one error name from the second table under each box where you think that it arises.</p>
 ''', kw=['RemoteWebDriver', 'remote', 'Selenium Server', 'Grid', 'WebDriver BiDi', 'WebSocket', 'CDP', 'Chrome DevTools Protocol', 'events'])
 
 # ---------------------------------------------------------------- quiz
