@@ -166,6 +166,10 @@ K.lesson('first', 'Your first wasm module', f'''
 <h3>Why every kilobyte counts</h3>
 <p>15,817 bytes for three functions and the memory for a list. That is less than a small picture. Over a mobile connection with 1 megabyte per second it takes a sixtieth of a second.</p>
 <p>It can quickly get larger. One single <code>format!</code> brings in the whole machinery for formatting numbers, perhaps 20 kilobytes. A large package brings along half a megabyte. A megabyte takes a second on this connection, and for the visitor that is a second in which nothing happens. So look at the size after each new package. The tool <code>twiggy</code> shows which function takes up how much, and <code>wasm-opt</code> often presses out another tenth.</p>
+<h3>Trying it out step by step</h3>
+<p>First run the module with Node, as in the example, and not in the browser. This leaves out a whole series of sources of error: no web server, no cache, no page. If the numbers are right there, go on.</p>
+<p>In the browser there are three usual stumbling blocks. If you open the page by double clicking on the file, the browser refuses to load the module, as it only does so from a server. A small one is enough, <code>python3 -m http.server</code>. If the server sends the file with the wrong kind of label, it says &ldquo;incorrect MIME type&rdquo;. And if you change something and nothing happens, the browser still has the old file. In the network tab there is a tick for switching off the cache.</p>
+<p>You also have to wait until the module has been loaded. <code>await init()</code> stands before the first call. If you forget it, it says that a function of <code>undefined</code> cannot be read, and this does not sound at all like the actual reason.</p>
 ''', kw=['wasm32-unknown-unknown', 'no_mangle', 'extern "C"', 'cdylib', 'WebAssembly.instantiate', 'BigInt', 'size'])
 
 K.lesson('memory', 'Linear memory and strings', f'''
@@ -188,6 +192,10 @@ K.lesson('memory', 'Linear memory and strings', f'''
 {mem('In the browser version of Game of Life, the Vec of cells lives in wasm memory. JavaScript asks for a pointer to it once and reads the bytes straight from memory.buffer each frame, so nothing is copied while the animation runs.')}
 <h3>A trap with the view</h3>
 <p>If the guest needs more memory, the shelf is extended. The view that JavaScript had of it becomes invalid at this moment and has the length 0. So do not keep the view for a long time, get it anew each time after a call. This mistake is nasty, because it only comes up when the list has become large enough.</p>
+<h3>Pictures as an example</h3>
+<p>Let us go through it with a picture. In the browser a picture that has been drawn consists of a long row of bytes, four for each point: red, green, blue and how see-through it is. For 1,000 by 800 points these are 3.2 million bytes.</p>
+<p>You reserve this many places on the shelf once. For each new picture JavaScript copies the row in, calls <code>make_grey(start, length)</code>, and draws what is on the shelf afterwards. In Rust this is one loop over <code>chunks_exact_mut(4)</code>, which takes four bytes at a time. The compiler can often calculate several points at once in one step here.</p>
+<p>If the guest needs 2 thousandths of a second for it and copying takes one there and one back, together it is 4. With 60 pictures per second there are 16.7 thousandths for each. So there is still plenty of room. This little calculation should be made before you begin: how many bytes per call, how many calls per second.</p>
 ''', kw=['linear memory', 'pointer', 'length', 'copying', 'Game of Life', 'memory.buffer', 'UTF-8'])
 
 K.lesson('bindgen', 'wasm-bindgen and wasm-pack', f'''
@@ -216,6 +224,9 @@ K.lesson('bindgen', 'wasm-bindgen and wasm-pack', f'''
 <p>After a crash, the module is in an uncertain state. It is best to load it again.</p>
 <h3>Do not block the page</h3>
 <p>If the guest plays for two seconds, the page stands still for two seconds, no button reacts. The browser has only one waiter for all of this, as you know it from async. For long calculations there is therefore a Web Worker, a second room with its own thread. The page sends it a message and can go on. Everything that takes longer than about 50 thousandths of a second belongs there.</p>
+<h3>Testing on both sides</h3>
+<p>The calculation itself you test as usual with <code>cargo test</code>, on your computer, without any browser. This is fast and covers nearly everything. For this it is wise to keep the calculation in an ordinary function and to let the one with <code>#[wasm_bindgen]</code> only call it.</p>
+<p>For the rest there is <code>wasm-pack test --headless --firefox</code>. It starts a real browser without a window and runs your tests in it. You need only a few of these: does a text with accents come through intact, does an empty one, does a very long one. These are the things that can go wrong at the hatch and not in the calculation.</p>
 <h3>Whole pages in Rust</h3>
 <p>With Leptos, Yew or Dioxus you can write the whole page in Rust, buttons included. That works, and there are teams that are happy with it. It is worth it if everyone on the team knows Rust, and if server and page share a lot. The download is larger than with a small JavaScript page, and there are fewer finished parts. For a first attempt take a normal page and invite the guest for a single heavy thing.</p>
 <h3>Outside the browser</h3>
