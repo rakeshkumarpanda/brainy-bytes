@@ -184,6 +184,13 @@ K.lesson('metrics', 'From traces to dashboards and alerts', f'''
 <p>Of these four the number of steps is the one that is special for agents. An agent that normally needs 6 steps and suddenly needs 25 is going round in circles, nearly without exception. It searches for the same thing again and again. This does not show up as an error. Every single step was successful.</p>
 <p>Where do the limits come from? Not from your gut. Look at a normal week and take, for example, twice the p95. And check them after a month. If a bell rings ten times a day and nobody goes there any more, it is worse than none. You know this from cars whose alarm goes off in the wind.</p>
 {note('Traces can contain personal data from prompts and tool results. Mask or drop sensitive fields before export, limit who can read traces, and set a retention period.', 'warn')}
+<h3>Finding the p95 by hand</h3>
+<p>Here are the times of 20 runs, in seconds, already put in order: 2, 2, 3, 3, 3, 3, 4, 4, 4, 5, 5, 5, 5, 6, 6, 7, 8, 9, 28, 41.</p>
+<p>The p50 is the one in the middle. Between the 10th and the 11th, so 5 seconds. Ten people waited for less, ten for the same or longer.</p>
+<p>The p95 is at position 0.95 × 20 = 19. The 19th is 28 seconds.</p>
+<p>The average is 153 ÷ 20 = 7.65 seconds.</p>
+<p>Now somebody repairs the tool that was hanging. The last two runs take 9 and 10 in place of 28 and 41. The p50 remains at 5. If you only look at the middle, the repair did not do anything. The p95 falls from 28 to 9. This is the number in which you see it.</p>
+<p>So always look at both. The middle tells you what it is like for most people. The end tells you why some of them do not come back. And be careful with small numbers. With 20 runs the p95 depends on one single person. Wait until you have a few hundred before you sound the alarm because of it.</p>
 ''', kw=['latency', 'p95', 'error rate', 'dashboard', 'alerts', 'privacy'])
 
 K.lesson('loop', 'Closing the loop with evals', f'''
@@ -205,6 +212,13 @@ K.lesson('loop', 'Closing the loop with evals', f'''
 <p>You write a task: &ldquo;Customer with two orders, one from yesterday and one from today. Wish: cancel yesterday&rsquo;s. Passed when: yesterday&rsquo;s cancelled, today&rsquo;s still active.&rdquo; It takes ten minutes. Then you run it: two of five attempts fail. So it was not an accident. You change the description of the tool: &ldquo;Cancels exactly one order.&rdquo; Five of five. And from then on this task runs before each release, for ever, even when the person who wrote it has long since been working somewhere else.</p>
 <p>After a year you have 200 such tasks. Nobody else in the world has this collection. It is the most valuable part of your entire agent, more valuable than the instructions and certainly more valuable than the choice of the model.</p>
 {see('agents', 'ag-eval', 'Evaluating agents', 'Turn production failures into eval tasks.')}
+<h3>Half an hour on Friday</h3>
+<p>It is easy to agree with all of this and never do it. So put it in the calendar. Friday, 14:00, 30 minutes, two people, one screen.</p>
+<p>Five minutes: look at the four numbers of the week next to those of the week before. Has anything moved? Write down one sentence about it.</p>
+<p>Fifteen minutes: open the ten traces, five with an alarm and five at random. One minute and a half for each. Do not solve anything. Only say aloud what you see. &ldquo;Here it searches twice for the same thing.&rdquo; &ldquo;Here it apologises three times.&rdquo;</p>
+<p>Five minutes: choose one single thing. Not the five most important ones. One. Write a task for it for the evaluation, straight away, while you still have the trace open.</p>
+<p>Five minutes: what became of the one from last Friday? Is the task green now?</p>
+<p>After a quarter you have looked at 130 real conversations and repaired twelve things. This sounds like little. Think about how many teams can say of themselves that they repaired twelve things that real people had really stumbled over, and that none of them has come back.</p>
 ''', kw=['feedback loop', 'production evals', 'sampling', 'weekly review'])
 
 K.lesson('levels', 'From beginner to expert', f'''
