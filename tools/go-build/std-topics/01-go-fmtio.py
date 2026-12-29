@@ -70,6 +70,10 @@ func main() {
 <p>Then comes the bill. <code>%-8s</code> for the name: eight characters, left. <code>%7.2f</code> for the price: seven characters, two places. 15.00, 20.00 and 45.50, with the points below one another.</p>
 <p>At the end <code>Sprintf</code>. It prints nothing. It gives you the text so that you can do something with it. The S stands for string.</p>
 {note('Printf does not add a new line. End the format with <code>\\n</code>. Run <code>go vet</code>: it catches a verb that does not match its argument, such as <code>%d</code> with a string.', 'tip')}
+<h3>Building a table for a report</h3>
+<p>Say that you want to print three towns with their number of inhabitants and the change in percent. Pattern: <code>%-12s %10d %+6.1f%%</code>. The town gets 12 characters on the left. The number gets 10 on the right. The change gets 6, with one decimal place and always with a sign, this is what the plus is for. And two percent signs one after the other make one real one.</p>
+<p>For Pune it could say <code>Pune</code>, then a few spaces, then 3124458, then <code>+1.4%</code>. Draw it on squared paper, one character per square. You will see at once whether 12 is enough for the longest name. If a name is longer than its field, Go does not cut it off. It pushes everything after it to the right, and the table gets a bump. With <code>%-12.12s</code> it is cut off. The number after the point is a maximum here.</p>
+<p>For tables whose width you do not know beforehand there is the package <code>text/tabwriter</code>. It first looks at everything, then takes the width that is needed. The command <code>go test</code> uses it for its own output.</p>
 ''', kw=['fmt', 'Printf', 'verbs', '%v', '%+v', '%T', 'Sprintf', 'width', 'precision'])
 
 K.lesson('io', 'Readers and Writers: the heart of io', f'''
@@ -128,6 +132,10 @@ func main() {
     ['<code>net.Conn</code>', 'yes', 'yes'],
     ['<code>http.Response.Body</code>', 'yes', 'no'],
     ['<code>gzip.Writer</code>', 'no', 'yes']])}
+<h3>Pipes in a row</h3>
+<p>The nicest thing about it is that one can screw pipes together. <code>gzip.NewWriter(file)</code> is a Writer that compresses and passes on to the file. <code>io.TeeReader(source, copy)</code> is a T piece: whatever flows through also flows into the copy. <code>io.MultiWriter(a, b)</code> writes to both.</p>
+<p>An example from life. Somebody uploads a picture. You want to save it, and at the same time calculate a fingerprint, so that you can recognise whether you already have it. Without pipes: save it, open it again, read it again, calculate. With pipes: <code>io.Copy(io.MultiWriter(file, hash), upload)</code>. It flows through once and arrives in both places. With a picture of 5 megabytes it makes no difference. With 10,000 pictures you have saved 50 gigabytes of reading.</p>
+<p>Each part has one single method and knows nothing about the others. This is why there are so many of them, and why they all fit.</p>
 ''', kw=['io.Reader', 'io.Writer', 'io.Copy', 'io.EOF', 'io.ReadAll', 'bytes.Buffer', 'Fprintf'])
 
 K.lesson('files', 'Files and folders with os', f'''
@@ -198,6 +206,9 @@ func main() {
 <h3>Writing without a half finished file</h3>
 <p>Imagine that the power fails while you are writing. Half of the file is new, the other half is missing, and the old one is gone. For settings this is a disaster.</p>
 <p>The trick: write the new one beside it, under a different name. When it is complete, rename it to the right name with <code>os.Rename</code>. Renaming happens in a single moment. Either the old one is there or the new one, never half of one. This is how editors and databases do it.</p>
+<h3>Finding your way around in folders</h3>
+<p><code>os.ReadDir</code> lists a folder. <code>filepath.WalkDir</code> goes through everything that is below, also the folders in the folders. For each thing it calls a function of yours with the path. Count all files that end in &ldquo;.jpg&rdquo;, and add up their sizes. Twelve lines, and you know why your disk is full.</p>
+<p>One thing belongs to it that is easily overlooked. If a path comes from outside, from a web form for instance, then somebody can write <code>../../etc/passwd</code>. Two dots mean, &ldquo;one floor higher.&rdquo; So they climb out of your folder. Since Go 1.24 there is <code>os.OpenRoot("uploads")</code>. Whatever you open through it stays inside, no matter how many dots somebody types in. If you store files for strangers, then use it always.</p>
 ''', kw=['os.ReadFile', 'os.WriteFile', 'os.Open', 'defer Close', 'bufio.Scanner', 'filepath.Join', 'permissions'])
 
 K.lesson('stdin', 'Reading user input and buffered output', f'''
@@ -247,6 +258,10 @@ func main() {
 {sh(['$ printf "10 20\\n5 x 7\\n" | go run .', 'skip "x"', 'total: 42'])}
 <h3>Errors belong on a different track</h3>
 <p>There is a third channel, <code>os.Stderr</code>. It is for messages to people. If your program is in the middle of a chain and prints &ldquo;Attention, x skipped&rdquo; on Stdout, then this sentence ends up as data in the next program. On Stderr it appears on the screen and does not get into the chain. <code>fmt.Fprintln(os.Stderr, "...")</code> is all that is needed.</p>
+<h3>Three sources for the settings</h3>
+<p>A tool gets to know in different ways what it is supposed to do. What stands behind the name when it is called, <code>os.Args</code>. What is in the environment, <code>os.Getenv("PORT")</code>. And what comes through Stdin. As a rule of thumb: what to do goes behind the name. Passwords and what differs from computer to computer goes into the environment. The data itself comes through the pipe.</p>
+<p>Passwords never belong behind the name. Everybody on the same computer can see with one command which programs are running and with which arguments. This surprises many people.</p>
+<p>At the end the program says how it went, with a number. 0 for good, everything else for bad. <code>os.Exit(1)</code>. The next one in the chain, or the server that builds your program, reads only this number. If your tool prints an error and still ends with 0, then for the rest of the world it was a success. And careful, <code>os.Exit</code> leaves at once. The defers do not run any more, and the last bus stays where it is.</p>
 ''', kw=['os.Stdin', 'bufio.Writer', 'Flush', 'strconv.Atoi', 'strings.Fields', 'user input'])
 
 K.lesson('levels', 'From beginner to expert', f'''
