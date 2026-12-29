@@ -8,11 +8,14 @@ from gitkit import sh, flow, file
 K = Kit()
 
 K.lesson('clone', 'Remotes and git clone', f'''
-<p>Until now every commit lived only on your laptop. A <b>remote</b> is another copy of the same repository, usually on a server such as GitHub or GitLab, that the team shares. Because Git is distributed, your clone holds the full history, and the remote is simply the copy everyone agrees to meet at.</p>
+<h3>The recipe folder in two kitchens</h3>
+<p>Two sisters run a small catering business from two kitchens, one in Bruges, one in Ghent. Each has a complete folder with all the recipes. In addition there is a third folder in the shared office halfway between them. The one in the office is not better than the others, and nobody cooks from it. It is only the place about which both have agreed: what counts is what lies there. Whoever has improved a recipe takes the new page to the office at some point. Whoever wants to know what is new drives past and has a look.</p>
+<p>The folder in the office is a remote. It is another complete copy of the same repository, usually on a server at GitHub or GitLab. Up to now all your commits have been only on your own computer. From now on there is a second place, and with it come three questions that this chapter answers. How does my work get there. How does the work of others get to me. And what happens if both of us have changed something.</p>
 {flow(('git clone URL', 'downloads every commit, creates a remote called origin and checks out the default branch'),
       ('git fetch', 'asks origin what is new and downloads it, without touching your files'),
       ('git pull', 'fetch, then merge or rebase the new commits into your branch'),
       ('git push', 'uploads your new commits and moves the branch on the server'))}
+<p>These four words are the vocabulary for everything that follows. Notice the difference between the second and the third right away, for it will save you a lot of trouble. <code>fetch</code> drives to the office, copies the new pages and puts them on a separate pile. It changes nothing in your own folder. <code>pull</code> does the same and then immediately sorts the pages into your folder.</p>
 {sh('Clone, then look at what you got', """git clone https://github.com/OWNER/calc-app.git
 cd calc-app
 git remote -v
@@ -21,21 +24,34 @@ origin  https://github.com/OWNER/calc-app.git (push)
 * main
   remotes/origin/HEAD -> origin/main
   remotes/origin/main""")}
+<p>After cloning you see two lines for <code>origin</code>, one for fetching and one for sending, because the two could in theory be different addresses. <code>origin</code> is simply the name Git gives to the place from which you cloned. The list of branches shows more than you may have expected. There is your own <code>main</code>, and there is <code>remotes/origin/main</code>.</p>
 {table(['Name', 'What it is', 'Who moves it'], [
     ['<code>main</code>', 'your local branch', 'you, when you commit, merge or reset'],
     ['<code>origin/main</code>', 'a <b>remote-tracking branch</b>: your last known position of main on origin', 'only git fetch, pull and push'],
     ['<code>origin</code>', 'a short name for the server URL, stored in .git/config', 'git remote add, rename, set-url, remove']])}
+<h3>The photo of the notice board</h3>
+<p>The second row of this table is the key to the whole chapter, so here it is at leisure. In the entrance hall of a school hangs a notice board. In the morning you take a photo of it with your phone. At noon somebody asks you whether the sports lesson takes place. You look at the photo and say yes. Perhaps that is right. But if a new note was hung up at eleven, your photo knows nothing about it.</p>
+<p><code>origin/main</code> is this photo. It lies on your computer and shows where the branch main stood on the server when you last looked. It is not a window through which you see the server. It is renewed only when you fetch, pull or push.</p>
+{note('origin/main does not update by itself. It is a snapshot from your last fetch. If git status says "up to date", it means up to date with that snapshot, not with the server right now.', 'warn')}
+<p>From this comes the most frequent misunderstanding of beginners. They type <code>git status</code>, read &ldquo;up to date&rdquo; and believe that nobody has done anything new. Git has not asked anyone. It has compared your branch with the photo. If you want to know how it really is, first <code>git fetch</code>, then <code>git status</code>.</p>
 {fxs(
     fx('Clone', '<code>git clone &lt;url&gt; [folder]</code>', 'Creates origin, copies all branches as origin/*, checks out the default branch and sets it to track origin.', key=True),
     fx('Manage remotes', '<code>git remote -v</code>, <code>git remote add upstream &lt;url&gt;</code>, <code>git remote set-url origin &lt;url&gt;</code>', 'A repository can have many remotes. upstream is the usual name for the original project when you work on a fork.'),
     fx('Fast clones for CI', '<code>git clone --depth 1</code>, <code>git clone --filter=blob:none</code>', '--depth 1 is a shallow clone with only the newest commit. --filter=blob:none is a partial clone that fetches file contents only when needed.'))}
-{note('origin/main does not update by itself. It is a snapshot from your last fetch. If git status says "up to date", it means up to date with that snapshot, not with the server right now.', 'warn')}
+<p>The third card is about speed. A test machine that only wants to run the newest state once does not need ten years of history. With <code>--depth 1</code> it gets only the last commit. For your own work take a complete clone, since otherwise <code>git log</code> and <code>git blame</code> end after the first page.</p>
 {deep('HTTPS or SSH', '<p>Both work. With HTTPS, GitHub stopped accepting account passwords for Git operations on 13 August 2021, so you use a personal access token or a credential manager that signs you in through the browser. With SSH you create a key pair with ssh-keygen -t ed25519, add the public key to your account, and use a URL like git@github.com:OWNER/calc-app.git. GitLab works the same way with personal access tokens or SSH keys.</p>')}
+<p>If you are unsure which of the two to take, begin with HTTPS. On Windows and macOS a helper usually comes along with Git or can be added easily. It opens the browser once, you sign in as usual, and after that you are not asked again. SSH is worth it if you work with many repositories or on servers without a browser.</p>
 ''', kw=['remote', 'git clone', 'origin', 'remote-tracking branch', 'origin/main', 'git remote', 'upstream', 'shallow clone', 'partial clone', 'ssh key', 'personal access token'])
 
 K.lesson('sync', 'fetch, pull and push, ahead and behind', f'''
-<p>Two people clone the same repository. Asha makes a commit, Ben makes a different commit and pushes first. Now the histories have <b>diverged</b>. Play with the animation: pick how many commits each side has and what you run.</p>
+<h3>Two people correct the same page</h3>
+<p>On Monday morning both sisters have the same state. In Bruges Marijke adds a soup. In Ghent Lotte adds a dessert and drives to the office straight away. When Marijke arrives in the afternoon, there is a folder there that contains a page she does not know. If she simply put her own in its place, the dessert would be gone.</p>
+<p>The rule in the office is therefore: you may only hand in a folder that contains everything that already lies there. Whoever lacks something first has to take it over.</p>
+<p>This is exactly the rule by which a server accepts a push. It checks whether the state it has is contained in yours. If so, it only has to move its sign forward. If not, it refuses.</p>
 {viz('remotes')}
+<p>The upper row in the animation is the server, the lower one is your clone. With two sliders you choose how many commits you have made and how many a teammate has already pushed. Below that you choose the command.</p>
+<p>It begins with two of yours and one of the teammate&rsquo;s, and the command is <code>git push</code>. The answer is red: <code>rejected</code>, with <code>fetch first</code> in brackets. Now go through the list. With <code>git fetch</code> only the sign <code>origin/main</code> moves. Your main stays where it is, and this is why fetching is always harmless. With <code>git pull</code> a merge commit appears that joins both lines. With <code>git pull --rebase</code> your two commits hang behind that of the teammate, in one line. With <code>--ff-only</code> Git refuses, because both sides have something of their own.</p>
+<p>At last choose <code>git push --force</code>. The server accepts it, and the commit of the teammate is no longer in main. Look at this picture for a moment. It is the reason for half of all the rules in teams.</p>
 {sh('Asha tries to push after Ben', 'git push', """To github.com:OWNER/calc-app.git
  ! [rejected]        main -> main (fetch first)
 error: failed to push some refs to 'github.com:OWNER/calc-app.git'
@@ -43,7 +59,7 @@ hint: Updates were rejected because the remote contains work that you do not
 hint: have locally. This is usually caused by another repository pushing to
 hint: the same ref. If you want to integrate the remote changes, use
 hint: 'git pull' before pushing again.""", 'Real output (Git 2.43)')}
-<p>A push is only accepted when it is a <b>fast forward</b>: the server branch must be an ancestor of what you push, so no one's commit is thrown away. Asha first fetches and looks.</p>
+<p>The message is long, but it says everything. The first line names the server. The second says which branch was refused and why. The three lines with <code>hint</code> explain the cause and name the way out. You do not have to do anything about it except what it says there.</p>
 {sh('Fetch, then compare', """git fetch
 git status
 git branch -vv""", """On branch main
@@ -52,38 +68,56 @@ and have 1 and 1 different commits each, respectively.
   (use "git pull" if you want to integrate the remote branch with yours)
 
 * main 0d66c75 [origin/main: ahead 1, behind 1] asha work""")}
+<p>Between the refusal and the pull it is worth pausing for a moment. After <code>git fetch</code> you can look at what came, without having decided on anything. <code>have 1 and 1 different commits each</code> says: you have one that the server does not have, and it has one that you do not have. <code>ahead 1, behind 1</code> says the same in short. With <code>git log main..origin/main</code> you see what the others have done. You know the two dots from chapter 1.3.</p>
 {sh('git pull with diverged branches and no setting', 'git pull', """hint: You have divergent branches and need to specify how to reconcile them.
 hint:   git config pull.rebase false  # merge
 hint:   git config pull.rebase true   # rebase
 hint:   git config pull.ff only       # fast-forward only
 fatal: Need to specify how to reconcile divergent branches.""", 'Real output, shortened')}
+<p>Here Git refuses for a different reason. It knows two ways of joining and wants you to decide once which one you prefer. The three lines in the message are the three possible answers.</p>
 {table(['Command', 'What happens to your branch', 'Good when'], [
     ['<code>git pull --no-rebase</code>', 'fetch, then a merge commit joins the two lines', 'you want history to show exactly what happened'],
     ['<code>git pull --rebase</code>', 'fetch, then your local commits are replayed on top of origin/main', 'you want a straight line and your commits are not pushed yet'],
     ['<code>git pull --ff-only</code>', 'fetch, then move only if no one diverged, otherwise stop', 'a branch you never commit to directly, such as main on a deploy server']])}
+<p>There is no wrong choice here, only different preferences. If you like to have a straight line, choose rebase. Your commits have not been pushed at this moment, so the golden rule is not violated. If you want to see exactly who worked in parallel and when, choose the merge. What matters is that you choose consciously and do not type the first line of the message because it stands at the top.</p>
 {note('Pick one default once: git config --global pull.rebase true is a popular choice for feature work. Then git pull followed by git push is the everyday rhythm.', 'tip')}
+<h3>A second example: the empty push</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>Zoltán works on the website of a wine cooperative near Eger. On Thursday evening he makes five commits and closes the laptop. On Friday his colleague Réka asks where the new prices are. &ldquo;I committed them yesterday&rdquo;, he says. She looks at the server and sees nothing.</p>
+<p>Zoltán has not done anything wrong, he has only skipped a step in his head. A commit goes into the folder in his own kitchen. It is safe there, it has a date and a message, but nobody else can see it. Only <code>git push</code> takes it to the office.</p>
+<p><code>git status</code> had even told him. It said: &ldquo;Your branch is ahead of &rsquo;origin/main&rsquo; by 5 commits.&rdquo; This sentence is easy to skip because it sounds like praise. What it means is: here lie five commits that nobody but you has. If your laptop does not start tomorrow, they are gone. Since then Zoltán pushes before he goes home, even when the work is not finished yet. For that he uses his own branch, where unfinished things disturb nobody.</p>
 ''', kw=['git fetch', 'git pull', 'git push', 'fast forward', 'rejected', 'fetch first', 'diverged', 'ahead', 'behind', 'branch -vv', 'pull.rebase', 'ff-only'])
 
 K.lesson('tracking', 'Upstream branches, force pushes and pruning', f'''
-<p>Each local branch can have an <b>upstream</b>: the remote-tracking branch it compares with and pulls from. Clone sets it for the default branch. For a new branch you set it on the first push.</p>
+<h3>The standing order</h3>
+<p>If you send your aunt twenty euros every month, you do not fill in the form anew each time. You set up a standing order once, and from then on the bank knows from where to where.</p>
+<p>A branch can have such an order. It is called upstream and says to which branch on the server your local one belongs. After that <code>git push</code> and <code>git pull</code> without any addition are enough. And <code>git status</code> can tell you by how many commits you are ahead or behind, since it now knows with what it should compare.</p>
 {sh('Publish a new branch', """git switch -c feature/login
 git commit -am "Add login form"
 git push -u origin feature/login""", """branch 'feature/login' set up to track 'origin/feature/login'.""", 'The last line of the output')}
+<p>For main this order exists from the beginning, because the clone sets it up. For a branch you create yourself it does not exist yet. The <code>-u</code> in the third line sets it up with the first push. If you forget it, Git refuses and prints the complete command that you can copy.</p>
 {fxs(
     fx('Set upstream', '<code>git push -u origin &lt;branch&gt;</code>', 'After this, plain git push and git pull know where to go. -u is short for --set-upstream.', key=True),
     fx('Safer force push', '<code>git push --force-with-lease</code>', 'Overwrites the server branch only if it still points where your origin/branch says. Otherwise it is rejected with stale info.', key=True),
     fx('Delete a remote branch', '<code>git push origin --delete feature/login</code>', 'Removes the branch on the server, for example after the pull request merged.'),
     fx('Clean up old remote-tracking branches', '<code>git fetch --prune</code>', 'Removes origin/* names whose branch was deleted on the server. git config --global fetch.prune true does it on every fetch.'))}
-<p>After a rebase or amend of a branch you already pushed, a normal push is rejected because it is not a fast forward. <code>--force</code> would overwrite whatever is on the server, including a teammate's new commit. <code>--force-with-lease</code> checks first.</p>
+<p>The last card is about old photos. If a branch is deleted on the server, for example after the merge, your <code>origin/feature/login</code> stays. After a few months such a list has fifty entries that no longer exist anywhere. <code>git fetch --prune</code> compares the list with the server and removes what is gone. Your own branches are not touched by it.</p>
+<h3>When you have to force it</h3>
+<p>In chapter 2.3 you learned that a rebase makes new commits. So if you tidy up a branch that already lies on the server, the state there is no longer contained in yours. A normal push is refused, and rightly so, since the server cannot know that this was intended.</p>
+<p>Now there are two ways of forcing it. <code>--force</code> says: whatever lies there, replace it with mine. <code>--force-with-lease</code> says: replace it with mine, if what lies there is what I last saw. It is the difference between someone who empties a shelf without looking and someone who first checks whether anybody has put something new on it.</p>
 {sh('Ben pushed while Asha was rebasing', 'git push --force-with-lease', """To github.com:OWNER/calc-app.git
  ! [rejected]        main -> main (stale info)
 error: failed to push some refs to 'github.com:OWNER/calc-app.git'""", 'Real output: the lease protected Ben\'s commit')}
+<p>Here somebody had put something on it. <code>stale info</code> means that the photo is out of date. Ben had pushed a commit in the meantime, and Asha did not know about it. With <code>--force</code> this commit would now have vanished without a message to anyone. With the lease she fetches it first, takes it over and tries again.</p>
 {note('The lease compares with origin/branch. If an editor or a script runs git fetch in the background, origin/branch is already updated and the lease passes without you ever seeing Ben\'s work. Git 2.30 added --force-if-includes, used together with --force-with-lease, to also check that you had integrated what you fetched.', 'warn')}
 {scene('one force push, many repositories', '<p>In November 2013 a contributor to the Jenkins project ran git push --force while push.default was set to matching, so Git force pushed every local branch, many of them weeks old, to more than a hundred of the project\'s GitHub repositories at once. Git 2.0 later changed the default of push.default to simple, which pushes only the current branch. The project recovered the lost commits from the reflogs of developers who had fresh clones and from GitHub support. This is why most teams now forbid force pushes to main with branch protection, and allow them only on personal feature branches with --force-with-lease.</p>')}
+<p>What is comforting about this story is its end. The commits were found again, because many people had complete copies. In a system with a single central copy they would have been lost. The same property that made the accident possible, that everyone has everything, also made the rescue possible.</p>
 {deep('Refspecs: the rule behind fetch and push', '<p>.git/config holds the line <code>fetch = +refs/heads/*:refs/remotes/origin/*</code>. Read it as source:destination. Every branch on the server (refs/heads/anything) is copied to refs/remotes/origin/anything on your side. The leading + allows the copy to move even when it is not a fast forward. git push origin feature/login is short for the refspec refs/heads/feature/login:refs/heads/feature/login. You can push one branch to another name, as in git push origin HEAD:refs/heads/test-run, which CI scripts sometimes use.</p>')}
 ''', kw=['upstream', 'set-upstream', 'push -u', 'force-with-lease', 'force-if-includes', 'stale info', 'push --delete', 'fetch --prune', 'fetch.prune', 'refspec', 'refs/remotes'])
 
 K.lesson('teamday', 'A day with a remote, step by step', f'''
+<h3>A day from beginning to end</h3>
+<p>So far you have seen the commands one by one. In real life they form a rhythm that repeats itself every day. Here it is in one piece.</p>
 {steps('Asha and Ben share calc-app', [
     'Morning: <code>git switch main</code> then <code>git pull</code>. Asha starts from the newest main.',
     '<code>git switch -c feature/percent</code>, edit, <code>git commit -am "Add percent()"</code>.',
@@ -91,11 +125,21 @@ K.lesson('teamday', 'A day with a remote, step by step', f'''
     'She opens a pull request. Ben reviews it and asks for a change. She commits again and runs plain <code>git push</code>.',
     'Meanwhile main moved. She runs <code>git fetch</code> then <code>git rebase origin/main</code>, fixes one conflict, and pushes with <code>git push --force-with-lease</code>.',
     'The pull request is merged on the server. She runs <code>git switch main</code>, <code>git pull</code>, <code>git branch -d feature/percent</code> and <code>git fetch --prune</code>.'])}
+<p>Let us go through it once more with the reasons. In the morning she gets the newest state, because it is easier to begin at the front than to catch up later. She creates a branch, so that main stays clean whatever happens. She pushes early, long before she is finished. Thus the work lies safe on the server, and the automatic tests report problems on the same day.</p>
+<p>The request to look at it goes to Ben. His wish for a change is met by another commit and a normal push, without any force, because he has already read the first one and now only has to look at the difference. Before the end she takes over what has happened on main. Only here does she need the forced push, and only on her own branch. When everything is merged, she tidies up, on the server and on her own computer.</p>
+<p>If you do this for two weeks, you will no longer think about it. And whoever does not think about it has their head free for the actual work.</p>
 {ladder(
     '<p>The remote is the shared copy. fetch looks, pull brings the changes in, push sends yours out. The server only accepts a push that does not throw away anyone\'s commits.</p>',
     '<p>origin/main is a remote-tracking ref updated only by network commands. Ahead and behind are counts of commits reachable from one tip and not the other. pull is fetch plus merge or rebase, chosen by pull.rebase or pull.ff.</p>',
     '<p>The fetch protocol negotiates which objects each side already has and sends one packfile with the rest. Refspecs map server refs to local refs. --force-with-lease is a compare and swap on the remote ref, the same idea used in lock free programming.</p>',
     '<p>Large monorepos use partial clone (--filter=blob:none), sparse checkout and protocol version 2, which lets the client ask only for the refs it needs. Git 3.0 plans to make SHA-256 and reftable defaults, which affects how servers and clients interoperate.</p>')}
+<p>The third box contains a word that is worth a translation. A packfile is a parcel. When you fetch, the two sides first tell each other what they already have. Then the server puts only the missing things into a single parcel. This is why a fetch after one day takes a second, even if the project is huge.</p>
+<h3>A wrong belief: the server is the real repository</h3>
+<p>It feels that way, because everyone looks at it. But the server has nothing that your clone does not have as well, if you fetched recently. It is the meeting place, and it became the meeting place only through an agreement. If GitHub is not reachable for an hour, you can go on working, commit, create branches and read the history. You could even add the computer of a colleague as a second remote and exchange commits with them directly.</p>
+<p>In practice nobody does this for long, because a fixed meeting place is convenient. But it is good to know that the breakdown of a server interrupts the exchange and not the work.</p>
+<h3>What you should take with you</h3>
+<ul><li>A remote is another complete copy, and <code>origin</code> is the name of the one from which you cloned.</li><li><code>origin/main</code> is a photo from the last fetch and not a view of the server.</li><li><code>git fetch</code> changes nothing in your work. <code>git pull</code> fetches and joins.</li><li>A push is accepted only if nothing gets lost by it.</li><li>If force is needed, then with <code>--force-with-lease</code> and only on your own branch.</li></ul>
+<p>Something for today: clone the same repository twice into two folders and play two people. Commit something different in each, push from the first and then from the second. Read the refusal to the end. Then join the two once with a merge, and the next time with a rebase, and compare the drawing of <code>git log --graph</code>. For the server a folder on your own disk is enough, which you create with <code>git init --bare</code>.</p>
 ''', kw=['daily workflow', 'pull request', 'rebase origin/main', 'branch -d', 'protocol v2', 'packfile'])
 
 K.quiz('e', 'What name does git clone give the server it cloned from?', ['main', 'origin', 'upstream', 'remote'], 1, 'Default name.', 'You can rename it, but origin is the default.')
