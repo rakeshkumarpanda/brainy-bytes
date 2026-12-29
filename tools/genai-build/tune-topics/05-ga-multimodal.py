@@ -106,6 +106,9 @@ K.lesson('what', 'Models that see, hear and draw', f'''
 <p>There is nothing else behind it. All the cleverness sits in the translation at the entrance.</p>
 <h3>Where you may already have used it</h3>
 <p>You photographed a menu in a foreign country and it was translated. You spoke a message while you were walking, and it arrived as text. Somebody who is blind pointed the telephone at the shelf and heard, &ldquo;Coconut milk, 400 millilitres, best before March.&rdquo; For most people the last one is a nice thing. For this person it is the difference between having to ask and not having to.</p>
+<h3>The cheapest sense is often enough</h3>
+<p>Because a model can now look, people let it look at everything. A screenshot of a table is sent, although the table exists as a file. A photograph of an e-mail, although one could copy the text.</p>
+<p>Text is more exact and costs a hundredth. So the order is: if it exists as text, send text. If it only exists as a picture, first ask whether a simple reader for printed writing is enough. Only if one has to understand the picture, where the arrow in the drawing points to, which of the two plants has the brown edge, is the model that sees the right one.</p>
 ''', kw=['multimodal', 'vision language model', 'image understanding', 'speech', 'audio', 'video', 'image generation'])
 
 K.lesson('vision', 'How a model reads a picture', f'''
@@ -176,6 +179,10 @@ K.lesson('audio', 'Speech in and speech out', f'''
 <h3>The other direction</h3>
 <p>Making a voice out of text has become so good that one hardly hears it any more. For somebody who cannot read it is a door. For somebody who can no longer speak it is their own voice, if they recorded it beforehand. And for a swindler it is the voice of your daughter. Of this in a moment.</p>
 <p>The newest models listen and speak directly, without writing in between. So they notice whether somebody sounds sad, and one can interrupt them. The detour through text took a second, and in a conversation a second is a very long time.</p>
+<h3>A calculation for a small radio station</h3>
+<p>A local station has 900 hours of old interviews on tape. Somebody types about four hours for each hour of speech. That would be 3,600 hours, so nearly two years for one person.</p>
+<p>On a graphics card a model such as Whisper manages an hour of speech in a few minutes. Let us say five. That is 75 hours, so three days and three nights. After that somebody reads through the ones that matter and corrects the names. Names are nearly always wrong, since the model has never heard of the mayor of a small town.</p>
+<p>So give it a list with names and special words if the program allows it. Ten lines of this bring more than the next larger model.</p>
 ''', kw=['speech recognition', 'ASR', 'Whisper', 'text to speech', 'TTS', 'voice assistant', 'audio models'])
 
 K.lesson('create', 'Making images and video, and keeping it honest', f'''
@@ -200,6 +207,10 @@ K.lesson('create', 'Making images and video, and keeping it honest', f'''
 <p>None of this helps against somebody who does not want it. But it helps those who want to be honest to be recognised as such.</p>
 <p>And the simple rule for you: no pictures and no voices of real people without their yes. Not as a joke either. The joke does not stay in the group.</p>
 {lab('Read the world around you', 'Photograph five things from daily life: a bus ticket, a medicine strip, a handwritten note, a bar chart from a textbook, and a shop sign in an Indian language. Send each to a vision model with a clear question. Record which answers were right, which were wrong, and what made the hard ones hard.')}
+<h3>How one describes a picture well</h3>
+<p>&ldquo;A nice picture of a harbour&rdquo; gives you the harbour that everybody gets. The model takes the average of all harbours that it has seen, with a sunset.</p>
+<p>Say what one sees: &ldquo;A small fishing harbour early in the morning, three blue boats, an old man mending a net, seen from above, light fog.&rdquo; Say what it is for: &ldquo;for a poster, with empty space at the top for a title.&rdquo; Then change only one thing at a time. If you change five, you do not know which one it was.</p>
+<p>And write the text on the poster yourself, afterwards, with an ordinary program. This takes a minute, and there is no spelling mistake in it.</p>
 ''', kw=['diffusion', 'Stable Diffusion', 'latent diffusion', 'image generation', 'video generation', 'deepfakes', 'C2PA', 'content credentials', 'SynthID', 'watermark'])
 
 K.lesson('levels', 'From beginner to expert', f'''
