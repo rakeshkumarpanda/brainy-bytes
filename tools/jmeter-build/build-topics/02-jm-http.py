@@ -92,6 +92,10 @@ K.lesson('anatomy', 'What an HTTP request is made of', f'''
 <p>Learn the first digits. 2: all right. 3: look elsewhere. 4: you made a mistake. 5: we made a mistake.</p>
 <p>With 4 and 5 there is a difference that saves many arguments. If a 404 comes in your test, look at your plan first, since you asked for something that does not exist. If a 500 comes, call the developers. A test in which 30% of the errors are 401 does not say that the server is weak. It says that your virtual users do not have a valid pass.</p>
 <p>And look at the column on the right for the 3. JMeter counts a redirect as a success. The company wrote, &ldquo;We have moved,&rdquo; and JMeter went there. This is polite, but it has a trap that you will see in the real run: somebody who asks for their account and is sent to the sign-in page has a &ldquo;success&rdquo; as well.</p>
+<h3>A real exchange from the first to the last line</h3>
+<p>It looks like this when you open the product list of the practice shop. Your side: &ldquo;GET /api/products&rdquo;, then &ldquo;Host: localhost:8080&rdquo;, then &ldquo;Accept-Language: en&rdquo;, then an empty line. The empty line means, &ldquo;That is all.&rdquo; There is no enclosed sheet.</p>
+<p>The other side: &ldquo;200 OK&rdquo;, then &ldquo;Content-Type: application/json&rdquo;, then &ldquo;Content-Length: 402&rdquo;, an empty line, and then the list itself, 402 characters long.</p>
+<p>You can see all of this in View Results Tree, in the tab for the request and in the one for the answer. Look at it once with your own eyes, line by line. Most people who work with websites have never done this in all their lives, and it takes three minutes. After that no message of any tool will frighten you any more, since all of them only talk about these few lines.</p>
 ''', kw=['HTTP', 'request', 'response', 'method', 'header', 'status code', 'body'])
 
 K.lesson('fields', 'The HTTP Request sampler, field by field', f'''
