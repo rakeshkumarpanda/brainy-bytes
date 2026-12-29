@@ -376,7 +376,7 @@ K.lesson('hashing', 'The hash contract', f'''
 <p>The rule for daily life: only things that never change make good keys. That is why Python refuses to take lists.</p>
 <h3>Which fields belong in the comparison</h3>
 <p>If you write <code>__eq__</code>, you must decide what makes two things the same. For a point it is easy: both coordinates. For a person it is harder. Two people called Asha Rao, both thirty years old, are not the same person. There the number of the passport decides, and the name does not matter.</p>
-<p>Choose the fields that **identify** the thing and that never change. Use precisely these in <code>__eq__</code> and the same ones in <code>__hash__</code>. If you calculate the hash with a field that does not occur in the comparison, then two equal things get different numbers, and the set quietly contains duplicates. This mistake produces no error message at all. It only makes your results wrong.</p>
+<p>Choose the fields that identify the thing and that never change. Use precisely these in <code>__eq__</code> and the same ones in <code>__hash__</code>. If you calculate the hash with a field that does not occur in the comparison, then two equal things get different numbers, and the set quietly contains duplicates. This mistake produces no error message at all. It only makes your results wrong.</p>
 ''', kw=['__hash__', 'hash contract', 'hashable', 'set of objects', 'dict key object', 'immutable'])
 
 K.lesson('container', 'Emulating containers', f'''
