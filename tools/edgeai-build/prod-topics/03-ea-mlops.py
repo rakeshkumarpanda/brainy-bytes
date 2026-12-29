@@ -76,11 +76,14 @@ K.lesson('what', 'What changes when models live on devices', f'''
 <p>Think of what is out there. New telephones and ones that are six years old. Some have an NPU, others do not. Some have the newest version of your app, others one from last year, because they never update. Some are switched off and in a drawer, and they will come back in three months. And you cannot see any of them.</p>
 <p>Now you send a new model. On 99 per cent of the devices it runs well. On one certain telephone with one certain version it crashes. This one per cent are 10,000 people, and they write one star in the store.</p>
 <p>The aim of this chapter is that such a thing is noticed when it concerns 100 people. The best sign of good edge MLOps is that it is boring. New versions go out, and nobody talks about them.</p>
+<h3>The life of a model in six stations</h3>
+<p>It helps to know the whole circle once. Collect: examples from real life, with permission. Train: a new version. Check: accuracy, speed, memory, on real devices. Pack: versions for the different groups, a label, a signature. Deliver: in stages. Observe: numbers come back, and from these you learn what you have to collect next. Then it starts again from the beginning.</p>
+<p>In many teams the first four are done with great care, and the last two happen somehow. On the edge it is just the other way round: the last two decide whether it goes well. A mediocre model that is delivered cleanly and is improved every month will overtake a brilliant one that nobody dares to touch any more.</p>
 ''', kw=['MLOps', 'edge MLOps', 'fleet', 'device types', 'versioning', 'deployment', 'monitoring'])
 
 K.lesson('package', 'Versions, variants and compatibility', f'''
 <h3>The label on the jam jar</h3>
-<p>In my grandmother&rsquo;s cellar there were 200 jars. On each was a label: strawberry, June, from the upper garden, little sugar. If one went bad, she knew at once which others came from the same day. Without labels she would have had to throw everything away.</p>
+<p>In a grandmother&rsquo;s cellar there were 200 jars. On each was a label: strawberry, June, from the upper garden, little sugar. If one went bad, she knew at once which others came from the same day. Without labels she would have had to throw everything away.</p>
 <p>Every model that you deliver needs such a label. In half a year a customer calls: &ldquo;It has been worse since March.&rdquo; If you do not know what went out in March, with which data and with which settings, then you can only guess.</p>
 {table(['Record for each model version', 'Why'], [
     ['Data and code version', 'To reproduce or fix it later'],
@@ -95,6 +98,9 @@ K.lesson('package', 'Versions, variants and compatibility', f'''
 {run('compat')}
 <p>The program goes through three groups. The new flagships get the int8 version for the NPU. The middle class of 2023 gets the dynamic version for the processor. And the 200,000 cheap ones from 2021 keep the old model, since their runtime is too old. This last line is important. It does not say &ldquo;error&rdquo;. It says, &ldquo;Leave them alone, they have something that works.&rdquo; An old model that runs is better than a new one that crashes.</p>
 <p>A word of warning about variety. Each version has to be tested. With three versions and ten kinds of devices this is 30 tests per delivery. So do not make a tailor-made one for everybody. Two or three are enough for almost all fleets.</p>
+<h3>A test bench with real telephones</h3>
+<p>How do you check a version before it goes out? With a shelf. On it lie eight telephones: two new ones, three of medium age, two old ones, and one that has caused trouble before. All of them are connected to a computer. For every new version the computer does the same: install the model, send 200 test pictures through, compare the answers, measure time and memory, and write everything into a table. This takes 20 minutes, and nobody has to press anything.</p>
+<p>If you do not want to buy telephones, you can rent them by the hour from services that have hundreds of them in a room. This is good for rare models. But keep at least your two weakest on your own desk. You have to hold in your hand once what your users hold in theirs.</p>
 ''', kw=['model registry', 'MLflow', 'model version', 'variants', 'compatibility matrix', 'opset', 'runtime version', 'reference devices'])
 
 K.lesson('rollout', 'Staged rollouts and rollback', f'''
@@ -127,6 +133,10 @@ K.lesson('monitor', 'Monitoring without seeing the data', f'''
 <h3>A sheet of paper for the day after tomorrow</h3>
 <p>At the end write a single page. Who receives the alarm? How do I stop a rollout? How do I go back? Where does it say which version is where? In good times nobody reads this page. At three in the morning somebody who has been with you for only two weeks will be very grateful for it.</p>
 {see('ai-security', 'as-monitor', 'Monitoring AI systems', 'The AI Security subject covers monitoring for attacks and misuse.')}
+<h3>How many numbers may you ask for</h3>
+<p>Every number that you collect should have a purpose. Before you add one, write down what you will do if it rises. If you cannot think of anything, leave it out.</p>
+<p>And be careful with small groups. &ldquo;Crash rate for the telephone X in the town Y at 3 o&rsquo;clock&rdquo; can come down to a single person. So only report groups with at least 50 or 100 devices, and round. Send the numbers together once a day and not at once, so that nobody can see when somebody was awake. This is good for the battery as well.</p>
+<p>Tell people openly what you count, and give them a switch to turn it off. Experience shows that few people use it if the explanation is honest. If you lose 5 per cent of the reports because of this, you still have 95 per cent, and that is easily enough for all the statistics in this chapter.</p>
 ''', kw=['telemetry', 'monitoring', 'drift', 'data drift', 'population stability index', 'PSI', 'histograms', 'privacy safe', 'confidence monitoring'])
 
 K.lesson('levels', 'From beginner to expert', f'''
