@@ -195,6 +195,10 @@ K.lesson('real', 'A real run: a full API test', f'''
 <h3>The times</h3>
 <p>Here they are between 62 and 67 ms, only the first and the DELETE are different. The last but one, with Basic, took 87. One single value says nothing. This plan runs with one user and one round. It answers the question, &ldquo;Does everything work?&rdquo; The question, &ldquo;How quick is it?&rdquo; needs many repetitions, and this comes in the last lesson.</p>
 <p>Many teams have precisely this plan running after every change to the program. It takes three seconds.</p>
+<h3>Why the basket is thrown away</h3>
+<p>At first sight it looks like a waste. Why does the plan create a basket and delete it a second later? Because a test has to leave the room as it found it. If it runs after every change, thirty times a day, then after a month there would be 900 baskets with nobody belonging to them. At some point somebody counts the open baskets and is pleased about the good business.</p>
+<p>So each test that creates something should remove it again. If this is not possible, then at least mark it: a name that begins with &ldquo;loadtest_&rdquo; can be found and removed at any time.</p>
+<p>There is a second advantage. The deletion is a test in itself, and one that is often forgotten. Many programs can create things perfectly. Nobody ever tries out whether they can also be got rid of, until the first customer wants to close their account.</p>
 ''', kw=['negative test', 'Ignore Status', 'JSON Assertion', 'end to end API test'])
 
 K.lesson('assert', 'Checking JSON answers well', f'''
