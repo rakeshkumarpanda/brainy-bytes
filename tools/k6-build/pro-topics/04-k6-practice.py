@@ -149,6 +149,14 @@ export default async function () {
 <p>Look at the three commands. They only differ in one word, and the second in the address as well. In the pipeline, with every change, smoke. At night, average, against the staging environment. Before a release, stress.</p>
 <p>This is also a protection. If you had three files, then after half a year the login would have a small correction in the first, and not in the third. Then the stress test would test something different from the smoke test, and nobody would know.</p>
 {note('The mock secret source is only for trying things out. In real projects use the file or url source, or the cloud source with Grafana Cloud k6, and keep the secrets file out of git.', 'warn')}
+<h3>How such a project grows, month by month</h3>
+<p>Nobody builds this layout on the first day. Let us watch how it comes about in a small team, since the order is more instructive than the result.</p>
+<p>In January Meera writes one file, test.js, with 40 lines. The address is fixed, the password is in it, 10 users, no rules. It finds out that the menu is slow. Everybody is happy.</p>
+<p>In February somebody wants the same thing for the test server. Meera copies the file. Now there are two. When the login changes, she repairs the first and forgets the second. It cost an afternoon to find out. After this she takes the address out and passes it from outside. The two files become one again.</p>
+<p>In March the team wants a small test with each change and a large one at night. She does not copy this time. She writes both crowds into one object and chooses with a word. This is the birth of workloads. At the same time somebody asks, &ldquo;Is 280 milliseconds good?&rdquo; They agree on 300 and write it into the same file. This is the birth of the goals.</p>
+<p>In April there is a second journey, paying. It also needs the login. Meera notices that she is about to copy it, stops, and makes a function out of it. She puts it into a folder called lib. In May a new colleague, Jonas, wants to write a test for the search. He opens tests/order.js, sees seven lines, understands them, and writes search.js in 20 minutes. This is the moment in which the work pays off.</p>
+<p>In June somebody sees the password in the history of the repository. A bad day. It is changed on all the systems, and from then on it comes from a secret source. In July the operations team calls at eleven at night, since nobody told them about the stress test. On the next day there is a README.</p>
+<p>Look back at this half year. Every box came about because something hurt. None was built in advance. And none was postponed for a year after it hurt. This is the right speed for tidying up: not before the first pain, and not after the third.</p>
 ''', kw=['SharedArray', 'k6/secrets', '--secret-source', 'PROFILE', 'modules', 'workloads', 'SLO thresholds'])
 
 K.lesson('rules', 'Best practices that save you later', f'''
