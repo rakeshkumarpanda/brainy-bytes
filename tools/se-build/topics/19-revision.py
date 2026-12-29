@@ -136,6 +136,7 @@ driver.find_element(By.XPATH, "/html/body/main/div[2]/form/div[1]/input")
     'Fix: get a session through an API or set the session cookie, then open the page under test.',
     'Keep one test that logs in through the form, because that form is a feature too (chapter 5.3).'])}
 {note('A good bug answer has three parts: what the code really does, why that breaks, and a fix that removes the cause. A retry that hides the failure is not a fix.', 'warn')}
+<p>If you like, practise with bugs of your own. Take a healthy test from this course and spoil it on purpose: delete the wait, move the <code>quit</code> one line too high, write <code>close</code> in place of <code>quit</code>, swap expected and found. Lay it aside, and look at it again two days later as if it were somebody else&rsquo;s. You will be surprised how long you need for a mistake that you yourself have put in, and next time you will be quicker.</p>
 <p>A good sentence for ending an answer about a bug is: &ldquo;and this is how I would notice it if it came back.&rdquo; For the third, for instance, count the browsers that are still running after the suite. For the first, search the project for the word <code>sleep</code> once a month.</p>
 ''', kw=['find the bug', 'sleep', 'mix waits', 'quit', 'finally', 'absolute xpath', 'flaky', 'login through api'])
 
@@ -168,6 +169,7 @@ K.lesson('design', 'Design and sizing questions', f'''
     'Make each test start from a fresh browser and its own data, so tests cannot affect each other.',
     'Track the failure rate after the fix. A retry may keep a release moving, but it does not count as the fix (chapters 5.3 and 5.4).'])}
 <p>This question is the most honest one, because everybody has such a suite. The order matters. First look, then sort, then repair a group, then measure whether it has got better. Whoever begins with &ldquo;I would repeat failed tests automatically&rdquo; has taken the oil can. You may mention repeating, as a stopgap, if you say straight away what you are doing about the cause in the meantime.</p>
+<p>There is a fourth question of this kind that is being asked more and more often: &ldquo;What would you not test with Selenium.&rdquo; Here too show the route. What a person does in a browser, yes. Calculations, no, those are tested further down. Load, no, for that there are other tools. Logging in with other companies&rsquo; pages, no. Whoever can say what a tool is not good for has usually worked with it for a while.</p>
 {ladder(
     '<p>Selenium tests are small programs. Revise by predicting what they do, finding what is wrong, and planning how many machines they need.</p>',
     '<p>Know the layers of a framework, the waits and the errors well enough to explain a failure from its message alone.</p>',
