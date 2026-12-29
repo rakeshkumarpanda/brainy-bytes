@@ -469,7 +469,7 @@
         'pip install -r requirements-dev.txt installs the pinned versions, the same ones as on your computer.',
         p.run === 'gate' ? 'python train.py trains the new model. Its test accuracy is 0.84 this time.' : 'python train.py trains the model and saves it with its metadata (test accuracy 0.9111).',
         p.run === 'gate' ? 'pytest: test_accuracy_gate fails because 0.84 is below the 0.90 gate. The run turns red and the pull request cannot be merged.' : 'pytest: all 7 tests pass (API, bad input, accuracy gate, invariance, direction, latency).',
-        'docker build makes the image. The pip layer comes from the cache when requirements.txt did not change.',
+        'docker build makes the image. This machine is new, so it has no layers in its cache and builds every one, unless the workflow is told to store the cache between runs.',
         p.run === 'smoke' ? 'The smoke test starts the container and calls /health 20 times. It never answers, because the model file is missing from the image. The run turns red.' : 'The smoke test starts the container and calls /health and /predict with curl. Both answer.',
         'On main only, the image is pushed to the registry, tagged with the commit id, so every version can be found again.',
         'The deploy step tells the server to run the new image. If it misbehaves, rolling back means running the previous tag.'];
