@@ -86,6 +86,13 @@
 <p>With the orchestrator it is the model, at this moment, for this task. &ldquo;Rename the field user_id everywhere.&rdquo; In how many files does it appear? You do not know. The lead model looks, finds seven, and creates seven orders. Tomorrow it is two.</p>
 <p>The rule at the bottom of the table is so useful that you should write it down. If you can list the subtasks today, take parallelisation. If only the model can do it, take an orchestrator. And if you can list them but do not feel like it, sit down for ten minutes and list them.</p>
 <div class="ml-link ga-see"><div><b>Orchestrators in depth</b><span>The Multi agent section builds a full orchestrator.</span></div><a class="ck-nb-a" href="../../subject.html?s=agents&amp;t=ag-orch" target="_top">Open that chapter</a></div>
+<h3>Why three votes help, and when they do not</h3>
+<p>You can work out what voting achieves. Suppose that one examiner overlooks an error in 20 of 100 cases. That is 0.2. Now three look at it independently, and it is enough if one of them raises their hand. The error only gets through if all three miss it:</p>
+<p>0.2 × 0.2 × 0.2 = 0.008</p>
+<p>From 20 in 100 to less than 1 in 100. For something that costs three small calls this is a lot.</p>
+<p>But the sum has a condition that is easily overlooked, and it is in the word &ldquo;independently&rdquo;. If the three examiners learned from the same book and the book is wrong, then all three overlook the same error. Then it is not 0.008 but still 0.2, and it looks much more convincing, since three have signed.</p>
+<p>With models this is a real danger. Three calls to the same model with the same question are like three copies of the same person. So give them different eyes. One is asked, &ldquo;Are all the numbers right?&rdquo; The second, &ldquo;What would an angry customer criticise about this?&rdquo; And the third gets a different model. Then the errors no longer fall on the same places.</p>
+<p>And the other side: with three watching, there are more false alarms. If each of them is worried without a reason in 5 of 100 cases, then with three it is about 14 of 100. Somebody has to look at these. So decide on how many hands are needed according to what is worse, an error that gets through or an alarm for nothing.</p>
 <nav class="cv-lnav"></nav></article><article class="cv-lesson" id="eval" data-l="eval" hidden><div class="cv-lno">Lesson 4 of 7</div><h2>Evaluator and optimiser</h2>
 <h3>The writer and her editor</h3>
 <p>A writer sends in a chapter. The editor writes next to it, &ldquo;The beginning is too long. We only learn on page 4 that he is a doctor. Good dialogue.&rdquo; She rewrites it. He reads again. After the third time it is good, and both know it.</p>
@@ -124,6 +131,14 @@ round 3: fix: add a number, end with an action | Save water: turn off the tap wh
 <p>Third: there has to be an end. A very strict examiner always finds something. After three rounds the improvement is usually small, and after five it sometimes gets worse again.</p>
 <h3>Who should be the judge</h3>
 <p>If the same model checks its own text, it is often too kind, like a pupil who marks his own work. It helps to give the examiner a fresh start, without the history of how the text came about, and only with the criteria and the text. And wherever a check with ordinary code is possible, take this. A word count is never in a generous mood.</p>
+<h3>Three rounds in full</h3>
+<p>Let us look over the shoulders of the two. The task is a short message to a customer whose delivery is late. The criteria: the reason, a new date, what the customer can do, at most 60 words, no blame.</p>
+<p>First version: &ldquo;Dear customer, unfortunately there have been delays due to unforeseen circumstances. We ask for your patience and understanding.&rdquo;</p>
+<p>The editor: &ldquo;Reason missing, &rsquo;unforeseen circumstances&rsquo; is not one. Date missing. Nothing on what the customer can do. Length fine.&rdquo;</p>
+<p>Second version: &ldquo;Your sofa is delayed because the supplier delivered the wrong fabric. It will arrive on 14 January. If this is too late, you can cancel free of charge, by replying to this message.&rdquo;</p>
+<p>The editor: &ldquo;Reason, date and choice are there. 33 words. But &rsquo;the supplier delivered the wrong fabric&rsquo; puts the blame on somebody else. Suggestion: &rsquo;because the fabric was not right and we are having it made again&rsquo;.&rdquo;</p>
+<p>Third version, with this change. All five points are fulfilled. Finished.</p>
+<p>Look at what made the second round possible. The editor did not write, &ldquo;Make it more personal.&rdquo; He named what was missing. And look at where the date came from. The first version did not have it, and the writer could not invent it. She had to look it up. So the one who writes needs access to the facts as well, otherwise the second round only becomes more beautiful and not better.</p>
 <nav class="cv-lnav"></nav></article><article class="cv-lesson" id="when" data-l="when" hidden><div class="cv-lno">Lesson 5 of 7</div><h2>Choosing, and when to use an agent</h2>
 <h3>The staircase</h3>
 <p>You remember the birthday cake: first the bakery, then the packet, then the confectioner. Here is the same staircase once more, with all the steps in between.</p>
