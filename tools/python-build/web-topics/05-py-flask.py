@@ -339,6 +339,10 @@ K.lesson('routes', 'Routes and URLs', f'''
 {note('A route answers only GET (and HEAD, OPTIONS) unless you pass methods=. A wrong method gives <b>405 Method Not Allowed</b>, a URL that matches no rule gives <b>404 Not Found</b>.', 'exam')}
 <h3>Trying things out without a server</h3>
 <p>Did you notice <code>app.test_client()</code>? No server was started here and no browser opened. The test client hands the request directly to the concierge. This is quick and works everywhere, and it is how you will test your programs later. For the first attempts it is often even more pleasant than clicking around, because you can see everything one below the other.</p>
+<h3>What happens between the click and the function</h3>
+<p>Between the arrival of a request and the first line of your function there is a short journey. It is worth knowing, because every problem sits at one of these stations.</p>
+<ul><li>The server takes the text from the socket and hands it to Flask in a standard form. This form is called WSGI, and it is the reason why any Python framework can work with any Python server.</li><li>Flask compares the address with its list and finds the rule. If nothing fits: 404. If the verb does not fit: 405. Your function has not been touched yet.</li><li>Functions that you have marked with <code>before_request</code> have their turn. Here, for example, one looks up who is logged in.</li><li>Now comes your function.</li><li>What it returns is made into a proper response, and off it goes.</li></ul>
+<p>So when your function &ldquo;is not called&rdquo;, do not look inside it. Look at the list of routes, <code>flask routes</code> prints it.</p>
 ''', kw=['route', '@app.route', 'converter', 'int converter', 'url_for', 'methods', 'url_map', 'endpoint', '404', '405', 'escape'])
 
 K.lesson('request', 'The request and the response', f'''
@@ -386,6 +390,9 @@ K.lesson('templates', 'Templates with Jinja', f'''
 <p>Look at the line with <code>&lt;b&gt;Ann</code>. On the page it says <code>&amp;lt;b&amp;gt;Ann</code>. The browser now shows the signs and does not obey them. Jinja does this for every blank by itself. You do not have to do anything. You only have to refrain from switching it off.</p>
 {note('Jinja <b>escapes</b> every value by default in .html templates, so a name such as &lt;script&gt; is shown as text and never runs. This stops cross site scripting (XSS). Only mark text as safe with |safe when you made it yourself.', 'warn')}
 {scene('a shop with 40 pages', '<p>All 40 pages of a shop share the same header, menu and footer. With template inheritance there is one base.html with a block for the content, and each page only fills that block. Changing the menu means editing one file, not 40.</p>')}
+<h3>Pages without surprises</h3>
+<p>A few habits with templates pay off from the first day. Prepare everything in Python and leave only the showing to the template. If a sum is calculated in the template, nobody can test it. Pass on only what the page needs, and not a whole user object with the password hash in it, because one day somebody will print it by accident.</p>
+<p>And think of the empty page. What does somebody see who has just registered and has no books, no orders and no friends yet? This is the very first page that every new person sees, and it is nearly always forgotten. One friendly sentence and a button, &ldquo;Add your first book&rdquo;, make the difference between &ldquo;aha&rdquo; and &ldquo;is it broken?&rdquo;.</p>
 ''', kw=['Jinja', 'template', 'render_template', 'extends', 'block', 'for loop', 'filters', 'autoescape', 'XSS', 'template inheritance'])
 
 K.lesson('forms', 'Forms, sessions and flash messages', f'''
@@ -423,6 +430,9 @@ K.lesson('api', 'A JSON API in Flask', f'''
 {note('@app.get, @app.post, @app.put, @app.patch and @app.delete are short forms of @app.route with one method. They make an API easier to read.', 'tip')}
 {note('A global dict like BOOKS is fine for learning, but it is lost when the server restarts, and each Gunicorn worker process has its own copy. Real apps keep data in a database, as the next chapter shows.', 'warn')}
 <p>The second box describes something that later costs people a whole weekend. In real operation several copies of your program run side by side. Each has its own dictionary. You create a book, load the page again and it is gone, load it a third time and it is there again. It depends on which copy you happened to get. Data that has to last belongs in a database.</p>
+<h3>Asking for what is wrong, all at once</h3>
+<p><code>bad_book</code> returns the first mistake that it finds. For three fields that is all right. For twenty it is a torment. One sends it off, corrects the title, sends it off, is told that the year is missing, corrects it, sends it off. You know this from offices.</p>
+<p>Collect all the mistakes in a dictionary, field by field, and return them together: <code>{{"errors": {{"title": "is required", "year": "must be a whole number"}}}}</code>. The other side can then put the right message next to each field. You will see that Django and FastAPI do exactly this by themselves, and now you know why.</p>
 ''', kw=['JSON API', 'REST', '@app.get', '@app.post', 'status codes', '201', '204', '404', '422', 'validation', 'Location header'])
 
 K.lesson('running', 'Running a Flask app for real', f'''
