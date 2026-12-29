@@ -92,6 +92,12 @@ K.lesson('limits', 'Rate limits with a token bucket', f'''
 <h3>Counting the right thing</h3>
 <p>Now comes a trap. If you count requests, then &ldquo;Hello&rdquo; counts as much as a text of 300 pages. Somebody who wants to do you harm sends few and huge ones. So count what costs you something: the tokens, meaning the pieces of words. &ldquo;At most 20 requests per minute and at most 40,000 tokens per minute&rdquo; is a sensible pair. Whichever is reached first applies.</p>
 <p>And for whom do you count? For each signed-in account is best. By internet address is difficult, since an entire school can have the same one. Whoever is not signed in gets a small jar.</p>
+<h3>Choosing the numbers</h3>
+<p>Where do you get the two numbers for the jar from? Not from your feelings. Look at a normal week and count.</p>
+<p>Suppose that you have 2,000 users. Half of them ask at most 6 questions in an hour. 95 out of 100 ask at most 18. The most diligent one, a real person who translates for a living, came to 55. Then a script turned up with 4,000.</p>
+<p>Now you can see where the limit belongs: above the diligent person and far below the script. For example a jar of 20 for a short burst, and refilled so that about 80 an hour are possible in the long run. That is 80 ÷ 3,600 = 0.022 per second. The translator does not notice anything. The script gets about 100 through in the first hour instead of 4,000.</p>
+<p>Then run the limit for a week without it really refusing anybody. It only writes down whom it would have turned away. If there are 3 names on the list and all of them are scripts, switch it on. If there are 60 honest people on it, you have saved yourself 60 angry e-mails.</p>
+<p>And say it in a friendly way. &ldquo;Too many requests&rdquo; makes people helpless. &ldquo;You can continue in 40 seconds&rdquo; gives them something they can do. There is even a field for this in the answer to a program, Retry-After. A well-behaved program reads it and waits. A badly behaved one tries again at once, and so you recognise it even better.</p>
 ''', kw=['rate limit', 'token bucket', 'HTTP 429', 'burst', 'refill rate', 'requests per minute', 'tokens per minute'])
 
 K.lesson('caps', 'Caps, quotas and budgets', f'''
@@ -114,6 +120,10 @@ K.lesson('caps', 'Caps, quotas and budgets', f'''
 <p>The length of the answer. Many limit the input and leave the output open. But output tokens usually cost several times as much as input tokens, in our example five times. &ldquo;Count from one to a million&rdquo; is a very short question. So give a maximum length with every call.</p>
 <p>Repeating. If a request fails, many programs try again automatically. Three attempts at three levels one below the other make 3 × 3 × 3 = 27 calls out of one. Decide on one single place where repeating is allowed.</p>
 <p>And the hard end. What happens at 100 per cent of the budget? If everything is switched off, then an attacker has reached their aim: the service is down. It is better to go down in steps. First the expensive extras go off, then a smaller model takes over, and signed-in customers keep going longest.</p>
+<h3>The agent that talks to itself</h3>
+<p>With agents there is an additional way of becoming expensive, without any wicked person. An agent works in rounds: think, call a tool, read the result, think again. In each round it reads everything again that has happened so far.</p>
+<p>Let us calculate. In the first round it reads 2,000 tokens. Each round adds 1,500. In round 10 it reads 2,000 + 9 × 1,500 = 15,500. Over ten rounds the total is 20,000 + 1,500 × 45 = 87,500 tokens. In round 40 a single step costs 60,500, and everything together comes to 80,000 + 1,500 × 780 = 1,250,000. So four times as many rounds cost about fourteen times as much. The bill does not grow evenly, it curves upwards.</p>
+<p>And an agent that is stuck does not notice it. It calls the same search with the same words, gets the same empty result and tries again. Three simple limits help: at most 15 rounds, a budget for each task, and a stop if the same call comes for the third time with the same content. After this the agent has to say, &ldquo;I am not getting any further,&rdquo; and hand over to a human being. That is not a failure. It is precisely what a good employee would do as well.</p>
 ''', kw=['max_tokens', 'input cap', 'timeout', 'quota', 'budget alert', 'hard limit', 'caching'])
 
 K.lesson('keys', 'Protect the keys, watch the bill', f'''
