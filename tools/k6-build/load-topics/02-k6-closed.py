@@ -191,6 +191,7 @@ K.lesson('pick', 'Which closed model executor to choose', f'''
 <p>The first is the pile on the desk, shared-iterations. The second is everybody&rsquo;s own pile, per-vu-iterations. The third is the full restaurant, constant-vus, perhaps with a slow beginning. The fourth is the school yard, ramping-vus. If you had three of them right, you have understood the chapter.</p>
 <h3>Where you stand</h3>
 <h3>A second example: four ways to have a fence painted</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
 <p>A fence has 100 slats, and five friends come to help. How do you divide up the work? There are four ways, and each of them is right for a different day.</p>
 <p>The first: &ldquo;There are 100 slats. Whoever has finished one takes the next.&rdquo; Fatima is quick and paints 28. Tom talks a lot and paints 13. After two hours the fence is finished. The total is certain, and the time is as short as possible. Who has done how much is not certain. This is shared-iterations. You take it when only one thing matters: that the work gets done.</p>
 <p>The second: &ldquo;Each of you paints 20.&rdquo; Fatima has finished after an hour and lies in the grass. Tom needs three hours, and all the others watch him. It took longer, and everybody did the same. This is per-vu-iterations. You take it when each person has something that belongs to them, for example when each user has their own account, and this account has to go through the same number of steps.</p>

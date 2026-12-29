@@ -209,6 +209,7 @@ export default function () {
 K.lesson('levels', 'From beginner to expert', f'''
 <h3>Where you stand</h3>
 <h3>A second example: testing a new lift</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
 <p>A house with 20 storeys gets a new lift. Before the first residents move in, somebody has to find out whether it is any good. Let us use the five shapes from this chapter for this, one after the other, and in the right order.</p>
 <p>First, one person presses the button on the ground floor, goes up to the fifth, gets out, comes back. This takes two minutes. If the door does not close now, you can save yourself everything else. This is the smoke test.</p>
 <p>Then an ordinary Tuesday. Between half past seven and half past eight 90 people leave the house, in the evening they come back. In between there is somebody now and then with shopping. People wait for 25 seconds on average. The rule says 40. This is the average test, and it answers the question that the residents will ask every day.</p>

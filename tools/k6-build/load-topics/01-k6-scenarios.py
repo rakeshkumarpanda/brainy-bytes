@@ -209,6 +209,7 @@ export function checkout() { http.get('http://localhost:3333/api/health'); }   #
 K.lesson('levels', 'From beginner to expert', f'''
 <h3>Where you stand</h3>
 <h3>A second example: a wedding with four groups</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
 <p>Take a sheet of paper and plan a wedding with us. There are four groups of people, and each comes in a different way.</p>
 <p>The family is there from the beginning to the end. 20 people, from two in the afternoon until midnight. Always the same number, always the same people. This is a group with a constant number of users.</p>
 <p>The guests for the reception come between four and five, little by little, stay for a while and leave little by little. This is a number that rises, stays and falls, so stages.</p>

@@ -79,6 +79,9 @@ def boxes(body):
     return out
 
 
+STORY = '<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>'
+
+
 def render(text, have, where):
     used, out, items = set(), [], []
 
@@ -117,6 +120,8 @@ def render(text, have, where):
                 raise SystemExit(f'{where}: there is no box {m[1]}, only {", ".join(have)}')
         elif block.startswith('## '):
             out.append(f'<h3>{inline(block[3:])}</h3>')
+            if block.startswith('## A second example'):          # readers must not take the people for real
+                out.append(STORY)
         elif re.match(r'<(p|ul|ol|div|h[34]|pre|blockquote)\b', block):
             out.append(inline(block))
         else:

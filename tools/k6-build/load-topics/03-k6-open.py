@@ -168,6 +168,7 @@ K.lesson('pick', 'Open or closed: choosing', f'''
 <p>Large systems need both. An open scenario for the customers and a closed one for the 30 employees in the office who are looking after their orders at the same time. Thanks to scenarios this is one single test.</p>
 <h3>Where you stand</h3>
 <h3>A second example: the call centre on the day of the storm</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
 <p>An electricity company has a call centre. On an ordinary day 120 people call per hour, and a conversation takes five minutes. How many employees have to sit there? 120 per hour are 2 per minute. 2 × 5 = 10. So ten people are talking at any time. The manager plans 14, so that there is some air.</p>
 <p>Then a storm comes. A tree falls on a line, and in one district it is dark. Now 600 people call per hour, so 10 per minute. And the conversations take longer, eight minutes, since everybody is upset and nobody knows anything for certain. 10 × 8 = 80. There are 14.</p>
 <p>What happens now cannot be seen from the employees. All 14 are working without a break. Each of them deals with a call in eight minutes, one after the other, calmly and in a friendly way. If you asked them, &ldquo;How long does a call take?&rdquo;, they would say, &ldquo;Eight minutes, a bit more than usual.&rdquo; In the evening report it says, &ldquo;105 calls dealt with per hour, average duration eight minutes.&rdquo; It looks almost respectable.</p>
