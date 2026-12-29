@@ -155,6 +155,7 @@ K.lesson('idea', 'Train, validation and test sets', f'''
 {run('three_way')}
 <p>341 rows for practising, 114 for choosing, 114 in front of the door. Six recipes are tasted. Three of them come out equally good, 0.982, and the program takes the first of those, <code>k = 1</code>. You know from the chapter on neighbours that this is the most nervous of all the settings.</p>
 <p>Then the door is opened, once. 94.7 per cent. This is less than 98.2, and that is normal. The 98.2 was the best of six attempts, and the best of six always contains a portion of luck. The 94.7 was not chosen. This is the number that you may tell others.</p>
+<p>One thing is easy to overlook in the program. After <code>k</code> has been chosen, the final model is trained once more, this time on the practising and the choosing guests together, 455 rows. They have done their duty as judges, and it would be a pity to waste them. Only the 114 outside the door are never used for training.</p>
 <p>And now the most difficult rule in this chapter, because it is so tempting. If you do not like the 94.7, you may not go back, turn another screw and open the door again. From the second time onwards the guests outside are your mother too.</p>
 {note('Three different values of k tie at 0.982 on just 114 validation rows, and the rule "take the first best" picks k = 1, the most fragile choice. A single small validation set is too noisy to choose reliably. Cross validation, next, uses every row for validation once.', 'exam')}
 {scene('a driving test', '<p>A learner driver practises on many roads (training), takes mock tests with an instructor to decide whether they are ready (validation), and then sits the real test on a route they have never driven (test). If the learner practised on the exact test route, passing it would prove very little.</p>')}
@@ -177,6 +178,7 @@ K.lesson('cv', 'K fold cross validation', f'''
 {run('kfold_by_hand')}
 <p>The second program does the round by hand. Five parts, five models, five verdicts between 0.956 and 1.0. The mean is 0.972. And please do not get excited about the 1.0. It is the best Tuesday out of five.</p>
 {fx('Cross validation estimate', 'CV = (1/k) &Sigma;<sub>i=1</sub><sup>k</sup> score(model trained without fold i, fold i)', 'Report the mean and the standard deviation.', key=True)}
+<p>How many parts should one make? Five or ten is usual. With two one would practise on only half of the data, and the verdict would be too gloomy. With as many parts as there are rows one trains a model for every single row, and with ten thousand rows this takes for ever. Five is a good compromise, ten if the data is scarce and the model is fast.</p>
 <p>People often ask what becomes of the five models afterwards. Nothing. They were only there to find out how good the recipe is. At the end one takes the recipe and cooks it once more with all the data.</p>
 ''', kw=['k fold cross validation', 'cross_val_score', 'KFold', 'fold', 'variance of the estimate', 'shuffle'])
 
@@ -193,6 +195,7 @@ K.lesson('splitters', 'Stratified, grouped and time ordered splits', f'''
 {run('groups')}
 <p>This example is wicked. The labels are thrown with dice. There is absolutely nothing to be learned. And nevertheless the ordinary division reports 88 per cent! The forest has recognised the forty people. If one makes sure that each person is only on one side, 53.5 per cent is left, a coin. If this had been a study on cancer, 88 per cent would have been in the newspaper.</p>
 {note('Each patient’s label is random, so there is nothing real to learn. With plain KFold the forest scores 0.88 because it recognises the patients from their other rows. GroupKFold reveals the truth: 0.535, close to guessing. This mistake appears in published medical studies.', 'exam')}
+<p>How do you notice such groups in your own table? Look for a column that occurs several times without having anything to do with the question. Patient number, customer number, device, photographer, household. A model for dog breeds once trained on photographs in which one kennel had always used the same green carpet would learn the carpet beautifully. If the pictures of this kennel are on both sides, nobody will ever find out.</p>
 <p>Third: tomorrow&rsquo;s newspaper. If you want to predict prices, then you must not practise on December and taste on October. In reality nobody has December yet. So with everything that has a date one always practises on the past and tastes on what comes afterwards.</p>
 {run('time_split')}
 <p>The numbers show it, first practise on days 0 to 3 and taste on 4 and 5. Then practise on 0 to 5, and so on. The practising part grows, and the time always runs forwards.</p>
@@ -216,6 +219,7 @@ K.lesson('leakage', 'Data leakage: the silent killer', f'''
     ['Group leakage', 'Same patient in train and test', 'GroupKFold'],
     ['Time leakage', 'Using next month’s values', 'TimeSeriesSplit, features from the past only'],
     ['Duplicates', 'The same row in train and test', 'Remove duplicates before splitting']])}
+<p>The third row in the table deserves an example. A hospital wants to recognise who has pneumonia. One of the columns is &ldquo;receives antibiotics&rdquo;. The model is brilliant. Of course it is, since the antibiotics were prescribed because somebody had already recognised the pneumonia. On the day when a new patient comes through the door, this column is still empty. So ask with each column: &ldquo;Is it already filled in at the moment in which I need the answer?&rdquo;</p>
 <p>There is a feeling that you should cultivate. If a result is too good, do not be pleased, be suspicious. If you have 99.8 per cent on a problem that people have been struggling with for ten years, you have not found the solution. You have found the envelope. Look for the column that nobody could have known at that point in time.</p>
 ''', kw=['data leakage', 'target leakage', 'Pipeline', 'feature selection leak', 'preprocessing inside cross validation'])
 
@@ -229,6 +233,7 @@ K.lesson('curves', 'Learning curves: will more data help?', f'''
      'Collecting data is expensive. The learning curve tells you whether it is worth it. If both curves have flattened at a poor score (high bias), more data will not help, but a more flexible model will. If there is a big gap that is still closing (high variance), more data or more regularisation will help.',
      'sklearn.model_selection.learning_curve(model, X, y, train_sizes=..., cv=5) returns the sizes and the train and validation scores for each fold.')}
 {run('learning_curve')}
+<p>Read the training column as well. For naive Bayes it falls, from 0.966 to 0.872. That looks like a step backwards and is quite healthy. With 71 digits one can still learn a lot by heart. With 1,437 one can no longer do that. The two numbers move towards each other, and where they meet is the ceiling of this model.</p>
 <p>Two models for handwritten digits. Naive Bayes goes from 0.54 to 0.755 to 0.807, and then it stays at 0.807. Twice as much data, not one tenth of a per cent. It has understood everything that it can understand. The SVM climbs to 0.961 and then to 0.972. It is still hungry.</p>
 <p>If you take one thing from this to your next meeting: before anybody spends money on more data, draw this curve. It takes an afternoon.</p>
 {note('Naive Bayes stops improving at about 0.81 on validation and its training score falls to 0.87: the curves meet at a low level, a high bias model, so more digits will not help. The RBF SVM still gains from 0.961 to 0.972 as the data doubles, with training at 1.0: more data keeps paying off.', 'tip')}
