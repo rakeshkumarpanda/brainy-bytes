@@ -166,6 +166,9 @@ K.lesson('idea', 'Clean code: style, docstrings and type hints', f'''
 {run('zen')}
 <p>These are nineteen sentences that come with Python. If you type <code>import this</code>, they appear. They are not laws but an attitude. If you only want to remember one, take &ldquo;Readability counts&rdquo;. And a second one for the days on which one thinks oneself particularly clever: &ldquo;If the implementation is hard to explain, it&rsquo;s a bad idea.&rdquo;</p>
 {note('The Zen is a set of values, not rules. Lines like "Readability counts", "Explicit is better than implicit" and "Errors should never pass silently" explain WHY PEP 8 and good habits exist.', 'tip')}
+<h3>What it costs not to do it</h3>
+<p>Take the envelope once more and imagine a company with ten people. Each of them reads other people&rsquo;s code for two hours a day. If in unclear code they need a quarter longer, that is half an hour per person and day, and for ten people about a hundred hours a month. Nobody sees these hours, they are not on any bill. They only show themselves in the fact that everything takes a little longer than it should.</p>
+<p>The time that a good name costs is about ten seconds. You think about it once, and after that hundreds of readers benefit. There are few investments with a better return.</p>
 ''', kw=['clean code', 'PEP 8', 'PEP 257', 'PEP 20', 'Zen of Python', 'readability', 'linter', 'formatter', 'type checker'])
 
 K.lesson('pep8', 'PEP 8: layout and names', f'''
@@ -186,6 +189,10 @@ K.lesson('pep8', 'PEP 8: layout and names', f'''
 <p>The names are the most important thing in it. Small letters with underscores for functions and variables, capital letters at the beginning of each word for classes, everything in capitals for fixed values. From this you can already see from a distance: <code>Cart()</code> makes an object, <code>total()</code> calculates something, and <code>MAX_USERS</code> is not changed by anybody.</p>
 {show('messy.py', MESSY)}
 <p>Five lines in which almost everything goes wrong that can go wrong. A program could read it. A human being has to stop at every line.</p>
+<h3>How to find a good name</h3>
+<p>A good name answers the question of what is in it and not of how it was made. <code>data</code>, <code>result</code>, <code>temp</code> and <code>list2</code> answer nothing, because everything is data and everything is a result. <code>unpaid_invoices</code> answers it.</p>
+<ul><li>For things take nouns: <code>customer</code>, <code>total_weight</code>.</li><li>For actions take verbs: <code>send_invoice</code>, <code>calculate_tax</code>.</li><li>For yes or no take a small question: <code>is_paid</code>, <code>has_children</code>, <code>can_edit</code>.</li><li>For several things take the plural: <code>for invoice in invoices</code> reads like a sentence.</li><li>Attach the unit if there is one: <code>timeout_seconds</code>, <code>distance_km</code>. A space probe was once lost because two teams had calculated in different units.</li></ul>
+<p>If you cannot find a name for a function, it is mostly not because of your vocabulary. The function is doing two things.</p>
 <h3>Two helpers who never get tired</h3>
 <p>Nobody has to check these rules by eye. There are two kinds of programs for that. A linter reads and complains, like a teacher with a red pen.</p>
 {term(['$ ruff check --select E,F,W,N,I --output-format concise messy.py',
@@ -234,6 +241,9 @@ K.lesson('recommend', 'Rules that prevent bugs', f'''
     ['Right for', 'Never for None', 'Checking for a missing value', 'Checking for "nothing in it"']],
     'use is None for missing values and plain truthiness (if items:) for empty containers. They mean different things: 0 and [] are falsy but not None.')}
 {note('PEP 8 also says: use isinstance instead of comparing types, use startswith and endswith instead of slicing, do not compare booleans to True with ==, and keep try blocks small so you only catch the error you expect.', 'tip')}
+<h3>Leaving early</h3>
+<p>A pattern that makes functions much easier to read is called leaving early. Instead of wrapping the real work in three <code>if</code>s, one inside the other, you deal with the special cases at the beginning and are done with them. No customer? Return. No items? Return. Not logged in? Exception. After these three lines everything is normal, and the actual task stands there without any indentation.</p>
+<p>It is like at a door with a doorman. He sends away those who have no ticket. Inside nobody has to ask about it again. The Zen has a sentence for that too: &ldquo;Flat is better than nested.&rdquo;</p>
 ''', kw=['is None', 'truthiness', 'isinstance', 'endswith', 'mutable default', 'programming recommendations'])
 
 K.lesson('docstrings', 'Docstrings and doctest (PEP 257)', f'''
@@ -288,6 +298,9 @@ K.lesson('hints', 'Type hints', f'''
     ['Documents the code', 'No', 'Yes', 'Partly'],
     ['Catches every mistake', 'No', 'Most, if hints are complete', 'Only the ones you check']],
     'add hints to public functions and run mypy (or let your editor do it). Keep isinstance checks for data from outside, like user input or JSON.')}
+<h3>What hints give you every day</h3>
+<p>Even if you never start a type checker, hints pay off. The editor reads them. If it knows that <code>customer</code> is a Customer, then after typing the dot it shows you exactly the fields that exist. Without the hint it shows nothing, or everything. Many mistakes are not made at all, because you choose from a list instead of guessing.</p>
+<p>And they are a form of documentation that cannot lie as easily as a comment. <code>def find(name: str) -&gt; Customer | None</code> tells you something in a single line that many instructions forget: it is possible that nothing is found. Whoever reads that knows that they have to deal with this case.</p>
 <h3>How to begin without groaning</h3>
 <p>Do not put hints on everything. Begin with the functions that others call, and there with the inputs and the output. Variables inside a function rarely need any, because the checker works them out for itself. And if a hint becomes so complicated that nobody can read it any more, this is usually a sign that the data deserve a class of their own.</p>
 <h3>A wrong belief: tidy code is a matter of taste</h3>
