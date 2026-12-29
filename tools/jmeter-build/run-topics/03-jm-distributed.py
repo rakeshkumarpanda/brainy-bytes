@@ -62,6 +62,10 @@ K.lesson('why', 'When one machine is not enough', f'''
 {run('users')}
 <h3>Calculating the other way round</h3>
 <p>You know how many you want altogether, and you divide it yourself. 600 on 3 is 200 each. 1,000 on 4 is 250. 2,500 on 6 is 416.67, so 417 each, and then it is 2,502. Two too many do not hurt anybody. Write down the real number in the report and not the one you wanted.</p>
+<h3>When do you need the second one</h3>
+<p>There is a simple way of finding out, and you do not need any network for it. Run your test on one computer with half of the users and note the times. Then with all of them. Watch the processor and the memory of your own computer while you are doing so.</p>
+<p>If your own processor stays under about 75% and the memory is not full, then the computer is not the problem. If the times rise all the same, then it is the server, and this is what you wanted to find out.</p>
+<p>If your processor is at 100%, stop. From now on the numbers are no longer to be trusted, since the stopwatch itself is out of breath. First make the plan leaner: listeners off, heavy checks out. In many cases it falls from 100 to 40, and there is room again. If not, now is the time for a second one.</p>
 ''', kw=['distributed testing', 'remote testing', 'controller', 'jmeter-server', 'load generator', 'total users'])
 
 K.lesson('setup', 'Set up the servers, step by step', f'''
@@ -97,6 +101,11 @@ K.lesson('setup', 'Set up the servers, step by step', f'''
 <h3>G and not J</h3>
 <p>A small letter with large consequences. -Jusers=200 sets the value only on your own computer, the controller. It does not take part itself. The helpers do not hear about it and take the emergency setting from the plan, perhaps 1. You believe that you are testing with 600, and it is 3.</p>
 <p>-Gusers=200 is &ldquo;global&rdquo;, it is sent to all of them. If your distributed test looks far too harmless, then look at this letter first.</p>
+<h3>A rehearsal before the great day</h3>
+<p>Do not try out all of this for the first time on the evening on which it counts. Make a rehearsal with one user per helper and one round. What you want to know is not how fast it is but whether everybody reports.</p>
+<p>Go through four questions. Did each helper print a line saying that a test was starting? Do the names of all of them occur in the results? Is the number of samples the one you calculated? And are there any lines with &ldquo;File not found&rdquo;?</p>
+<p>If all four are right, raise it to a tenth of the load. Now look at the controller. How busy is its processor? It is supposed to be bored. If it is already at half its strength with a tenth, then it will be overwhelmed with the whole.</p>
+<p>Only then the full load. The rehearsal costs a quarter of an hour. The alternative is that at eight in the evening, with twelve people on the line, somebody asks, &ldquo;Why does number 7 not say anything?&rdquo;</p>
 ''', kw=['jmeter-server', 'remote_hosts', 'server_port', 'server.rmi.localport', 'client.rmi.localport', 'RMI SSL', 'create-rmi-keystore', 'firewall'])
 
 K.lesson('real', 'A real run: two servers on one machine', f'''
@@ -147,6 +156,10 @@ K.lesson('modes', 'How results come back: sender modes', f'''
 <h3>When to change it</h3>
 <p>Hardly ever. &ldquo;Standard&rdquo; when you are looking for a fault with one or two users, since then you see everything. &ldquo;Statistical&rdquo; with very large tests, when only totals are sent. You then lose the individual values and with them the exact percentiles.</p>
 <p>And do not take &ldquo;Hold&rdquo;, although it sounds good. Everything stays in the memory until the end, and if a helper breaks down after two hours, everything is gone.</p>
+<h3>A calculation about the post</h3>
+<p>Let us work out how much post there is. 10 helpers with 500 results each per second are 5,000 per second. A result without its content has about 300 bytes on the way, so 1.5 MB per second. Any network can do this.</p>
+<p>With content, so in Standard mode, and pages of 100 KB it is 5,000 × 100 KB = 500 MB per second. No ordinary network can do this, and the controller cannot either.</p>
+<p>So with the wrong setting the test would slow itself down, long before the server has anything to do. And you would see the times rising and look for the reason in the wrong place. This is why the makers changed the usual setting to &ldquo;stripped&rdquo; years ago. If you find an old instruction that recommends Standard, then look at how old it is.</p>
 ''', kw=['mode', 'StrippedBatch', 'Standard', 'Statistical', 'Asynch', 'num_sample_threshold', 'time_threshold'])
 
 K.lesson('alt', 'Pitfalls, and the simpler alternative', f'''

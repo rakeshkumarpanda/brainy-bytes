@@ -16,6 +16,8 @@
 <link rel="stylesheet" href="../../assets/genai.css">
 <link rel="stylesheet" href="../../assets/jmeter.css">
 
+
+
 <!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
 <link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
@@ -49,6 +51,10 @@
 <div class="cv-code" data-k="users"></div><div class="py-dlrow"><a class="py-dl" href="./files/jm-distributed/users.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 users.py</code>.</span></div>
 <h3>Calculating the other way round</h3>
 <p>You know how many you want altogether, and you divide it yourself. 600 on 3 is 200 each. 1,000 on 4 is 250. 2,500 on 6 is 416.67, so 417 each, and then it is 2,502. Two too many do not hurt anybody. Write down the real number in the report and not the one you wanted.</p>
+<h3>When do you need the second one</h3>
+<p>There is a simple way of finding out, and you do not need any network for it. Run your test on one computer with half of the users and note the times. Then with all of them. Watch the processor and the memory of your own computer while you are doing so.</p>
+<p>If your own processor stays under about 75% and the memory is not full, then the computer is not the problem. If the times rise all the same, then it is the server, and this is what you wanted to find out.</p>
+<p>If your processor is at 100%, stop. From now on the numbers are no longer to be trusted, since the stopwatch itself is out of breath. First make the plan leaner: listeners off, heavy checks out. In many cases it falls from 100 to 40, and there is room again. If not, now is the time for a second one.</p>
 <nav class="cv-lnav"></nav></article><article class="cv-lesson" id="setup" data-l="setup" hidden><div class="cv-lno">Lesson 2 of 7</div><h2>Set up the servers, step by step</h2>
 <h3>Preparing the helpers</h3>
 <p>Before the friends come, somebody has to prepare the rooms. Each needs the same telephone, the same slip, the same list of numbers. And there has to be a line on which you can say, &ldquo;Now!&rdquo;</p>
@@ -64,6 +70,11 @@
 <h3>G and not J</h3>
 <p>A small letter with large consequences. -Jusers=200 sets the value only on your own computer, the controller. It does not take part itself. The helpers do not hear about it and take the emergency setting from the plan, perhaps 1. You believe that you are testing with 600, and it is 3.</p>
 <p>-Gusers=200 is &ldquo;global&rdquo;, it is sent to all of them. If your distributed test looks far too harmless, then look at this letter first.</p>
+<h3>A rehearsal before the great day</h3>
+<p>Do not try out all of this for the first time on the evening on which it counts. Make a rehearsal with one user per helper and one round. What you want to know is not how fast it is but whether everybody reports.</p>
+<p>Go through four questions. Did each helper print a line saying that a test was starting? Do the names of all of them occur in the results? Is the number of samples the one you calculated? And are there any lines with &ldquo;File not found&rdquo;?</p>
+<p>If all four are right, raise it to a tenth of the load. Now look at the controller. How busy is its processor? It is supposed to be bored. If it is already at half its strength with a tenth, then it will be overwhelmed with the whole.</p>
+<p>Only then the full load. The rehearsal costs a quarter of an hour. The alternative is that at eight in the evening, with twelve people on the line, somebody asks, &ldquo;Why does number 7 not say anything?&rdquo;</p>
 <nav class="cv-lnav"></nav></article><article class="cv-lesson" id="real" data-l="real" hidden><div class="cv-lno">Lesson 3 of 7</div><h2>A real run: two servers on one machine</h2>
 <h3>Two helpers in the same room</h3>
 <p>To try it out you do not need three computers. You can start two helpers on one and the same, with different doors. As a real test it is worthless, since both share the same strength. As a rehearsal it is perfect. You learn all the steps and see all the messages.</p>
@@ -115,6 +126,10 @@ Exiting remote server:ClientJMeterEngine [hostAndPort=127.0.0.1:1099]
 <h3>When to change it</h3>
 <p>Hardly ever. &ldquo;Standard&rdquo; when you are looking for a fault with one or two users, since then you see everything. &ldquo;Statistical&rdquo; with very large tests, when only totals are sent. You then lose the individual values and with them the exact percentiles.</p>
 <p>And do not take &ldquo;Hold&rdquo;, although it sounds good. Everything stays in the memory until the end, and if a helper breaks down after two hours, everything is gone.</p>
+<h3>A calculation about the post</h3>
+<p>Let us work out how much post there is. 10 helpers with 500 results each per second are 5,000 per second. A result without its content has about 300 bytes on the way, so 1.5 MB per second. Any network can do this.</p>
+<p>With content, so in Standard mode, and pages of 100 KB it is 5,000 × 100 KB = 500 MB per second. No ordinary network can do this, and the controller cannot either.</p>
+<p>So with the wrong setting the test would slow itself down, long before the server has anything to do. And you would see the times rising and look for the reason in the wrong place. This is why the makers changed the usual setting to &ldquo;stripped&rdquo; years ago. If you find an old instruction that recommends Standard, then look at how old it is.</p>
 <nav class="cv-lnav"></nav></article><article class="cv-lesson" id="alt" data-l="alt" hidden><div class="cv-lno">Lesson 5 of 7</div><h2>Pitfalls, and the simpler alternative</h2>
 <h3>Ten friends without a telephone conference</h3>
 <p>After the third prize draw the radio station has noticed something. Holding ten people together in a telephone conference is more difficult than the calling itself. One falls out of the line, one cannot hear anything, one has a different time zone. So they do it differently. Each gets the slip and a time: &ldquo;Begin at 20:00.&rdquo; Each writes their own list. The next morning somebody puts the ten lists on top of each other.</p>
@@ -303,6 +318,8 @@ if __name__ == '__main__':
 <script src="../../assets/jmwidgets.js"></script>
 <script src="../../assets/voiceteach.js"></script>
 <script src="../../assets/cv.js"></script>
+
+
 
 <!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
 </body>
