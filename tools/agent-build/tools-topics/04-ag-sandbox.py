@@ -127,34 +127,70 @@ for (const s of ["3 * 45 + 2 * 12", "(120 + 340 + 90) / 3", "process.exit(1)"]) 
 
 # ------------------------------------------------------------------------------------------------ lessons
 K.lesson('why', 'Why agents run code', f'''
-{talk('Language models are good with words but unreliable with long sums and big tables. Ask a model to add up a thousand sales rows in its head and it may get it slightly wrong. Ask it to write a few lines of Python that add them up, run that code, and read the result, and it gets it right. That is why data analysis agents, coding agents and many research agents have a tool that runs code. The catch is that code can do anything the computer allows: delete files, read secrets, send data across the internet or loop forever. Running code a model wrote is like letting a talented stranger use your laptop. You want them to work, but in a separate room with only the things they need.')}
+<h3>Adding up in your head</h3>
+<p>Somebody reads out 1,000 receipts to you, one after another, and at the end asks for the sum. You listened, you tried hard, and you say, &ldquo;About 84,000.&rdquo; Nobody would blame you. But nobody would put it into the accounts either.</p>
+<p>If on the other hand you are allowed to use a calculator, it is simple. You do not have to be good at adding. You only have to know that it has to be added.</p>
+<p>A language model is in exactly this position. It is brilliant with words and astonishingly weak at long sums. It does not calculate, it continues a text, and a text that looks like a sum is not a sum. But it can write a small program that adds up. If somebody runs this program and gives it the result, it is right, with 1,000 receipts and with a million.</p>
+<p>This is why nearly all agents that work with data or with software have a tool that runs code.</p>
 {wwh('A code execution tool lets the agent write a program, run it in an isolated environment, and read the output.',
      'Code makes maths, data work and file conversions exact and repeatable. But model written code is untrusted.',
      'Run it in a sandbox with layers: check the code, limit time and memory, give it its own small file system, block the network except an allowlist, and put it all in a separate container or virtual machine.')}
+<h3>A talented stranger at your computer</h3>
+<p>Now comes the other side. Code can do everything that the computer allows. It can add up receipts. It can also delete all your photographs, read your passwords or run round in circles for ever.</p>
+<p>The model does not mean any harm. But imagine that you let a very talented stranger use your laptop. They are supposed to repair a table. They are nice and skilled. They type quickly, and you do not understand half of it. At some point they type a command that tidies up a folder, and it is the wrong folder. They are terribly sorry. Your photographs are gone.</p>
+<p>There is a second possibility. The stranger is nice, but they do everything that is written on slips of paper lying around. And somebody has put a slip there.</p>
+<p>In neither of the two cases does it help to look for a nicer stranger. It helps to give them a room of their own, with a computer of its own on which there is only the table. There they may do whatever they want.</p>
 {scene('a science lab with a fume cupboard', '<p>Chemistry students do risky experiments inside a fume cupboard: glass walls, its own air supply, a switch to cut the gas. The experiment can go wrong without hurting anyone in the room. A code sandbox is the fume cupboard for agent written programs.</p>')}
+<h3>What a sandbox is</h3>
+<p>This room is called a sandbox. The word comes from the playground. Children dig, build and destroy things there, and the garden next to it remains whole. The edge of the box is the important thing. It is not there because the children are bad. It is there so that nobody has to stand next to them and say &ldquo;Careful!&rdquo; all the time.</p>
+<p>A good sandbox makes an agent more free. If you know that nothing can happen, you do not have to approve each command. You can let it try out ten things, eight of which fail. Without a sandbox you have to choose between two bad things: either you look at everything, and then you could just as well do it yourself. Or you look away.</p>
 ''', kw=['code execution', 'untrusted code', 'sandbox', 'data analysis agent', 'coding agent'])
 
 K.lesson('layers', 'Five layers of a sandbox', f'''
-{talk('No single wall is enough, so sandboxes stack layers. First, checks before running: refuse obviously dangerous code. These are easy to get around, so they are only a first filter. Second, limits on time, memory and processes, so a mistake cannot freeze the machine. Third, a file system jail: the code sees only its own small working folder, never your home folder or secrets. Fourth, a network allowlist: outgoing connections are blocked except to a short list, such as the package mirror. Fifth, a separate container or virtual machine, so even if the code finds a bug and escapes its process, it lands somewhere with nothing valuable. Step through the animation to see which layer stops which problem.')}
+<h3>A castle does not have only one wall</h3>
+<p>If you visit an old castle, you first come to a moat. Behind it is a wall. Behind it a yard, on which everybody can be seen. Then a second, higher wall. And at the very back, in the tower, is what matters. The builders did not think that the first wall was bad. They knew that every wall falls at some point. One day it is foggy, one day somebody leaves a gate open.</p>
+<p>With a sandbox it is the same. There are five layers, and each has a known weakness which the next one covers.</p>
 {viz('agsandbox')}
+<h3>Send code through the layers</h3>
+<p>In the animation you choose what the code wants to do, and then follow it from layer to layer. Start with the endless loop. This is the most common case of all, a mistake that every person who programs has made. The first layer, the check before it runs, lets it through. How could it notice? &ldquo;while true&rdquo; is not forbidden, and it is often correct. The second layer stops it: after 30 seconds the time is up. The model gets the message, &ldquo;stopped after 30 seconds,&rdquo; understands, and corrects its loop.</p>
+<p>Now take the code that wants to read keys from your home folder. It is quick, so the time limit does not help. Follow it up to the layer that stops it. In its world the folder simply does not exist. It does not say, &ldquo;Forbidden.&rdquo; It says, &ldquo;There is no such file.&rdquo; This is an elegant kind of protection. You cannot steal what is not there.</p>
+<p>Then the normal code. It goes through all five and brings back its result. This is important as well. A sandbox that stops everything is useless. Try all the entries in the list, and each time write down which layer it was. You will find that each of them is needed for at least one.</p>
 {table(['Layer', 'Stops', 'Real examples'], [
     ['Checks before running', 'Obvious dangerous calls', 'AST allowlists, linters, policy rules'],
     ['Time, memory and process limits', 'Endless loops, memory bombs', 'Timeouts, cgroups, ulimit'],
     ['File system jail', 'Reading secrets, deleting files', 'A temporary working folder, read only mounts'],
     ['Network allowlist', 'Sending data out, calling unknown sites', 'Egress proxy with a host list'],
     ['Separate container or VM', 'Escapes through bugs', 'Docker, gVisor, Firecracker microVMs, WebAssembly']])}
+<h3>The five in ordinary words</h3>
+<p>Checks beforehand are like the look into the bag at the entrance. They find what is obvious. Whoever really wants to hide something will manage it. So they are a filter and never the only wall.</p>
+<p>Limits on time and memory are like the parking meter. They do not ask what you want. They only say for how long.</p>
+<p>The separate file system is the room with only what is needed for the task. Your photographs are not locked away in it. They are in another house.</p>
+<p>The network allowlist is the telephone that can only dial five numbers. Of all the layers this is perhaps the most underestimated. Suppose that code does manage to read something that it should not. As long as it cannot send it anywhere, hardly any harm has been done. A thief who does not get out of the building has not stolen anything.</p>
+<p>And the separate machine is the moat. If everything else fails, the code finds itself on a small, empty computer that is thrown away in a minute.</p>
 ''', kw=['sandbox layers', 'defence in depth', 'timeouts', 'file system jail', 'network allowlist', 'container', 'microVM'])
 
 K.lesson('check', 'Layers you can build yourself', f'''
-{talk('Here are three layers in small, readable Python. The first reads the code’s syntax tree and refuses anything outside a tiny safe set, such as imports or opening files. The second is a toy interpreter with a step budget, which is what a time limit does: the endless loop is stopped at 30 steps. The third is a network allowlist that blocks every host not on the list, including the special address that cloud machines use for their own credentials, which attackers love. In real systems these layers come from the operating system and from tools like containers and microVMs, but the ideas are exactly these.')}
+<h3>Building a small wall yourself</h3>
+<p>You only really understand how something protects when you have built it once in small. Here are three of the five layers, each in a few lines. They are models for understanding, like a ship in a bottle. Nobody crosses the ocean in one.</p>
 {run('astcheck')}
+<h3>The first: looking before running</h3>
+<p>The program does not run the code that it is given. It reads it. Python can turn a text into a tree, in which it says, &ldquo;here is an assignment, here is a call, here is an import&rdquo;. The check goes through this tree and has a list of what is permitted.</p>
+<p>The first piece of code is ordinary arithmetic: &ldquo;ok to run&rdquo;. The second wants to fetch a module: &ldquo;Import is not allowed&rdquo;. The third calls something that is not on the list: &ldquo;only simple built in calls are allowed&rdquo;.</p>
+<p>Notice how the list is built. It says what is permitted, and everything else is forbidden. You could also do it the other way round and list what is forbidden. This is much easier and nearly always wrong. You would have to think of everything that somebody could ever come up with. A list of guests at a wedding is short. A list of all the people who are not invited would be very long, and one would be missing from it.</p>
 {run('budget')}
+<h3>The second: a budget of steps</h3>
+<p>Here a tiny calculating machine runs, and it counts along. The first program adds up the numbers from 1 to 5, needs 15 steps, and the total is 15. The second would never finish. After 30 steps it is over: &ldquo;stopped after 30 steps (time limit)&rdquo;.</p>
+<p>You cannot find out beforehand, by looking, whether a program will ever finish. This has been proved, by Alan Turing in 1936, and it applies to every method there will ever be. This is why there is no way round the clock. If you cannot know whether something will end, you have to decide on when it ends.</p>
 {run('allow')}
+<h3>The third: a telephone with few numbers</h3>
+<p>Four lines. pypi.org is on the list, from there you fetch packages for Python. The next is an unknown address, blocked. The third is the interesting one: 169.254.169.254. This is not an address on the internet. Machines that are rented in the cloud find information about themselves there, including, in the worst case, temporary keys for the company&rsquo;s account. Every program that runs on this machine can ask there. This is why this address belongs on no list, and good providers have built in additional protection.</p>
+<p>And the last line is a log. It says what was attempted. Blocking alone is half of the job. If a sandbox that is supposed to add up receipts wants to talk to an unknown address, then you want to know this. Perhaps it was a mistake. Perhaps there was a sentence in one of the receipts that did not belong there.</p>
 {note('Never pass model output to eval() or exec() in your main process, and never build shell commands by pasting model text into a string. OWASP lists this as improper output handling and unexpected code execution.', 'warn')}
 ''', kw=['AST check', 'step budget', 'allowlist', 'eval', 'metadata endpoint', 'improper output handling'])
 
 K.lesson('options', 'Sandbox options in practice', f'''
-{talk('You rarely build a sandbox from scratch. Options range from the browser itself, where Python compiled to WebAssembly, called Pyodide, runs inside the browser’s own sandbox, as on these pages, to containers with Docker, to stronger isolation with gVisor, a kernel that runs in user space, or Firecracker, the microVM technology behind AWS Lambda. Hosted services give an agent a fresh sandbox per task. Model providers also offer server side code execution: Anthropic’s code execution tool runs the model’s code in a sandboxed container on Anthropic’s side with no internet access, so you never run it yourself. Coding agents on your laptop, such as Claude Code, can sandbox their own commands with operating system features, bubblewrap on Linux and Seatbelt on macOS, limiting which folders and network hosts commands may reach.')}
+<h3>You do not have to forge your own lock</h3>
+<p>For your flat you buy a lock. You do not forge it yourself, although it would be interesting. With sandboxes it is the same. There are people who have been doing nothing else for ten years. Your job is to choose the right strength.</p>
 {table(['Option', 'Isolation', 'Good for'], [
     ['WebAssembly (Pyodide in a browser)', 'The browser sandbox', 'Teaching, light data work on the user’s machine'],
     ['Docker container', 'Process and file system isolation, shared kernel', 'Your own trusted jobs, dev machines'],
@@ -162,26 +198,58 @@ K.lesson('options', 'Sandbox options in practice', f'''
     ['Firecracker microVM', 'A tiny virtual machine per task', 'Running untrusted code at scale'],
     ['Provider code execution tool', 'The provider’s sandbox', 'Analysis without running anything yourself'],
     ['OS sandbox for a local coding agent', 'Folder and network rules on your laptop', 'Coding agents on developer machines']])}
+<h3>From the light to the heavy one</h3>
+<p>The lightest is the browser. A web page has never been allowed to read your files, and people have been working on this protection for 30 years. If you run Python in it, compiled to WebAssembly and called Pyodide, it inherits this protection. This is how the programs on this page run when you press the button. It costs nobody anything, and if something goes wrong, you close the tab.</p>
+<p>A Docker container is like a flat in an apartment building. It has its own door, its own rooms. But all of them share the foundation, the kernel of the operating system. If somebody finds a hole in the foundation, they get to the neighbours. For your own code this is quite sufficient. For code from strangers it is thought to be too little.</p>
+<p>gVisor puts a second floor in between. The code talks to a copy of the kernel, and only this one talks to the real one. Firecracker goes further and gives each task a tiny computer of its own that starts in a fraction of a second. A great part of what is called &ldquo;serverless&rdquo; at Amazon runs on it. This is the detached house with a garden all round.</p>
+<p>And you can let somebody else do it. The large providers of models run the code themselves, in a container without internet. You do not even see the computer.</p>
+<p>The last row concerns you personally when you let a coding agent work on your laptop. Such agents can put their own commands in a cage, with means that the operating system already has, bubblewrap on Linux and Seatbelt on macOS. You determine which folders may be written to and which addresses may be reached. If you use such an agent, look for this setting today.</p>
 {sdk('server_code_execution.py', SERVER, {7: 'A server tool: the code runs in a sandbox on Anthropic’s side, not on your machine.', 8: 'The model writes and runs code to answer.', 11: 'Server tool calls and their results come back as content blocks.'})}
+<h3>How little code it is</h3>
+<p>In the listing one line is new: among the tools there is one that you did not write. The model writes a program, the provider runs it, and what came out is in the answer. You carried out nothing yourself and had to protect nothing.</p>
+<p>The price for this is that your data go there. If there are names of patients in the table, then this is a question for somebody other than you.</p>
+<h3>How do you choose</h3>
+<p>Ask who writes the code and what is lying next to it. Code from a model that works on your data and on nothing else: a container without network access is a good start. Code from a model that reads websites or e-mails, so that strangers have an influence on it: a real separate machine. Code for many different customers on the same hardware: a separate machine per task, always. And if you only need some arithmetic, read the next lesson. Perhaps you do not need any of it.</p>
 ''', kw=['Pyodide', 'WebAssembly', 'Docker', 'gVisor', 'Firecracker', 'code execution tool', 'Claude Code sandbox', 'bubblewrap', 'Seatbelt'])
 
 K.lesson('ts', 'A safe calculator in TypeScript', f'''
-{talk('Sometimes the safest sandbox is no code at all. If an agent only needs arithmetic, give it a calculator that parses numbers and operators itself and refuses anything else. This TypeScript version is a small recursive descent parser. Feed it process dot exit and it refuses, because those characters are not numbers or operators.')}
+<h3>A pocket calculator does not need a guard</h3>
+<p>In a school the children need something to calculate with. You could give each of them a laptop, and then put up filters, rules and supervision. Or you give them a pocket calculator. It has twelve keys for numbers and signs. You cannot do anything bad with it, since there is no key for it.</p>
+<p>This is the most beautiful form of safety. Not a guard who says no but a thing that cannot do it.</p>
 {tsrun('safe_calc', TS_SAFE, {3: 'Split the text into numbers and operators only.', 4: 'If anything else was in the text, refuse.', 8: 'factor: a number, a minus sign or a bracketed expression.', 16: 'term: multiplication and division bind tighter.', 21: 'expr: addition and subtraction.', 29: 'Three inputs, the last one is refused.'})}
+<h3>A calculator with no back door</h3>
+<p>The easy way in JavaScript would be eval, a function that runs any text as a program. &ldquo;2 + 3 * 4&rdquo; gives 14. But the text could just as well say, &ldquo;End the program.&rdquo; It would do that too.</p>
+<p>The version here reads the text by itself. In the first step it cuts it up into numbers and signs. If anything is left over that is neither of the two, it refuses. &ldquo;process.exit()&rdquo; consists of letters, and there are no letters in this world. It was not recognised as dangerous. It was simply not understood.</p>
+<p>Then there are three small functions that call one another. The first deals with a single number or a bracket. The second with times and divided by. The third with plus and minus. Since the third asks the second first, multiplication comes before addition, as you learned at school. This is called a recursive descent parser, and it is one of the most beautiful small programs that you can write yourself.</p>
+<p>Before you build a sandbox, ask yourself every time what the agent really needs. &ldquo;It has to be able to calculate.&rdquo; Then give it a calculator. &ldquo;It has to filter tables.&rdquo; Then perhaps give it a tool with five kinds of filter. Only when you notice that you are adding something new to it every week does it need a real programming language, and with it a real cage.</p>
 ''', kw=['TypeScript', 'parser', 'safe calculator', 'no eval'])
 
 K.lesson('levels', 'From beginner to expert', f'''
-{talk('A beginner knows model written code must not run on the main machine unprotected. A student builds checks, time limits and allowlists. A professional picks the right isolation, from WebAssembly to microVMs, and logs every run. An expert designs per task sandboxes with no secrets inside, tests escapes in an authorised lab and monitors for unusual behaviour.')}
+<h3>Where you stand</h3>
 {ladder(
     '<p>Run agent code in a separate, fenced space.</p>',
     '<p>Code checks, time and memory limits, a folder jail, a network allowlist.</p>',
     '<p>Containers, gVisor, Firecracker or provider sandboxes, chosen by risk. Logs for every run.</p>',
     '<p>Fresh sandboxes per task with no secrets, tested isolation and monitoring.</p>')}
 {grow('Never run agent code unprotected.', 'Build the simple layers.', 'Pick and test real isolation.')}
+<h3>A second example: the kitchen of a television show</h3>
+<p>In a television show amateurs cook. They are nervous, the lights are hot, and sometimes something burns. The production manager, Mr Ferreira, has to make sure that the studio is still standing in the evening. Let us look at how he has thought about it.</p>
+<p>Before the recording somebody goes through the recipes. &ldquo;You want to flambé with half a bottle of rum? No.&rdquo; This is the check beforehand. It catches what is obvious. It does not catch that somebody forgets a tea towel on the stove.</p>
+<p>Each cooker has a clock. After 60 minutes the power goes off, no matter what is in the pot. There was a lot of discussion about that. A candidate once lost her cake because of it. But since then nobody has had to run back into the studio at night because of a hotplate that was left on. This is the time limit.</p>
+<p>In each kitchen there are only the things that belong to it. The knives of the professional chef, the wine of the sponsor and the handbags of the audience are in another room. If a candidate spills something, it lands on a tiled floor. This is the separate file system.</p>
+<p>The candidates have no telephones on them. It is a competition, after all. They can call one single number, the first-aid room. This is the allowlist.</p>
+<p>And the whole set of kitchens is not in the television building but in a hall of its own, across the yard. If there really is a fire, the hall burns down and not the station. In twenty years this has never been necessary. He still pays the rent for the hall every month. This is the separate machine.</p>
+<p>Once a journalist asked him whether all this was not rather a lot of mistrust towards some nice people. He answered, &ldquo;On the contrary. Because of it they may do whatever they like. In my mother&rsquo;s kitchen I was not even allowed to touch the pepper mill.&rdquo;</p>
+<p>This is the best sentence that one can say about sandboxes. Boundaries that are fixed on the outside make freedom on the inside possible. An agent in a good sandbox may try things out, fail, delete everything and start again. An agent without one needs somebody standing next to it who holds their breath.</p>
+<h3>A wrong belief</h3>
+<p>&ldquo;I read through the code before it runs, so I do not need a sandbox.&rdquo; With the first ten pieces of code you do that carefully. With the fiftieth you look at the beginning. With the two-hundredth you press Enter. This is not because of a weak character. It is how attention works, and it is the same with pilots and with nurses. A sandbox does not get tired.</p>
+<p>And the opposite is wrong too: &ldquo;I have a container, so I am safe.&rdquo; Look at what you have passed into it. If your home folder is mounted in there and a key for the cloud is in the environment, you have built a beautiful cage and put the family silver in it.</p>
 {lab('Test your own limits safely', 'On your own computer, run a Docker container with no network (docker run --network none --memory 256m --cpus 1 python:3.14-slim) and a short script that loops forever. Watch the timeout you set kill it. Only ever test on your own machine.')}
 ''', kw=['beginner', 'expert'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<p>Imagine that a neighbour&rsquo;s child, nine years old, clever and curious, is to spend an afternoon in your flat, and you have to work in the next room. Write down what you would do beforehand. Next to each point write which of the five layers it is. Is there one that you have not used at all? Is there something that you would rather say than do, &ldquo;Please do not go into the bedroom&rdquo;, although there is a key for it?</p>
+<p>Then look at the last computer program that you let run without knowing it. What could it have reached?</p>
 {recap([
     '<b>Why</b>: code makes maths and data work exact, but model written code is untrusted.',
     '<b>Five layers</b>: checks before running, time and memory limits, file system jail, network allowlist, separate container or VM.',
