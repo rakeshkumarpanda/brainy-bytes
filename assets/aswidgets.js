@@ -1690,7 +1690,7 @@ const ASZ = (() => {
     ],
     frames(p) {
       const R = ROLE[p.r];
-      return SK.map((s, i) => ({ k: i, say: `${s}: ${R.s[i]} of 5 for a ${R.t.toLowerCase()}.` })).concat([
+      return SK.map((s, i) => ({ k: i, say: `${s}: ${R.s[i]} of 5 for the role ${R.t}.` })).concat([
         { k: 4, say: `Study first: ${R.path}.` },
         { k: 5, end: true, say: `Next step: ${R.cert}` }]);
     },

@@ -15276,12 +15276,12 @@ function asGovModules() {
     { id: "as-g1", title: "Frameworks and standards", emoji: "1", step: 1, part: "gov", level: "Governance, risk and law", blurb: "Model risk management, the NIST AI RMF and the ISO AI standards that organisations build on.", topics: [
       { id: "as-mrm", title: "Model risk management: inventory, tiers and independent validation", emoji: "1.1", page: "content/ai-security/as-mrm.html",
         summary: "Know every model, tier it by impact, validate it independently and watch it over time.",
-        keywords: ["model risk", "SR 11-7", "inventory", "validation"],
-        minutes: 40, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 2},
+        keywords: ["model risk", "SR 11-7", "SR 26-2", "inventory", "validation"],
+        minutes: 40, counts: {"lessons": 6, "problems": 6, "quiz": 12, "assign": 2},
         added: "2026-12-03",
         sections: [
         { id: "what", title: "What model risk is", emoji: "", group: "Lesson", keywords: ["model risk", "model risk management", "London Whale", "Zillow Offers", "model definition", "MRM"] },
-        { id: "sr117", title: "SR 11-7 and the core ideas", emoji: "", group: "Lesson", keywords: ["SR 11-7", "OCC 2011-12", "effective challenge", "validation", "outcomes analysis", "backtesting", "PRA SS1/23"] },
+        { id: "sr117", title: "From SR 11-7 to SR 26-2: the core ideas", emoji: "", group: "Lesson", keywords: ["SR 11-7", "SR 26-2", "OCC 2011-12", "OCC 2026-13", "effective challenge", "validation", "outcomes analysis", "backtesting", "PRA SS1/23"] },
         { id: "tier", title: "Inventory and tiering", emoji: "", group: "Lesson", keywords: ["model inventory", "tiering", "materiality", "shadow AI", "validation frequency", "model owner"] },
         { id: "lines", title: "Who does what: three lines", emoji: "", group: "Lesson", keywords: ["three lines model", "first line", "second line", "internal audit", "model risk committee", "findings"] },
         { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "generative AI validation"] },

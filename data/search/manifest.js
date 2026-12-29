@@ -2,7 +2,7 @@
 window.LH_SEARCH_MANIFEST = {
  "agents": "005e4541ae",
  "ai": "b925894e00",
- "ai-security": "6b2a24f775",
+ "ai-security": "fd6e93cdf4",
  "api-automation": "46686517f2",
  "api-manual-testing": "98e6b2aa03",
  "code-playground": "81cdcd0d61",
