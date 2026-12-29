@@ -120,6 +120,10 @@ K.lesson('spot', 'Find what needs correlation', f'''
 <p>And note the last step: &ldquo;Repeat until everything is green.&rdquo; After the first repair the next red one comes, further back. This does not mean that you have made something worse. You have got further. It is like in a chain of locked rooms. Behind the first door is the second.</p>
 {gotcha('A green sample is not proof. A login with a wrong csrf may answer 200 with an error page. Add a Response Assertion for text only a logged in user sees, like Welcome.')}
 <p>If you do not have an assertion, then you cannot trust the green ones. Some servers answer a wrong number politely with 200 and the sign-in page.</p>
+<h3>An inventory before the repair</h3>
+<p>Before you build in the first extractor, make a small table on paper with four columns: name of the value, where it is born, where it is needed, who carries it. For the visit to the shop it looks like this.</p>
+<p>csrf: born on the sign-in page, needed when the form is sent, carried by a regular expression extractor. Session: born in the answer to the form, needed on every page afterwards, carried by the cookie manager. token: born in the sign-in to the interface, needed for the basket and the order, carried by a JSON extractor. cartId: born when the basket is created, needed in the order, carried by a JSON extractor. orderId: born in the order, needed by nobody. You only fetch it in order to write it into the log.</p>
+<p>Five lines, and the plan is as good as finished. The table has one more advantage. If something turns red in half a year, you do not have to understand the whole plan. You look up in the table where the value of this step is born, and check this one place.</p>
 ''', kw=['find dynamic values', 'compare recordings', 'search response', 'View Results Tree search'])
 
 K.lesson('fail', 'Real run: the recorded script fails', f'''
@@ -139,6 +143,12 @@ K.lesson('fail', 'Real run: the recorded script fails', f'''
 <p>&ldquo;Place order&rdquo;: 401 as well.</p>
 <p>A beginner writes four tickets for the developers. Somebody who understands correlation sees one thing: two values are missing, csrf and token. Everything else follows from these. So always repair the first red one, and only this one. Then let it run again. Usually half of the others disappear by themselves.</p>
 {note('The table shows My account-0 and My account-1. Those are the two halves of the redirect: -0 is the 302 answer from /account and -1 is the login page it led to. Both are green, but the parent My account fails because the text Hello is missing. This is why the error rate is 4 failed rows out of 7.', 'tip')}
+<h3>How to tell such an error from a real one</h3>
+<p>If you report 80% errors to the developers and it was your own plan, they will believe you a little less the next time. So check three things before you send a message to anybody.</p>
+<p>Does it also happen with one single user? If a request already fails when nobody else is there, then it has nothing to do with load.</p>
+<p>Does it happen from the very first round on? A server that is overloaded is all right in the beginning and becomes bad later. An old number is wrong from the first second.</p>
+<p>And does the same thing work in the browser? If you can sign in by hand without any trouble while the test is getting 403, then the server is healthy.</p>
+<p>Three times yes means: the plan. The numbers 400, 401 and 403 nearly always belong to this group. 500, 502, 503 and timeouts belong to the other.</p>
 ''', kw=['replay failure', '403', '401', 'hard coded value'])
 
 K.lesson('fix', 'Real run: the correlated script passes', f'''
@@ -162,6 +172,12 @@ K.lesson('fix', 'Real run: the correlated script passes', f'''
 <h3>Everybody has their own</h3>
 <p>The small script writes the values of each user into the log. They are all different, although the plan is the same for everybody. This works because variables are pockets and not a notice board. User 1 does not know anything about the csrf of user 2.</p>
 <p>Try to imagine what would happen if the token were a property, so on the board. User 1 signs in and writes theirs on it. User 2 signs in and writes over it. Now both go shopping with the pass of user 2, and both put something into the same basket. In the results everything might even be green. But you would have tested one customer and not two.</p>
+<h3>The repair in slow motion</h3>
+<p>From the bad plan to the good one there were only a few steps, and they are always the same.</p>
+<p>First step: an extractor below &ldquo;Login page&rdquo;, with the name csrf. In the form, the fixed row of characters is replaced by ${{csrf}}. Run. &ldquo;Send login form&rdquo; is green. And &ldquo;My account&rdquo; is green too, without anybody having done anything about it, since the cookie manager now had a cookie to carry. Two of the four have gone with one change.</p>
+<p>Second step: an extractor below &ldquo;API login&rdquo;, with the name token. In the header, ${{token}} in place of the old pass. Run. &ldquo;Add to cart&rdquo; is green. &ldquo;Place order&rdquo; now no longer fails with 401 but with 400. This is progress! The door is open, only the basket number is wrong.</p>
+<p>Third step: an extractor below &ldquo;Add to cart&rdquo; with the name cartId, and ${{cartId}} in the order. Run. Everything is green.</p>
+<p>Three changes, three runs, and after each one you could see exactly what it had achieved. Whoever makes all three at once and has a typing mistake in one of them has to search in all three.</p>
 ''', kw=['regex csrf', 'JSON token', 'Bearer header', 'Cookie Manager', 'cartId', 'orderId'])
 
 K.lesson('cfg', 'The config pieces in detail', f'''
