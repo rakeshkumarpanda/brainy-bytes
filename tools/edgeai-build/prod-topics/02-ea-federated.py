@@ -78,6 +78,9 @@ K.lesson('what', 'Learning from phones without collecting their data', f'''
     'The new model goes out in the next round.'])}
 <p>Go through step one, since it is more important than it looks. Charging, unused, on Wi-Fi. So at night, on your bedside table. Training needs a lot of electricity and makes the telephone warm. If it happened during the day, people would notice the empty battery and switch it off. This is why such systems are slow. A round can take hours, because you have to wait until enough telephones are lying by the bed.</p>
 <p>Step five has a detail that is easily overlooked: somebody who has written a lot counts for more than somebody who has written three words. You will see this in the formula in a moment.</p>
+<h3>Why not simply make the data anonymous</h3>
+<p>You may ask why one does not just delete the names and then collect everything. People have tried this. In 2006 a company published 20 million search queries, with numbers instead of names. Within a few days journalists had found one of the people behind them, a woman in a small town, only from what she had searched for. Somebody who looks for a gardener in this town, for a certain illness and for people with a certain surname can be recognised without a name.</p>
+<p>So text is almost never truly anonymous. This is the reason for turning the whole thing round. It is not the data that go to the model. The model goes to the data.</p>
 ''', kw=['federated learning', 'Gboard', 'on device training', 'privacy', 'model updates', 'FedAvg'])
 
 K.lesson('fedavg', 'Federated averaging in code', f'''
@@ -92,6 +95,9 @@ K.lesson('fedavg', 'Federated averaging in code', f'''
 <p>With one step per round there is no drift, but you need many rounds, and each round costs a night. So one looks for a middle way, usually a few passes through one&rsquo;s own data. And there are methods such as FedProx, which hold each telephone back with a kind of rubber band so that it does not go too far away from the common point.</p>
 {run('fedavg')}
 <p>The program does it with five telephones and different data. The distance to the truth falls from 1.32 to 0.19 in five rounds. The true weights are 2 and −1, and after five rounds they are 1.87 and −0.87.</p>
+<h3>What a round costs</h3>
+<p>The method saves you from collecting data, and it costs transport. Let us calculate. A small model for a keyboard has 1.4 million weights with 4 bytes each, that is about 5.6 megabytes. Each telephone downloads it and sends back a change of the same size, so 11 megabytes. With 1,000 telephones per round it is 11 gigabytes, and with 3,000 rounds 33 terabytes.</p>
+<p>This is why people try to save. If the changes are rounded to 8 bits, the way back is only a quarter. If you do more steps at home, you need fewer rounds, up to the point at which drift begins. And it is why large models are hardly ever trained in this way. With a model of 3 billion parameters each telephone would have to send several gigabytes every night. There you train only a small LoRA note with a few megabytes, and suddenly it is possible again.</p>
 ''', kw=['FedAvg', 'weighted average', 'local epochs', 'non IID', 'client drift', 'FedProx', 'rounds'])
 
 K.lesson('privacy', 'Updates can leak: secure aggregation and differential privacy', f'''
@@ -129,6 +135,10 @@ K.lesson('practice', 'Federated learning in practice', f'''
 <p>If the keyboard learns that your friend is called Aarav and not Aaron, nobody else in the world needs to know this. This is called personalisation on the device, and for many apps it is exactly right.</p>
 <p>Federated learning is worthwhile only if three things come together: the data are too private to be collected, you have many devices, and what one learns really helps the others. Hospitals are a good example of this. Ten hospitals would like a common model for X-ray pictures, and none is allowed to give its pictures away. Here there are not a million telephones but ten reliable computers. That makes many of the difficulties much smaller.</p>
 <p>If you want to try it out, take Flower, an open source framework. With it you can simulate ten telephones on one laptop in an afternoon.</p>
+<h3>Three hospitals, one model</h3>
+<p>Here is an example for the calm version with few, reliable participants. Three hospitals want to recognise a rare change in X-ray pictures of the lung. Hospital A has 4,000 pictures, B has 1,500, C only 500. By itself C gets a model with 71 per cent.</p>
+<p>They agree on 40 rounds. Every evening each hospital trains for one hour on its own pictures and sends the change to a common server. After 40 evenings the common model reaches 86 per cent with C, and even A has improved a little, from 84 to 87, because it has now learned from devices by other manufacturers. No picture has left any of the three houses.</p>
+<p>The longest part of the project was not the training. It was the agreement: who may use the model, who is responsible if it is wrong, what happens if a hospital leaves. Plan a few months for these questions and a few weeks for the technology.</p>
 ''', kw=['Flower', 'TensorFlow Federated', 'dropouts', 'communication cost', 'poisoned updates', 'robust aggregation', 'personalisation', 'on device fine tuning', 'federated evaluation'])
 
 K.lesson('levels', 'From beginner to expert', f'''
