@@ -121,6 +121,11 @@ K.lesson('pipeline', 'Defend the data pipeline', f'''
     ['Filters and review for user data', 'Stops a crowd teaching bad behaviour', 'Feedback pipeline'],
     ['Least privilege on data stores', 'Few people and jobs can write training data', 'Access control']])}
 <p>And keep every version. If something odd shows up in June, you want to be able to say, &ldquo;In April it was still good&rdquo;, and to go back to April. Without the old data there is no way back but only starting anew.</p>
+<h3>A label on every sack</h3>
+<p>In a large bakery there is a number on every sack of flour. If a customer finds something in the bread, the baker can say after five minutes from which field the grain came, and which other loaves are affected. Without this number they would have to throw away everything.</p>
+<p>Do the same with data. For every record keep four things: where it comes from, when it arrived, who brought it in, and in which versions of the model it was used. That sounds like a lot of work. A machine does it while loading, and it costs a few bytes.</p>
+<p>On the day on which something is wrong you see what it is worth. Suppose it turns out that a supplier delivered manipulated data in March. With the label you ask: which records, 4,100. Which models learned from them, version 7 and version 8. Version 6 is clean, so you go back to it today, and train version 9 without these 4,100. By the evening you are done. Without the label you know only that something is wrong somewhere in 3 million records.</p>
+<p>There is a second habit that belongs to it. New data do not go directly into the training. They wait for a few days in an anteroom. There one looks at whether a source suddenly delivers ten times as much as usual, whether a word occurs strikingly often together with one label, whether 500 records arrived in the same second. Those who poison usually have to deliver a lot at once, and in the anteroom this stands out.</p>
 ''', kw=['data provenance', 'integrity hash', 'SHA-256', 'versioning', 'dataset snapshot', 'access control', 'feedback loops'])
 
 K.lesson('clean', 'Clean the data', f'''
