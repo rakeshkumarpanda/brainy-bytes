@@ -62,6 +62,10 @@ K.lesson('what', 'Careers in edge AI', f'''
 <h3>Where these people are needed</h3>
 <p>Telephones, cars, watches, cameras, hearing aids, tractors, laptops. In all of them there is some AI by now, and for each of them somebody has to make it small, quick and economical. This work exists at the makers of telephones and chips. It exists just as much at a company with 30 people that makes scales for supermarkets and wants them to recognise apples.</p>
 <p>You do not have to master both languages perfectly on your first day. Almost everybody comes from one of the villages and learns the other language with time. If you train models, get yourself a small board for 30 dollars. If you programme devices, train a small network. The first steps into the other village are the ones that have the greatest effect.</p>
+<h3>A normal Tuesday</h3>
+<p>What does somebody in this profession do all day? At nine, a look at the numbers: last night version 4.2 went to 5 per cent of the devices, and everything is green. At half past nine a colleague comes along who has trained a new model. It is 3 points better and twice as slow. You run it through the profiler together. Two layers use 60 per cent of the time, since they do not run on the NPU. You suggest a different activation, and they train again overnight.</p>
+<p>In the afternoon you sit in front of an old telephone that crashes. After two hours you find it: the picture from this camera has a different order of colours, and somewhere somebody reads beyond the end of the memory. You write four lines, and a test so that it never happens again. At five you explain to the head of the product why 60 pictures per second are not possible on the cheap model, and suggest 20 with a smooth transition. Everyone is satisfied.</p>
+<p>A bit of detective work, a bit of craft, a lot of talking. If you like the sound of this day, you are in the right place.</p>
 ''', kw=['edge AI careers', 'on-device AI jobs', 'embedded ML career'])
 
 K.lesson('roles', 'The main roles', f'''
@@ -115,6 +119,9 @@ K.lesson('portfolio', 'Building a portfolio with numbers', f'''
 <p>One page is enough. At the top a sentence about what it is for. Then the budget: how large, how fast, on which device. Then a table with a row for each attempt. Then a paragraph with the title &ldquo;What did not work&rdquo;. This paragraph is the one that experienced people read first, since it shows whether you really did it. &ldquo;Pruning brought nothing, because the runtime does not skip zeros. I should have looked that up before.&rdquo; Somebody who writes this has learned something.</p>
 <p>And right at the end the instructions with which somebody else can repeat it. Ask a friend to try them. The first three things that they ask you belong in the text.</p>
 {gotcha('Showing only accuracy from a notebook. Edge roles are about the device. Always include numbers measured on the real hardware, with the method you used.')}
+<h3>An example of a first project</h3>
+<p>You have a telephone and a free weekend. Take the finished digits model from the chapter on the browser, and look for something of your own: recognising whether the cap is on a pen, or whether the window is open. Take 150 photos for each of the two cases. Train a small finished network further with them, this takes ten minutes on a rented computer. Convert it, make it int8, and put it on a simple web page.</p>
+<p>Then measure on two devices and write the page. On Sunday evening you have something with an address on the internet that anybody can try out. It is not impressive in the sense of large. It is complete, and that is much rarer.</p>
 ''', kw=['portfolio', 'projects', 'benchmark report', 'GitHub', 'measured results'])
 
 K.lesson('interview', 'Getting ready for interviews', f'''
@@ -127,6 +134,8 @@ K.lesson('interview', 'Getting ready for interviews', f'''
 <p>The program divides the subject over twelve weeks. Ten for the six sections and two for a project and for practising. This is meant for somebody who has about eight hours a week. If you have less, make it 24 weeks and leave out nothing. What matters more is that there is something finished at the end of every week, however small.</p>
 {note('The interview questions page for this subject has questions from easy to expert, with answers you can check.')}
 <p>If you do not know something in the interview, say so and think aloud. &ldquo;I have never measured that. I would guess that it is the memory, because... I would check it like this.&rdquo; This is a very good answer. In this profession nobody knows everything, and everybody has to be able to find out.</p>
+<h3>What you should ask</h3>
+<p>At the end they ask, &ldquo;Have you got any questions for us?&rdquo; Here you can show that you know the work. Ask, &ldquo;On which weakest device does it have to run?&rdquo; Or, &ldquo;How do you notice that a new model is worse in the field?&rdquo; Or, &ldquo;Who decides if accuracy and battery life contradict each other?&rdquo; From the answers you learn a lot about the team. If nobody knows the weakest device, then you know what your first task will be.</p>
 ''', kw=['interview preparation', 'system design', 'whiteboard', 'study plan'])
 
 K.lesson('revise', 'Revision: the whole subject on one page', f'''
