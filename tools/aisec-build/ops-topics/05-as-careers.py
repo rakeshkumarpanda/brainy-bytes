@@ -83,6 +83,10 @@ K.lesson('roles', 'The main roles', f'''
     ['AI auditor', 'ISO 42001, Model risk management, EU AI Act', 'IT audit, quality']])}
 <h3>In a small company</h3>
 <p>There one person is all six. That sounds like too much, and it is an excellent school. You make the list on Monday, build a filter on Tuesday and explain it to the boss on Wednesday. After two years you know which part you enjoy most.</p>
+<h3>A plan for somebody with a gap</h3>
+<p>Let us take Anita. She has been testing software for six years and would like to become an AI red teamer. She fills in the four bars honestly. Security 3, since she has tested logins and permissions. Machine learning 1. Law 1. Communication 4, because she writes findings every day.</p>
+<p>The role needs perhaps security 5, machine learning 3, law 2, communication 4. So 2, 2, 1 and 0 are missing, together 5. That sounds like a lot. But look at what she already has: she can think up what might go wrong, she can describe a fault so that somebody else can repeat it, and she is used to nobody being pleased to see her. This is the part that is hard to learn.</p>
+<p>Her plan for six months: in the first two she learns how a language model works and builds a small assistant herself. In months three and four she attacks it, every weekend a different chapter of this subject, and writes down her findings in the same form as at work. In the fifth she repairs it and measures the difference. In the sixth she offers to test the new chatbot in her own company, with permission. After that she no longer has to say, &ldquo;I would like to become a red teamer.&rdquo; She can say, &ldquo;I have done it.&rdquo;</p>
 ''', kw=['AI security engineer', 'AI red teamer', 'ML security engineer', 'AI governance analyst', 'responsible AI scientist', 'AI auditor'])
 
 K.lesson('certs', 'Credentials and learning', f'''
