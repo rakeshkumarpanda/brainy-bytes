@@ -79,51 +79,89 @@ async function loadModel(url) {
 '''
 
 K.lesson('why', 'Why run AI in the browser', f'''
-{talk('A web page can now run a neural network on your own device. Nothing is installed: you open a link and the model runs on your CPU or GPU. Your photo, voice or text never leaves your computer, which is great for privacy. The website owner pays nothing for servers, because every visitor brings their own computer. And once the model is downloaded, it even works offline. The price is the download, the limits of the browser sandbox, and the huge variety of visitor devices, from a new gaming laptop to an old phone.')}
+<h3>A cook who comes to your home</h3>
+<p>You can eat in a restaurant. You tell them what you want, somebody cooks in a kitchen that you do not see, and at the end you pay. Or a cook comes to your home. They bring the recipe and use your stove, your pans and your electricity. The restaurant owner has no kitchen costs at all, and nobody outside your home knows what you ate.</p>
+<p>If a website runs a model on its own servers, it is the restaurant. If it runs in the browser, it is the cook at home. You open a link, the page brings along the model, and your own computer does the calculating.</p>
 {wwh('Browser AI runs a model inside a web page, using WebAssembly on the CPU or WebGPU and WebNN for accelerators.',
      'No install, private by default, no server bill, works offline after the first visit.',
      'Ship an ONNX file with your site, load ONNX Runtime Web or Transformers.js, and run the model in JavaScript.')}
+<h3>What each of the two sides gets out of it</h3>
+<p>For you as a visitor: your photo does not leave the computer. A page that removes the background of a passport photo does not have to receive the photo for this. You do not install anything. And if the internet fails after loading, it goes on working.</p>
+<p>For the operator it is about money. Let us calculate. An app has 100,000 visitors per day, and each of them has 5 pictures processed. That is 500,000 calculations per day. On a rented graphics card for 1 dollar an hour that manages 50 per second you need 10,000 seconds, so about 3 hours. This is only 3 dollars. But the visitors do not come evenly, at noon it is twenty times as many as at night, so several cards have to stand ready all day. Then it is quickly 100 dollars per day. In the browser it is zero, no matter how many come.</p>
 {tradeoff([
     ['Run in the browser', 'Privacy, no server cost, offline, instant to share', 'Download size, device variety, memory limits per tab'],
     ['Run on a server', 'Any model size, one known machine', 'Server bills, network delay, data leaves the device']])}
+<h3>Where it becomes difficult</h3>
+<p>The cook at home has to manage with your stove. One visitor has a new computer for games, the other a telephone from six years ago. You do not know who is coming. And the ingredients have to be brought along each time, at least the first time: a model with 50 megabytes on a slow connection is a long wait in front of an empty page.</p>
+<p>A rule for the beginning: up to about 20 megabytes it goes almost unnoticed. Up to 200 people wait if they know what for. Above that only those come along who really want it.</p>
 {ondevice('Video call apps blur your background in the browser in real time, and photo editors remove backgrounds without uploading the picture. Both run a small segmentation model on every frame inside the page.')}
 ''', kw=['browser AI', 'web AI', 'client side inference', 'privacy', 'offline', 'no install'])
 
 K.lesson('backends', 'WebAssembly, WebGPU and WebNN', f'''
-{talk('A page can reach the hardware in three ways. WebAssembly, or Wasm, runs fast compiled code on the CPU, with SIMD instructions that handle several numbers at once. It works everywhere, so it is the safe fallback. WebGPU gives the page the graphics card for general maths. Since 25 November 2025 web.dev reports it works in all major browsers: Chrome and Edge 113 on Windows, macOS and ChromeOS, Chrome 121 on Android 12 and later, Firefox 141 on Windows, and Safari 26 on Apple devices. WebNN is newer still: it lets the browser hand a whole graph to the operating system’s own AI stack, which may use the NPU. The W3C made it a Candidate Recommendation on 22 January 2026, and browsers are still rolling it out.')}
+<h3>Three doors to the kitchen</h3>
+<p>A website is not allowed to do whatever it likes on your computer. That is good, for otherwise every page could read your files. It lives in a closed room, the sandbox. If it wants to calculate quickly, it has to go through one of three doors that the browser opens for it.</p>
+<p>The first door is WebAssembly, Wasm for short. Normally a page speaks JavaScript, and that is not made for billions of multiplications. Wasm is a form in which programs that were written in C++, for example, run in the browser almost as fast as normal ones. They run on the CPU. With SIMD it calculates several numbers in one step. This door exists in every browser and on every device.</p>
+<p>The second door is WebGPU. Behind it is the graphics card, with its thousands of small calculating units. For large models this is often ten times faster. Since November 2025 it has been available in all the large browsers, but not on every device: an old telephone or an old graphics driver does not have it.</p>
+<p>The third is WebNN. Here the page gives the whole model to the operating system and says, &ldquo;You know best who should do it.&rdquo; This is the only way to the NPU. It is still new, and in many browsers it has to be switched on first.</p>
 {viz('eawebstack')}
+<p>The animation shows the way of a request from the top down, and it calculates the waiting. The model has 14 megabytes, plus 15 for the runtime. 29 megabytes at 20 megabits per second: 29 × 8 ÷ 20 = 11.6 seconds. You have to multiply by 8 because the connection is measured in bits and the file in bytes. People forget this constantly and wonder why everything takes eight times as long.</p>
+<p>Take the second suggestion, a language model with 700 megabytes. 715 × 8 ÷ 20 = 286 seconds, almost five minutes. Nobody waits for this without an explanation. Then the third: the same visitor comes again. The wait is gone, because the file is lying on their computer.</p>
 {table(['Backend', 'Hardware', 'Best for', 'Watch out'], [
     ['WebAssembly (wasm)', 'CPU, with SIMD', 'Small models, the fallback for every device', 'Threads need a cross origin isolated page'],
     ['WebGPU', 'GPU', 'Bigger vision and language models', 'First run compiles shaders, so it is slower'],
     ['WebNN', 'CPU, GPU or NPU through the operating system', 'Low power, NPU access', 'Still new, check support first']])}
+<h3>Always a plan B</h3>
+<p>Never write a page that only works with WebGPU. The usual way is a list: first WebGPU, and if that does not exist, Wasm. Exactly as with the execution providers from the chapter on ONNX Runtime. And test it with switched-off WebGPU, for otherwise you will only hear from your visitors that the second way was never working.</p>
+<p>One more surprise concerns the first run. With WebGPU small programs for the graphics card, called shaders, have to be translated first. This can take several seconds. So let the model run once with an empty input after loading, before the visitor presses the button.</p>
 {gotcha('Asking for many WebAssembly threads on an ordinary page. Threads need SharedArrayBuffer, which browsers only allow when the page is cross origin isolated with the COOP and COEP headers. Without them ONNX Runtime Web falls back to one thread.')}
 ''', kw=['WebAssembly', 'Wasm', 'SIMD', 'WebGPU', 'WebNN', 'NPU', 'cross origin isolation', 'COOP', 'COEP', 'SharedArrayBuffer'])
 
 K.lesson('ortweb', 'ONNX Runtime Web', f'''
-{talk('ONNX Runtime Web is the browser build of ONNX Runtime, installed with npm install onnxruntime-web or loaded from a CDN. It reads the same ONNX files as the desktop version. You create a session with a list of execution providers, such as webgpu then wasm, make input tensors from JavaScript typed arrays, and call run. The code below is the same as the live demo on this page, cut down to the essentials. The model must use operators the chosen backend supports, and the int8 and int4 models from the last chapter shrink the download too.')}
+<h3>The same player, smaller</h3>
+<p>You know ONNX Runtime from the chapter before last. There is a version of it for the browser, ONNX Runtime Web. It reads the same files. The model that you have tested on the computer runs in the page as well, without another conversion.</p>
 {show('digits.js', LOAD, {1: 'The package has a CPU build and a WebGPU build.', 3: 'One thread works on every page.', 5: 'Loads and optimises the model once.', 6: 'Execution providers in order, like the Python version.', 10: 'Inputs are typed arrays wrapped in tensors with a shape.', 11: 'run returns the outputs by name.'}, lang='javascript')}
+<p>Go through the lines with what you already know. First the session, once, with the list of providers. Then the input: a Float32Array, that is a row of 64 numbers, and next to it the shape, 1 by 64. Then run, with the name of the input. And then the result, likewise under its name. If you have understood the Python version, this one contains nothing new except the spelling.</p>
+<p>The word await appears often. It means: this takes a little time, go on with other things in the meantime. Without it the page would freeze while the model is loading.</p>
+<h3>The part that everybody underestimates</h3>
+<p>The model itself is three lines. The work is in front of it. Your visitor draws on a white area of 280 by 280 dots, in colour, with a thick brush. The model was trained with pictures of 8 by 8 numbers between 0 and 1. In between somebody has to translate, and exactly in the way in which it was done during training.</p>
 {steps('The pre processing must match training', [
     'Read the drawing from the canvas as RGBA pixels.',
     'Average blocks of pixels down to 8 by 8.',
     'Turn ink into values from 0 to 1, as in training.',
     'Put them in a Float32Array of 64 values with shape [1, 64].'])}
 {run('prep')}
+<p>The program shows it. The drawn 1 becomes 8 by 8 fields, and in each the average of the dots is taken. A &ldquo;#&rdquo; is full ink, &ldquo;+&rdquo; half, &ldquo;.&rdquo; none. After this the shape is 1 by 64.</p>
+<p>Three mistakes happen again and again. First: black and white swapped. In training ink was 1 and paper 0. On the screen white is 255. If you forget to turn this round, the model sees the exact opposite and guesses. Second: the wrong range, 0 to 255 instead of 0 to 1. Third: rows and columns swapped, so that the digit is lying on its side.</p>
+<p>The nasty thing about all three is that no error message comes. The model calmly gives an answer, only a wrong one. That is why the best test is this: take one picture from the training, send it once through your Python and once through your page, and compare the 64 numbers. If they are the same, the rest is easy.</p>
 ''', kw=['ONNX Runtime Web', 'onnxruntime-web', 'InferenceSession.create', 'ort.Tensor', 'executionProviders', 'pre processing', 'typed array'])
 
 K.lesson('live', 'Try it: a real model on your device', f'''
-{talk('Draw a digit or pick a test image, then press Run. The page downloads ONNX Runtime Web 1.31.1 and a model of about 4 kilobytes, and runs it right here with WebAssembly. Nothing you draw is sent anywhere. The page also times many runs and shows the average, because browsers round each single timing to about a tenth of a millisecond. Compare your phone with your laptop.')}
+<h3>Draw something</h3>
+<p>Enough reading. In this field there is a real model of about 4 kilobytes. Draw a digit with the mouse or your finger, or choose a test picture, and press Run.</p>
 {browser('digits', 'handwritten digits', 'Runs the int8 or float32 digits model with ONNX Runtime Web on this device. The first run downloads the runtime, about 15 MB.')}
+<p>On the first press the page fetches the runtime, about 15 megabytes. After that everything runs on your device. You can check this: load the page, press once, then switch off the internet and draw another digit. It still works.</p>
+<h3>Experiments that teach you something</h3>
+<p>First, draw a clear 3 in the middle, large. It will probably be recognised. Now draw a tiny 3 in the corner. It will probably go wrong. Why? In the training pictures the digits were always in the middle and filled the field. The model has never seen one in the corner. This is not a mistake in the program. It is a gap in the training. In a real app you would cut out the drawing, move it to the middle and enlarge it before asking the model.</p>
+<p>Second, draw a letter, an A for example. The model will tell you a digit, perhaps even with 90 per cent. It cannot say &ldquo;this is not a digit&rdquo;, since nobody taught it that this is possible. A high percentage means &ldquo;of the ten that I know, this one fits best&rdquo;, and not &ldquo;I am certain&rdquo;.</p>
+<p>Third, look at the time. It is well below a millisecond. The page shows an average of many runs, because browsers deliberately only show times roughly. This protects against pages that want to spy out secrets with exact time measurements. Now open the same page on your telephone and compare.</p>
 ''', kw=['live demo', 'handwritten digits', 'on device', 'average latency', 'timer resolution'])
 
 K.lesson('libraries', 'Transformers.js and caching models', f'''
-{talk('Writing pre and post processing by hand is fine for digits, but language and vision models need tokenisers, image resizing and decoding loops. Transformers.js from Hugging Face does all of that in JavaScript and runs ONNX models underneath with ONNX Runtime. Version 4 came out on 9 February 2026 with a new WebGPU runtime. One line makes a pipeline, and you choose the device and the number type, such as q4 for 4 bit weights. Big models make the download the main cost, so keep them between visits. The Cache API or the Origin Private File System stores the file, and the next visit loads it from disk.')}
+<h3>The kitchen helper</h3>
+<p>For a digit you could do everything by hand. With a sentence it is more laborious. The text has to be divided into tokens, exactly in the way in which the model learned it. After that the numbers have to be turned back into words. With pictures it is resizing, cutting, normalising. For every model it is slightly different.</p>
+<p>The library Transformers.js does this for you. It comes from Hugging Face, and it uses ONNX Runtime underneath. Version 4 appeared in February 2026.</p>
 {show('sentiment.js', TJS, {1: 'npm install @huggingface/transformers', 3: 'A task name, a default model, the GPU and 4 bit weights.', 4: 'Tokenising, running and decoding happen inside.'}, lang='javascript')}
+<p>The third line does everything: which task, on which hardware, with how many bits. &ldquo;q4&rdquo; means weights with 4 bits, you know that now. Behind this one line are a download, a tokeniser, a session and the translation of the result. It is convenient, and you should still know what is happening in there, for otherwise you will not know where to look if it takes 40 seconds.</p>
+<h3>Bringing it only once</h3>
 {show('cache.js', CACHE, {2: 'A named cache that survives page reloads.', 3: 'Look for a saved copy first.', 5: 'Download only once.'}, lang='javascript')}
+<p>The second program is about storing. The browser has a cupboard for every website, the Cache API. First the page looks: is the model already in there? If so, take it. If not, fetch it and put it in. So the wait only occurs on the first visit.</p>
 {run('budget')}
+<p>The output shows how large the difference is. For the digits model the file itself hardly matters, 12 seconds at 10 megabits are almost completely the runtime. The small picture model needs 23 seconds. The language model needs 572, more than nine minutes. With a connection ten times faster it is still 57. And on the next visit it is zero for all.</p>
+<p>A few rules follow from this. Show a progress bar with megabytes, and not just a turning wheel. Load a large model only when somebody presses the button, and not already on opening the page. Ask first if it is more than about 100 megabytes, since somebody may be on mobile data. And do not count on the cupboard being full for ever. The browser may clear it out if space becomes short. So the page always has to be able to fetch the model again.</p>
 ''', kw=['Transformers.js', '@huggingface/transformers', 'pipeline', 'device webgpu', 'dtype q4', 'Cache API', 'Origin Private File System', 'model caching'])
 
 K.lesson('levels', 'From beginner to expert', f'''
-{talk('A beginner runs a ready made demo. A student loads an ONNX file with ONNX Runtime Web and writes the pre processing. A professional picks backends with fallbacks, quantises for download size, caches models, and tests on slow phones. An expert builds WebGPU kernels and works on the browser standards.')}
+<h3>Where you stand</h3>
 {ladder(
     '<p>Run a Transformers.js pipeline in a page.</p>',
     '<p>ONNX Runtime Web sessions, tensors, matching pre processing.</p>',
@@ -131,9 +169,12 @@ K.lesson('levels', 'From beginner to expert', f'''
     '<p>Custom WebGPU shaders, WebNN graphs, browser runtime development.</p>')}
 {grow('Run a demo.', 'Ship a fast, cached web AI feature.', 'Build the web runtimes.')}
 {deep('why the first WebGPU run is slow', '<p>WebGPU programs, called shaders, are compiled for your exact graphics card the first time they run. Later runs reuse them. That is why every benchmark in a browser should warm up first, just like on a phone.</p>')}
+<h3>A wrong belief</h3>
+<p>&ldquo;In the browser my model is protected, since nobody sees the server.&rdquo; It is the other way round. Whatever runs on the visitor&rsquo;s device has been downloaded by them. Anyone can open the developer tools and save the file. If your model is a business secret, it does not belong in a web page.</p>
 ''', kw=['beginner', 'expert', 'shader compilation', 'warm up'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<p>Calculate the first visit for a model with 85 megabytes, a runtime of 15 megabytes and a connection of 50 megabits per second. 100 × 8 ÷ 50 = 16 seconds. Now the model is reduced from float32 to int8: 21 + 15 = 36 megabytes, 5.8 seconds. Then try the drawing field on two devices and note down the times. With both you know what you can expect of your visitors.</p>
 {recap([
     '<b>Why</b>: private, no install, no server bill, offline after the first visit. The cost is the download and device variety.',
     '<b>Backends</b>: WebAssembly on any CPU, WebGPU in all major browsers since late 2025, WebNN for NPUs (W3C Candidate Recommendation, January 2026).',
