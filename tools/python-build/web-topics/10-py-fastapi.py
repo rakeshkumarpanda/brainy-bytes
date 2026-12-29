@@ -460,7 +460,7 @@ K.lesson('async', 'async def, background tasks and start up', f'''
 <p>You know the chess master in the gymnasium from the chapter on asyncio. FastAPI is built exactly like this. One master, many boards. If he waits properly, he can play with hundreds at the same time.</p>
 {local('async_background', 'It uses asyncio.run and a thread pool, which do not work in the browser&#39;s Python. Install everything with <code>pip install fastapi httpx</code>.')}
 <p>Three ways of writing a slow address, ten requests at the same time. The numbers speak for themselves.</p>
-<ul><li>**<code>async def</code> with <code>await</code>**: 0.2 seconds. The master moves on while waiting.</li><li>**Ordinary <code>def</code>**: likewise 0.2 seconds. FastAPI notices that the function does not cooperate and gives each one to a thread.</li><li>**<code>async def</code> with a blocking call in it**: 2.0 seconds. Ten times as long. The master has fallen asleep at board one, and nine sit there and wait.</li></ul>
+<ul><li><code>async def</code> with <code>await</code>: 0.2 seconds. The master moves on while waiting.</li><li>Ordinary <code>def</code>: likewise 0.2 seconds. FastAPI notices that the function does not cooperate and gives each one to a thread.</li><li><code>async def</code> with a blocking call in it: 2.0 seconds. Ten times as long. The master has fallen asleep at board one, and nine sit there and wait.</li></ul>
 {versus('Three ways to write a slow endpoint', ['', 'async def with await', 'def (plain)', 'async def with a blocking call'], [
     ['Example', 'await asyncio.sleep(0.2), await client.get(...)', 'time.sleep(0.2), requests.get(...)', 'time.sleep(0.2) inside async def'],
     ['Runs on', 'The event loop', 'A thread pool', 'The event loop, which it blocks'],
