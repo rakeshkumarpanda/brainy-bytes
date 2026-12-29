@@ -12,8 +12,17 @@ chapter('go-context')
 K = Kit()
 
 K.lesson('why', 'Why context exists', f'''
-{talk('Imagine you order food on an app, then cancel the order. The kitchen should stop cooking, the rider should not be sent, and the payment should not go through. In a server, one request often starts many pieces of work: database queries, calls to other services, goroutines. A context carries the message stop now down to all of them, along with a deadline, so a cancelled or slow request does not keep using resources nobody needs.')}
+<h3>The cancelled order</h3>
+<p>You order a pizza on your telephone, and after two minutes your sister comes home and has brought food. You press &ldquo;Cancel&rdquo;. What should happen? The kitchen does not put the pizza in the oven. The driver does not start the scooter. The money is not taken. All three have to hear about it, although you have spoken to none of them.</p>
+<p>If nobody passes it on, the pizza is baked, carried across the town, and thrown away. Nobody was wicked. The message had simply stopped at the counter.</p>
+<p>In a server this happens a thousand times a day. Somebody opens a page, it takes too long for them, and they close it. The database goes on working on a query whose answer nobody will read. Because it is busy, the next page takes longer as well, so more people close theirs. This is how servers go down on days on which not much is going on.</p>
+<p>A context is the piece of paper that travels along with the order. On it there is written, &ldquo;By when does this have to be finished, and is it still wanted at all?&rdquo; Everybody who does something for this order carries it with them and can look at it.</p>
 {viz('goctx')}
+<h3>Following a deadline</h3>
+<p>In the animation a request may take 500 milliseconds. Two pieces of work begin, a look into the cache and a query to the database. Both get the same paper.</p>
+<p>After 100 the cache is finished. After 500 the time is up. The query, which would have needed 800, sees this and gives up. The connection to the database is free again, for somebody else. The answer to the user is &ldquo;Sorry, it took too long&rdquo;. This is not nice, but it is an answer, and it came after half a second.</p>
+<p>Now set the user to 200, so they close the page after 200 milliseconds. Everything that is still running stops at this moment. The cache had been finished for a while. The reason is now a different one: not the time, but Canceled.</p>
+<p>Then turn the timeout up to 1,000. Now everything is finished in time, and nobody notices that there was a paper at all. This is the normal case.</p>
 {table(['Function', 'Gives you'], [
     ['<code>context.Background()</code>', 'The empty root context, in main and tests'],
     ['<code>context.TODO()</code>', 'A placeholder while you are not sure which context to use'],
@@ -23,10 +32,17 @@ K.lesson('why', 'Why context exists', f'''
     ['<code>context.WithCancelCause(parent)</code> (Go 1.20)', 'Cancel with a reason, read with context.Cause'],
     ['<code>context.WithValue(parent, key, v)</code>', 'Attach request scoped data, such as a request ID'],
     ['<code>context.AfterFunc(ctx, f)</code> (Go 1.21)', 'Run f when ctx is done']])}
+<h3>Which ones you really need</h3>
+<p>From the table you need three on nearly every day. <code>Background()</code> at the very beginning, in main. <code>WithTimeout</code> if something may only take a certain time. <code>WithCancel</code> if you want to stop it yourself. In a web server you get one as a gift with each request, <code>r.Context()</code>, and this one is stopped by itself when the user goes away.</p>
+<h3>Without a context, step by step</h3>
+<p>It is worth going through the bad case once with numbers. A database allows 20 queries at the same time. One query normally takes 50 milliseconds, so it manages 400 per second. Now something is wrong with one table, and a query takes 5 seconds. The database now manages 4 per second. 200 requests are coming in per second. After one second 196 are waiting, after ten seconds nearly 2,000. The users have long since pressed &ldquo;reload&rdquo;, so for each of them there are now two queries.</p>
+<p>With a limit of 500 milliseconds the picture changes. Each query is given up after half a second, so 40 places per second become free. The page with the broken table still does not work. But all the other pages, which only need 50 milliseconds, get through again. The fault stays where it is and does not spread over the whole house. This is the real reason for time limits in a server. They are not there for the slow request. They are there for all the others.</p>
 ''', kw=['context', 'cancellation', 'deadline', 'request scoped', 'context.Background'])
 
 K.lesson('cancel', 'Cancel and deadlines in code', f'''
-{talk('A function that may take a while should accept a context as its first parameter, named ctx by convention. Inside, it watches ctx dot Done, a channel that closes when the work should stop, usually in a select next to its real work. When Done closes, ctx dot Err tells you why: context dot Canceled if someone called cancel, or context dot DeadlineExceeded if time ran out. And always call the cancel function, normally with defer, so the context is cleaned up.')}
+<h3>The diver&rsquo;s line</h3>
+<p>A diver goes down with a line. The person on the boat gives two tugs, &ldquo;come up&rdquo;. The diver does not fall upwards. They feel it, finish what they are doing with their hands, and come up. If they do not pay attention to the line, one can tug as much as one likes.</p>
+<p>This is the most important thing about contexts. <code>cancel()</code> stops nothing. It gives a sign. The goroutine has to look at it. In Go nobody can be killed from outside, and that is good, because otherwise somebody might be holding a lock at that moment, and it would be locked for ever.</p>
 {gorun('timeout', """
 package main
 
@@ -70,11 +86,24 @@ func main() {
       24: 'Always call cancel. defer is the easy way.',
       27: 'About 3 parts finish, then the deadline stops it.',
       31: 'Cancelled before starting, so it returns context.Canceled at once.'})}
+<h3>A download with a limit</h3>
+<p><code>download</code> fetches ten parts, each takes 10 milliseconds. In each round <code>select</code> waits for two things, for the part and for <code>ctx.Done()</code>. This is the line. It is a channel that is closed when it is over.</p>
+<p>The limit is 35 milliseconds. After 10, 20 and 30 there is one part each. In the middle of the fourth the time is up. The function returns, reports 3 parts and says why: <code>context deadline exceeded</code>. The program only checks whether it was between 2 and 4, since the clock in a computer is not exact to the millisecond.</p>
+<p>In the second half somebody cancels before it has even begun. <code>context canceled</code>. Two different reasons, and the caller can tell them apart with <code>errors.Is</code>. With &ldquo;exceeded&rdquo; one may try again. With &ldquo;canceled&rdquo; nobody is interested any longer, and trying again would be nonsense.</p>
+<h3>Always hang the line back</h3>
+<p><code>defer cancel()</code> stands directly under <code>WithTimeout</code>. Even if the work was finished long before the time was up. Otherwise the clock goes on running in the background, together with everything that is attached to it. The tool <code>go vet</code> complains if you forget it. Calling it twice does no harm.</p>
 {note('Never store a context inside a struct and never pass nil. Pass ctx as the first argument through every call that does I/O or might take a while.', 'warn')}
+<h3>How to build it into your own loop</h3>
+<p>If your function calls something that takes a context itself, a query, an HTTP request, then just pass it on. They look at it for you. If it calculates for a long time without waiting for anything, then look yourself from time to time, <code>if ctx.Err() != nil</code>. Not at every step. Every thousandth is enough. A person who has to come up does not need to feel for the line at every stroke.</p>
+<h3>Trying again, within the same time</h3>
+<p>One often wants to try something a second time when it has failed. With a context this can be done properly. The whole thing gets 1 second. In a loop there is one attempt with a short limit of 200 milliseconds of its own. If it fails, one waits a little, 50 milliseconds, then 100, then 200, and in the meantime also listens to <code>ctx.Done()</code>.</p>
+<p>Attempt, 200, wait 50, that makes 250. Attempt, 200, wait 100, that makes 550. Attempt, 200, wait 200, that makes 950. For a fourth attempt there are only 50 left, so it is cut off, and the caller gets &ldquo;deadline exceeded&rdquo; after precisely one second. They were promised one second, and it became one second. Without the outer context, attempts and pauses add up, and nobody can say any longer how long it may take at worst.</p>
 ''', kw=['ctx.Done', 'ctx.Err', 'context.Canceled', 'DeadlineExceeded', 'WithTimeout', 'defer cancel'])
 
 K.lesson('tree', 'The context tree', f'''
-{talk('Contexts form a family tree. Each With function makes a child of a parent. Cancelling a parent cancels all of its children and grandchildren, but cancelling a child never touches its parent or its brothers and sisters. A child can have a shorter deadline than its parent but never a longer one: the earliest deadline wins. In a web server, the parent is the request context, which net http cancels by itself when the user goes away.')}
+<h3>The closed road</h3>
+<p>A city closes the main road. The three side streets that branch off from it can then not be reached either. But if one side street is dug up, the main road stays open, and so do the other two.</p>
+<p>Contexts are attached to each other like this. Each With function makes a new one from an old one. Whoever cancels at the top closes everything below. Whoever cancels below closes only their own branch.</p>
 {gorun('tree', """
 package main
 
@@ -104,10 +133,23 @@ func main() {
       16: 'Err says Canceled, Cause says why.',
       17: 'Siblings and parents are not touched.',
       19: 'Cancelling the parent reaches every child.'})}
+<h3>Going through the small tree</h3>
+<p>At the root there are two branches, one for the database and one for the cache. The cache is cancelled, with a reason: &ldquo;cache server is down&rdquo;. The output says <code>context canceled</code>, and next to it the reason. The database: still fine. The root: still fine.</p>
+<p>Then the root is cancelled. Now the database is finished as well, although nobody has said anything to it directly.</p>
+<h3>Why a reason is worth something</h3>
+<p>&ldquo;canceled&rdquo; only says that somebody has stopped it. In a log at night this is little. Was it the user, the shutdown, or an error in another part? With <code>WithCancelCause</code> one writes it down, and with <code>context.Cause(ctx)</code> one reads it again. It costs one argument.</p>
+<h3>The earlier appointment wins</h3>
+<p>A child may have a shorter time than its parent, never a longer one. If the whole request may take 500 milliseconds and you give 2 seconds to the query, then it still stops after 500. This is as with a shop that closes at six. You may tell your assistant to work until eight, but the lights go out at six.</p>
+<p>It is worth planning this. 500 altogether, of these 300 for the database, so 200 are left, to say something sensible if the database does not answer. If both have 500, then the time for the apology is missing too.</p>
+<h3>What must not be cancelled along with it</h3>
+<p>Sometimes something has to go on although the request is over. The order has been saved, and now a confirmation is to be sent by email. If you take the context of the request for this, then the email is cut off as soon as the answer has gone out to the browser, since then the request is finished and its context is closed. This is a frequent and puzzling mistake. &ldquo;Sometimes the emails do not arrive.&rdquo;</p>
+<p>For this there is <code>context.WithoutCancel(ctx)</code> since Go 1.21. It keeps what is attached, so the number for the log, but cuts through the line. And then give it a limit of its own, half a minute for instance. It should be free from the request. It should not be free from any limit at all.</p>
 ''', kw=['context tree', 'parent context', 'child context', 'WithCancelCause', 'context.Cause', 'propagation'])
 
 K.lesson('values', 'Values and the rules of context', f'''
-{talk('A context can also carry a few values that belong to one request, such as a request ID for logs or the signed in user. Use your own unexported key type so packages cannot clash. Values are not a place for options or dependencies like a database handle, those belong in normal parameters or struct fields. Here are the rules the Go team gives in the package documentation.')}
+<h3>The number on the wrist</h3>
+<p>In hospital each patient gets a band on their wrist with a number. When blood is taken, this number is written on the tube. The laboratory writes it on the result. If somebody has a question later, they look for this number and find everything, no matter through how many hands it went.</p>
+<p>A context can carry such a thing along. A number for the request, so that in the log one can find all the lines that belong together.</p>
 {gorun('values', """
 package main
 
@@ -133,15 +175,40 @@ func main() {
 """, {7: 'An unexported key type: no other package can make the same key.',
       12: 'Value returns any, so assert the type with comma ok.',
       17: 'Attach the ID once at the start of the request.'})}
+<h3>Reading the program</h3>
+<p>At the beginning &ldquo;req-42&rdquo; is attached. After this two messages are written, and each one takes the number from the context by itself. <code>[req-42] order received</code>, <code>[req-42] payment ok</code>. If 300 orders are running through each other, you look for req-42 and see only this one.</p>
+<p>The key is a type of its own, <code>ctxKey</code>. If one simply took the text &ldquo;requestID&rdquo;, then another package might take the same text for something else, and one would overwrite the other without anybody noticing. With a type that is not visible outside this cannot happen.</p>
+<p><code>Value</code> gives back <code>any</code>, so one unpacks it with the second value. If nothing is attached, the number is empty, and nothing breaks.</p>
+<h3>What does not belong on the band</h3>
+<p>On a wrist band there is no list of medication, and certainly not the keys to the pharmacy. It would be practical, everybody would always have everything with them. But nobody could see from the outside any longer what a function needs.</p>
+<p>If a function needs a database, then this should stand in its brackets. If it stands there, one sees it, and the compiler checks it. If it is hidden in the context, one only learns it when it goes wrong. So the test is this: would the function do the same without this value, only with worse log lines? Then it may go on the band. Otherwise it is a parameter.</p>
 {steps('The rules of context', ['Pass ctx as the first parameter, named ctx.', 'Never pass a nil context. Use context.TODO if unsure.', 'Always call the cancel function, usually with defer.', 'Use values only for request scoped data, with an unexported key type.', 'Do not store contexts in structs.', 'Check ctx.Done or pass ctx on to every slow call (HTTP, SQL, gRPC).'])}
+<h3>How it gets into every request</h3>
+<p>In a web server one does not write this by hand in every function. At the entrance there is a small layer through which each request goes, called middleware. It makes a number, attaches it, and passes the request on. From there on everybody who has the context has the number as well. The log functions take it out by themselves.</p>
+<p>If your program calls another one, then send the number along in a header line. The other one attaches it again on its side. So somebody who is looking for a fault at night can follow a single order through seven programs, with one search. This is worth more than any amount of beautiful log lines without a number.</p>
 ''', kw=['context.WithValue', 'request ID', 'context key type', 'context rules', 'context.TODO'])
 
 K.lesson('levels', 'From beginner to expert', f'''
+<h3>Where you stand</h3>
 {ladder('<p>Make a context with a timeout and pass it to a function.</p>',
         '<p>Watch ctx.Done in select, check ctx.Err, defer cancel, use r.Context() in handlers.</p>',
         '<p>Context trees, WithCancelCause, AfterFunc, WithoutCancel for work that must outlive a request.</p>',
         '<p>Designing libraries that respect cancellation everywhere, and propagating deadlines across services with gRPC and HTTP headers.</p>')}
 {grow('Add timeouts.', 'Cancel trees of work.', 'Design cancellable APIs.')}
+<h3>Planning a time budget</h3>
+<p>A page has to be there after 800 milliseconds. It calls three services one after the other. The first normally needs 60, the second 150, the third 90. Together 300. This looks relaxed. But on a bad day the second needs two seconds.</p>
+<p>If you give each of them the whole context, then the second one eats up everything, the third gets nothing, and the page fails completely. If you give the second one 400 of its own, then it is cut off on the bad day after 60 + 400 = 460. There are still 340 left for the third, which needs 90. The page appears after 550 milliseconds, only without the recommendations, for example. The users hardly notice.</p>
+<p>This is worth more than any optimisation. Decide for each call how much it is worth to you, and what you do if it does not come.</p>
+<h3>A second example: the search at Lake Titicaca</h3>
+<p>In a village at Lake Titicaca an old man, Don Eusebio, is missing. He went out in the afternoon in his reed boat and has not come back. Paulina Mamani, who runs the harbour, sends out people. Three boats on the water, two groups along the shore. One group on the shore divides up again, two look in the huts.</p>
+<p>&ldquo;Until when?&rdquo; asks somebody. &ldquo;Until six,&rdquo; says Paulina. &ldquo;After that it is dark and I have to look for you as well.&rdquo; One of the groups wants to go on until eight. She shakes her head. They can decide for themselves to turn back earlier. Later is not possible.</p>
+<p>At half past four the nephew rings from La Paz. Don Eusebio is sitting in his kitchen. He took the bus. Paulina rings the bell in the harbour. It means &ldquo;stop, come back&rdquo;. The bell pulls nobody out of the water. The boats have to hear it. Two hear it at once. The third has its motor running and hears nothing. They search until it is dark. Since then there has been a rule that every quarter of an hour one switches off the motor and listens for a minute.</p>
+<p>The groups on the shore have passed it on, the leader to the two at the huts. &ldquo;Nobody told us anything,&rdquo; said somebody the previous year. &ldquo;I knew that it was over, but I did not know that you did not know.&rdquo;</p>
+<p>One boat had come back at four because the motor was spluttering. For the others this meant nothing, they went on searching. &ldquo;Engine damage&rdquo;, Paulina wrote behind its number and not only &ldquo;back&rdquo;. When the insurance asked in October, she was glad about these two words.</p>
+<p>Each group had a slip in their pocket with the name of the search, &ldquo;Eusebio, 14 March&rdquo;. When something was found, a hat, a paddle, one wrote this on it. In the same week a dog and two sheep were missing. Without the slips there would have been an old man with a dog lead. One young man had also written down on the slip which motor oil the boat needs. &ldquo;That is written in the boat,&rdquo; said Paulina. &ldquo;On the slip there is only what one needs to know in order to know where something belongs.&rdquo;</p>
+<p>At six she takes down the lamp at the harbour. She does this every time, whether they have found somebody or not. A lamp that goes on burning means that somebody is still out there.</p>
+<h3>A wrong belief</h3>
+<p>&ldquo;When I call cancel, the goroutine is stopped.&rdquo; It gets a sign. If in its loop there is no select, no ctx.Err() and no call that takes the context, then it goes on until it is finished, or for ever. If you have built in a timeout and it does not work, then look along the path where the paper was put down. Mostly somebody wrote <code>context.Background()</code> in the middle, because the function had no parameter for it. From there on everything below is cut off.</p>
 {task('stop', 'm', 'Stop a counter', '<p>The worker counts every 5 ms until its context is cancelled. Cancel it from main after about 22 ms and print whether it stopped with <code>context canceled</code>.</p>', """
 package main
 
@@ -194,6 +261,8 @@ func main() {
 ''', kw=['beginner', 'expert', 'stop a worker'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<p>Take a job from your everyday life that goes through several hands. A repair in the flat for instance: you, the caretaker, the firm, the plumber. What happens if you cancel? Who would have to learn of it, and who would pass it on? Where does the message normally get stuck?</p>
+<p>And answer: a parent has 500 milliseconds, the child asks for 800. When is it over? After 500. The child has 200. When is it over? After 200, and the parent goes on.</p>
 {recap([
     '<b>Context</b> carries cancellation, deadlines and request values down a call tree.',
     '<b>Create</b> with Background, then WithCancel, WithTimeout, WithDeadline, WithCancelCause. Always defer cancel.',
