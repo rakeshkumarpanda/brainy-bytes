@@ -236,13 +236,16 @@ K.lesson('idea', 'Why we test, and a first test suite', f'''
      'Without tests you check by hand, once, and every later change can silently break something that used to work. Tests check the same things in a second, every time, so you can change and improve code without fear. They also show how the code is meant to be used, and a failing test points straight at the bug.',
      'Each test follows <b>Arrange, Act, Assert</b>: set up the inputs, call the code, and assert what must be true. The runner records PASSED, FAILED (an assert was false) or ERROR (the test crashed). In <b>test driven development</b> you write the failing test first (red), make it pass (green), then clean up the code (refactor) with the tests watching.')}
 {viz('pyunit')}
-<p>Go through with Step. First everything is green, then somebody changes a line and one test goes red. At step 4 you see something important: two of the tests remain green although the function is wrong. Only with a price at which the discount is not a round number does the mistake show itself.</p>
+<p>Go through with Step. There is a mistake in the function from the beginning, a <code>//</code> in the wrong place. The first two tests pass nevertheless. At step 4 comes the price of 99 with 10 percent, and there the mistake shows itself, because the discount is not a whole number. After that the line is repaired, all four are run again and are green, and only then is the formula made nicer.</p>
 {run('unit')}
 <p>Four tests for one function. Each has a name that says what is being checked. In each something is calculated and compared: <code>assertEqual(discount(80, 50), 40)</code>, half of 80 is 40.</p>
 <p>The third uses <code>assertAlmostEqual</code>, because with decimal numbers one must not ask for exact equality, as you know. The fourth is the most interesting one. It demands that something goes wrong. 150 percent discount must be refused. If one day somebody removes the check, this test goes red.</p>
 {note('unittest is built into Python. A test is a method whose name starts with test_ inside a class that inherits from unittest.TestCase. assertEqual, assertTrue, assertIn, assertRaises and assertAlmostEqual (for floats) check results and give a clear message when they fail.', 'exam')}
 <h3>What you really gain by it</h3>
 <p>Most people think that tests are for finding mistakes. That is only half of it. The bigger gain is courage. In a program without tests nobody dares to tidy anything up, because nobody knows what will break as a result. With tests you change something, press the button, and three seconds later you know. Programs with tests stay young. Those without become rigid, layer upon layer.</p>
+<h3>How to give a test a name</h3>
+<p>When a test goes red at eleven at night, its name is the first thing you see. <code>test_3</code> tells you nothing. <code>test_bad_percent</code> tells you what is broken before you have even opened the file. So give the tests names like short sentences: what is being tested, in what situation, what should come out. <code>test_empty_cart_costs_nothing</code>. In ordinary functions such a long name would be a nuisance. Here it is just right, because nobody ever has to type it.</p>
+<p>If you read the names of all the tests one below the other, you should get something like a description of what the program can do. In some teams new colleagues first read the tests and only then the code.</p>
 ''', kw=['testing', 'unit test', 'unittest', 'TestCase', 'assertEqual', 'assertRaises', 'Arrange Act Assert', 'TDD', 'red green refactor'])
 
 K.lesson('fixtures', 'setUp, subTest and skip', f'''
@@ -275,6 +278,9 @@ K.lesson('failures', 'Reading failures and errors', f'''
     ['Usually points to', 'Nothing to do', 'Wrong result: a bug in the code or in the test', 'A crash: bad input handling, a typo, a missing file'],
     ['First thing to read', '', 'The two values in the message', 'The last line of the traceback']],
     'read the last line first. When a test fails, check whether the code or the test is wrong: here test_wrong_expectation expected 2, but the average of 1 and 2 really is 1.5.')}
+<h3>A test that has never been red</h3>
+<p>There is a strange kind of test: one that is always green, whatever you do. Perhaps it compares a value with itself. Perhaps the <code>assert</code> stands behind a <code>return</code>. Perhaps the name does not begin with <code>test_</code>, and it is not run at all. Such a test is worse than none, because you rely on it.</p>
+<p>That is why you should have seen every test red at least once. Write it, let it run, and then break the function on purpose: turn a plus into a minus. If the test stays green, it is not testing anything. This takes twenty seconds, and it is the test of the test.</p>
 ''', kw=['FAIL', 'ERROR', 'AssertionError', 'traceback', 'TestResult', 'wasSuccessful'])
 
 K.lesson('mocking', 'Mocks: replacing what you cannot test', f'''
@@ -299,6 +305,9 @@ K.lesson('mocking', 'Mocks: replacing what you cannot test', f'''
     'use mocks for unit tests, and keep a few slow integration tests that call the real thing.')}
 <h3>Not everything needs a double</h3>
 <p>If you replace everything that a function touches, in the end you are only testing whether your doubles do what you told them. The test is green, and in reality nothing fits together. Replace only what lies outside your program: network, clock, chance, other people&rsquo;s services. Let your own classes run for real.</p>
+<h3>Chance and the clock</h3>
+<p>Two things make tests capricious. One is the clock. A function says &ldquo;good morning&rdquo; before twelve and &ldquo;good evening&rdquo; after six. The test passes in the morning and fails in the evening. The other is chance. A game rolls dice, and in one case out of six something different comes out.</p>
+<p>The remedy is the same for both, and it does not even need a mock. Hand over the uncertain thing from outside. <code>greeting(hour)</code> instead of a function that looks at the clock itself. <code>play(rng)</code> with a random number generator that the test starts with a fixed seed. Now the function does the same every time if it gets the same thing. This is the reason why experienced people like functions that receive everything they need: they can be tested without any tricks.</p>
 ''', kw=['mock', 'Mock', 'MagicMock', 'patch', 'patch.object', 'side_effect', 'return_value', 'dependency injection', 'test double'])
 
 K.lesson('pytest', 'pytest: the most used test runner', f'''
@@ -401,6 +410,9 @@ K.lesson('strategy', 'What to test and how much', f'''
     ['Every bug you fixed', 'A regression test that would have caught it']])}
 <p>Pay the most attention to the edges. Most mistakes do not sit in the middle but at the border: at 0, at 100, at the empty list, at the last day of the month. The person who wrote <code>&lt;</code> instead of <code>&lt;=</code> is wrong in only one single case, and it is exactly that one you have to try out.</p>
 {note('This shape, many fast unit tests at the bottom and few slow end to end tests at the top, is called the test pyramid. Run the fast tests on every save and all tests in CI (see the Git and CI/CD subject).', 'tip')}
+<h3>Where to begin with an old program</h3>
+<p>You have a program with 2,000 lines and not a single test. Do not try to catch up on everything. Begin where you have to change something anyway. Before the change write two or three tests that record what the program does today, even if you are not sure that it is right. Then change. If one of these tests goes red, you have changed something that you did not mean to change.</p>
+<p>In this way the net grows precisely at the spots where work is being done. The parts that nobody has touched for five years probably do not need any. They have been tested by five years of use.</p>
 <h3>When a mistake turns up all the same</h3>
 <p>Then first write a test that shows the mistake. It is red. Only after that do you repair the code, until it is green. This order takes discipline, and it gives you two things. You know that you really have found the mistake and not just something in its vicinity. And this one will never come back unnoticed.</p>
 <p>Some people go one step further and always write the test first, even for new functions. Red, green, tidy up. Whether you do that every time is a question of taste. Try it for a week. It changes the way you think about functions, because you have to ask yourself beforehand how you will notice that it works.</p>
