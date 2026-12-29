@@ -174,6 +174,9 @@ K.lesson('v312', 'Python 3.12: generics made easy and f-strings without limits',
 <h3>What a generic type is good for</h3>
 <p><code>def middle[T](items: list[T]) -&gt; T</code> looks like algebra. Take a box of chocolates, a box of screws and a box of buttons. &ldquo;Take the middle one out of the box&rdquo; works with all three. What do you get? From the box of chocolates a chocolate, from the box of screws a screw. The T stands for &ldquo;whatever is in there&rdquo;.</p>
 <p>Without it one could only say &ldquo;something comes out&rdquo;, and the editor would no longer be able to help you. With it, the editor knows after <code>middle(songs)</code> that you have a text and offers you the right methods. The program does not run differently because of this. But whoever is reading it, a person or an editor, knows more.</p>
+<h3>Why the comprehension became faster without anybody noticing</h3>
+<p>In earlier versions Python secretly built a small function for each list comprehension, called it and threw it away again. That was tidy, but it cost something every time. Since 3.12 the instructions are written directly into the surrounding function. It is as if you had gone into the next room for each cut with the scissors and now simply have the scissors on the table.</p>
+<p>You do not have to change anything in your code to benefit from this. Most improvements in new versions are of this kind. You do not see them in the list of new words of the language. You only notice that the same program takes a little less time. This alone is a reason not to stay with an old version for years.</p>
 ''', kw=['Python 3.12', 'PEP 695', 'PEP 701', 'f-strings', 'itertools.batched', 'type statement', 'PEP 684', 'distutils'])
 
 K.lesson('v313', 'Python 3.13: a new shell, free threading and JIT experiments', f'''
@@ -192,6 +195,9 @@ K.lesson('v313', 'Python 3.13: a new shell, free threading and JIT experiments',
     ['copy.replace', '', 'A copy with some fields changed, for dataclasses, namedtuples and more'],
     ['19 old modules removed', '594', 'cgi, telnetlib, crypt, imghdr and other "dead batteries"']])}
 {note('From 3.13 on, each release gets two years of bug fixes and then three years of security fixes, five years in total.', 'tip')}
+<h3>What the new prompt gives you</h3>
+<p>Perhaps the nicest thing in 3.13 for people who are learning is the prompt, that is, the window in which one types line by line. For decades one could only call back single lines in it. Whoever had made a mistake in a function of six lines typed all six again. Now the arrow key brings back the entire function, and one can correct the middle of it.</p>
+<p>Errors have colours. <code>exit</code> works without brackets. And with the F3 key one can paste a longer piece without the indentation getting mixed up. These are small things. But the prompt is the place where one tries things out, and the easier trying things out is, the more often one does it. Whoever tries things out more often learns faster than whoever only reads.</p>
 ''', kw=['Python 3.13', 'REPL', 'free threading', 'no GIL', 'PEP 703', 'JIT', 'PEP 744', 'PEP 667', 'copy.replace', 'PEP 594', 'dead batteries'])
 
 K.lesson('v314', 'Python 3.14: t-strings, lazy annotations and an official free threaded Python', f'''
@@ -260,6 +266,9 @@ K.lesson('upgrade', 'Upgrading safely: a checklist', f'''
 {deep('Free threading in practice', '<p>Free threaded Python (python3.14t and later) lets threads run Python code on several cores at once, which helps CPU heavy work. Single threaded code runs a little slower in this build, and C extensions must say they support it, otherwise the GIL switches back on. Check sys._is_gil_enabled() to see which mode you are in, and measure before switching a real service.</p>')}
 <h3>A wrong belief: always the very latest on the first day</h3>
 <p>It is tempting. In October the new version appears, and one installs it on the same evening. Then a library is missing, because its authors need a few weeks. For your own practising that does not matter. For something that other people depend on, a good habit is to wait for the first or second repair, that is until about December or January. And the opposite is just as wrong. &ldquo;It works, don&rsquo;t touch it&rdquo; is a sentence that sounds sensible for four years and is very expensive in the fifth.</p>
+<h3>What stops people from upgrading, and what helps</h3>
+<p>Usually it is not Python itself. It is one of the fifty packages that one uses. A package with parts written in C has to be built for each new version, and with smaller ones that can take months.</p>
+<p>So before upgrading look at what you depend on. On pypi.org each package shows for which versions there are finished files. If two are missing, wait a little or help. Then set up a second environment with the new version next to the old one, install everything there and let your tests run. If they are green, you know more than from any article. If they are red, nothing has happened, because the old environment is still there. It is the same as with a new kitchen. One only tears out the old one when the new one is standing in the hall.</p>
 ''', kw=['upgrade', 'porting', 'DeprecationWarning', 'warnings as errors', 'CI matrix', 'requires-python', 'free threading', 'python3.14t', 'sys._is_gil_enabled'])
 
 K.lesson('maths', 'The maths: support windows and version arithmetic', f'''
