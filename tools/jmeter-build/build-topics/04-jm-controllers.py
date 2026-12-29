@@ -100,6 +100,9 @@ K.lesson('what', 'Controllers decide the order and the choices', f'''
     ['Module and Include Controller', 'Reuse a fragment from this plan or another file', 'A shared login module']])}
 <h3>Which ones you need first</h3>
 <p>15 is a lot. For nine plans out of ten five of them are enough: Once Only, Loop, Transaction, If, Throughput. Look at the others when you have a sentence with exactly the word from the right-hand column. &ldquo;One of several&rdquo; leads to Random. &ldquo;One after another, a different one each time&rdquo; leads to Interleave. &ldquo;For each one that was found&rdquo; leads to ForEach.</p>
+<h3>Reading the tree aloud</h3>
+<p>There is a simple method for understanding a plan with controllers that somebody else has built. Start at the top and turn each line into half a sentence. &ldquo;Once only: sign in. Then, as one step: start page and list. Then twice: look at a product. In every second round: search. If there is a pass: put it into the basket. And at the end one of the two: health or statistics.&rdquo;</p>
+<p>If the sentences make sense, the plan is good. If you hear yourself saying, &ldquo;If there is a pass, then in every third round, as long as there is something, one of the four,&rdquo; then nobody will understand it in half a year, and you will not either. Do it with your own plans before you show them to somebody. It takes a minute.</p>
 ''', kw=['logic controllers', 'Loop Controller', 'Once Only', 'If Controller', 'Throughput Controller', 'Random Controller', 'Switch', 'ForEach', 'While', 'Interleave'])
 
 K.lesson('journey', 'A real journey built with controllers', f'''
@@ -141,6 +144,11 @@ K.lesson('trans', 'Transaction Controller: measure a whole step', f'''
 <h3>The question of the pauses</h3>
 <p>The second tick decides whether the reading time counts. Imagine that there are three pages in the transaction, and on each the customer reads for five seconds. With the tick the transaction takes 15 seconds, and in the meeting somebody turns pale. The server had needed 0.2 seconds of it.</p>
 <p>Leave the tick away. And if you want to do something good for the person who comes after you, do not put any pauses into a transaction at all. Then the question never arises.</p>
+<h3>A worked example with a payment</h3>
+<p>Behind the button &ldquo;Pay&rdquo; there are five requests: check the basket 40 ms, calculate the postage 120, ask the bank 900, save the order 60, show the confirmation 80. One after another:</p>
+<p>40 + 120 + 900 + 60 + 80 = 1,200 ms</p>
+<p>The customer waits for 1.2 seconds. This is the row of the transaction. If the target says, &ldquo;Payment in under one second,&rdquo; then it has been missed, although four of the five requests are very fast.</p>
+<p>Now you can see from the five rows below it where it makes sense to work. If somebody makes the saving twice as quick, 30 ms are gained, and nobody notices anything. If the bank answers in 600, everything takes 900, and the target is reached. Without the parts you would only know that it is too slow. Without the sum you would not even know that. So keep both, at least while you are looking for the reason.</p>
 ''', kw=['Transaction Controller', 'Generate parent sample', 'include timers', 'page time'])
 
 K.lesson('if', 'If, While and Switch: decisions', f'''
