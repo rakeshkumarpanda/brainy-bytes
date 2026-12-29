@@ -76,6 +76,11 @@ K.lesson('why', 'One command, a full report', f'''
 <p>Four kinds of requests. The start page and the search are quick, 22 ms. &ldquo;Slow report&rdquo; waits at random between 100 and 900 ms, on purpose, so that there is something to see. And &ldquo;Product&rdquo; asks for products 1 to 7, but there are only six. So about every seventh request goes wrong.</p>
 <p>1 ÷ 7 = 14.3%</p>
 <p>In this run there were 12 of 58, 20.7%. Is something wrong with that? No, it is chance. If you throw a dice 58 times, you will not get precisely 9.7 sixes either. In the pictures below, which come from a longer run with 553 requests, it is 18.4%. The longer the run, the closer it comes to the truth. Remember this when somebody compares two short tests and gets excited about three percent.</p>
+<h3>Before the first look: is the box complete</h3>
+<p>The accountant makes a beautiful folder out of any box, even out of a half-empty one. So before you look at the report, look at the box.</p>
+<p>How many rows does the file have? On Linux and on a Mac, wc -l results.jtl tells you. Compare this with the number that you calculated beforehand. If you expected 90,000 and there are 34,000, then the test was cut short, and you should find out why before you interpret anything.</p>
+<p>Then look at the time of the first and of the last row. Is it the period that you had in mind? If there are two hours in between although the test lasted for ten minutes, then two runs are in the same box.</p>
+<p>This takes one minute. The dashboard cannot tell you either of these things. It believes that whatever you give it is right.</p>
 ''', kw=['HTML dashboard', 'report', '-e -o', '-g', 'Generate HTML report'])
 
 K.lesson('apdex', 'APDEX and the summary', f'''
@@ -104,6 +109,10 @@ K.lesson('apdex', 'APDEX and the summary', f'''
     ('jmeter.reportgenerator.apdex_satisfied_threshold', '500', 'T in ms'),
     ('jmeter.reportgenerator.apdex_tolerated_threshold', '1500', 'F in ms'),
     ('jmeter.reportgenerator.apdex_per_transaction', '<code>Search:300|1200;Slow report:1000|3000</code>', 'Own T and F per sample name or regex')])}
+<h3>One number for a whole year</h3>
+<p>What APDEX is really good at is comparison over a long time. A single 0.86 says little. But if you write down one number for each version of your program, you get a row: 0.94, 0.94, 0.93, 0.89, 0.86. Nobody noticed any single one of these steps. Together they are a slide.</p>
+<p>For this the limits must never be changed. If T was 500 in January and 800 in June, then the row is worthless. So write the limits next to the number each time: &ldquo;0.89 at 500 and 1,500.&rdquo;</p>
+<p>And always look at the number of errors beside it. A version that has become quicker but fails more often can have the same APDEX as the one before. For the customers these are two quite different things. A slow page is annoying. A page that does not come at all is a lost order.</p>
 ''', kw=['APDEX', 'satisfied', 'tolerating', 'frustrated', 'T threshold', 'F threshold'])
 
 K.lesson('stats', 'The statistics table, column by column', f'''
@@ -133,6 +142,10 @@ K.lesson('stats', 'The statistics table, column by column', f'''
     ('aggregate_rpt_pct1', '90', 'First percentile column'),
     ('aggregate_rpt_pct2', '95', 'Second'),
     ('aggregate_rpt_pct3', '99', 'Third')])}
+<h3>Working through one row</h3>
+<p>Take the row &ldquo;Product&rdquo; from the picture and let us read it as a sentence. &ldquo;In this test product pages were asked for 136 times. 25 of these failed, this is 18.38%. An answer took 21 ms on average, the fastest 21 and the slowest 24. Half were finished after 21 ms, and nearly all after 22. There were 3.63 of them per second. 0.76 KB per second came back and 0.47 went out.&rdquo;</p>
+<p>What would you do now? The times are excellent. The errors are not. So you go down to the table of the errors and find 404, &ldquo;does not exist&rdquo;. Always with the same product, number 7. Then you look in your own list of numbers: 1 to 7. The shop only has six. So the test was wrong and not the shop.</p>
+<p>This is a whole investigation, and it took three glances: the FAIL column, the table of errors, your own data. Practise this way until your eye does it by itself.</p>
 ''', kw=['statistics table', 'percentile', '90th', '95th', '99th', 'median', 'error percent', 'throughput'])
 
 K.lesson('charts', 'Charts over time', f'''
@@ -157,6 +170,14 @@ K.lesson('charts', 'Charts over time', f'''
 <p>If the users climb and the times remain flat: there is still room. If the users climb and from a certain point on the times climb as well: this is the place at which it becomes too much. Read off the number of users there. It is the most valuable number in the whole test. If the times climb although the users are constant: something is leaking or is filling up.</p>
 <p>And if there is a single peak: look at the clock. Did a backup start at that moment? Did somebody go to lunch and start something large before? Note the time and ask.</p>
 {note('Over time charts use 1 minute points by default (overall_granularity 60000). For a short test that gives only a few points. Set -Jjmeter.reportgenerator.overall_granularity=2000 for 2 second points, as in our run. The manual says it must stay above 1000 ms, or the throughput charts will be wrong.', 'tip')}
+<h3>A small collection of shapes</h3>
+<p>After you have seen a few dozen of these pictures, you recognise shapes in the way in which one recognises handwriting.</p>
+<p>A flat line: all is well, or the test was too small to make a difference.</p>
+<p>A slope that begins when the last users have arrived and does not stop: something is filling up, memory or a table.</p>
+<p>A step: at a certain moment it was suddenly slower and stayed like that. Something was switched over, or one of several servers dropped out.</p>
+<p>Regular teeth, every two minutes a peak: something that runs regularly. A timer, a cleaning up, a report.</p>
+<p>A peak at the very beginning and then calm: the system had to warm up. Caches were empty, connections had to be opened. Cut this part out of the numbers.</p>
+<p>Write a word next to each shape when you see it, and next to it the time. &ldquo;Step at 14:20&rdquo; is a sentence with which a colleague can begin to search.</p>
 ''', kw=['Response Times Over Time', 'Active Threads Over Time', 'Transactions per second', 'granularity', 'Response Codes per second'])
 
 K.lesson('custom', 'Shape the report for your team', f'''
