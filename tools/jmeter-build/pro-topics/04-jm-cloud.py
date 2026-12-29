@@ -137,6 +137,10 @@ K.lesson('why', 'Why run JMeter in the cloud', f'''
 <p>In between it is like eating. You can cook for yourself, you can order ingredients in a box with a recipe, or you can go to a restaurant. The further down, the less work, and the more expensive per portion. If you test once a year, go to the restaurant. If you test every night, learn to cook.</p>
 <p>If your company already is with one of the big providers, take theirs. The difference between the services is smaller than the trouble of getting a new supplier through your purchasing department.</p>
 {note('The cloud changes nothing about the rules. Only load test systems you own or have written permission to test, and tell the people who run them first. A big test from the cloud looks just like an attack to a firewall.', 'warn')}
+<h3>When the cloud is not needed at all</h3>
+<p>Before you rent anything, do the sum from the chapter on the workload. 18,000 orders in one hour, six pages each, are 162 users who think. A single ordinary laptop can do this and is bored while doing it. For most companies in the world this is the largest day of the year.</p>
+<p>The cloud is needed if one computer is really not enough, and you have measured this. Or if you want to know what it feels like from far away. Or if your line at home is too thin. Or if the test has to run every night and no laptop is supposed to be left switched on.</p>
+<p>&ldquo;We want 100,000 users&rdquo; is often a wish and not a result. Ask politely where the number comes from. In many cases somebody has mixed up the visitors per day with the visitors at the same time. 100,000 visitors per day who each stay for three minutes are about 200 at the same time on average, and perhaps 800 at the busiest moment.</p>
 ''', kw=['cloud', 'Kubernetes', 'Azure Load Testing', 'AWS', 'BlazeMeter', 'OctoPerf'])
 
 K.lesson('engines', 'Engines: every copy runs the whole plan', f'''
@@ -156,6 +160,10 @@ K.lesson('engines', 'Engines: every copy runs the whole plan', f'''
 {gotcha('If every engine reads the same users.csv from the top, the same user logs in from 4 engines at once, and sessions clash. Split the file across engines (Azure has splitAllCSVs for this), or build the user name from the engine number.')}
 <h3>What else should not exist twice</h3>
 <p>Think of everything that has to be unique: numbers for orders, e-mail addresses, file names. If the plan counts &ldquo;order 1, order 2, order 3&rdquo;, then with four engines there are four orders with the number 1. Put the number of the engine in front: 2-0001, 3-0001.</p>
+<h3>The ramp up is copied as well</h3>
+<p>A detail that surprises many people. If your plan says &ldquo;250 users within 60 seconds&rdquo; and you start four engines, then all four begin at the same moment. So it is not 250 but 1,000 users within 60 seconds. The slope is four times as steep.</p>
+<p>This may be what you want. If not, then make the ramp up four times as long, so 240 seconds. Then together they climb at the pace that you had in mind.</p>
+<p>The same goes for everything that has to do with a speed. If the plan has a Constant Throughput Timer with 600 per minute, then four engines make 2,400 per minute. So divide this number as well. A good habit: write a small table on paper before each big run. On the left what is in the plan, on the right the same times the number of engines. Look at the right-hand column and ask yourself, &ldquo;Is this what I promised the people from the server?&rdquo;</p>
 ''', kw=['engine', 'engine instances', 'threads per engine', 'splitAllCSVs', 'virtual users'])
 
 K.lesson('local', 'Try the engine pattern on your own machine', f'''
