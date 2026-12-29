@@ -173,28 +173,45 @@ print("a brand new user with no ratings gets this popularity list first")
 ''')
 
 K.lesson('idea', 'What a recommender does, and content based filtering', f'''
+<h3>The bookseller on the corner</h3>
+<p>There is a small bookshop with an old bookseller. You come in and say: &ldquo;I liked the one with the lighthouse.&rdquo; She looks at you, goes to a shelf, pulls something out, and says: &ldquo;Then take this.&rdquo; Two weeks later you come back, and she was right.</p>
+<p>How does she do it? She has two tricks. The first: she knows the books. The one with the lighthouse is quiet, by the sea, a little sad. So she looks for another one that is quiet and sad. The second: she knows the people. &ldquo;There is a teacher who always liked the same books as you. Last week she was enthusiastic about this one.&rdquo; For the second trick she does not even need to have read the book.</p>
+<p>A recommender does both. And it has a problem that the old lady does not have. It has never seen you laugh. It only has a gigantic table: a row for each person, a column for each book, and in the cells how much somebody liked something. Nearly all the cells are empty. Nobody has read a hundred thousand books. The task is: guess what would be in the empty cells.</p>
 {src('Leskovec, Rajaraman and Ullman, Mining of Massive Datasets chapter 9, and Ricci, Rokach and Shapira, Recommender Systems Handbook chapter 1.')}
 {wwh('A <b>recommender system</b> guesses which items (films, songs, products, posts) a person will like and shows the best few first. The data is a large <b>user by item matrix</b> of ratings, clicks or purchases, and almost all of it is empty, because each person has met only a tiny share of the items. <b>Content based filtering</b> describes each item by its features (genre, words, price) and recommends items whose features match what the person liked before.',
      'Shops, streaming services and news sites have far more items than anyone can browse. A good ranked list saves people time and drives most of what they watch or buy on large platforms. Content based filtering needs no other users, so it works for a brand new item as soon as its features are known.',
      'Turn each item into a feature vector. Build a taste profile for the person as the average of the vectors of items they liked. Score every unseen item by the cosine similarity between its vector and the profile, and recommend the highest scores.')}
 {run('content_based')}
+<p>This is the first trick. The films have five properties, and you liked two of them. From these the program makes your taste: 1.0 science fiction, 0.5 romance, 0.5 action. Then it compares. Star Siege has science fiction and action and gets 0.866. All the others have nothing in common with it and get 0.</p>
+<p>In return this method has a strength that you will learn to value later. If a new film comes out today that nobody has seen yet, one can recommend it straight away, because its properties are known. The second trick cannot do this. It has to wait until somebody has watched it.</p>
+<p>Do you see the weakness? You will never again be offered anything other than spaceships. That you might have loved Ghost Camp this method can never find out. The bookseller with only the first trick would sell you books about lighthouses until the end of your life.</p>
 {note('The person liked one action sci fi film and one romantic sci fi film, so the profile is 1 for sci fi and 0.5 for romance and action. Star Siege shares sci fi and action and scores 0.866. Every other film shares no feature with the profile and scores 0. This shows the main weakness of content based filtering: it only finds more of the same, and it can never suggest a comedy to someone who has not watched one yet.', 'exam')}
 {fxs(fx('Cosine similarity', 'cos(a, b) = a &middot; b / (&#8214;a&#8214; &#8214;b&#8214;)', '1 for the same direction, 0 for no shared features.', key=True),
      fx('Taste profile', 'profile(u) = mean of x<sub>i</sub> over items i liked by u', 'Ratings can be used as weights.'))}
 {table(['Kind of feedback', 'Examples', 'What it tells us'], [
     ['Explicit', 'Star ratings, thumbs up or down', 'Clear likes and dislikes, but few people give them'],
     ['Implicit', 'Clicks, plays, purchases, time watched', 'Plenty of data, but a missing click is not a dislike']])}
+<p>The table is worth two minutes. Stars are honest, but hardly anybody gives any. Clicks come by the million, but what does a click mean? Perhaps you fell asleep in front of it. And if somebody has not clicked, do they dislike it, or have they never seen it? For the machine it looks the same. The whole subject suffers from this small question.</p>
 ''', kw=['recommender system', 'user item matrix', 'sparsity', 'content based filtering', 'cosine similarity', 'explicit feedback', 'implicit feedback'])
 
 K.lesson('cf', 'Collaborative filtering: people like you and items like this', f'''
+<h3>Ask the ones who are like you</h3>
+<p>Now the second trick. You want to go to a restaurant in a strange town. You could read all the reviews. But better: look for one person who has rated ten restaurants in your home town exactly as you would have. Whatever this person praises in the strange town, you go there. You know nothing about the food. You know something about the person.</p>
 {src('Resnick, Iacovou, Suchak, Bergstrom and Riedl, GroupLens (CSCW 1994), and Sarwar, Karypis, Konstan and Riedl, Item-based Collaborative Filtering Recommendation Algorithms (WWW 2001).')}
 {viz('mlcf')}
+<p>In the animation there is a small table with stars. Pick a person and a film they have not seen yet. The program looks for who agrees with them and asks these people. Then change the number of neighbours. And then change a rating in the table yourself so that one person suddenly has the opposite taste, and see how the prediction tips over.</p>
 {wwh('<b>Collaborative filtering</b> uses only the ratings, not item features. <b>User based</b> filtering finds users whose past ratings agree with yours and predicts your rating of a film from theirs. <b>Item based</b> filtering finds items rated in the same pattern as items you rated, and predicts from your own ratings of those similar items.',
      'It finds links that features miss: people who like one quiet foreign drama often like a certain documentary, even though the two share no genre. It needs no hand made features at all, only a record of who liked what.',
      'Centre each user’s ratings on that user’s mean, because some people rate everything high. Measure similarity with the cosine of centred ratings on items both users rated (this is the Pearson correlation). Keep the k most similar users who rated the target item, and predict the user’s mean plus a similarity weighted average of their centred ratings.')}
 {run('user_cf')}
+<p>Person 0 has not seen film 2. Three others have. How similar are they? Person 1: 0.776, a kindred spirit. Persons 2 and 3: minus 0.653 and minus 0.73, they always like the opposite.</p>
+<p>Before comparing, something small is done that is important. From each rating the personal average is subtracted. There are people who give everything 5 stars, and people for whom a 3 is high praise. Without this step one would confuse kindness with taste.</p>
+<p>You may wonder why only two were asked and not everybody. The third one, person 3, has the opposite taste too and would have said the same again. With thousands of people one takes the 20 to 50 most similar. Fewer, and a single strange person decides. More, and people have a say who have hardly anything in common with you. You know this from the neighbours: it is the same k.</p>
+<p>Now the result: 1.81, although person 0 usually gives 3.33. The kindred spirit gave the film a 1. And the one with the opposite taste loved it, which is a warning as well. If the person whose taste you never share is enthusiastic, that is valuable information too.</p>
 {note('User 1 agrees with user 0 (similarity 0.776) and rated the film 1, well below user 1’s mean of 2.75. User 2 disagrees with user 0 (similarity &minus;0.653) and loved the film. Both signals point the same way, so the guess for user 0 is 1.81, far below user 0’s mean of 3.33. A negative similarity flips the neighbour’s opinion. Many systems simply keep only positive similarities.', 'exam')}
 {run('item_cf')}
+<p>One can also turn the table by 90 degrees and ask not which people are similar but which films. Similar means here: praised and criticised by the same people. Space Race and Star Siege reach 0.97. Nobody told the program that both are set in space. It sees only that whoever likes one likes the other.</p>
+<p>This version is very popular with large shops. People change every week. A film remains the same film. So one can calculate at night which films are similar, and in the morning everything is ready.</p>
 {note('Space Race and Star Siege are rated almost the same way by everyone (cosine 0.97), and so are the three horror films. User 0 loved the two sci fi films and gave Ghost Camp a 1, so the unseen horror films get low predictions of 1.95 and 2.25. This version uses plain cosine on raw ratings, which treats a missing rating as 0 and makes every similarity positive. Sarwar and colleagues found that the adjusted cosine, which subtracts each user’s mean first, works better.', 'tip')}
 {table(['', 'User based', 'Item based'], [
     ['Similarity between', 'Rows (users)', 'Columns (items)'],
@@ -204,26 +221,42 @@ K.lesson('cf', 'Collaborative filtering: people like you and items like this', f
 ''', kw=['collaborative filtering', 'user based', 'item based', 'neighbourhood methods', 'Pearson correlation', 'adjusted cosine', 'k nearest neighbours'])
 
 K.lesson('mf', 'Matrix factorisation: hidden tastes learned from ratings', f'''
+<h3>The hidden dials</h3>
+<p>Imagine that every film has two dials on the back. Nobody labelled them. And every person has two dials as well. If they are set in a similar way, the person likes the film. If they are opposed, not.</p>
+<p>You do not see the dials. You only see a few ratings. But you can guess: set all the dials at random, see which predictions are wrong, turn each one a tiny bit in the right direction, and then again. After many rounds the dials are set in such a way that the known ratings come out nearly right. And now comes the wonderful part. Because every person and every film has dials, you can also calculate the empty cells.</p>
+<p>This is called matrix factorisation. What do the dials mean? Nobody knows beforehand. When one looks afterwards, one sometimes discovers that one of them is something like &ldquo;from funny to serious&rdquo;. Nobody had put that in. It was hidden in the stars.</p>
 {src('Koren, Bell and Volinsky, Matrix Factorization Techniques for Recommender Systems (IEEE Computer 2009), the Netflix Prize write up.')}
 {viz('mlmf')}
+<p>In the animation you can watch the dials turning. First with one single hidden number per person, then with 3. Then increase the regularisation λ. It pulls all the dials back towards the middle and prevents somebody with two ratings from ending up in an extreme position.</p>
 {wwh('<b>Matrix factorisation</b> gives every user u a short vector p<sub>u</sub> and every item i a short vector q<sub>i</sub> of k hidden numbers, called <b>latent factors</b>. The predicted rating is r&#770; = &mu; + b<sub>u</sub> + b<sub>i</sub> + p<sub>u</sub> &middot; q<sub>i</sub>: the overall mean, plus how generous the user is, plus how well liked the item is, plus how well the user’s tastes match the item’s traits. The factors are learned only from the known ratings.',
      'It was the core of the winning methods in the Netflix Prize (2006 to 2009). It handles sparse data better than neighbour methods, because every rating helps shape factors that all users and items share. The learned factors often line up with real traits such as serious against light hearted, without anyone naming them.',
      'Minimise the squared error on known ratings plus a penalty &lambda; on the size of all factors and biases. Train with stochastic gradient descent (SGD), one rating at a time, or with alternating least squares (ALS), which fixes the item factors and solves every user exactly, then swaps. Choose k and &lambda; on held out ratings.')}
 {run('mf_sgd')}
+<p>60 people, 30 films, about 40 per cent of the ratings known. Whoever always guesses the average is wrong by 1.068 stars. For the first ten rounds the machine is no better, even a little worse, 1.108. It looks as if it had not understood anything. Then, in round 20, it drops to 0.689, and in round 60 to 0.36.</p>
+<p>And how many dials does one take? Too few, and everybody is squeezed into &ldquo;funny or serious&rdquo;. Too many, and with somebody who has rated only four films they learn every mood of that evening by heart. So here too one hides a part of the known ratings, tries it with 5, 20 and 50 dials, and sees which guesses the hidden ones best.</p>
+<p>Why this long pause? At the start all the dials are nearly at zero. As long as the person&rsquo;s dials say nothing, the film&rsquo;s dials do not know in which direction they should turn, and vice versa. They are waiting for each other. As soon as one side has a small lean, the other can follow, and then it goes quickly. If you had stopped after ten rounds, you would have thrown away a good method.</p>
 {note('Guessing the average gives a test RMSE of 1.068. For the first 10 epochs SGD is no better, because the small random factors need time to grow. By epoch 20 test RMSE falls to 0.689 and by epoch 60 to 0.36, while train RMSE is 0.2. Run the same program with 30 users, 20 films, only 30% of ratings seen and &lambda; = 0.02, and it overfits: train RMSE 0.194 but test RMSE 1.145, worse than the average guess. With sparse data the penalty is not optional.', 'exam')}
 {run('als')}
+<p>There is a second way. Hold all the films still and set each person perfectly at once. Then hold all the people still and do the films. Then the people again. It goes back and forth like two people moving a heavy cupboard, first your side, then mine. After 3 rounds it is at 0.319, after 10 at 0.259.</p>
 {note('ALS reaches a test RMSE of 0.319 after only 3 sweeps and 0.259 after 10, against 1.068 for the average guess. Each sweep solves small k by k linear systems exactly, so it needs far fewer passes than SGD. ALS also parallelises well, since every user can be solved at the same time, which is why Spark MLlib uses it.', 'tip')}
 {deep('Implicit feedback and weighted ALS', '<p>With clicks or plays there are no low ratings, only signs of interest. Hu, Koren and Volinsky (2008) turn every cell into a preference p<sub>ui</sub> (1 if the user interacted, else 0) and a confidence c<sub>ui</sub> = 1 + &alpha; r<sub>ui</sub>, where r<sub>ui</sub> counts the interactions. They then minimise &Sigma; c<sub>ui</sub>(p<sub>ui</sub> &minus; p<sub>u</sub> &middot; q<sub>i</sub>)<sup>2</sup> over all cells, including the empty ones, plus the usual penalty. ALS stays fast because the sum over empty cells can be rewritten with one shared k by k matrix. The Python package implicit offers this method, and so does Spark MLlib with implicitPrefs set to true.</p>')}
 ''', kw=['matrix factorisation', 'latent factors', 'biases', 'SGD', 'alternating least squares', 'regularisation', 'Netflix Prize', 'implicit ALS'])
 
 K.lesson('evaluate', 'Measuring recommendations and starting cold', f'''
+<h3>The five on the first page</h3>
 {src('Jarvelin and Kekalainen, Cumulated Gain-based Evaluation of IR Techniques (ACM TOIS 2002), and Schein, Popescul, Ungar and Pennock, Methods and Metrics for Cold-Start Recommendations (SIGIR 2002).')}
 {wwh('Recommenders are judged in two ways. <b>Rating error</b> (RMSE or MAE) measures how close predicted ratings are to real ones. <b>Ranking metrics</b> measure the short list a person actually sees: <b>precision@k</b> (share of the top k that are relevant), <b>recall@k</b> (share of the relevant items that reach the top k), <b>NDCG@k</b> (rewards hits near the top more) and <b>MRR</b> (how early the first hit comes).',
      'People look at the first few items only. A model can have a low RMSE and still put the wrong films first. The <b>cold start problem</b>, a new user or new item with no history, is where collaborative methods fail completely, so every real system needs a fallback.',
      'Hold out some later interactions of each user, recommend from the earlier ones, and score the list against what the user really chose next. Split by time rather than at random, to avoid using the future. For cold start, show popular items with a shrunk score, ask new users a few questions, and use content features for new items.')}
+<p>You can be very good at guessing stars and still recommend badly. Nobody cares whether you guess a boring film at 2.1 or at 2.4. You are not going to show it anyway. What counts is only: are the five on the first page good, and is the best one at the top?</p>
 {run('ranking_metrics')}
+<p>Five were shown, A to E. The person really liked A, C and F. Two of the five were right, 0.4. Two of the three good ones were found, 0.667. F never appeared, and the person will never find out about it.</p>
+<p>The third number, NDCG, pays attention to the order. A hit at the top counts fully, further down less and less, because people look at the top. 1.5 of a possible 2.131, that is 0.704. If A and C had been in places 4 and 5, the first two numbers would have been the same and this one much worse. Whoever has ever looked for something on page two of a search knows why.</p>
 {note('Two of the five recommendations (A and C) are relevant, so precision@5 = 0.4, and two of the three relevant items are found, so recall@5 = 0.667. The hits are at positions 1 and 3, giving DCG = 1 + 1/log<sub>2</sub>4 = 1.5. The best possible list would put all three relevant items first, with ideal DCG 2.131, so NDCG@5 = 0.704. The first item is a hit, so the reciprocal rank is 1.', 'exam')}
+<h3>The newcomer in the room</h3>
 {run('cold_start')}
+<p>A new person comes in. No stars, no clicks. No kindred spirits. What do you show them? The honest answer is: whatever most people like. After that you watch.</p>
+<p>But even this simple list has a trap. A film with one single rating of 5 stars would have the best average in the world. So one mixes in a few average votes, here three. Whoever has a thousand ratings does not notice it. Whoever has one is pulled strongly towards the middle. In our small table with 3 and 4 ratings this shifts only a little, 3.75 becomes 3.56. It is the same idea as with the small groups in the chapter about features. Those who are few have to be modest.</p>
 {note('Sorting by plain average favours items with very few ratings: one 5 star rating would beat everything. The shrunk score (n &times; mean + m &times; C) / (n + m) pulls items with few ratings towards the overall mean C. Haunted Inn has only 3 ratings, so its average of 3.33 moves to 3.32 here. With one rating it would move much more. This is the score IMDb used for its top 250 list.', 'tip')}
 {table(['Metric', 'Formula', 'Cares about order'], [
     ['Precision@k', 'hits in top k / k', 'No'],
@@ -234,10 +267,12 @@ K.lesson('evaluate', 'Measuring recommendations and starting cold', f'''
 ''', kw=['precision at k', 'recall at k', 'NDCG', 'MRR', 'RMSE', 'cold start', 'popularity baseline', 'time based split'])
 
 K.lesson('production', 'Recommenders at scale and their side effects', f'''
+<h3>First the sieve, then the scale</h3>
 {src('Covington, Adams and Sargin, Deep Neural Networks for YouTube Recommendations (RecSys 2016), Yi and colleagues, Sampling-Bias-Corrected Neural Modeling for Large Corpus Item Recommendations (RecSys 2019), and Chaney, Stewart and Engelhardt, How Algorithmic Confounding in Recommendation Systems Increases Homogeneity (RecSys 2018).')}
 {wwh('Large systems work in two stages. <b>Candidate generation</b> quickly picks a few hundred items out of millions, often with a <b>two tower</b> neural network that maps users and items to vectors and finds the nearest item vectors with approximate nearest neighbour search. <b>Ranking</b> then scores those candidates with a richer model that uses many features, such as time of day and recent clicks, and predicts watch time or the chance of a click.',
      'Scoring millions of items with a big model for every page view is too slow. Splitting the work keeps answers fast. Recommenders also change what people see, so they change the data they learn from next, which can narrow choices and favour already popular items.',
      'Train the towers on past interactions, index the item vectors with a library such as FAISS, rank with gradient boosting or a deep network, then re rank for variety, freshness and business rules. Test changes with online A/B tests, since offline metrics on logged data are biased by what the old system chose to show.')}
+<p>With a million songs one cannot look at each of them carefully for every person who opens an app. So one does it like in a talent show. First a quick preselection, from a million down to a few hundred, roughly right and extremely fast. Then a jury looks at these few hundred thoroughly. And at the end somebody makes sure that there are not five songs by the same singer in a row.</p>
 {steps('A typical serving path', [
     'A user opens the app. Look up or compute the user vector from recent activity.',
     'Candidate generation: approximate nearest neighbour search returns about 500 items from millions in a few milliseconds.',
@@ -245,9 +280,12 @@ K.lesson('production', 'Recommenders at scale and their side effects', f'''
     'Re ranking: remove items already seen, add variety, apply rules.',
     'Log what was shown and what was clicked. This log becomes the next training data.'])}
 {note('Popularity bias and feedback loops: items that are shown get clicks, clicks make them shown more, and items that were never shown never get a chance. Exploration (sometimes showing less certain items) and corrections such as inverse propensity weighting reduce this. Measure variety and coverage, not only clicks.', 'tip')}
+<p>The note names something that everybody should know who uses such things, that is, everybody. What is shown gets clicked. What gets clicked is shown more often. After a year it looks as though people only wanted ten songs. In truth they have only been offered ten. It is like a restaurant in which the waiter always recommends the schnitzel and then says: &ldquo;You see, everybody here eats schnitzel.&rdquo;</p>
+<p>The remedy is to set aside a few places for something uncertain. Now and then the bookseller puts a book in your hand and says: &ldquo;I have no idea whether you&rsquo;ll like this.&rdquo; That is how she learns. And you too.</p>
 ''', kw=['two tower model', 'candidate generation', 'ranking', 'approximate nearest neighbours', 'FAISS', 'feedback loops', 'popularity bias', 'A/B testing'])
 
 K.lesson('versus', 'Recommendation methods compared', f'''
+<h3>Four sellers</h3>
 {versus('Four ways to recommend', ['', 'Popularity', 'Content based', 'Neighbour collaborative filtering', 'Matrix factorisation'], [
     ['Data needed', 'Counts only', 'Item features', 'Ratings or clicks', 'Ratings or clicks'],
     ['Personal', 'No', 'Yes', 'Yes', 'Yes'],
@@ -256,9 +294,12 @@ K.lesson('versus', 'Recommendation methods compared', f'''
     ['Finds surprising items', 'No', 'Rarely', 'Yes', 'Yes'],
     ['Explains itself', 'Very easily', 'Easily', 'Fairly', 'Hardly']],
     'start with a popularity baseline, add matrix factorisation once there are enough interactions, and use content features for new items. Hybrids that mix them are the norm.')}
+<p>You will hardly ever find only one of them in a real shop. For new people the popular ones. For new things the properties, since nobody has rated them yet. For everybody else the dials. The art lies in the mixing.</p>
+<p>And start small. A list &ldquo;popular this week, but without what you already have&rdquo; takes one afternoon to build and is surprisingly hard to beat. Only when you have it can you say whether something more complicated is worth it.</p>
 ''', kw=['content based vs collaborative filtering', 'matrix factorisation vs nearest neighbours', 'hybrid recommender'])
 
 K.lesson('maths', 'The maths, all in one place', f'''
+<h3>Everything on one card</h3>
 {fxs(fx('Centred cosine (Pearson)', 'sim(u, v) = &Sigma;<sub>i</sub> (r<sub>ui</sub> &minus; r&#772;<sub>u</sub>)(r<sub>vi</sub> &minus; r&#772;<sub>v</sub>) / &radic;(&Sigma;<sub>i</sub> (r<sub>ui</sub> &minus; r&#772;<sub>u</sub>)<sup>2</sup> &Sigma;<sub>i</sub> (r<sub>vi</sub> &minus; r&#772;<sub>v</sub>)<sup>2</sup>)', 'Sums over items both users rated.', key=True),
      fx('User based prediction', 'r&#770;<sub>ui</sub> = r&#772;<sub>u</sub> + &Sigma;<sub>v</sub> sim(u, v)(r<sub>vi</sub> &minus; r&#772;<sub>v</sub>) / &Sigma;<sub>v</sub> |sim(u, v)|', 'v runs over the k nearest users who rated i.', key=True),
      fx('Matrix factorisation', 'r&#770;<sub>ui</sub> = &mu; + b<sub>u</sub> + b<sub>i</sub> + p<sub>u</sub> &middot; q<sub>i</sub>', 'k hidden factors per user and item.', key=True),
@@ -273,15 +314,30 @@ K.lesson('maths', 'The maths, all in one place', f'''
     eq('p<sub>u</sub> &larr; (1, 0) + 0.1 &times; (1 &times; (0.5, 0.5) &minus; 0.1 &times; (1, 0)) = (1.04, 0.05)'),
     eq('q<sub>i</sub> &larr; (0.5, 0.5) + 0.1 &times; (1 &times; (1, 0) &minus; 0.1 &times; (0.5, 0.5)) = (0.595, 0.495)'),
     'The new dot product is 1.04 &times; 0.595 + 0.05 &times; 0.495 = 0.644, up from 0.5, so the guess moved towards 4.'])}
+<p>A single turn of the dials. The guess was 3, the truth 4, so 1 too little. The person&rsquo;s first dial goes from 1 to 1.04. That is all. A tiny push in the right direction, and this for every known rating, sixty times over. Nothing in it is clever. The patience does it.</p>
 {deep('Why it is called factorisation, and its link to SVD', '<p>Stack the user vectors as rows of P (size users by k) and the item vectors as rows of Q (items by k). Then all predictions together form P Q<sup>T</sup>, a rank k matrix, so the method approximates the rating matrix by a product of two thin matrices. If every cell were known, the best rank k approximation in squared error would be the truncated SVD (the Eckart and Young theorem, as in the PCA chapter). With most cells missing, SVD cannot be applied directly, and filling the gaps with zeros or means biases it. That is why the loss sums only over known cells and why it is solved with SGD or ALS. The loss is not convex in P and Q together, but it is convex in either one when the other is fixed, which is exactly the property ALS uses.</p>')}
+<p>The box explains the name. If you put all the people&rsquo;s dials underneath one another, you have a narrow table, and all the films&rsquo; dials make a second one. Multiplied they give the large one with the stars. One has taken a large number apart into two factors, like 15 into 3 times 5. Only that here it is not exact, and that is an advantage. In the little that does not fit lies the mood on a rainy Tuesday.</p>
+<h3>A second example: the village library near Braga</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>In a village near Braga there is a library with 9,000 books and 640 readers. Beatriz has been running it for eight years. The council gives her a small program that prints a suggestion for each reader when they borrow something.</p>
+<p>The first version uses the dials. Beatriz looks at the slips of paper for a week. &ldquo;Dona Amélia gets the bestseller from last summer. Senhor Duarte too. And the boy with the dinosaurs as well.&rdquo; The same eleven books come up again and again. 640 readers are few, and most of them have borrowed fewer than ten books. The dials hardly have anything to hold on to, so they are close to the middle for almost everybody, and in the middle are the bestsellers.</p>
+<p>Her nephew Tomé, who installed it, counts. In one month the program has recommended 74 of 9,000 books. The rest are invisible.</p>
+<p>They build it up differently. For readers with fewer than ten books it now goes by the properties: subject, thickness, age, large print or not. For Dona Amélia large print is more important than any dial in the world, and nobody had thought of it. For the forty regular readers the dials remain. And one of the three suggestions on the slip is always something that nobody has borrowed for two years.</p>
+<p>This third suggestion causes trouble at first. &ldquo;What am I supposed to do with a book about beekeeping?&rdquo; asks Senhor Duarte. Two weeks later he brings it back and asks whether there is another one.</p>
+<p>After half a year 1,900 different books have been recommended. How many of the suggestions are really borrowed has hardly changed, from 21 to 23 per cent. &ldquo;Then it was pointless?&rdquo; asks somebody from the council. Beatriz walks along the shelves with him and shows him the stamps. Hundreds of books that had not been touched for years have a new date. That was not in any of the numbers. She adds a column for it.</p>
+<p>One day a mother asks who can see what her daughter has borrowed. Beatriz has to think about it. Then she has it changed so that the borrowings are deleted after two years, and so that everybody can say at the desk: please no suggestions. What people read says a great deal about them. Whoever keeps such a table has a responsibility.</p>
+<h3>A wrong belief: the machine knows me</h3>
+<p>It feels like that sometimes. But it does not know you. It knows a row in a table and other rows that look similar. If you bought a present for your aunt, it believes you are interested in crochet. If you let your nephew use your account, you are suddenly five years old. It is good at patterns and knows nothing about reasons. That is why a button that says &ldquo;not interested&rdquo; is worth more than a cleverer method.</p>
 ''', kw=['Pearson correlation', 'prediction formula', 'matrix factorisation loss', 'SGD update', 'ALS', 'NDCG formula', 'low rank', 'SVD'])
 
 K.lesson('levels', 'From beginner to expert', f'''
+<h3>From the lighthouse to the shop window</h3>
 {ladder(
     '<p>A recommender guesses what you will like from what you and people like you liked before, and shows the best guesses first.</p>',
     '<p>Build content based and collaborative recommenders, centre ratings, compute precision@k, recall@k and NDCG, and handle cold start with a shrunk popularity list.</p>',
     '<p>Train matrix factorisation with biases by SGD and ALS, tune k and &lambda; on a time based split, and use weighted ALS for implicit feedback.</p>',
     '<p>Design two stage systems with two tower retrieval and approximate nearest neighbours, correct exposure bias with propensity weighting, study bandits for exploration, and measure long term effects with online experiments.</p>')}
+<p>First you compare properties. Then you ask people with the same taste. After that you find dials that nobody labelled. And at last you see that what matters is not guessing stars, but what is at the top of the page, who is never shown, and what this does to the people who look at it every day.</p>
 {grow('Explain how a recommender uses past ratings.',
       'Build and evaluate a working recommender.',
       'Analyse factorisation methods and the effects of recommenders at scale.')}
@@ -390,6 +446,8 @@ K.lesson('leetcode', 'LeetCode practice', leet('<p>Recommenders score items and 
          kw=['LeetCode', 'sorting', 'ranking', 'breadth first search', 'binary search', 'heap'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<h3>What you should take with you</h3>
+<p>A recommender fills in the empty cells of a large table. Either through the properties of the things, or through people with similar taste, or through hidden dials. Subtract the personal average, otherwise you confuse kindness with taste. Judge by the first five, not by the stars. For newcomers show what is popular, and pull those with few votes towards the middle. And keep a place free for something uncertain.</p>
 {recap([
     'A recommender ranks items for each person from a huge, mostly empty <b>user by item matrix</b>.',
     '<b>Content based</b> filtering matches item features to a taste profile. It handles new items but only finds more of the same.',
@@ -398,6 +456,7 @@ K.lesson('recap', 'Chapter summary', f'''
     'Judge lists with precision@k, recall@k, NDCG and MRR on a time based split. RMSE alone misses the order.',
     'Cold start needs fallbacks: shrunk popularity, a few questions, content features. At scale use two stages and watch feedback loops.'],
     'This ends Unsupervised learning. The Reinforcement learning section comes next: agents that learn from rewards.')}
+<p>Something for today: ask somebody whose taste you know well for a film or a book that they would recommend to you, and ask afterwards why. Listen carefully. Either they will say something about the film, or something about you, or something about a third person. You now know the name of each of these three ways.</p>
 {files('Three tasks: cosine similarity, precision and recall at k, and a full user based prediction.')}
 ''', kw=['summary', 'recap'])
 
