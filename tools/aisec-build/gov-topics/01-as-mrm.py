@@ -1,5 +1,6 @@
 # Governance, risk and law 1.1: model risk management. Checked against the US Federal Reserve and OCC "Supervisory
-# Guidance on Model Risk Management" (SR 11-7 and OCC Bulletin 2011-12, April 2011), the UK PRA supervisory statement
+# Guidance on Model Risk Management" (SR 11-7 and OCC Bulletin 2011-12, April 2011), its replacement of 17 April 2026
+# (SR 26-2 and OCC Bulletin 2026-13, checked 2026-12-28), the UK PRA supervisory statement
 # SS1/23 "Model risk management principles for banks" (published May 2023, effective 17 May 2024), the US Senate report
 # on the JPMorgan "London Whale" losses (2013, about 6.2 billion dollars, spreadsheet errors in a risk model), Zillow's
 # shareholder letters on winding down Zillow Offers (November 2021), the Institute of Internal Auditors' Three Lines
@@ -72,7 +73,7 @@ K.lesson('what', 'What model risk is', f'''
 <p>With an old model you could write the formula on a sheet of paper and check it. With a neural network you cannot. In addition everyone can make one today: an intern with a free tool needs an afternoon. In a large company there are quickly hundreds of them, and no list. The first question of every audit, &ldquo;Which models are you using?&rdquo;, is therefore often the most embarrassing.</p>
 ''', kw=['model risk', 'model risk management', 'London Whale', 'Zillow Offers', 'model definition', 'MRM'])
 
-K.lesson('sr117', 'SR 11-7 and the core ideas', f'''
+K.lesson('sr117', 'From SR 11-7 to SR 26-2: the core ideas', f'''
 <h3>A rule that became famous</h3>
 <p>After the financial crisis the American banking authorities asked themselves how it had been possible that so many clever people had trusted wrong numbers. In April 2011 the Federal Reserve and the OCC published guidance on it, 21 pages long. It bears the dry name SR 11-7. It has been read far beyond the banks, because it says things that apply to every model.</p>
 <p>Its core idea is called effective challenge. Somebody has to examine the model and be able to say no to it. For this they need three things. They have to be independent, so they may not have built it themselves. They have to know enough about it. And they need enough weight in the company for something to happen when they object. If one of the three is missing, the examination is theatre. An expert whom nobody listens to is of no use, and neither is a boss who understands nothing about it.</p>
@@ -92,7 +93,7 @@ K.lesson('sr117', 'SR 11-7 and the core ideas', f'''
 {run('backtest')}
 <p>The program does this for loans, divided into three groups. In group A the model predicted that 2 per cent would not pay, and it was 2.1. In B it was 5 predicted and 4.8 actual. Both fit. In group C it had predicted 10 per cent, and 17 came. Divide: 0.17 ÷ 0.10 = 1.7. Almost twice as many people failed to pay as expected. &ldquo;INVESTIGATE&rdquo;, says the program.</p>
 <p>Look at what an average would have made of it. Two groups are right, one is wrong, &ldquo;on the whole quite good&rdquo;. Precisely the riskiest customers are in C, so the most money is lost there. This is why one always tests by group.</p>
-''', kw=['SR 11-7', 'OCC 2011-12', 'effective challenge', 'validation', 'outcomes analysis', 'backtesting', 'PRA SS1/23'])
+''', kw=['SR 11-7', 'SR 26-2', 'OCC 2011-12', 'OCC 2026-13', 'effective challenge', 'validation', 'outcomes analysis', 'backtesting', 'PRA SS1/23'])
 
 K.lesson('tier', 'Inventory and tiering', f'''
 <h3>First the list</h3>
@@ -139,7 +140,7 @@ K.lesson('levels', 'From beginner to expert', f'''
 <h3>Where you stand</h3>
 {ladder(
     '<p>A model is a tool that can be wrong. Someone else should check it.</p>',
-    '<p>SR 11-7, inventory, tiers, validation, backtesting.</p>',
+    '<p>SR 11-7 and SR 26-2, inventory, tiers, validation, backtesting.</p>',
     '<p>Effective challenge, three lines, findings tracking, AI specific tests.</p>',
     '<p>MRM frameworks for generative AI, PRA SS1/23, links to the AI Act and ISO 42001.</p>')}
 {grow('Check your models.', 'Validate and monitor.', 'Design the framework.')}
@@ -152,7 +153,7 @@ K.lesson('recap', 'Chapter summary', f'''
 <p>Look for three &ldquo;models&rdquo; in your household or at work: the scales, a rule of thumb for the shopping, a table for the holiday fund. For each write down who looks after it, when it was last checked, and what would happen if it were wrong. That is an inventory with tiers.</p>
 {recap([
     '<b>Model risk</b>: harm from wrong models or wrong use. London Whale (2012), Zillow Offers (2021).',
-    '<b>SR 11-7</b> (April 2011): development and use, independent validation, governance. Effective challenge.',
+    '<b>SR 11-7</b> (April 2011): development and use, independent validation, governance. Effective challenge. Replaced on 17 April 2026 by <b>SR 26-2</b>, which keeps these ideas, is not enforceable by itself and leaves generative and agentic AI out of its scope for now.',
     '<b>PRA SS1/23</b> (effective 17 May 2024): five principles, covers AI and ML.',
     '<b>Inventory and tiers</b>: every model, owner, tier, validation date. Depth follows impact.',
     '<b>Three lines</b>: builders, independent risk, internal audit, with a committee that can say no.'],
@@ -163,10 +164,11 @@ K.lesson('recap', 'Chapter summary', f'''
 K.quiz('e', 'Model risk comes from', ['Only bad data', 'Wrong models or using a model the wrong way', 'Fast computers', 'Open source'], 1, 'Two sources.', 'SR 11-7.')
 K.quiz('e', 'A model inventory lists', ['Office furniture', 'Every model, its owner, purpose, tier and validation date', 'Only AI chatbots', 'Passwords'], 1, 'Know what you run.', 'First step of MRM.')
 K.quiz('e', 'Tiering means', ['Ranking models by speed', 'Giving models more review when wrong answers do more harm', 'Deleting models', 'Buying GPUs'], 1, 'Depth follows impact.', 'Tier 1 gets most attention.')
-K.quiz('m', 'SR 11-7 was issued in', ['1999', '2011', '2023', '2026'], 1, 'After the financial crisis.', 'Federal Reserve and OCC, April 2011.')
+K.quiz('m', 'SR 11-7 was issued in', ['1999', '2011', '2023', '2026'], 1, 'After the financial crisis.', 'Federal Reserve and OCC, April 2011. Its successor SR 26-2 came in April 2026.')
 K.quiz('m', 'Effective challenge needs reviewers who are', ['Friends of the builders', 'Objective, skilled and influential enough to force change', 'Junior only', 'External only'], 1, 'Real power.', 'Core SR 11-7 idea.')
 K.quiz('m', 'Outcomes analysis compares', ['Code style', 'Predictions with what really happened', 'Salaries', 'Model sizes'], 1, 'Backtesting.', 'By score band.')
 K.quiz('m', 'In the three lines model, the second line', ['Builds the model', 'Sets rules, validates and challenges', 'Is the customer', 'Is the regulator'], 1, 'Risk function.', 'Internal audit is third.')
+K.quiz('h', 'SR 26-2 of April 2026 treats generative AI', ['As banned', 'As outside its scope for now, so the bank’s general risk management must cover it', 'As tier 3', 'As a spreadsheet'], 1, 'New and changing fast.', 'The agencies plan to ask for information on it.')
 K.quiz('h', 'The UK PRA supervisory statement on model risk is', ['SS1/23', 'GDPR', 'SR 11-7', 'ISO 9001'], 0, 'UK.', 'Effective 17 May 2024.')
 K.quiz('h', 'The London Whale case shows', ['Models never fail', 'Changes to a risk model, including spreadsheet errors, can hide real risk', 'AI is always wrong', 'Banks need no models'], 1, 'Model change control.', 'About 6.2 billion dollars lost.')
 K.quiz('h', 'Validating a generative AI system focuses on', ['Only accuracy on one number', 'Representative tasks with rubrics, groundedness, harmful output, injection resistance and the whole system', 'Only cost', 'Only speed'], 1, 'Whole system.', 'No single right answer.')
@@ -205,7 +207,7 @@ def overdue(models, today=None):
 ''', 'None means never validated.', '<p>Report overdue items to the committee.</p>')
 
 K.must('Model risk', 'Harm from wrong models or wrong use. London Whale (2012, about 6.2 billion dollars), Zillow Offers (2021).')
-K.must('SR 11-7', 'Federal Reserve and OCC, April 2011: development and use, independent validation, governance, effective challenge.')
+K.must('SR 11-7 and SR 26-2', 'Federal Reserve and OCC, April 2011: development and use, independent validation, governance, effective challenge. Replaced on 17 April 2026 by SR 26-2 with the same core, scaled to risk. Generative and agentic AI are outside its scope for now.')
 K.must('PRA SS1/23', 'UK, effective 17 May 2024: five principles including tiering, governance, validation and mitigants, covers AI.')
 K.must('Inventory and tiers', 'Every model with owner, purpose, tier, validation date. Depth and frequency follow impact.')
 K.must('Three lines', 'First line builds and owns, second line validates and challenges, third line audits, committee can say no.')
@@ -213,9 +215,9 @@ K.must('Three lines', 'First line builds and owns, second line validates and cha
 T = K.topic(
     slug='as-mrm', topic='as-mrm', step=(1, 'Frameworks and standards', 'as-g1', 'Model risk management, the NIST AI RMF and the ISO AI standards that organisations build on.', 'Governance, risk and law'),
     title='Model risk management: inventory, tiers and independent validation', short='Model risk management', badge='1.1', minutes=40,
-    lead='What model risk is, the SR 11-7 and PRA SS1/23 approach, keeping an inventory, tiering by impact, independent validation and monitoring, and the three lines that share the work.',
-    desc='model risk management, MRM, SR 11-7, OCC 2011-12, PRA SS1/23, effective challenge, model inventory, tiering, validation, backtesting, outcomes analysis, three lines model, London Whale, Zillow Offers, AI governance',
+    lead='What model risk is, the ideas of SR 11-7, its 2026 successor SR 26-2 and PRA SS1/23, keeping an inventory, tiering by impact, independent validation and monitoring, and the three lines that share the work.',
+    desc='model risk management, MRM, SR 11-7, SR 26-2, OCC 2011-12, PRA SS1/23, effective challenge, model inventory, tiering, validation, backtesting, outcomes analysis, three lines model, London Whale, Zillow Offers, AI governance',
     summary='Know every model, tier it by impact, validate it independently and watch it over time.',
-    keywords=['model risk', 'SR 11-7', 'inventory', 'validation'],
+    keywords=['model risk', 'SR 11-7', 'SR 26-2', 'inventory', 'validation'],
     recap='<p>List every model, give the risky ones the deepest checks by someone independent, compare predictions with what really happened, and keep a group with the power to say stop.</p>',
     added='2026-12-03')
