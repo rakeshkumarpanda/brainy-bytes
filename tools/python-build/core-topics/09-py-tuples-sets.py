@@ -208,6 +208,10 @@ K.lesson('tupimm', 'What "cannot change" means', f'''
 <p>The first attempt, to replace Mon with Sun, is refused. Then a mark is added to the list that lies inside a tuple, and that succeeds. This seems like a contradiction, but it is none. The tuple only promises which objects lie in it. It promises nothing about whether these objects can change.</p>
 <p>At the end <code>days</code> has four entries. Was a tuple changed after all? No. A new one was made, and the name was moved to it. It is the same as with texts: a new stone instead of the old one.</p>
 {note('A tuple holds references. You cannot change which objects it holds, but if one of them is a list, that list can still change. Such a tuple is not hashable, so it cannot be a dict key.', 'warn')}
+<h3>Why a tuple does not simply become a list</h3>
+<p>You could take a list everywhere and just not change it. Many people do this at first, and it works. But code is read more often than it is written, and whoever reads it cannot see your good intentions. With a list everybody asks themselves: does somebody add something here later? With a tuple the question is settled.</p>
+<p>It is the difference between a note in pencil and one in ink. Both can say the same thing. But ink tells the reader: this is finished, you can rely on it.</p>
+<p>There is a second difference, in the meaning. In a list there are usually many of the same: ten names, a hundred temperatures. In a tuple there are different things that belong together: a name, an age and a town. In a list the third place means nothing special. In a tuple it does. If you ask yourself which one you need, this question helps more than any table.</p>
 ''', kw=['immutable', 'tuple with list', 'TypeError', 'new tuple'])
 
 K.lesson('unpack', 'Packing, unpacking and returning many values', f'''
@@ -293,6 +297,10 @@ K.lesson('dedupe', 'Removing duplicates', f'''
 <p>Six orders, three different drinks. <code>set</code> throws out the repeats, but also forgets the order. If you want to keep the order in which things first appeared, <code>dict.fromkeys</code> is the trick, because a dictionary does not allow repeated keys and remembers the order.</p>
 <p>The loop at the end does the same thing by hand. For each element it asks whether it has been seen. Two containers work hand in hand here: the list keeps the order, the set answers the question &ldquo;already seen?&rdquo; quickly. This pair will come up in countless tasks.</p>
 {note('set(items) is the fastest way to remove repeats, but the order is lost. If order matters, use list(dict.fromkeys(items)), which keeps the first time each item appears.', 'tip')}
+<h3>The order gets lost, and how you keep it</h3>
+<p>If you turn a list into a set and back again, the duplicates are gone, and so is the order. With text it can even come out differently each time you start the program, because Python deliberately mixes the storage places of texts anew for every start. That surprises people, because in the first tests it often happened to be right.</p>
+<p>If you need the order, there is a small trick: <code>list(dict.fromkeys(names))</code>. The keys of a dictionary are unique like in a set, but a dictionary remembers in which order they came. The first appearance counts, and later ones are left out. Imagine a guest book on the first page of which everyone may only sign once. The order of the signatures remains, and nobody is in it twice.</p>
+<p>And when the order does not matter but the output is to look the same every time, for instance in a test, use <code>sorted(the_set)</code>. This gives you a list in a fixed order.</p>
 ''', kw=['remove duplicates', 'unique', 'dict.fromkeys', 'keep order', 'seen set'])
 
 K.lesson('speed', 'Why sets are fast', f'''
@@ -357,6 +365,9 @@ K.lesson('levels', 'From beginner to expert', f'''
 <p>She notices something with the difference. <code>all_wants - all_offers</code> gives three kinds that somebody is looking for and nobody brings: quinoa, sweet cicely and a certain blue potato. She writes to the seed library and asks for these three. Without this line somebody would have gone home disappointed.</p>
 <p>She keeps the pairs that swapped as tuples: <code>("Tom", "Leah", "blue bean")</code>. They go into a list, because swaps come one after another. Each swap by itself is a tuple, because once it has happened it does not change any more. And one day somebody asks: &ldquo;Did Tom and Leah swap with each other?&rdquo; The order does not matter here, Tom with Leah is the same as Leah with Tom. For that she uses <code>frozenset({{"Tom", "Leah"}})</code> as a key.</p>
 <p>Four containers in one afternoon, and each one was chosen because of a question: does it change, does the order matter, may something occur twice.</p>
+<h3>A wrong belief: a tuple cannot change</h3>
+<p>&ldquo;A tuple is unchangeable&rdquo; is a sentence that everybody learns, and it is only half true. The tuple itself cannot get any other contents. But if there is a list in it, then somebody can put something into this list. The box is sealed, and yet the jar in it can be filled.</p>
+<p>This has consequences. Such a tuple cannot be used as a key in a dictionary, because Python asks all the contents whether they are really fixed. The error says <code>unhashable type: 'list'</code>, and one searches for the list that one does not see at first. If something is to be fixed right down to the bottom, everything in it has to be fixed: tuples in tuples, texts, numbers, and <code>frozenset</code> instead of <code>set</code>.</p>
 <h3>What you should take with you</h3>
 <ul><li>A tuple is a small, fixed row. The comma makes it, not the bracket.</li><li>With tuples a function hands back several results at once.</li><li>Only what cannot change may be a key or lie in a set.</li><li>A set knows no order and no repeats. <code>set()</code> is the empty one, not <code>{{}}</code>.</li><li><code>|</code> everybody, <code>&amp;</code> both, <code>-</code> only the left one, <code>^</code> exactly one of the two.</li><li>For many <code>in</code> questions make a set of the list first.</li></ul>
 <p>Something for today: write down five things that are in your bag and five that are in the bag of someone else. What is the intersection, and what is the difference in each direction?</p>
