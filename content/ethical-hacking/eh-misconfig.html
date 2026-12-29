@@ -15,7 +15,6 @@
 <link rel="stylesheet" href="../../assets/cyber.css">
 <link rel="stylesheet" href="../../assets/eh.css">
 
-
 <!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
 <link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
@@ -60,6 +59,10 @@
 <div class="tw"><table class="cvt "><thead><tr><th>Header</th><th>Good value</th><th>Protects against</th></tr></thead><tbody><tr><td>Strict-Transport-Security</td><td><code>max-age=63072000; includeSubDomains</code></td><td>Downgrade to http, cookie theft on public WiFi</td></tr><tr><td>Content-Security-Policy</td><td><code>default-src 'self'; object-src 'none'</code></td><td>Injected scripts (XSS), unwanted plugins</td></tr><tr><td>CSP frame-ancestors or X-Frame-Options</td><td>frame-ancestors 'none' or DENY</td><td>Clickjacking</td></tr><tr><td>X-Content-Type-Options</td><td>nosniff</td><td>Files treated as a different type</td></tr><tr><td>Referrer-Policy</td><td>strict-origin-when-cross-origin</td><td>Leaking full addresses with tokens in them</td></tr><tr><td>Permissions-Policy</td><td>camera=(), microphone=()</td><td>Misuse of device features</td></tr><tr><td>Set-Cookie flags</td><td>__Host- prefix, Secure, HttpOnly, SameSite=Lax</td><td>Cookie theft and cross site requests</td></tr></tbody></table></div>
 <h3>Which one first</h3>
 <p>If you have only one hour today, then take these three: HSTS, nosniff, and the flags on the cookie. They break almost nothing. For the Content-Security-Policy take your time, since a strict one can also stop things that you need. There is a mode for this in which it only reports and does not block. Leave it running for two weeks, read what it reports, and then switch it on.</p>
+<h3>A small sum with one missing word</h3>
+<p>A shop has 40,000 visitors a day. Suppose that one in 2,000 is sitting in a café or in an airport in whose Wi-Fi somebody is listening. This makes 20 a day. They type in the address of the shop without <code>https</code>, since nobody types that. The first request then goes out unprotected, and only after that does the server send them over to the encrypted side.</p>
+<p>With HSTS the browser remembers, &ldquo;With this shop, never without encryption.&rdquo; From the second visit onwards this first unprotected request no longer exists. If 80 percent of the visitors come back, then 16 of the 20 are protected, with a line that somebody wrote once. For the other four there is a list which is built into the browsers and in which one can have one&rsquo;s address entered. Then even the first visit is encrypted.</p>
+<p>This is a good example of how these notes work. None of them makes an attack impossible. Each one removes a little piece of luck that somebody would need.</p>
 <nav class="cv-lnav"></nav></article><article class="cv-lesson" id="harden" data-l="harden" hidden><div class="cv-lno">Lesson 3 of 7</div><h2>Hardening a web server step by step</h2>
 <h3>The first day in the holiday flat</h3>
 <p>There are people who go through a holiday flat once as soon as they arrive. Is the gas off? Do the windows close? Where is the fuse box? Is there a smoke detector? It takes ten minutes, and after that they enjoy the holiday. They do it in the same order each time, and so they never forget anything.</p>
@@ -87,6 +90,10 @@
 <p>When a deviation has been found, one&rsquo;s fingers itch. Quickly log in, change it, done. Do not do that. The agreed state is in a file in a repository, somebody has looked at it, and a tool such as Ansible or Terraform brings the server into this state. If you repair by hand, then you are making precisely the same movement that brought about the mess, only in the good direction. Next time nobody knows what is right.</p>
 <p>And ask why it was changed. Behind each deviation there is a person with a reason. If it was necessary, then it belongs in the file. If you only switch it off, then on Friday it is on again.</p>
 <div class="note note-warn"><b>Common mistake</b><div>Fixing a public bucket is not the end. Read its access logs to learn whether anyone downloaded the data, because that decides whether people must be told.</div></div>
+<h3>Why one compares and does not only check</h3>
+<p>There are two ways of looking after a room. One can go through it with a list of rules, &ldquo;no candle burning, no window open&rdquo;. Or one can take a photograph on the first day and lay it beside the room later.</p>
+<p>The rules find what somebody thought of. The photograph finds everything that is different, even if nobody would have thought of it. In the drift program this was the sample application. No rule said, &ldquo;There must be no sample application.&rdquo; But it was not in the picture.</p>
+<p>Good teams do both. The rules come from the CIS list and are the same for everybody. The photograph is your own, and it is taken anew every time something is changed on purpose. If this second step is forgotten, then the comparison reports the same twelve differences every morning, and after two weeks nobody reads it any more. A photograph that is not kept up to date is worth less than none.</p>
 <nav class="cv-lnav"></nav></article><article class="cv-lesson" id="teams" data-l="teams" hidden><div class="cv-lno">Lesson 5 of 7</div><h2>Red, Blue and Purple on misconfiguration</h2>
 <h3>Hide and seek with a light switch</h3>
 <p>There is a purple exercise that is good for a rainy Tuesday. Purple goes to a test server and switches on debug mode, at 9:14, and tells nobody except the referee. Then everybody works as usual. When does somebody notice?</p>
@@ -261,7 +268,6 @@ if __name__ == '__main__':
 <script src="../../assets/ehwidgets.js"></script>
 <script src="../../assets/voiceteach.js"></script>
 <script src="../../assets/cv.js"></script>
-
 
 <!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
 </body>

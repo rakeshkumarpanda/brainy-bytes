@@ -138,6 +138,10 @@ K.lesson('headers', 'Security headers: free protection from the browser', f'''
     ['Set-Cookie flags', '__Host- prefix, Secure, HttpOnly, SameSite=Lax', 'Cookie theft and cross site requests']])}
 <h3>Which one first</h3>
 <p>If you have only one hour today, then take these three: HSTS, nosniff, and the flags on the cookie. They break almost nothing. For the Content-Security-Policy take your time, since a strict one can also stop things that you need. There is a mode for this in which it only reports and does not block. Leave it running for two weeks, read what it reports, and then switch it on.</p>
+<h3>A small sum with one missing word</h3>
+<p>A shop has 40,000 visitors a day. Suppose that one in 2,000 is sitting in a café or in an airport in whose Wi-Fi somebody is listening. This makes 20 a day. They type in the address of the shop without <code>https</code>, since nobody types that. The first request then goes out unprotected, and only after that does the server send them over to the encrypted side.</p>
+<p>With HSTS the browser remembers, &ldquo;With this shop, never without encryption.&rdquo; From the second visit onwards this first unprotected request no longer exists. If 80 percent of the visitors come back, then 16 of the 20 are protected, with a line that somebody wrote once. For the other four there is a list which is built into the browsers and in which one can have one&rsquo;s address entered. Then even the first visit is encrypted.</p>
+<p>This is a good example of how these notes work. None of them makes an attack impossible. Each one removes a little piece of luck that somebody would need.</p>
 ''', kw=['security headers', 'HSTS', 'Strict-Transport-Security', 'Content-Security-Policy', 'CSP', 'frame-ancestors', 'X-Frame-Options', 'nosniff', 'Referrer-Policy', 'Permissions-Policy', 'cookie flags', '__Host-', 'HTTP Observatory'])
 
 K.lesson('harden', 'Hardening a web server step by step', f'''
@@ -179,6 +183,10 @@ K.lesson('drift', 'Configuration as code and drift detection', f'''
 <p>When a deviation has been found, one&rsquo;s fingers itch. Quickly log in, change it, done. Do not do that. The agreed state is in a file in a repository, somebody has looked at it, and a tool such as Ansible or Terraform brings the server into this state. If you repair by hand, then you are making precisely the same movement that brought about the mess, only in the good direction. Next time nobody knows what is right.</p>
 <p>And ask why it was changed. Behind each deviation there is a person with a reason. If it was necessary, then it belongs in the file. If you only switch it off, then on Friday it is on again.</p>
 {note('Fixing a public bucket is not the end. Read its access logs to learn whether anyone downloaded the data, because that decides whether people must be told.', 'warn')}
+<h3>Why one compares and does not only check</h3>
+<p>There are two ways of looking after a room. One can go through it with a list of rules, &ldquo;no candle burning, no window open&rdquo;. Or one can take a photograph on the first day and lay it beside the room later.</p>
+<p>The rules find what somebody thought of. The photograph finds everything that is different, even if nobody would have thought of it. In the drift program this was the sample application. No rule said, &ldquo;There must be no sample application.&rdquo; But it was not in the picture.</p>
+<p>Good teams do both. The rules come from the CIS list and are the same for everybody. The photograph is your own, and it is taken anew every time something is changed on purpose. If this second step is forgotten, then the comparison reports the same twelve differences every morning, and after two weeks nobody reads it any more. A photograph that is not kept up to date is worth less than none.</p>
 ''', kw=['configuration drift', 'configuration as code', 'Ansible', 'Terraform', 'Wazuh SCA', 'cloud posture', 'CSPM', 'baseline', 'audit logs'])
 
 K.lesson('teams', 'Red, Blue and Purple on misconfiguration', f'''
