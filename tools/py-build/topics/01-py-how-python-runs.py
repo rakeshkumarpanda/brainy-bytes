@@ -473,6 +473,9 @@ LANES = {
 
 PARTS = [
     part('big-picture', '🗺️', 'From source code to output', '''
+<h3>The play and the script</h3>
+<p>A theatre company gets a new play. The author has written it as a novel, with long sentences and descriptions. Nobody can stand on a stage with a novel. So somebody sits down and turns it into a script: "Anna enters from the left. Takes the letter. Reads. Turns pale." Short instructions, one per line. In the evening the actors go through these instructions one after another, and the audience sees a play.</p>
+<p>Your Python file is the novel. It is written for people. The script is called bytecode, and it consists of many small instructions. The actors are a program that carries out one instruction after another. In this chapter you go through the whole evening, from the novel to the applause.</p>
 <p>When you run <code>python main.py</code>, the computer does not understand Python directly. A program called the <b>interpreter</b> reads your file and does the work for you. The interpreter almost everyone uses is <b>CPython</b>, written in the C language and published by the Python Software Foundation. It is the one you download from python.org, and it is what this chapter describes.</p>
 <p>CPython works in two stages, just like Java. First it <b>compiles</b> your text into <b>bytecode</b>, a list of small instructions. Then the <b>Python Virtual Machine</b> runs that bytecode one instruction at a time. The big difference from Java is that you never call the compiler yourself. Python does both stages every time you press Run, in a fraction of a second.</p>
 <p>Press Play in the animation below. Each phase appears on the map only when the journey reaches it, and the panel beside the map shows what that phase does to your own code. Change the program and every phase changes with it.</p>
@@ -495,6 +498,8 @@ PARTS = [
 <tr><td>Memory</td><td>Tracing garbage collector</td><td>Reference counting plus a cycle collector</td></tr>
 <tr><td>Type checks</td><td>At compile time</td><td>At run time, when each instruction runs</td></tr></table></div>
 <div class="rule">The same <code>.py</code> file runs on Windows, macOS and Linux because each has its own CPython. The bytecode is tied to the Python version, not to the operating system.</div>
+<h3>Why it is worth looking behind the curtain</h3>
+<p>You can drive for forty years without ever opening the bonnet. But whoever has seen an engine once understands why it does not start in the cold and what the noise means. It is the same here. After this chapter you will know why an error in line 80 stops the program before line 1, why a list changes that you have not touched, why threads do not make a calculation faster, and why a file with the name <code>random.py</code> can ruin an entire morning. All of these are not whims. They follow from how Python works.</p>
 ''', lvl='b', kw=['interpreter', 'CPython', 'compile', 'bytecode', 'Python Virtual Machine', 'PVM', 'source code', 'Java vs Python', 'javac', 'JVM']),
 
     part('compile-interp', '🔄', 'Compiler or interpreter: two ways to translate', '''
@@ -523,6 +528,9 @@ PARTS = [
 [[late-error]]
 <p>Lines 1 and 2 printed before the error. If line 3 had a syntax error instead, nothing at all would print. Java works in the same two step way: <code>javac</code> compiles to bytecode and the JVM runs it. The Python prompt you get by typing <code>python</code> with no file is the closest to a pure interpreter: each statement is compiled and run the moment you press Enter.</p>
 <div class="rule">A compiler translates the whole program first and runs it later. An interpreter translates and runs one line at a time. CPython compiles the whole file to bytecode, then interprets the bytecode.</div>
+<h3>What this means for your day</h3>
+<p>You start a long program that reads files for an hour. After fifty-nine minutes it stops, because in the last line there is a wrong name. This is annoying, and now you know why it happens. The compiler does not check whether a name exists. It only checks whether the sentence is correctly built, in the same way as a proofreader who looks at the grammar and does not notice that the person named in the text does not exist.</p>
+<p>Two habits follow from this. First try your program with a tiny amount of data, so that all the lines have run once. And use a checker such as Ruff or mypy. They read the whole thing beforehand and ask exactly the question that the compiler does not ask: does this name exist?</p>
 ''', lvl='b', kw=['compiler', 'interpreter', 'compiled vs interpreted', 'machine code', 'translation', 'line by line', 'compile time error', 'run time error', 'REPL', 'C', 'Java', 'bytecode']),
 
     part('implementations', '🧩', 'Compiled or interpreted: the honest answer', '''
@@ -536,6 +544,9 @@ PARTS = [
 [[which]]
 <p>The <b>cache tag</b> <code>cpython-314</code> is the name CPython uses for its bytecode files. It contains the implementation and the version, because bytecode from 3.13 cannot be used by 3.14.</p>
 <div class="tip">On this page, every recorded output came from CPython 3.14 on Linux. When you press <b>Edit and run</b>, the code runs in your browser with Pyodide, which is CPython 3.14 compiled to WebAssembly. A few things that need an operating system, such as threads, are marked as not runnable in the browser.</div>
+<h3>One recipe, several kitchens</h3>
+<p>The language Python is like a recipe for bread. It says what goes in and what is to come out. CPython, PyPy and MicroPython are kitchens. One has a large oven, one a small one, one has a machine that gets faster the more often it bakes the same loaf. The bread should taste the same everywhere.</p>
+<p>But if you rely on a peculiarity of your own kitchen, you will be surprised elsewhere. An example is closing files. In CPython a file closes as soon as nobody uses it any more. In PyPy this can happen much later. Whoever always writes <code>with open(...)</code> does not notice any of it. Rely on the recipe and not on the oven.</p>
 ''', lvl='b', kw=['compiled', 'interpreted', 'implementation', 'CPython', 'PyPy', 'MicroPython', 'GraalPy', 'Pyodide', 'WebAssembly', 'cache tag', 'platform.python_implementation']),
 
     part('try-it', '🎬', 'Try it: follow your own code through CPython', '''
@@ -548,9 +559,13 @@ PARTS = [
 <li>Use a name before giving it a value. The program runs until the <code>LOAD_NAME</code> that cannot find it, then stops with <code>NameError</code>.</li>
 <li>Write <code>print("5" + 5)</code>. Python only finds out that a string and a number cannot be added when <code>BINARY_OP</code> actually runs.</li>
 </ul>
+<h3>How to get the most out of it</h3>
+<p>Do not only watch. Write a line, and say before every step what will come next. "Now it takes the price. Now the number. Now it multiplies." If you are right three times in a row, you have understood the idea. If you are surprised, stop at this point and read the matching section further down. A surprise is worth more than ten steps in which you only nodded.</p>
 ''', lvl='b', kw=['animation', 'tokens', 'syntax tree', 'bytecode', 'value stack', 'try it', 'step by step']),
 
     part('tokens', '🔤', 'Step 1: the tokenizer', '''
+<h3>Reading aloud to a child</h3>
+<p>When a small child learns to read, it sees letters first: c, a, t. At some point they suddenly become one word, and from then on the child no longer sees single letters. The tokenizer does this step for Python. Out of <code>total=price*3</code> it makes five pieces: a name, a sign, a name, a sign, a number. It does not yet understand what is meant. It only knows where one word ends and the next one begins.</p>
 <p>The tokenizer, also called the <b>lexer</b>, reads characters from left to right and groups them into <b>tokens</b>, the smallest pieces that mean something. It is the same thing you do when you read a sentence: you see words, not single letters.</p>
 <p>Python has a special job here that most languages do not have. Indentation is part of the grammar, so the tokenizer keeps a stack of indentation levels. When a line is indented more than the previous one, it produces an <code>INDENT</code> token. When the indentation goes back, it produces a <code>DEDENT</code> token. The parser never sees spaces, only these tokens.</p>
 [[tokens]]
@@ -560,18 +575,29 @@ PARTS = [
 <li>Mixing tabs and spaces so that the meaning is unclear raises <code>TabError</code> right here, before anything runs.</li>
 </ul>
 <div class="tip">You can see the tokens of any file from a terminal with <code>python -m tokenize main.py</code>.</div>
+<h3>Why a missing blank does not matter and a missing indent does</h3>
+<p>Between <code>total</code> and <code>=</code> you may put one blank, five or none. The tokenizer throws them away, in the same way as you do not notice when reading whether somebody has set the words a little further apart. At the <b>beginning</b> of a line it is different. There the blanks say what belongs together. Other languages use curly brackets for it, and people indent in addition so that one can read it. Python decided that if everybody indents anyway, that is enough.</p>
+<p>So if you get an <code>IndentationError</code>, it comes from this first station. Not a single line of yours has run yet. Look at the line that is named and at the one above it. Usually there is a tab in one of them and blanks in the other, and on the screen both look the same.</p>
 ''', lvl='i', kw=['tokenizer', 'lexer', 'tokens', 'INDENT', 'DEDENT', 'NEWLINE', 'NL', 'tokenize module', 'TabError', 'indentation']),
 
     part('parser', '🌳', 'Step 2: the parser and the syntax tree', '''
+<h3>Who does what to whom</h3>
+<p>"The dog bites the man." Three words with meaning, and you know immediately who bites and who is bitten. You have not only read the words but have put them into an order. At school one drew little trees for this, with the sentence at the top, subject and predicate below it.</p>
+<p>The parser draws precisely such trees. <code>price * qty + 5</code> is a plus. On its left is a multiplication, on its right a five. In this way it is settled that the multiplication comes first, without anybody having to think about it again later.</p>
 <p>The parser takes the tokens and checks them against Python's grammar. Since Python 3.9, CPython uses a <b>PEG parser</b> (Parsing Expression Grammar), generated from a grammar file that lives in the CPython source. The result is an <b>abstract syntax tree</b>, or AST. "Abstract" means that brackets, spaces and commas are gone. Only the meaning is kept.</p>
 [[astdump]]
 <p>Read the tree from the bottom up. <code>price * qty</code> is a <code>BinOp</code> with <code>Mult</code>. That whole node is the left side of another <code>BinOp</code> with <code>Add</code>. The tree already encodes that multiplication happens before addition, so the later stages never think about operator precedence again.</p>
 <p>The parser reads the <b>whole file</b> before anything runs. That is why one syntax error stops the program completely, even the lines above it that are fine:</p>
 [[syntax-first]]
 <div class="note">Tools you use every day read this tree: <b>pytest</b> rewrites <code>assert</code> statements in it, linters such as <b>Ruff</b> and <b>Pylint</b> walk it to find bugs, and formatters like <b>Black</b> rebuild your file from it. The <code>ast</code> module lets your own code do the same.</div>
+<h3>Reading a syntax error correctly</h3>
+<p>The parser reads from left to right and stops where the sentence can no longer be saved. This place is often <b>after</b> the real mistake. If you forget a closing bracket in line 12, line 13 is still fine as far as it is concerned, because in brackets one may break the line. Only in line 14 does something no longer fit. Newer versions are clever enough to say "'(' was never closed" and to point at line 12. But the rule remains useful: if the line that is named looks innocent, look at the one above it.</p>
 ''', lvl='i', kw=['parser', 'PEG parser', 'grammar', 'abstract syntax tree', 'AST', 'ast.parse', 'ast.dump', 'SyntaxError', 'BinOp', 'precedence']),
 
     part('compiler', '🏭', 'Step 3: the compiler and code objects', '''
+<h3>From the plan to the slips on the wall</h3>
+<p>An architect has drawn a house. A bricklayer cannot do anything with the drawing while standing on the scaffolding. They need slips: "Take a brick. Mortar. Put it down. Check with the spirit level." The compiler turns the tree into such slips. Each one is so simple that one does not have to think about it.</p>
+<p>And while writing them it already thinks ahead. If the plan says "take 60 times 60 times 24 seconds", it does not write three slips with a calculation. It calculates once itself and writes "take 86400". This is what is called constant folding.</p>
 <p>The compiler walks the tree and produces a <b>code object</b>. It does this in three small steps:</p>
 <ol class="steps">
 <li><b>Symbol table.</b> For every function, the compiler decides whether each name is local, global, from an enclosing function or free. This decision is made once, here, and never changes while the program runs.</li>
@@ -587,9 +613,14 @@ PARTS = [
 <p><b>Constant folding</b> is the easiest optimisation to see. Arithmetic on plain numbers is done once by the compiler, not every time the line runs:</p>
 [[folding]]
 <div class="note">Bytecode changes in every Python release. <code>LOAD_SMALL_INT</code> and <code>LOAD_FAST_BORROW</code> are new in 3.14, and 3.15 will change more. Bytecode is an internal detail. Use it to understand Python, never as something your programs depend on.</div>
+<h3>The decision that is made beforehand</h3>
+<p>Among the three steps the first one is the most important for you, because it explains the most famous riddle for beginners. While writing the slips the compiler already decides for every name in a function: is this one local or not? It looks through the whole function. If there is an assignment <b>anywhere</b>, the name is local <b>everywhere</b> in it. You will meet this again further down in the part about names, together with the error that comes from it.</p>
 ''', lvl='i', kw=['compiler', 'symbol table', 'code object', '__code__', 'co_consts', 'co_varnames', 'co_names', 'dis', 'disassembler', 'bytecode', 'LOAD_FAST', 'constant folding', 'peephole optimiser']),
 
     part('pyc', '💾', '__pycache__ and .pyc files', '''
+<h3>Soup for the week</h3>
+<p>You cook a big pot of soup on Sunday and freeze it in portions. On Wednesday you do not chop any carrots. You take out a box and warm it up. On the lid stands the date. If the recipe has changed in the meantime, you throw the box away and cook again.</p>
+<p>The folder <code>__pycache__</code> is the freezer. In it lie the finished slips of all the modules that your program fetches. The date on the lid is the modification time of the source file. The soup does not taste better because it was frozen, and you do not eat it faster. You only save the chopping.</p>
 <p>Compiling is quick, but a big project imports hundreds of modules. To save that work, CPython writes the bytecode of every <b>imported</b> module to a <code>.pyc</code> file in a folder named <code>__pycache__</code>, next to the source. The next run checks that the <code>.pyc</code> is still fresh and loads it directly, skipping the tokenizer, the parser and the compiler.</p>
 [[pycache]]
 <p>What the example shows:</p>
@@ -605,9 +636,14 @@ PARTS = [
 <tr><td><code>python -m compileall src/</code></td><td>Compile a whole folder, used when building Docker images and installers</td></tr>
 <tr><td><code>--invalidation-mode checked-hash</code></td><td>Store a hash of the source instead of the time, for builds that must be reproducible</td></tr></table></div>
 <div class="tip">A <code>.pyc</code> file is not faster to <b>run</b>. It only starts faster, because the compile step is skipped. It also does not hide your code: tools can turn it back into readable Python. Always add <code>__pycache__/</code> to <code>.gitignore</code>.</div>
+<h3>What you should do with this folder</h3>
+<p>In everyday life, nothing. It appears by itself and looks after itself. Put it on the list of things that do not go into Git, and otherwise leave it alone. Many people delete it when something strange happens, and occasionally feel better afterwards. It nearly never helps, because Python checks the dates itself. What does help is looking at whether you have really saved the file and whether you are starting the right one.</p>
 ''', lvl='i', kw=['__pycache__', '.pyc', 'bytecode cache', 'magic number', 'cache tag', 'cpython-314', 'python -B', 'PYTHONDONTWRITEBYTECODE', 'PYTHONPYCACHEPREFIX', 'py_compile', 'compileall', 'invalidation mode', 'gitignore']),
 
     part('eval-loop', '🔁', 'Step 4: the evaluation loop', '''
+<h3>The clerk with the plates</h3>
+<p>Imagine a clerk with a pile of slips and a small stack of plates. On the first slip stands: "Fetch the price." They fetch 40, write it on a plate and put it on the stack. "Fetch the quantity." Another plate, 3, on top. "Multiply." They take the two upper plates away, calculate and put one with 120 back. "Store as total." They take the last plate and carry it to the shelf with the label <code>total</code>. The stack is empty again.</p>
+<p>This is really everything. The entire evaluation loop is a clerk of this kind who does the same three things again and again: read a slip, carry it out, take the next one. The only astonishing thing is the speed. They manage many millions of slips per second.</p>
 <p>Now the code object meets the <b>evaluation loop</b>, the heart of CPython. It is a C function that repeats three things for as long as the program runs: read the next instruction, do what it says, move on. Each instruction works with a <b>value stack</b>. Loading a name pushes its value on top. An operator pops its inputs and pushes its result. Storing a name pops the top value.</p>
 <div class="viz" data-viz="lanes" data-k="loop"></div>
 [[evalloop]]
@@ -615,9 +651,15 @@ PARTS = [
 <p>The loop itself is surprisingly simple. Here is the whole idea in a few lines of Python. Press <b>Line by line</b> to watch the stack change.</p>
 [[minivm]]
 <p>The real loop knows about 150 instructions (see <code>dis.opmap</code>) plus more than 80 specialized forms of them, and many tricks for speed, but this is honestly how it works. Between instructions, CPython also checks for a few things: a pending signal such as Ctrl + C, a request to switch threads, and the hooks used by debuggers.</p>
+<h3>Why a loop over a million numbers is slow, and NumPy is not</h3>
+<p>For <code>total = total + x</code> the clerk reads several slips: fetch, fetch, add, store, go back. With a million numbers that is several million slips. Each one is quick, but the reading itself takes time, far more than the adding.</p>
+<p>With NumPy you write a <b>single</b> slip: "add up this whole field". The clerk reads it once and passes it on to a machine next door that does the million additions without any slips. This is the reason for the big difference. It is not that the numbers would be calculated in a cleverer way. It is that nobody has to read the instructions a million times.</p>
 ''', lvl='a', kw=['evaluation loop', 'eval loop', 'ceval', 'value stack', 'stack machine', 'instruction', 'offset', 'BINARY_OP', 'LOAD_NAME', 'STORE_NAME', 'dis.get_instructions']),
 
     part('frames', '🧱', 'Frames, the call stack and tracebacks', '''
+<h3>The notepad on the desk</h3>
+<p>You are writing a letter, and the telephone rings. You put the letter aside, take a <b>new</b> notepad and write down what the caller wants. While you are on the phone, somebody knocks. You take a third pad. When the visitor has gone, you throw their pad away and look at the one below it. There is the call, exactly at the point where you had stopped. When that is finished too, the letter comes to light again.</p>
+<p>Each call of a function is such a pad. It is called a frame. On it stand the values of this one call and the place at which one stopped. This is why two calls of the same function do not get into each other's way, even if a function calls itself. Each has a pad of its own.</p>
 <p>Every time a function is called, CPython creates a <b>frame</b>. A frame holds everything that one call needs: which code object it is running, the current instruction, the local variables and its own value stack. Frames sit on the <b>call stack</b>. The newest one is on top and is the one running. When a function returns, its frame is thrown away and the one below continues from where it paused.</p>
 <div class="viz" data-viz="lanes" data-k="calls"></div>
 <p>A <b>traceback</b> is a print of the call stack at the moment an error happened. Python prints it with the oldest frame first, which is why it says "most recent call last". Read it from the bottom up: the last lines show the error and the exact place it happened.</p>
@@ -625,9 +667,14 @@ PARTS = [
 [[frames]]
 <p>Since Python 3.11, frames are small C structures inside the interpreter. A full Python frame object, the one <code>sys._getframe()</code> returns, is only built when someone asks for it. This change made function calls much cheaper.</p>
 <div class="note">The recursion limit (1000 by default) protects your program from running out of stack memory. You can raise it with <code>sys.setrecursionlimit</code>, but a loop is usually the better fix for deep recursion.</div>
+<h3>The pile of pads as a report</h3>
+<p>If something goes wrong, Python prints the pile. This is the traceback. Read it like a story from the bottom: "In <code>tax</code> something could not be multiplied. <code>tax</code> was called by <code>bill</code>. <code>bill</code> was called in line 8." Nearly always the first place from below that lies in <b>your own</b> file is the right one to begin with. Everything below it is somebody else's library, and it is usually innocent. It only got something strange handed to it.</p>
 ''', lvl='a', kw=['frame', 'call stack', 'traceback', 'most recent call last', 'sys._getframe', 'f_back', 'RecursionError', 'recursion limit', 'setrecursionlimit', 'KeyError']),
 
     part('names', '🔎', 'Names and scopes: the LEGB rule', '''
+<h3>Asking for Maria</h3>
+<p>You are at home and call out "Maria!" First you mean the Maria in this <b>room</b>. If there is none, the one in the rest of the <b>flat</b>. If there is none there either, the one in the <b>building</b>. And if nobody of that name lives here, there may still be the <b>famous</b> Maria whom everybody in the country knows.</p>
+<p>Python looks for a name in the same way, from the inside outwards: in the function, in the function around it, in the file, and last among the things that Python always brings along, such as <code>print</code> and <code>len</code>. The first one counts. If you call a variable <code>list</code>, you have a Maria in the room, and the famous one can no longer be heard.</p>
 <p>When the evaluation loop needs a name, it searches up to four places in a fixed order: <b>L</b>ocal, <b>E</b>nclosing, <b>G</b>lobal and <b>B</b>uilt-in. The first match wins.</p>
 <div class="viz" data-viz="lanes" data-k="legb"></div>
 [[legb]]
@@ -639,9 +686,19 @@ PARTS = [
 <tr><td>Enclosing function</td><td><code>LOAD_DEREF</code></td><td>Through a cell object</td></tr>
 <tr><td>Module global or built-in</td><td><code>LOAD_GLOBAL</code></td><td>Dictionary lookups, cached by the specializing interpreter</td></tr>
 <tr><td>Module level code</td><td><code>LOAD_NAME</code>, <code>STORE_NAME</code></td><td>Dictionary lookups</td></tr></table></div>
+<h3>Three ways out of the riddle</h3>
+<p>If you want to change a value that lies outside the function, there are three ways.</p>
+<ul>
+<li><b>Hand it in and give it back</b>: <code>visits = add_visit(visits)</code>. That is nearly always the best one. Everybody sees what comes in and what goes out.</li>
+<li><b>Write</b> <code>global</code> <b>or</b> <code>nonlocal</code>. This tells the compiler which one you mean. It works, but afterwards any function can change the value, and with a mistake you have to look everywhere.</li>
+<li><b>Put it into an object.</b> If several functions share the same state, it is a sign that they belong together in a class.</li>
+</ul>
 ''', lvl='a', kw=['LEGB', 'scope', 'local', 'enclosing', 'global', 'builtins', 'namespace', 'UnboundLocalError', 'global keyword', 'nonlocal', 'closure', 'cell', 'LOAD_FAST', 'LOAD_GLOBAL', 'LOAD_DEREF']),
 
     part('objects', '📦', 'Everything is an object', '''
+<h3>The label on the luggage</h3>
+<p>Many textbooks say that a variable is a box into which one puts something. This picture is wrong, and it leads to mistakes that take hours. A better one is a <b>luggage label</b>. The suitcase stands in the hall. You tie a label with the name <code>a</code> to it. When you write <code>b = a</code>, no second suitcase appears. The same one gets a <b>second label</b>.</p>
+<p>If somebody now puts a pullover into the suitcase with the label <code>b</code>, then it is also in the one with the label <code>a</code>. Of course it is. There is only one. In a program one is surprised by it, because one had thought of boxes.</p>
 <p>In Python, every value is an <b>object</b> that lives in memory: numbers, strings, lists, functions, classes, even modules. Every object has three things: an <b>identity</b> (its address, shown by <code>id()</code>), a <b>type</b> (shown by <code>type()</code>) and a <b>value</b>.</p>
 <p>A variable is not a box that holds a value. It is a <b>name</b> that points at an object. Two names can point at the same object. This is the single most useful fact for understanding Python's behaviour.</p>
 <div class="viz" data-viz="lanes" data-k="refs"></div>
@@ -651,9 +708,15 @@ PARTS = [
 <li>CPython creates the integers from -5 to 256 once at startup and shares them, because they are used everywhere. That is why <code>256 is 256</code> is true and the same test with 257 can be false. Never use <code>is</code> to compare numbers or strings. Use it only for <code>None</code>, <code>True</code> and <code>False</code>.</li>
 <li>Strings that look like names are often <b>interned</b>: kept once and shared. Python does this for its own identifiers to make attribute and dictionary lookups faster.</li>
 </ul>
+<h3>Two questions that sound alike</h3>
+<p>"Do you have the same car as I do?" can mean two things. Either you also have a red one of this make, or we <b>share</b> one. <code>==</code> asks the first question and <code>is</code> the second. In everyday life you nearly always want the first. For <code>None</code> you want the second, because there is only one single <code>None</code> in the entire program.</p>
+<p>And if you want a second suitcase with the same contents, you have to say so: <code>b = a.copy()</code>. If there are other suitcases in it, then these are still shared. For a complete copy right down to the bottom there is <code>copy.deepcopy</code>.</p>
 ''', lvl='i', kw=['object', 'identity', 'id', 'type', 'value', 'name binding', 'reference', 'aliasing', 'is vs ==', 'small integer cache', 'interning', 'mutable', 'immutable']),
 
     part('memory', '🧹', 'Memory: reference counting and the garbage collector', '''
+<h3>The meeting room with the list on the door</h3>
+<p>An office has meeting rooms. On each door hangs a list of who is using it at the moment. Whoever goes in writes their name down, whoever goes out crosses it off. If the last name has been crossed off, the caretaker clears up immediately and gives the room to somebody else. Nobody has to search for free rooms.</p>
+<p>This is reference counting. Each object has a number on the door. It is simple and works immediately. But there is one case in which it fails. Two people sit in two rooms, and each has written on the other's list "still needed by me". Both have long forgotten why. No list ever becomes empty. For this somebody goes through the building from time to time and asks: "Is there anybody from outside who still needs you two?" If not, both are cleared. This is the cycle collector.</p>
 <p>CPython frees memory in two ways.</p>
 <p><b>Reference counting.</b> Every object keeps a count of how many references point at it. A new name, a list slot or a function argument adds one. When a reference goes away, the count drops. When it reaches zero, the object is freed at once. This frees the vast majority of objects, and it does so immediately, which is why a file object that nobody uses any more gets closed straight away in CPython.</p>
 <p><b>The cycle collector.</b> Reference counting has one weak spot: a <b>reference cycle</b>. If object A points at B and B points back at A, both counts stay above zero even when your program can no longer reach either of them. The <code>gc</code> module finds such groups of unreachable objects and frees them.</p>
@@ -661,9 +724,15 @@ PARTS = [
 <p>The collector runs automatically when enough new container objects have been created since the last run. The thresholds above control how often that happens. It sorts objects into generations, because most objects die young: new objects are checked often, and objects that survive several collections are checked rarely.</p>
 <div class="note"><b>A 3.14 story worth knowing.</b> Python 3.14.0 shipped an <b>incremental</b> collector, which spreads the work over many small steps. Users then reported that some production systems used a lot more memory, so Python 3.14.5 went back to the generational collector from 3.13. Real projects found a problem that tests had not, and the core team chose the safe option.</div>
 <p>Small objects (up to 512 bytes) do not come straight from the operating system. CPython's own allocator, <b>pymalloc</b>, takes memory in 1 MiB <b>arenas</b>, splits them into 16 KiB <b>pools</b>, and splits each pool into equal sized <b>blocks</b>. Many tiny objects can then be created and freed very quickly.</p>
+<h3>When a program gets larger and larger</h3>
+<p>If the memory of a long-running program keeps increasing, it is seldom Python's fault. Nearly always somebody is still holding on to something. The usual suspects are a list at the top of the file to which something is only ever added, a cache without an upper limit, or a list of all the past errors, each of which holds on to its whole pile of frames.</p>
+<p>Look for it with <code>tracemalloc</code>, which you will find in the section on tools. It tells you which <b>line</b> has asked for most of the memory. Take a picture, let the program work for ten minutes, take a second one and compare. The line that has grown is the one you are looking for.</p>
 ''', lvl='a', kw=['reference counting', 'sys.getrefcount', 'garbage collector', 'gc module', 'gc.collect', 'reference cycle', 'generations', 'thresholds', 'incremental GC', 'Python 3.14.5', '__del__', 'pymalloc', 'arena', 'pool', 'block', 'memory']),
 
     part('gil', '🔒', 'The GIL, threads and free-threaded Python', '''
+<h3>One microphone for the whole room</h3>
+<p>At a discussion there are eight people and one single microphone. Only the person who holds it may speak. After a short while the moderator asks for it back and passes it on. From a distance it looks as if everybody were talking at the same time. In fact there is only ever one voice.</p>
+<p>The microphone is the GIL, and the people are threads. If somebody has to look something up in a book, they put the microphone down, and the others can speak. That is why threads are good when much is being <b>waited</b> for. If all eight want to speak without a pause, then eight people do not finish any faster than one. That is why they do not help with <b>calculating</b>.</p>
 <p>The <b>Global Interpreter Lock</b> (GIL) is a lock inside CPython. A thread must hold it to run Python bytecode, so in a normal build only one thread runs Python code at any moment. Reference counting is the main reason it exists: without the lock, two threads could change the same count at the same time and break it.</p>
 [[gil]]
 <ul>
@@ -675,9 +744,15 @@ PARTS = [
 <p><b>Free-threaded Python.</b> Python 3.13 added an experimental build without the GIL, installed as <code>python3.13t</code>. In <b>Python 3.14 it is officially supported</b>, though still optional. Threads then run Python code truly in parallel on several CPU cores. Single threaded code runs a little slower in that build, and some C extensions are not ready yet, so measure your own program before you switch.</p>
 <p>Python 3.14 also added the <code>concurrent.interpreters</code> module. It runs several interpreters inside one process, each with its own modules and its own GIL, so they can work in parallel while staying isolated.</p>
 [[subinterp]]
+<h3>A room with eight microphones</h3>
+<p>The version without the GIL is a room in which everybody has a microphone of their own. Now eight really can speak at the same time. But they also have to be more careful. If two of them write on the same board, it becomes a mess unless they have agreed who goes first.</p>
+<p>For you the following applies at the moment. If you mostly wait, for networks, files and databases, use threads or asyncio, and the normal Python is right for you. If you calculate a lot, take NumPy or several processes first. Only if that is not enough is it worth looking at the version without the lock. And measure before and afterwards. The feeling is often wrong here.</p>
 ''', lvl='a', kw=['GIL', 'Global Interpreter Lock', 'threads', 'threading', 'switch interval', 'sys.getswitchinterval', 'free-threaded', 'no GIL', 'python3.14t', 'sys._is_gil_enabled', 'PEP 703', 'PEP 779', 'multiprocessing', 'subinterpreters', 'concurrent.interpreters', 'race condition', 'Lock']),
 
     part('faster', '🚀', 'Faster CPython: specialization and the JIT', '''
+<h3>The waitress who knows her regulars</h3>
+<p>On the first day the waitress asks every guest the same questions. "Coffee or tea? Milk? Sugar?" After a week she sees the man from table four coming and simply puts down a black coffee. She saves herself three questions. One day he orders tea. She is surprised for a moment, brings tea and from now on asks him again.</p>
+<p>Python has been doing just this since version 3.11. If a line multiplies two whole numbers again and again, Python stops asking "what kind of things are these" and takes the shortcut for whole numbers. If something else comes one day, it goes back to asking. You do not notice anything of it except that it is faster.</p>
 <p>Since Python 3.11, CPython watches your code while it runs. This is the <b>specializing adaptive interpreter</b>. When an instruction keeps seeing the same kind of data, CPython swaps it for a <b>specialized</b> version that skips the general checks. A <code>BINARY_OP</code> that always multiplies two small integers becomes <code>BINARY_OP_MULTIPLY_INT</code>. If the data changes later, it goes back to the general form.</p>
 [[adaptive]]
 <p>This happens on its own. You do not change anything in your code, and programs got noticeably faster between 3.10 and 3.11 just from this work.</p>
@@ -685,9 +760,15 @@ PARTS = [
 [[jit]]
 <p>Python 3.14 also brought a new way to build the interpreter loop itself, called the <b>tail-call interpreter</b>. When CPython is built with a recent Clang compiler, each instruction becomes its own small C function. The gain is a few percent, and you get it simply by using a Python built that way.</p>
 <div class="tip">The order of what helps speed, from biggest to smallest, is almost always: a better algorithm, a library that does the work in C (NumPy, pandas, polars), a newer Python version, and only then tricks like the JIT.</div>
+<h3>What you can do to help</h3>
+<p>The waitress can only remember guests who always order the same thing. In a program this means: let a line always see the same kind of value. A list in which there are only numbers is dealt with faster than one in which numbers, texts and <code>None</code> take turns. A function that sometimes gets an int and sometimes a list has to ask again and again.</p>
+<p>You do not need to rebuild anything for this. Tidy code usually already has this property. And do not forget the order that stands above: first the better procedure, then the right library, then a newer version. Whoever begins at the other end polishes the hubcaps of a car that has the handbrake on.</p>
 ''', lvl='x', kw=['specializing adaptive interpreter', 'PEP 659', 'quickening', 'inline cache', 'dis adaptive', 'BINARY_OP_MULTIPLY_INT', 'JIT', 'just in time', 'copy and patch', 'PEP 744', 'PYTHON_JIT', 'sys._jit', 'tail-call interpreter', 'performance']),
 
     part('imports', '📥', 'What import really does', '''
+<h3>Borrowing a book from the neighbour</h3>
+<p>You need a cookery book. First you look at your own table: is it perhaps already lying there? If so, you are finished. If not, you go along the shelves in a fixed order, the one in the hall, the one in the living room, the one in the cellar. You take the <b>first</b> one with this title and stop looking. Then you put it on the table, so that next time you do not need to search.</p>
+<p>The table is <code>sys.modules</code>. The shelves are <code>sys.path</code>. And from "take the first one with this title" comes one of the most frequent puzzles in Python, which you will find at the end of this chapter as a story.</p>
 <p><code>import greet</code> looks like one small step, but it is a whole process, and it explains many real bugs.</p>
 <div class="viz" data-viz="lanes" data-k="imports"></div>
 [[imports]]
@@ -697,9 +778,15 @@ PARTS = [
 <li><code>sys.path</code> is the list of folders Python searches. The folder of the script you started comes first, then the standard library, then <code>site-packages</code>, where pip installs packages.</li>
 <li>The finders and loaders are ordinary Python objects in <code>importlib</code>. Tools such as pytest add their own to change how modules are loaded.</li>
 </ul>
+<h3>When two modules need each other</h3>
+<p><code>orders.py</code> imports <code>customers.py</code>, and <code>customers.py</code> imports <code>orders.py</code>. Python begins with the first, comes to the import, begins with the second and there finds an import of the first. It is already lying on the table, but only half finished, because it had just begun. If the second one now asks for a function which would only have come further down, it does not exist yet. The message says "partially initialized module" and names a "circular import".</p>
+<p>It is like two people who are both waiting for the other to go through the door first. The best way out is a third file into which that which both need is put. A quick way out is to move the import into the function where it is needed, because by then both are finished.</p>
 ''', lvl='i', kw=['import', 'sys.modules', 'sys.path', 'finder', 'loader', 'importlib', 'module spec', '__name__', '__main__', 'top level code', 'site-packages', 'circular import']),
 
     part('startup', '🏁', 'What happens before your first line runs', '''
+<h3>Before the shop opens</h3>
+<p>You see a bakery open at seven. Somebody has been there since half past three. The light has been switched on, the oven heated, the till filled, the display laid out. By the time you come in, all of it is finished, and you believe that it began with you.</p>
+<p>Python also gets up earlier than you. Before your first line it has read its settings, set up the memory, laid out <code>print</code>, <code>len</code> and all the others, and found out where the packages are. On most computers that takes less than a twentieth of a second.</p>
 <p>Between pressing Enter on <code>python main.py</code> and your first line, CPython does a lot of setup work:</p>
 <ol class="steps">
 <li>Reads the command line options and environment variables such as <code>PYTHONPATH</code>.</li>
@@ -712,9 +799,13 @@ PARTS = [
 <p>When a command line tool starts slowly, the cause is almost always its imports. <code>-X importtime</code> prints how long each import took, in microseconds. The last column shows nested imports with extra indentation.</p>
 [[importtime]]
 <div class="tip">Other useful options: <code>python -X dev</code> turns on extra warnings and checks while you develop, <code>python -I</code> runs in isolated mode without the script folder and user site-packages on the path, and <code>python -X frozen_modules=off</code> loads standard library modules from their <code>.py</code> files.</div>
+<h3>If your own tool starts slowly</h3>
+<p>A command that somebody calls thirty times a day should react immediately. If it takes two seconds, people stop using it, even if it is good. Look with <code>-X importtime</code> at who is to blame. It is very often one large package that is needed for one single function. Move its import into this function. Then only those people wait who really need it.</p>
 ''', lvl='a', kw=['startup', 'interpreter initialisation', 'builtins', 'site module', 'sys.path', 'PYTHONPATH', 'frozen modules', '-X importtime', '-X dev', '-I isolated mode', 'sys.flags']),
 
     part('tools', '🔬', 'Tools to look inside', '''
+<h3>The glass wall in the restaurant</h3>
+<p>Some restaurants have a glass wall between the guests and the kitchen. One does not have to look. But if the food takes a long time, one can see why. Python is an open kitchen of this kind. Each of the stations in this chapter has a window, and all of them come with Python. You do not have to install anything.</p>
 <p>Everything in this chapter can be seen with tools that come with Python:</p>
 <div class="tw"><table class="jt"><tr><th>Module or option</th><th>What you can see</th></tr>
 <tr><td><code>tokenize</code></td><td>The tokens of a file</td></tr>
@@ -731,9 +822,20 @@ PARTS = [
 [[monitoring]]
 [[tracemalloc]]
 <div class="note">Python 3.14 added a safe way for a debugger to attach to a running process by its process id, without restarting it. That is what <code>python -m pdb -p 1234</code> uses. It helps when a long running service hangs and you need to see what it is doing.</div>
+<h3>Which window for which question</h3>
+<ul>
+<li>"Why does Python see something different here from what I see?" Look at the tokens, or at the tree.</li>
+<li>"Which of these two is really faster, and why?" Measure with <code>timeit</code>, then look at the difference with <code>dis</code>.</li>
+<li>"Is this name local?" Ask <code>symtable</code>.</li>
+<li>"Who is eating up my memory?" <code>tracemalloc</code>.</li>
+<li>"Why is it hanging?" Attach <code>pdb</code> to the running program, or let <code>faulthandler</code> print the pile of frames.</li>
+</ul>
+<p>You will not need most of them for months. It is enough to know that they exist. On the day on which you do need one, you will remember the glass wall.</p>
 ''', lvl='x', kw=['dis', 'ast', 'tokenize', 'symtable', 'inspect', 'sys.settrace', 'sys.monitoring', 'PEP 669', 'pdb', 'remote debugging', 'PEP 768', 'tracemalloc', 'profiling', 'coverage']),
 
     part('versions', '🆕', 'What changed inside CPython, release by release', '''
+<h3>The house that is rebuilt while people live in it</h3>
+<p>A new Python comes out every October. From the outside the house nearly always looks the same, your programs go on running. Behind the walls new pipes are being laid. This table shows only what has changed behind the walls. What there is that is new for you when <b>writing</b> you will find in the chapter on what is new in Python.</p>
 <p>The internals keep improving. This table lists the changes that matter for this chapter. Every entry was checked against the official release notes.</p>
 <div class="tw"><table class="jt"><tr><th>Version</th><th>Change inside the interpreter</th><th>What you notice</th></tr>
 <tr><td>3.9</td><td>New PEG parser</td><td>Clearer syntax error messages over the next releases</td></tr>
@@ -746,6 +848,8 @@ PARTS = [
 ''', lvl='x', kw=['Python 3.14', 'Python 3.13', 'Python 3.12', 'Python 3.11', 'release notes', "what's new", 'free threading', 'JIT', 'template strings', 'deferred annotations', 'PEP 649', 'PEP 750', 'upgrade']),
 
     part('qa', '🧪', 'Python internals in test automation', '''
+<h3>The witness who remembers everything</h3>
+<p>After an accident the police ask two witnesses. The first says: "It crashed." The second says: "The blue car was driving at about fifty, the red one came from the right, the light was amber." An ordinary <code>assert</code> is the first witness. It says <code>AssertionError</code> and nothing else. pytest turns it into the second one. It rewrites the tree of your test before the test runs, so that all the values are written down along the way.</p>
 <p>Knowing how Python runs explains several things testers meet every week.</p>
 <p><b>pytest rewrites your asserts.</b> A plain <code>assert</code> only says "AssertionError". pytest installs its own import hook, reads each test module's syntax tree, and rewrites every <code>assert</code> so that it records the values involved. The rewritten bytecode is cached with its own tag, as you can see in the file name.</p>
 [[pytest]]
@@ -760,6 +864,8 @@ PARTS = [
         lvl='i', kw=['pytest', 'assertion rewriting', 'import hook', 'conftest.py', 'register_assert_rewrite', 'python -O', 'assert removed', 'pytest-xdist', 'parallel tests', 'processes', 'side effects', '__pycache__']),
 
     part('scenario', '🎬', 'Real world scenario: "it works on my machine"', '''
+<h3>Two people with the same name</h3>
+<p>In an office there are two people called Thomas Berg. One pays the invoices, the other is a trainee who began yesterday. Somebody calls down the corridor: "Give this to Thomas Berg!" The trainee is sitting nearer the door and gets the invoice. Nobody has done anything wrong. And yet the invoice is not paid. The following story is exactly this, with files instead of people.</p>
 <div class="scenario"><b>The situation</b>A dice game test suite passes on one laptop and fails in CI with <code>AttributeError: module 'random' has no attribute 'randint'</code>. Nobody changed the code that rolls the dice. Someone had added a small settings file to the project and named it <code>random.py</code>.</div>
 [[shadow]]
 <p>The import system explains it. The folder of the script comes <b>first</b> on <code>sys.path</code>, so <code>import random</code> found the team's file before the standard library one. Python 3.13 and later even say so in the error message. On the laptop that passed, the tests happened to be started from a different folder, so the standard module won.</p>
@@ -770,6 +876,27 @@ PARTS = [
 <li>Added a lint rule that flags module names that hide standard library modules.</li>
 <li>Added <code>python -c "import random; print(random.__file__)"</code> to the CI log, so the next time anything shadows a module, the log shows where it came from.</li>
 </ol>
+<h3>A second example: the weather mast on Lastovo</h3>
+<p>This story is made up, but things like it happen every day. On the Croatian island of Lastovo Tonka looks after a small weather mast. A Python script reads the wind every ten minutes. It has been running since the spring without any trouble. In September she comes back from holiday, and the script has stopped with <code>MemoryError</code>.</p>
+<p>She does not guess. She starts it again and takes a picture with <code>tracemalloc</code>, and another one an hour later. One line has grown: <code>history.append(reading)</code>. At the top of the file stands <code>history = []</code>. She had added it in June in order to draw a curve and had then forgotten it. The list has a label that never disappears, so Python may never clear it away. She replaces it with a <code>deque(maxlen=144)</code>, one day of readings.</p>
+<p>While she is at it, she looks at the start. The script takes three seconds to begin. <code>-X importtime</code> shows that nearly all of it is one drawing library which is only needed for the curve on Sundays. She moves the import into the function for Sundays.</p>
+<p>Then she wants to know why the wind sometimes shows the value from yesterday. In a function there is <code>def read(values=[])</code>. The default value was created once, when the <code>def</code> line ran, and all calls share the same suitcase. She now writes <code>None</code> and creates a new list inside.</p>
+<p>Three faults, and none of them was in the calculation. All three followed from things that are in this chapter: labels, imports and the moment at which a <code>def</code> line runs. Her colleague Frane asks how she found them so quickly. "I looked into the kitchen," she says.</p>
+<h3>A wrong belief: Python is slow because it is interpreted</h3>
+<p>It is true that a loop in Python is slower than one in C. But "interpreted" is only half the explanation. Python looks at each step <b>what kind</b> of thing it has in front of it, counts references, and looks up names. That is the price for the fact that you may write <code>a + b</code> without saying what <code>a</code> and <code>b</code> are.</p>
+<p>And for most programs it makes no difference. A script that waits for a server for two seconds does not become faster if it calculates in one microsecond instead of thirty. Where it does matter, for tables, pictures and AI models, the heavy work has long been done in C, Rust or on the graphics card, and Python only says what is to be done. A conductor makes no sound either. Nevertheless nobody would say that the orchestra is quiet.</p>
+<h3>What you should take with you</h3>
+<ul>
+<li>Python translates the entire file first and then carries it out. That is why one syntax error stops everything.</li>
+<li>Whether a name exists is only noticed when its line gets its turn.</li>
+<li>The instructions are carried out one after another, with a small stack for the values in between.</li>
+<li>Each call has a notepad of its own. A traceback is the pile of pads, and one reads it from below.</li>
+<li>A variable is a label and not a box.</li>
+<li>What nobody holds any more is cleared away. What somebody holds stays.</li>
+<li>Threads help with waiting, processes and NumPy with calculating.</li>
+<li>The first file with the right name on <code>sys.path</code> wins.</li>
+</ul>
+<p>Something for today: take a function of your own with five lines and look at it with <code>dis.dis(...)</code>. Go through it with the clerk and the plates. After five minutes bytecode is no longer a strange word.</p>
 ''', qa=True, qa_why='Shadowed modules and wrong sys.path order cause failures that only happen on some machines, which testers are often first to see.',
         lvl='i', kw=['shadowing', 'sys.path order', 'AttributeError', 'random.py', 'module name clash', 'works on my machine', 'CI', 'debugging imports', '__file__']),
 ]
