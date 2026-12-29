@@ -142,7 +142,7 @@ K.lesson('roofline', 'The roofline model', f'''
 K.lesson('modern', 'Rooflines of 2026 GPUs and tensor cores', f'''
 <h3>A new oven that is only for bread</h3>
 <p>A bakery gets an oven that bakes bread fifteen times as fast as the old one. But only bread, and only in a certain shape. On the first day everybody is delighted. On the second day the flour runs out at half past nine. The lorry still comes only once a day.</p>
-<p>With tensor cores this happened to graphics cards. These are calculating units that can only do one thing, multiply small matrices, but they do that enormously fast. Chapter 9.1 is about them. For the roofline they mean a second, much higher ceiling. The slope, though, has stayed the same, because it is the same memory.</p>
+<p>With tensor cores this happened to graphics cards. These are calculating units that can only do one thing, multiply small matrices, but they do that enormously fast. Chapter 9.2 is about them. For the roofline they mean a second, much higher ceiling. The slope, though, has stayed the same, because it is the same memory.</p>
 {table(['GPU (NVIDIA figures, checked December 2026)', 'FP32', 'BF16 tensor, dense', 'Memory bandwidth', 'Ridge FP32', 'Ridge BF16'], [
     ['A100 (40 GB)', '19.5 TFLOPS', '312 TFLOPS', '1,555 GB/s', 'about 12.5', 'about 200'],
     ['H100 SXM', '67 TFLOPS', '989.5 TFLOPS', '3,350 GB/s', 'about 20', 'about 295'],

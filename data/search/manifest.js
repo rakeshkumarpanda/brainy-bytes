@@ -7,7 +7,7 @@ window.LH_SEARCH_MANIFEST = {
  "api-manual-testing": "98e6b2aa03",
  "code-playground": "81cdcd0d61",
  "computer-vision": "b596a8bb36",
- "cuda": "0a3e8f0400",
+ "cuda": "09c069b442",
  "cyber-security": "685f314593",
  "deep-learning": "c8759efcba",
  "dsa": "781feeb2be",

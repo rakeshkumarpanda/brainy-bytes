@@ -7142,8 +7142,8 @@ function cudaModules() {
         added: "2026-10-27",
         sections: [
         { id: "speedup", title: "Speedup and the trip over PCIe", emoji: "", group: "Lesson", keywords: ["speedup", "PCIe", "copy time", "end to end time", "battery simulation", "bandwidth"] },
-        { id: "amdahl", title: "Amdahl's law", emoji: "", group: "Lesson", keywords: ["Amdahl's law", "parallel fraction", "ceiling", "efficiency", "serial part", "derivation"] },
-        { id: "gustafson", title: "Gustafson's law and scaling (beyond the lecture)", emoji: "", group: "Lesson", keywords: ["Gustafson's law", "strong scaling", "weak scaling", "scaled speedup"] },
+        { id: "amdahl", title: "Amdahl’s law", emoji: "", group: "Lesson", keywords: ["Amdahl's law", "parallel fraction", "ceiling", "efficiency", "serial part", "derivation"] },
+        { id: "gustafson", title: "Gustafson’s law and scaling (beyond the lecture)", emoji: "", group: "Lesson", keywords: ["Gustafson's law", "strong scaling", "weak scaling", "scaled speedup"] },
         { id: "levels", title: "From intuition to research", emoji: "", group: "Lesson", keywords: ["ladder", "profile first", "break even", "Hill and Marty"] },
         { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
         { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
@@ -7240,7 +7240,7 @@ function cudaModules() {
         sections: [
         { id: "sm", title: "Streaming multiprocessors: what really runs your threads", emoji: "", group: "Lesson", keywords: ["SM", "streaming multiprocessor", "Fermi", "warp scheduler", "register file", "SFU", "load store unit"] },
         { id: "warps", title: "Warps, lanes and SIMT", emoji: "", group: "Lesson", keywords: ["warp", "lane", "SIMT", "warpSize", "wasted lanes", "efficiency", "2-D warps", "independent thread scheduling"] },
-        { id: "little", title: "Hiding latency: Little's law", emoji: "", group: "Lesson", keywords: ["Little's law", "latency hiding", "warps in flight", "Fermi", "Kepler", "bytes in flight", "ILP"] },
+        { id: "little", title: "Hiding latency: Little’s law", emoji: "", group: "Lesson", keywords: ["Little's law", "latency hiding", "warps in flight", "Fermi", "Kepler", "bytes in flight", "ILP"] },
         { id: "registers", title: "Registers: the hidden limit", emoji: "", group: "Lesson", keywords: ["registers per thread", "register file", "spilling", "local memory", "bits per register"] },
         { id: "levels", title: "From intuition to research", emoji: "", group: "Lesson", keywords: ["ladder", "sub partitions", "Volkov", "ILP vs occupancy"] },
         { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
