@@ -183,6 +183,9 @@ K.lesson('sigma', 'Sigma: one rule format for every SIEM', f'''
     ['tags', 'ATT&CK tactics and techniques']])}
 <h3>AND and OR</h3>
 <p>There is one point at which everybody stumbles in the beginning. If two different fields stand below each other, then both have to match. If two values stand below each other in one field, then one of them is enough. It is like a cooking recipe. &ldquo;Flour and butter,&rdquo; these are two fields. &ldquo;Fruit: apple, pear or plum,&rdquo; this is one field with a list.</p>
+<h3>One word can change everything</h3>
+<p>Look once more at the condition, <code>selection and not filter</code>. Suppose that somebody leaves out the word <code>not</code>. Then the rule only rings if the approved add-in is used, so precisely in the one case in which it should be quiet, and it never rings with a real attack. In the list it is shown as active. It even has hits now and then, so nobody is suspicious.</p>
+<p>This is why the next but one lesson is about tests. You cannot see from a rule whether it is right by looking at it for a long time. You have to show it a case and see what it does, just as one does not find out whether a smoke detector works by reading its instructions.</p>
 ''', kw=['Sigma', 'Sigma rules', 'YAML', 'SigmaHQ', 'Florian Roth', 'Thomas Patzke', 'logsource', 'detection', 'selection', 'filter', 'condition', 'modifiers', 'endswith', 'contains', 'level', 'falsepositives'])
 
 K.lesson('convert', 'Converting Sigma for your SIEM', f'''
@@ -250,6 +253,9 @@ K.lesson('pyramid', 'Climbing the pyramid: from indicators to behaviour', f'''
 <p>A good exercise. Take a rule from the bottom, &ldquo;This file has this fingerprint,&rdquo; and ask, &ldquo;What does this file do?&rdquo; It copies the memory of the process with the passwords. So write a rule about that. Now you have caught not only this file but every one which does it, including those that have not been written yet.</p>
 <p>Then ask again, &ldquo;Why would anybody do that at all?&rdquo; In order to get to a different computer with the password of an administrator. So a rule about administrators who turn up where they have never been. From one fingerprint three rules have come, each of them lasting longer than the one before.</p>
 <p>The price is that the higher ones ring more often by mistake. There are honest programs that do odd things. This is why the last chapter came first.</p>
+<h3>How many steps up is worth it</h3>
+<p>One should not climb blindly. At the very top there are rules such as, &ldquo;Somebody is behaving strangely.&rdquo; This applies to everybody on a Monday. The higher you go, the longer a rule lasts, and the more often a harmless person gets caught in it. The best place is usually the last step but one: a movement that an intruder can hardly do without, and that an honest employee hardly ever makes. Reading the memory of the process with the passwords is of this kind. So is deleting the log. So is a printer that suddenly wants to talk to a server at night.</p>
+<p>If you look for this one step for each technique, then you will need fewer rules in the end than somebody who collects addresses.</p>
 ''', kw=['indicators', 'behaviour rules', 'TTP based detection', 'threat intelligence feeds', 'expiry', 'tuning'])
 
 K.lesson('setup', 'Setting it up: a Sigma workflow in your lab', f'''
@@ -296,7 +302,7 @@ K.lesson('levels', 'From beginner to expert', f'''
 <p>If on the second day you invest a further four hours and with this get it down from two alerts a day to two a week, then it costs 17 hours a year. So these four hours have saved about a hundred. Nobody praises you for making something quieter. But it is the best paid work in the entire department.</p>
 <p>And if you do this for 50 rules, then you have not saved time. You have given three people their attention back.</p>
 <h3>A second example: the old library in Coimbra</h3>
-<p>The university of Coimbra in Portugal has one of the most beautiful libraries in the world, with gilded shelves and bats which eat the bookworms at night. In a reading room next door people work with old atlases. In one winter six maps disappeared, cut out cleanly with a blade. On the open market such a page is worth as much as a small car.</p>
+<p>The town of Coimbra in Portugal has one of the most beautiful libraries in the world, with gilded shelves and bats which eat the bookworms at night. Our story plays in a much smaller reading room a few streets away, where people work with old atlases. In one winter six maps disappeared, cut out cleanly with a blade. On the open market such a page is worth as much as a small car.</p>
 <p>The head of the reading room is Leonor Teixeira. After the second case she had a slip hung up for the supervisors. &ldquo;Man, about 50, grey beard, brown leather bag.&rdquo; For a week they looked at every beard. In that week the third map disappeared. The person had probably shaved.</p>
 <p>Then she wrote down his name from the user card. It was forged. The next one had a different name. &ldquo;I am always hunting the man from last week,&rdquo; she said.</p>
 <p>One evening she sat down with a pile of order slips. She was no longer looking for who. She was looking for how. What did the six visits have in common? Each time several large atlases had been ordered at the same time, more than one can read in a day. Each time the seat at the back by the window. Each time in the last hour. And in the case of one, a supervisor remembered, he had laid his coat over the table. Who lays a coat on a table when there is a chair?</p>
