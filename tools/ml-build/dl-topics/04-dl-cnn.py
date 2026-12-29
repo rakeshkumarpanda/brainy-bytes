@@ -196,27 +196,43 @@ print('zero branch keeps the input:', np.allclose(h + np.maximum(h @ np.zeros((5
 ''', long=True)
 
 K.lesson('idea', 'Convolution: a small filter slid over the image', f'''
+<h3>Looking for a coin on the carpet with a torch</h3>
+<p>It is dark, and you have dropped a coin on a large carpet. You have a torch with a small beam. What do you do? You do not look at the whole carpet at once. You move the beam along line by line, and at each place you ask the same question: &ldquo;Is something round and shiny here?&rdquo; You do not need to learn separately how a coin looks in the top left and how it looks in the bottom right. A coin is a coin.</p>
+<p>This is convolution. A small grid, usually 3 by 3, is moved over the picture. At each place it asks one question and writes down the answer as a number. The question is contained in the nine numbers of the grid. &ldquo;Is it dark on the left and bright on the right?&rdquo; &ldquo;Is there a corner here?&rdquo; From all the answers a new picture arises, a map of where the thing was found.</p>
 {src('Goodfellow, Bengio and Courville (2016) sections 9.1 to 9.3, and the Stanford CS231n notes on convolutional networks.')}
 {viz('mlconv')}
+<p>In the animation you see the grid gliding along. Under it nine pairs of numbers are multiplied and added up. Take the picture with two halves and the filter for vertical edges. Where the brightness jumps, the answer is large, and otherwise 0. Then take the one for horizontal edges. Everywhere 0, since there is no such edge here. Then set the stride to 2 and count how many answers are left.</p>
 {wwh('A <b>convolutional layer</b> slides a small grid of weights, the <b>filter</b> or <b>kernel</b>, across the image. At each position it multiplies the filter by the patch under it and adds the results, giving one number of the output <b>feature map</b>. A layer has many filters, each learning to detect one pattern such as an edge, a corner or a texture.',
      'An image has thousands of pixels, so a dense layer would need millions of weights and would have to learn the same pattern separately at every position. A convolution reuses the same few weights everywhere (<b>weight sharing</b>) and looks only at nearby pixels (<b>local connections</b>). It needs far fewer weights and finds a pattern wherever it appears.',
      'Choose the filter size k (3 is the usual choice), the number of filters, the <b>stride</b> s (how far the filter moves) and the <b>padding</b> p (a border of zeros). The output size is &lfloor;(n + 2p &minus; k)/s&rfloor; + 1. With k = 3, p = 1 and s = 1 the size stays the same.')}
 {run('conv2d')}
+<p>A picture 6 by 6, on the left 0, on the right 9. The filter has minus 1 on the left and plus 1 on the right. On an even surface plus and minus cancel each other out, hence 0. At the edge there is three times 9, so 27. The filter does not say &ldquo;bright&rdquo;. It says &ldquo;difference between right and left&rdquo;.</p>
+<p>Do it once by hand for one place, as it is only nine small multiplications. Lay the grid over the edge. The left column lies on zeros, minus 1 times 0, three times over, gives 0. The middle column has zeros in the filter, so it does not count. The right column lies on nines, 1 times 9, three times over, gives 27. Move it on by two and it lies completely on nines: minus 27 plus 27, nothing. The filter for horizontal edges compares top and bottom, and in this picture top and bottom are the same everywhere. So it says nothing at all from beginning to end. Both are right. They were asked different questions.</p>
+<p>And the sizes: a picture 6 by 6 becomes 4 by 4, because the grid would stick out at the edge. If one puts a border of zeros around it, it stays at 6 by 6. This is called padding. If one takes two steps at a time, it becomes half as large. The formula for this looks unwieldy, and you will need it all the time.</p>
 {note('On an image that is dark on the left and bright on the right, the vertical edge filter gives 27 exactly where the brightness jumps and 0 elsewhere, and the horizontal edge filter gives 0 everywhere. A 224 &times; 224 image with a 7 &times; 7 filter, padding 3 and stride 2 gives a 112 &times; 112 output, the first layer of ResNet.', 'exam')}
 {fxs(fx('Convolution (as used in deep learning)', 'Y[i, j] = &Sigma;<sub>a, b</sub> X[i&middot;s + a, j&middot;s + b] &middot; K[a, b] + b', 'Strictly a cross correlation: the filter is not flipped.', key=True),
      fx('Output size', 'o = &lfloor;(n + 2p &minus; k) / s&rfloor; + 1', 'Same for height and width.', key=True),
      fx('Weights in a conv layer', 'k &times; k &times; C<sub>in</sub> &times; C<sub>out</sub> + C<sub>out</sub>', 'Independent of the image size.', key=True),
      fx('Same padding', 'p = (k &minus; 1) / 2 for stride 1', 'Keeps the size.'))}
+<p>And who decides on the nine numbers? In the past clever people did. Today nobody does. They are weights like all others and are learned. When one looks at them afterwards, one finds in the first layer edges in all directions and patches of colour, very much like those that were found in the brains of cats in the 1960s. Nobody had asked for it.</p>
 {link('computer-vision', 'Want classical image processing first?', 'The Computer Vision subject covers pixels, filters, edges and features before deep learning.', 'Open Computer Vision')}
 ''', kw=['convolution', 'filter', 'kernel', 'feature map', 'stride', 'padding', 'weight sharing', 'local connectivity'])
 
 K.lesson('pool', 'Channels, pooling and the receptive field', f'''
+<h3>The village seen from an aeroplane</h3>
+<p>If you are standing in the meadow, you see blades of grass. From a tower you see fields and roads. From an aeroplane you see villages. The higher you are, the less detail and the more context.</p>
+<p>A CNN climbs up too. After a few layers the picture is made smaller. In every little square of four numbers only the largest remains: &ldquo;Was there an edge anywhere here? Yes, a strong one.&rdquo; Exactly where within the square is forgotten. This is called max pooling.</p>
 {src('Goodfellow, Bengio and Courville (2016) section 9.3, Luo and colleagues, Understanding the effective receptive field (NeurIPS 2016), and Yu and Koltun (ICLR 2016).')}
 {viz('mlreceptive')}
+<p>The second animation shows how much of the original picture a single point at the top can see. After one layer 3 by 3. After the second 5 by 5, because it sees points that themselves saw 3 by 3. Choose the setting with one large filter and compare: it sees 7 by 7 straight away, just like three small ones in a row, but needs 49 numbers instead of 27. Then the version with gaps. It sees even further without making the picture smaller.</p>
 {wwh('A colour image has 3 <b>channels</b> (red, green, blue), and each layer outputs one channel per filter, so a filter really spans k &times; k &times; C<sub>in</sub> numbers. <b>Max pooling</b> keeps the largest value in each small window, usually 2 &times; 2, halving the height and width. The <b>receptive field</b> of a unit is the patch of the input image that can affect it.',
      'Pooling (or a convolution with stride 2) shrinks the maps so later layers are cheaper and each unit sees a larger area. It also makes the output change less when the object moves by a pixel or two. A large receptive field lets the top layers recognise whole objects from the small edges found by the bottom layers.',
      'Stack 3 &times; 3 convolutions and downsample by 2 every few layers while doubling the number of channels: this is the shape of VGG and ResNet. Check that the receptive field of the last layer covers the objects you need to see.')}
 {run('pooling')}
+<p>From 16 numbers come 4: 6, 5, 7, 9. And if the bright point moves by one place within its square, the answer stays the same. This is a small piece of calm. A cat that moves by a pixel is still a cat.</p>
+<p>Then comes the number for which all of this was invented. If every pixel were connected with every neuron, one would need 50,348,032 weights here. The filters need 448. That is 112,384 times fewer. The reason is the torch: one question for the whole carpet, instead of a separate one for each thread.</p>
+<p>Imagine that a newspaper employed 112,384 people for something one person can do, because it wanted to have a separate proofreader for every single letter position on the page. Each of them would have to learn for themselves what a misprint looks like. That is what the fully connected layer does. And it has a second disadvantage: if a misprint always happened to be on the left during training, the proofreaders on the right would never have learned to recognise one.</p>
+<p>The last lines show how the view grows. 3, 5, 6, 10, 12, 20. At the end each point sees 20 by 20 pixels. So the first layers can only find edges. Only those further up see enough for an eye, a wheel, a face.</p>
 {note('2 &times; 2 max pooling turns the 4 &times; 4 map into [[6, 5], [7, 9]]. A 3 &times; 3 convolution with 16 filters on a 32 &times; 32 &times; 3 image has 448 weights, while a dense layer producing the same 32 &times; 32 &times; 16 output would need about 50.3 million, 112,384 times more. Through conv, conv, pool, conv, pool, conv the receptive field grows 3, 5, 6, 10, 12, 20.', 'exam')}
 {fxs(fx('Receptive field', 'r<sub>l</sub> = r<sub>l&minus;1</sub> + (k<sub>l</sub> &minus; 1) &middot; d<sub>l</sub> &middot; j<sub>l&minus;1</sub>', 'd is the dilation, j the jump.', key=True),
      fx('Jump', 'j<sub>l</sub> = j<sub>l&minus;1</sub> &middot; s<sub>l</sub>', 'Strides multiply.', key=True),
@@ -225,11 +241,14 @@ K.lesson('pool', 'Channels, pooling and the receptive field', f'''
 ''', kw=['channels', 'max pooling', 'average pooling', 'receptive field', 'dilation', 'downsampling', 'translation invariance'])
 
 K.lesson('train', 'Training a CNN on handwritten digits', f'''
+<h3>Eight little stencils</h3>
+<p>Now a complete network that you can count on your fingers. Eight filters of 3 by 3 look at a handwritten digit. The answers are bent and made smaller. And then a last layer decides between ten digits.</p>
 {src('LeCun and colleagues (1998), the scikit-learn digits dataset (UCI optical recognition of handwritten digits), and the CS231n notes on backpropagation through convolution and pooling.')}
 {wwh('A complete CNN chains convolution, ReLU and pooling blocks, then flattens the maps and ends with a dense layer and softmax. It is trained with backpropagation like any network. The gradient of a convolution is itself a convolution, and the gradient of max pooling goes only to the position that held the maximum.',
      'Writing one small CNN by hand shows that nothing is magic: the same chain rule from chapter 1.2 handles shared weights by adding up the gradient from every position where the filter was used.',
      'Here the network is conv 3 &times; 3 with 8 filters and padding 1, ReLU, 2 &times; 2 max pooling, then a dense layer to 10 classes. The convolution is done by gathering every 3 &times; 3 patch into a row and multiplying by the filter matrix, the trick (called im2col) that real libraries use too.')}
 {run('cnn_digits')}
+<p>After one round 88.1 per cent of the unknown digits are right, after eight 96.9. With 1,370 weights. The table shows where they are: 80 in the eight filters and 1,290 in the last layer. So the actual looking is astonishingly cheap. The last layer, which is not a convolution, takes up almost everything. That is why large networks later got rid of it and simply take the average over the whole map.</p>
 {note('On the 8 &times; 8 scikit learn digits, trained with SGD with momentum for 8 epochs, test accuracy rises from 0.88 after the first epoch to about 0.97. The network has only 1,370 weights: 80 in the 8 filters and 1,290 in the final dense layer.', 'exam')}
 {table(['Layer', 'Output shape', 'Weights'], [
     ['Input', '8 &times; 8 &times; 1', '0'],
@@ -237,16 +256,22 @@ K.lesson('train', 'Training a CNN on handwritten digits', f'''
     ['ReLU', '8 &times; 8 &times; 8', '0'],
     ['Max pool 2 &times; 2', '4 &times; 4 &times; 8', '0'],
     ['Dense to 10 classes', '10', '128 &times; 10 + 10 = 1,290']])}
+<p>On the way back something nice happens. The same nine numbers were used at 64 places, so they get blame from 64 places, and all of it is added up. You know this from the last but one chapter: whoever is used several times collects several times. With pooling, on the other hand, only one receives anything, namely the one who was the largest. The three others said nothing that anybody heard.</p>
 {fxs(fx('Filter gradient', '&part;L/&part;K[a, b] = &Sigma;<sub>i, j</sub> &part;L/&part;Y[i, j] &middot; X[i + a, j + b]', 'Summed over every position.', key=True),
      fx('Max pool gradient', 'Goes to the arg max of each window, 0 elsewhere', 'Like a switch.', key=True))}
 ''', kw=['CNN training', 'im2col', 'convolution gradient', 'max pool gradient', 'digits', 'LeNet'])
 
 K.lesson('arch', 'Famous architectures and residual connections', f'''
+<h3>A second door for the message</h3>
+<p>For years a simple rule seemed to apply: more layers, better results. Eight layers, sixteen, nineteen. Then came a surprise. With fifty-six layers it was worse than with twenty. Not only in the exam, but when practising too. So it was not learning by heart. The network could not manage to learn at all.</p>
+<p>That is strange. The additional layers could simply have done nothing and passed the picture through, and it would have been just as good. But it turned out that passing something through unchanged is difficult for a layer. It would have to learn exactly the right weights for it.</p>
+<p>The solution takes up one line. Do not ask the layer for the finished picture. Ask it for the change. The original goes past it on a second path and is added again at the end. If the layer has nothing to say, it says 0, and all is well. It is like correcting a letter: you do not write the whole letter anew, you write a comment in the margin.</p>
 {src('LeCun and colleagues (1998), Krizhevsky and colleagues (2012), Simonyan and Zisserman (2015), Szegedy and colleagues, GoogLeNet (CVPR 2015), He and colleagues (CVPR 2016), Tan and Le (ICML 2019), and Dosovitskiy and colleagues (ICLR 2021).')}
 {wwh('A <b>residual block</b> adds its input to its output: <b>h</b><sub>out</sub> = <b>h</b> + F(<b>h</b>). The block only has to learn the change F, and if F is zero the block passes its input unchanged. ResNet stacks dozens or hundreds of these blocks.',
      'Before ResNet, adding layers beyond about 20 made accuracy worse, even on the training set, because the gradient faded on its way down. The skip path gives the gradient a direct route to every layer, so networks with 152 layers trained well and won ImageNet 2015.',
      'Use a pretrained ResNet or EfficientNet as a default image model. For very large datasets, vision transformers (chapter 2.3) now match or beat CNNs. For small datasets and phones, CNNs remain strong and efficient.')}
 {run('residual')}
+<p>Fifty layers. Without the second path a 0.000 with 49 zeros after the point arrives at the front. With it 10.5. Not quite the same volume, but the message is clear and loud. This is the second line past the whispering rooms that was promised two chapters ago.</p>
 {note('With 50 layers and small weights, the gradient that reaches layer 1 of a plain network is 2.7e&minus;50 times the gradient at the output: it has vanished. With the same weights and residual connections it is about 10.5 times the output gradient, because the skip path carries it straight through. Real ResNets also use batch normalisation to keep the sizes steady.', 'exam')}
 {table(['Network', 'Year', 'Key idea', 'Depth', 'ImageNet top 5 error'], [
     ['LeNet 5', '1998', 'Conv and pool for digits', '7', 'Not on ImageNet'],
@@ -256,12 +281,17 @@ K.lesson('arch', 'Famous architectures and residual connections', f'''
     ['ResNet 152', '2015', 'Residual connections', '152', '3.6%'],
     ['EfficientNet', '2019', 'Balanced scaling of depth, width, resolution', 'Varies', 'About 2.9%'],
     ['Vision transformer', '2020', 'Attention on image patches', '12 to 32', 'Similar or better at scale']])}
+<p>Do you remember what happens when many numbers that are smaller than 1 are multiplied together? The message gets quieter in each room. With the second path a 1 is added in every room before one multiplies. A little more than 1, many times over, does not disappear. This is all the magic there is in it, a plus sign in the right place.</p>
+<p>The table tells a story of three years. In 2012 the error fell all at once from about 26 to 15.3 per cent, and the whole world noticed. In 2015 it was 3.6. A person who tried it for a long time was at about 5. This does not mean that the machine sees better than we do. It means that it is better at telling 120 breeds of dog apart. The second path is used in almost every large network today, in language models as well.</p>
 {fxs(fx('Residual block', '<b>h</b><sub>l+1</sub> = <b>h</b><sub>l</sub> + F(<b>h</b><sub>l</sub>, W<sub>l</sub>)', 'He and colleagues (2016).', key=True),
      fx('Gradient through a residual block', '&part;L/&part;<b>h</b><sub>l</sub> = &part;L/&part;<b>h</b><sub>l+1</sub>(I + &part;F/&part;<b>h</b><sub>l</sub>)', 'The I keeps the gradient alive.', key=True),
      fx('1 &times; 1 convolution', 'Mixes channels at each pixel: C<sub>in</sub> &times; C<sub>out</sub> weights', 'Used to shrink channels cheaply.'))}
 ''', kw=['ResNet', 'residual connection', 'skip connection', 'AlexNet', 'VGG', 'GoogLeNet', 'Inception', 'EfficientNet', 'vision transformer', 'ImageNet'])
 
 K.lesson('transfer', 'Transfer learning and data augmentation', f'''
+<h3>Whoever can play the piano learns the organ more quickly</h3>
+<p>Somebody who has been playing the piano for ten years sits down at an organ. They do not begin at the beginning. They can read music, they have a sense of rhythm, their fingers know the keys. What is new is only the pedals.</p>
+<p>With networks it is the same. One that has seen a million photos knows edges, fur, leaves, wheels. If you now want to recognise diseases of tomato leaves, almost all of this is useful. You only replace the last layer, the one that makes the decision.</p>
 {src('Yosinski and colleagues, How transferable are features in deep neural networks? (NeurIPS 2014), Shorten and Khoshgoftaar, A survey on image data augmentation (2019), and the PyTorch torchvision documentation.')}
 {wwh('<b>Transfer learning</b> starts from a network already trained on a large dataset such as ImageNet and adapts it to your task. <b>Feature extraction</b> freezes the pretrained layers and trains only a new final layer. <b>Fine tuning</b> also updates some or all pretrained layers with a small learning rate. <b>Data augmentation</b> creates new training images by flipping, cropping, rotating or recolouring the ones you have.',
      'Early layers learn general features such as edges and textures that are useful for almost any image task. Reusing them means you can reach good accuracy with hundreds of images instead of millions, in minutes instead of days. Augmentation teaches the network that a cat flipped left to right is still a cat, which reduces overfitting.',
@@ -269,10 +299,14 @@ K.lesson('transfer', 'Transfer learning and data augmentation', f'''
 {table(['Your data', 'Similar to ImageNet', 'Different from ImageNet'], [
     ['Small', 'Freeze the backbone, train a new head', 'Freeze early layers, train later ones and the head'],
     ['Large', 'Fine tune the whole network', 'Fine tune everything, or train from scratch']])}
+<p>Read the table with two questions. How much do I have? And how similar is it? With few pictures one leaves the old network as it is and trains only the end. With many one lets everything move a little, but with a tiny learning rate, otherwise in the first hour one destroys what took weeks to learn.</p>
 {scene('Classifying plant diseases with 800 photos', 'A farm cooperative has 800 labelled leaf photos in 4 classes. Training a CNN from scratch overfits and reaches about 60% validation accuracy. A ResNet 50 pretrained on ImageNet, with its layers frozen and a new 4 class head, reaches about 90% in a few minutes. Adding random flips, crops and colour changes, then fine tuning the last block with a learning rate of 1e&minus;4, raises it further. The numbers here are illustrative, a typical pattern rather than a measured result.')}
+<p>In the scene a farm cooperative has 800 photos of leaves. For a network from scratch that is next to nothing. With a trained one it is enough for a decent first version. Important is what comes after that: photos from other fields, at other times of day, with other telephones, which the network has never seen and which nobody uses for training. Only they show what happens when the first real farmer holds up their telephone in the evening sun.</p>
+<p>And there is a trick for having more pictures without taking any: turn them round, cut off a bit, make them somewhat darker. A leaf seen from the left is still a leaf. But think about it each time. A 6 turned upside down is not a 6 any more. And in an X-ray picture the heart is on the left. Whoever mirrors it teaches the network something that is wrong.</p>
 ''', kw=['transfer learning', 'fine tuning', 'feature extraction', 'pretrained model', 'data augmentation', 'ImageNet'])
 
 K.lesson('versus', 'CNN, dense network and vision transformer compared', f'''
+<h3>Whoever knows nothing beforehand has to learn more</h3>
 {versus('Three ways to learn from images', ['', 'Dense network (MLP)', 'Convolutional network', 'Vision transformer'], [
     ['Connections', 'Every pixel to every unit', 'Local window, shared weights', 'Every patch attends to every patch'],
     ['Built in assumptions', 'None', 'Locality and translation equivariance', 'Very few'],
@@ -280,9 +314,12 @@ K.lesson('versus', 'CNN, dense network and vision transformer compared', f'''
     ['Data needed', 'A lot, and still poor', 'Works well with modest data', 'Needs large data or pretraining'],
     ['Best for', 'Small tabular inputs', 'Most vision tasks, phones and edge devices', 'Large scale vision, multimodal models']],
     'use a pretrained CNN for most image tasks with limited data, and a pretrained vision transformer when you have lots of data or need one model for images and text.')}
+<p>The first one treats every pixel as if it had nothing to do with its neighbour. If one mixed up all the pixels in the same way, it would learn just as well. That shows what it does not know. The CNN has it built in: neighbours belong together, and the place does not matter. The transformer has hardly anything of this built in either. It has to learn it from the data, and for that it needs a very great deal of it. Then, however, it can become better.</p>
+<p>For most tasks with a few thousand pictures: take a ready-made CNN or a ready-made transformer and train the end. Nobody begins from zero any more.</p>
 ''', kw=['CNN vs MLP', 'CNN vs vision transformer', 'inductive bias'])
 
 K.lesson('maths', 'The maths, all in one place', f'''
+<h3>Everything on one card</h3>
 {fxs(fx('Output size', 'o = &lfloor;(n + 2p &minus; k)/s&rfloor; + 1', 'Per spatial dimension.', key=True),
      fx('Conv weights', '(k&sup2;C<sub>in</sub> + 1) C<sub>out</sub>', 'Bias per filter.', key=True),
      fx('Conv multiply adds', 'o&sup2; &middot; k&sup2; &middot; C<sub>in</sub> &middot; C<sub>out</sub>', 'Where most compute goes.', key=True),
@@ -297,15 +334,29 @@ K.lesson('maths', 'The maths, all in one place', f'''
     'Conv 3 &times; 3, 32 filters, padding 1, then pool again.',
     eq('weights (9 &times; 16 + 1) &times; 32 = 4,640, &nbsp; output 8 &times; 8 &times; 32 = 2,048 numbers'),
     'A dense layer from 2,048 numbers to 10 classes has 20,490 weights, so the final dense layer holds most of the weights. Global average pooling would cut it to 32 &times; 10 + 10 = 330.'])}
+<p>Go through the example with a pencil, as it is asked in nearly every exam. Thirty-two plus two for the border minus three for the filter, divided by one, plus one: thirty-two. And the weights: each filter has 9 numbers for red, 9 for green, 9 for blue and one bias, 28. Times sixteen filters, 448. The size of the picture does not appear in it at all. That is the point.</p>
 {deep('Equivariance, inductive bias and what CNNs see', '<p>A convolution is <b>equivariant</b> to translation: shift the input and the feature map shifts the same way. Pooling then adds a little <b>invariance</b>. These built in assumptions, called an <b>inductive bias</b>, are why CNNs learn from far less data than a dense network. In practice, strided layers and padding break exact equivariance, so small shifts can change predictions (Azulay and Weiss 2019, Zhang 2019, who proposed blurring before downsampling). Visualisation studies (Zeiler and Fergus 2014, Olah and colleagues 2017) show early filters detecting edges and colours, middle layers textures and parts, and late layers whole objects. Group equivariant CNNs (Cohen and Welling 2016) extend weight sharing to rotations and reflections. Vision transformers drop most of this bias and recover it from data, which is why they need more of it.</p>')}
+<p>The box has two long words for something simple. If the cat in the picture moves to the right, then the answer on the map moves to the right as well. That is called equivariant. And if one only asks &ldquo;is there a cat anywhere?&rdquo;, then it does not matter where. That is called invariant. The filters give you the first, pooling and averaging the second.</p>
+<h3>A second example: the seal camera near Stavanger</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>On a small island in the region of Stavanger a camera has been hanging for a year. It takes a picture of a rock every ten minutes. Astrid would like to know when the seals are there. There are 50,000 pictures. She has looked at 900 and written &ldquo;seal&rdquo; or &ldquo;no seal&rdquo; under them.</p>
+<p>First her brother Eirik builds a network of his own, with four layers. When practising it reaches 99 per cent, in the exam 74. 900 pictures are simply too few. Then he takes a ready-made one that knows a million photos and trains only the last layer. After three minutes 93 per cent. &ldquo;But it has never seen a seal on this rock,&rdquo; says Astrid. &ldquo;No. But it knows what fur is, and what wet stone is.&rdquo;</p>
+<p>They let it run over all 50,000. It says that there are practically never any seals in the afternoon. Astrid cannot believe this. She has a look at the pictures that it had marked &ldquo;no seal&rdquo; in the afternoon. On every third one there is one.</p>
+<p>Eirik has an idea and covers up parts of the picture with a grey square, one after the other. Each time he looks at whether the answer changes. If the seal is covered, almost nothing happens. If the water line is covered, the answer tips over. The network had not learned seals. It had learned the tide. In the 900 pictures, all of which were from the morning, the seals lay there at low tide. Low tide, bare rock: seal.</p>
+<p>They do two things. Astrid looks at another 400 pictures, this time drawn at random from all times of day and all seasons. And during the training they cut out random sections, so that the water line is not always in the picture. In the end it is 91 per cent. A little less than before, and this time it is about seals.</p>
+<p>&ldquo;I&rsquo;d have believed the 93,&rdquo; says Astrid. Eirik nods. &ldquo;Everybody would.&rdquo;</p>
+<h3>A wrong belief: the network sees what I see</h3>
+<p>It finds whatever helps to tell the pictures apart, nothing more. If the photos of the sick all come from one hospital and have a small stamp in the corner, it will learn the stamp. It does not cheat. It does not know what the thing is about. Cover up parts and look at what happens. It takes ten minutes and is the most honest question that you can put to a network.</p>
 ''', kw=['output size formula', 'parameter count', 'FLOPs', 'equivariance', 'inductive bias', 'depthwise separable'])
 
 K.lesson('levels', 'From beginner to expert', f'''
+<h3>From the torch to the grey square</h3>
 {ladder(
     '<p>A convolutional network looks at an image through many small windows. Early layers spot edges, later layers combine them into shapes and objects.</p>',
     '<p>Compute convolutions and output sizes by hand, build a CNN with conv, ReLU and pooling layers, train it on digits, and use a pretrained ResNet with augmentation for a new task.</p>',
     '<p>Count weights and multiply adds, design receptive fields with strides and dilation, explain residual connections and batch norm, and choose between fine tuning and feature extraction.</p>',
     '<p>Study equivariance and group CNNs, efficient architectures and neural architecture search, the effective receptive field, and the trade offs between convolutions and attention.</p>')}
+<p>First a small grid glides over the picture and asks everywhere the same question. Then you climb up and see further. After that you build a complete network with fewer than 1,400 numbers. Then a second path carries the message through a hundred layers. And in the end you do not begin from zero any more but take one that can already see, and check where it is looking.</p>
 {grow('Explain how a CNN looks at images.',
       'Build, train and fine tune CNNs.',
       'Design and analyse vision architectures.')}
@@ -388,6 +439,8 @@ K.lesson('leetcode', 'LeetCode practice', leet('<p>Convolutional networks work o
          kw=['LeetCode', 'matrix', 'sliding window', 'prefix sum 2D', 'monotonic stack'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<h3>What you should take with you</h3>
+<p>A filter is one question that is asked everywhere, and this saves almost all of the weights. The filters are learned. Pooling makes the map smaller and the view wider. A residual path lets a layer say only the change and keeps the message alive. For your own pictures take a trained network and replace the end. And check with a grey square whether it is looking at the thing or at the background.</p>
 {recap([
     'A <b>convolution</b> slides a small filter over the image, multiplying and adding. <b>Weight sharing</b> and <b>local connections</b> need far fewer weights than a dense layer.',
     'Output size &lfloor;(n + 2p &minus; k)/s&rfloor; + 1. Weights (k&sup2;C<sub>in</sub> + 1)C<sub>out</sub>, whatever the image size.',
@@ -395,6 +448,7 @@ K.lesson('recap', 'Chapter summary', f'''
     '<b>Residual connections</b> h + F(h) let gradients reach early layers, so very deep networks train. LeNet, AlexNet, VGG, ResNet and EfficientNet mark the history.',
     'With little data, use <b>transfer learning</b> from a pretrained network plus <b>data augmentation</b>.'],
     'Deep learning 2.2 moves from grids to sequences with recurrent networks, LSTMs and GRUs.')}
+<p>Something for today: cut a hole the size of a stamp in a piece of paper and move it over a photo that somebody else has chosen. Try to say what is in the picture. You will find edges, colours, perhaps some fur. Then take a larger hole. At some point it suddenly clicks. That was your receptive field.</p>
 {files('Three tasks: the output size formula, a valid convolution, and 2 &times; 2 max pooling.')}
 ''', kw=['summary', 'recap'])
 
