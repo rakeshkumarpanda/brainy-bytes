@@ -343,6 +343,9 @@ K.lesson('routes', 'Routes and URLs', f'''
 <p>Between the arrival of a request and the first line of your function there is a short journey. It is worth knowing, because every problem sits at one of these stations.</p>
 <ul><li>The server takes the text from the socket and hands it to Flask in a standard form. This form is called WSGI, and it is the reason why any Python framework can work with any Python server.</li><li>Flask compares the address with its list and finds the rule. If nothing fits: 404. If the verb does not fit: 405. Your function has not been touched yet.</li><li>Functions that you have marked with <code>before_request</code> have their turn. Here, for example, one looks up who is logged in.</li><li>Now comes your function.</li><li>What it returns is made into a proper response, and off it goes.</li></ul>
 <p>So when your function &ldquo;is not called&rdquo;, do not look inside it. Look at the list of routes, <code>flask routes</code> prints it.</p>
+<h3>Where the function gets the name from</h3>
+<p>Perhaps you have noticed that <code>url_for</code> is called with the name of the function and not with the address. At first that seems roundabout. Then comes the day on which <code>/books</code> is to be called <code>/library</code>. If the address is written down in thirty places by hand, you look for thirty places and find twenty-eight. With <code>url_for("list_books")</code> you change one line, the one with the signpost, and all the links follow by themselves.</p>
+<p>It is as in a company with an internal telephone list. Nobody writes the number on the wall. One writes &ldquo;Mrs Berg, accounts&rdquo;. If she moves to a different room and gets a new number, only the list is changed. Whoever gets used to this on the first day never has to repair a dead link in their own site.</p>
 ''', kw=['route', '@app.route', 'converter', 'int converter', 'url_for', 'methods', 'url_map', 'endpoint', '404', '405', 'escape'])
 
 K.lesson('request', 'The request and the response', f'''
@@ -393,6 +396,9 @@ K.lesson('templates', 'Templates with Jinja', f'''
 <h3>Pages without surprises</h3>
 <p>A few habits with templates pay off from the first day. Prepare everything in Python and leave only the showing to the template. If a sum is calculated in the template, nobody can test it. Pass on only what the page needs, and not a whole user object with the password hash in it, because one day somebody will print it by accident.</p>
 <p>And think of the empty page. What does somebody see who has just registered and has no books, no orders and no friends yet? This is the very first page that every new person sees, and it is nearly always forgotten. One friendly sentence and a button, &ldquo;Add your first book&rdquo;, make the difference between &ldquo;aha&rdquo; and &ldquo;is it broken?&rdquo;.</p>
+<h3>Looking for a mistake without being afraid of the red page</h3>
+<p>In development mode Flask shows a long page with a lot of red when something breaks. It frightens people at first, and it is the best helper you have. At the very bottom, or at the top in the heading, stands the last line of the error. This is what happened. Above it the places are listed, from the outside inwards. Look for the lowest line that comes from your folder and not from somewhere in the library. In nine cases out of ten the mistake is there.</p>
+<p>On this page one can even type Python at each place and look at what was in the variables. That is wonderful on your own computer and a catastrophe on the internet, because then everybody could type Python there. This is why the development mode has to be off as soon as somebody else can reach the page.</p>
 ''', kw=['Jinja', 'template', 'render_template', 'extends', 'block', 'for loop', 'filters', 'autoescape', 'XSS', 'template inheritance'])
 
 K.lesson('forms', 'Forms, sessions and flash messages', f'''
@@ -446,6 +452,10 @@ K.lesson('running', 'Running a Flask app for real', f'''
     '<b>--debug</b> reloads the code when you save a file and shows an interactive error page. Never use it on a public server: the error page can run Python code.',
     'In production run the app with a real WSGI server such as <code>gunicorn -w 4 "app:app"</code>, behind a web server such as nginx that handles HTTPS.',
     'Keep settings such as SECRET_KEY and the database address in environment variables, not in the code.'])}
+<h3>The request has its own little room</h3>
+<p>There is something in Flask about which many people wonder. You write <code>from flask import request</code> at the top, so there is one <code>request</code> for the whole file. Nevertheless a hundred visitors at the same time do not get in one another&rsquo;s way. How can that be?</p>
+<p><code>request</code> is not the envelope itself but a pointer to &ldquo;the envelope that is being dealt with right here&rdquo;. Like the word &ldquo;today&rdquo;. It is always the same word, and yet it means something different each day. For each visitor Flask opens a little room, puts their envelope into it, and in there <code>request</code> means theirs. When the answer is finished, the room is cleared.</p>
+<p>From this follows an error that you will certainly see some day: <code>Working outside of request context</code>. It says: you have said &ldquo;today&rdquo;, but there is no day here. Usually you have used <code>request</code> or <code>url_for</code> outside a function that is dealing with a visitor.</p>
 ''', kw=['flask run', 'debug mode', 'virtual environment', 'Werkzeug', 'Gunicorn', 'nginx', 'WSGI server', 'production', 'environment variables'])
 
 K.lesson('maths', 'The maths: workers, time and limits', f'''
