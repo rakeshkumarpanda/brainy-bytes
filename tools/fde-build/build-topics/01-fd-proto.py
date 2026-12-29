@@ -243,11 +243,17 @@ for (const team of ["home", "pets"]) {
 
 # ------------------------------------------------------------------------------------------------ lessons
 K.lesson('timebox', 'A prototype in days, not months', f'''
-{talk('Before builders make a big building, they often make a small cardboard model so everyone can point at it and say yes, that, or no, not that. A prototype is the software version of that model. At a customer you build it in days, on a small piece of their real data or on made up data shaped like it, so people can see it, click it and argue about it. The trick is to fix the time first. You say: we have three days. Then you choose what fits, instead of building until it feels finished. A small working thing on Friday beats a perfect plan in a month.')}
+<h3>The cardboard kitchen</h3>
+<p>A couple is planning a kitchen. For weeks they look at drawings, and everything looks fine. Then on a Saturday morning the kitchen fitter puts a few removal boxes in the empty room. This is the worktop. This is the fridge. &ldquo;Now cook.&rdquo; After two minutes they are standing in each other&rsquo;s way at the sink, and one of them bangs their hip on the box that is meant to be the oven.</p>
+<p>The boxes cost nothing, and it took a quarter of an hour. No drawing would have shown it to them.</p>
+<p>A prototype is the removal boxes.</p>
 {wwh('A rapid prototype is a small, working piece of software built in a fixed short time, usually one to five days, that shows one real workflow on data that looks like the customer\u2019s.',
      'Customers cannot judge a slide. They can judge a screen that answers their own question. A prototype turns a vague ask into concrete feedback, early, while changing course is cheap.',
      'Fix the time box, pick the golden path (the one journey that matters most), build that for real, fake or cut the rest, show it, and decide what happens to the code next.')}
 {scene('the claims team', '<p>A made up insurer\u2019s claims team says their old claims sit for weeks and nobody notices. You have until Friday. On Monday you load a sample of claims into SQLite. On Tuesday one screen lists open claims by age and a stub model writes a one line summary. On Wednesday you show three claims handlers, who say the age should count from the last customer contact, not from the opening date. On Thursday you fix it. On Friday the team lead sees her own oldest claims on screen and asks for a pilot.</p>')}
+<h3>What happened on Wednesday</h3>
+<p>The most valuable moment in this week is not on Friday. It is on Wednesday, when three people say that one has to count from the last contact with the customer. Nobody had written that down. Nobody had kept it quiet either. They only noticed it when they saw a list in which the wrong claims were at the top.</p>
+<p>If you had waited until everything was ready, you would have found it out in the third month, with an entire system behind it that counts in the wrong way.</p>
 {steps('Time box a prototype', [
     '<b>Fix the date</b>: agree the demo day first. Everything else bends to it.',
     '<b>Write the one question</b>: the prototype answers one question a real user asks, in their words.',
@@ -255,10 +261,16 @@ K.lesson('timebox', 'A prototype in days, not months', f'''
     '<b>Real, fake or cut</b>: each extra feature is built for real if it fits, faked if faking is cheap, or cut.',
     '<b>Show by midweek</b>: put it in front of real users before it feels ready.'])}
 {viz('fdprotodays')}
+<h3>Eight half days</h3>
+<p>In the animation you have four days, so eight half days. The two things on the golden path come first: loading data and answering one real question. After that there are three left. The trend chart just fits in for real. The login does not. It is faked: there is a page with a button, but behind it nobody checks anything.</p>
+<p>At the end it says what this means. One risk for the demo, to be written on the first page of your notes. Something that has been faked is not a lie as long as you say so.</p>
+<p>Turn off &ldquo;Allow faking&rdquo;. Now the login is missing completely. Then give yourself five days and tick all of it. Not even then does everything fit. This is the normal case, and it is a good thing to have found it out on Monday.</p>
 ''', kw=['prototype', 'time box', 'rapid prototyping', 'golden path', 'demo day', 'scope'])
 
 K.lesson('kinds', 'Throwaway or evolutionary', f'''
-{talk('There are two kinds of prototype, and the most expensive mistake is not knowing which one you are building. A throwaway prototype is like a sketch on a napkin: you make it fast to learn something, then you throw it away. An evolutionary prototype is like the first floor of a house: you build it properly because the rest of the house will stand on it. Both are fine. The trouble starts when a napkin sketch quietly becomes the house, because a happy customer asked to keep using it. So you decide before the first line of code, and you write the decision down.')}
+<h3>The napkin and the ground floor</h3>
+<p>An architect draws a house on a napkin over dinner. It is a good drawing, everybody at the table sees what is meant. Nobody would come up with the idea of pouring concrete along these lines.</p>
+<p>With software somebody does come up with it. The sketch has buttons that one can press. For the customer it already looks like the house.</p>
 {versus('Two kinds of prototype', ['', 'Throwaway', 'Evolutionary'], [
     ['Goal', 'Learn fast whether the idea works', 'Become the first version of the real system'],
     ['Data', 'Synthetic or a small copied sample', 'Real data through the proper access path'],
@@ -266,31 +278,52 @@ K.lesson('kinds', 'Throwaway or evolutionary', f'''
     ['Lifetime', 'Days to a few weeks', 'Months or years'],
     ['After the demo', 'Deleted on a date you set', 'Hardened, reviewed and handed over']],
     'Pick one on purpose. A throwaway that survives the demo is the most common source of hack debt.')}
+<h3>Five questions beforehand</h3>
 {viz('fdprotokeep')}
+<p>The animation asks five questions, and each gives points. Who will use it. Which data. How long. Who looks after it. How sensitive it is. The pilot for one team gets one point each time, five in all, and this is the line: build it properly.</p>
+<p>Look at how harmless every single answer was. &ldquo;Only a team.&rdquo; &ldquo;Only a sample.&rdquo; &ldquo;Only ten weeks.&rdquo; And still taken together it is something that people rely on every day.</p>
+<p>Now choose the one off demo. Synthetic data, two weeks, nobody takes it over: throw it away. Then the department. From there try to get below five by only changing one answer. You will not manage it.</p>
 {run('keeptoss')}
+<p>The program does the same for three cases and says 0, 5 and 10.</p>
 {note('Ask the five questions out loud with the customer: who will use it, what data it touches, how long it lives, who looks after it next and how sensitive it is. Their answers often surprise you, for example a demo that the customer plans to show to their regulator.', 'tip')}
+<h3>The afternoon that lasted for years</h3>
 {deep('Hack debt', '<p>Latent Space tells the story of a script written in one afternoon for a customer of about 100,000 people that the team then maintained for years. That is hack debt: code written as a throwaway that never got thrown away. The defence is simple. Label throwaway code clearly, put a delete date in the README, and if the customer wants to keep it, plan a rewrite as part of the next scope instead of patching the prototype forever.</p>')}
+<p>How does something like this happen? Nobody decided it. After the demo somebody said: &ldquo;Could we use it until the proper one is there?&rdquo; That is a reasonable question. And then the proper one did not come, because after all something was there already.</p>
+<p>A date helps against this. In the first line of the project it says: &ldquo;Will be deleted on 30 June.&rdquo; If somebody wants to keep it on that day, there is a conversation about it. Without the date there is none.</p>
 ''', kw=['throwaway prototype', 'evolutionary prototype', 'hack debt', 'keep or toss', 'rewrite'])
 
 K.lesson('golden', 'Golden path first, and the Wizard of Oz', f'''
-{talk('The golden path is the one journey that matters most: the data goes in, the user asks one question, and the right answer comes out. You build that first, from one end to the other, even if every part is rough. A thin line that goes all the way through is worth more than a beautiful login page that leads nowhere. When something on the path is too slow to build in time, you can use a Wizard of Oz trick. In the film, the great wizard is really a man behind a curtain. In a prototype, the screen looks automatic, but a stub function or a person behind the scenes does the work. That lets users react to the experience before you have built the hard part.')}
+<h3>The rope across the gorge</h3>
+<p>If you want to build a bridge over a gorge, you first shoot a thin rope across. It carries nobody. But then you can pull a thicker one across with it, and with that one an even thicker one. Nobody first builds half of a bridge with beautiful railings.</p>
+<p>The golden path is this first rope. From the data to the screen, one question, one answer.</p>
 {steps('Build the golden path', [
     '<b>Data in</b>: load a small sample or synthetic rows into SQLite or a CSV.',
     '<b>One query</b>: the single question the user asks, answered with plain code.',
     '<b>One model call</b>: a stub model first, the real model behind the same function later.',
     '<b>One screen</b>: a plain page or notebook that shows the answer. No styling yet.',
     '<b>One test</b>: an automatic check that the golden path still returns the right answer after every change.'])}
+<h3>The thin line through everything</h3>
+<p>Look at the five steps again and count what is missing. No login. No design. No settings. No second question. What there is goes all the way through.</p>
+<p>The fifth step is easily forgotten, a test. It sounds like something for later. But over the next few days you will change a lot in a hurry, and on Thursday night at eleven you want to know whether the one path still works. A single check that is run after each change is worth more here than fifty that nobody starts.</p>
+<h3>A person behind the curtain</h3>
+<p>Sometimes a part of it does not get finished in time. Then somebody may sit behind the curtain. The user asks a question, and in the next room a colleague looks for the right document and sends it off. For the user it feels like a slow computer.</p>
+<p>You learn from this whether anybody asks such questions at all. If in a whole morning there were only four of them, you have just saved three weeks of work on a search.</p>
 {field('faking it honestly', [
     ['The model is not approved yet', 'Use a stub that returns realistic canned answers, and say so on screen'],
     ['Search over their documents takes a week to build', 'A person picks the right document behind the scenes during the demo, Wizard of Oz style'],
     ['Single sign on needs IT approval', 'A demo login with a clear FAKED label, behind a feature flag'],
     ['The customer asks if it is all real', 'Answer exactly: which parts are real, which are faked, and what it takes to make them real']])}
 {run('flags')}
+<h3>Switches instead of memory</h3>
+<p>In the program each unfinished thing has a switch. &ldquo;real_login&rdquo; is off, so the demo user is signed in, and it says FAKED next to it. &ldquo;export&rdquo; is off, so it does not even appear in the menu. At the end the program itself says which things you have to mention.</p>
+<p>You could also remember this. On Friday, after three short nights, in front of eleven people. It is better if it is written in the code.</p>
 {note('Never fake something in a way that hides a risk. A Wizard of Oz demo is for learning what users want. If anyone could leave the room believing the hard part is solved, you have crossed from prototyping into misleading.', 'warn')}
 ''', kw=['golden path', 'walking skeleton', 'Wizard of Oz', 'stub', 'feature flag', 'end to end'])
 
 K.lesson('data', 'Synthetic data or a sample of real data', f'''
-{talk('A prototype needs data. Real customer data is the best teacher, because it has all the strange blanks, typos and old codes you would never think of. But real data comes with rules: who may see it, where it may be copied and how long you may keep it. Synthetic data is made up data with the same shape as the real thing, the same columns, types, ranges and gaps, but no real people in it. A good habit is to start with synthetic data on day one so you are never blocked, then switch to a sample of real data, through the customer\u2019s approved access path, as soon as it is allowed. OpenAI\u2019s FDEs describe prototyping on synthetic data during their scoping phase for the same reason.')}
+<h3>The crash test dummy</h3>
+<p>In a car factory a car is driven into a wall with a doll in it. The doll weighs as much as a person, bends in the same places, has a head of the right weight. It is nobody. This is the reason why you may drive it into the wall forty times a day.</p>
+<p>Synthetic data is such a doll. It has the shape of the real data, and nobody can be harmed.</p>
 {table(['', 'Synthetic data', 'Sampled real data'], [
     ['Available', 'Today, you make it yourself', 'After access is approved, often days or weeks'],
     ['Risk if copied', 'None, nobody real is in it', 'Personal or secret data can leak'],
@@ -298,16 +331,28 @@ K.lesson('data', 'Synthetic data or a sample of real data', f'''
     ['Good for', 'Day one, demos to wide audiences, tests', 'Proving the prototype works on their reality'],
     ['Rule', 'Copy the shape, never the values', 'Use the approved path, keep the smallest sample, delete it on time']])}
 {run('synthrows')}
+<h3>Build in the holes</h3>
+<p>Six made up claims with a number, a team, days and an amount. And with two of them there is nothing in the amount. The author of the program did this on purpose. In the real sample there were blanks, so the doll needs them as well.</p>
+<p>Most people forget this. They make up tidy rows, since nobody likes to make up mess. Then the prototype runs for a week without a mistake and falls over on the first real row.</p>
 {story('A blank date takes down a bank system', '2013', '<p>Vinoo Ganesh told Latent Space about a Palantir deployment at a bank. Blank timestamps in the real data defaulted to the 1970 epoch, which created about 2.3 million keyspaces. The system ran out of memory, and a restart would have needed about 14 TB of RAM. Nobody had tested on real production data. Synthetic data with no blank dates would never have found it.</p>', 'https://latent.space/p/forward-deployed-engineer-best-practices')}
+<h3>Where the doll stops helping</h3>
+<p>And this is the limit. You can only build in holes that you know of. Nobody at the bank would have thought of making up 2.3 million rows without a time. For things that nobody thought of you need the real world, and so on the first day you submit the request for a real sample, and until it comes you work with dolls.</p>
 {note('Getting a sample of real data is a gate of its own, with approvals and rules. The chapter on getting safe access to customer data covers it from the vendor side.', 'tip')}
 {see('fde', 'fd-dataaccs', 'Getting safe access to customer data', 'How to ask for, receive, store and delete a real data sample without breaking the customer\u2019s rules.')}
 ''', kw=['synthetic data', 'sample data', 'test data', 'data shape', 'epoch bug', 'blank values'])
 
 K.lesson('stack', 'A thin UI over a small API', f'''
-{talk('The fastest prototype stack is boring on purpose. A small Python API, a tiny database file and a plain web page. The API is a few functions that each answer one question. The database is SQLite, a whole database in one file that needs no server. The page calls the API and shows the result. Because the model sits behind one function, you can start with a stub that returns canned answers and swap in the real model later without touching the screen. The program below shows the shape with no web framework at all, so it runs right here in your browser.')}
+<h3>The camping stove</h3>
+<p>For cooking outdoors one flame is enough. It has one knob, weighs 200 grams and is lit in ten seconds. Nobody carries a kitchen up a mountain in order to make tea.</p>
+<p>Choose tools for the prototype like this. One file as a database. A few functions. One page.</p>
 {run('protoapp')}
+<h3>What the program does</h3>
+<p>It creates a database in memory and puts five claims into it. Then there are two ways to ask. &ldquo;/open&rdquo; gives the open claims of a team, sorted by age: claim 5 with 61 days, claim 2 with 40. &ldquo;/ask&rdquo; answers in a sentence. The sentence does not come from a model but from a small function that reads the numbers and puts them into a template.</p>
+<p>The third call asks for a team that has nothing. &ldquo;No open claims for this team.&rdquo; It looks unimportant. But in every second demo somebody types in something for which there is nothing, and then there is either a kind sentence or a white screen.</p>
 {show('app.py (the same routes in FastAPI, run it on your laptop)', FASTAPI, {1: 'FastAPI turns plain functions into web routes.', 5: 'check_same_thread=False lets the web server use one SQLite file from its worker thread.', 7: 'The stub model. Replace this one function when the real model is approved.', 10: 'A path parameter: /open/home calls open_claims with team set to home.', 17: 'One route can call another plain function, which keeps the prototype small.'})}
 {cfg('run.sh', RUN_SH, {3: 'Stop at the first error, so a failed install does not start a broken app.', 7: 'Seed from synthetic rows, so the demo laptop never holds real data unless approved.', 8: 'One environment variable chooses the stub model.', 9: 'reload restarts the server when you save a file, which is handy in a live session.'}, 'bash')}
+<h3>The same thing with a real tool</h3>
+<p>In the version for your laptop there is hardly anything new. The functions are the same, only now they can be reached from a browser. Look at &ldquo;stub_model&rdquo;. It is one single function, and nothing else in the program knows whether there is a model behind it or not. When the real one is approved, you change five lines, and the page does not notice anything.</p>
 {ts('client.ts', CLIENT_TS, {1: 'The browser would call the real fetch. This stand in keeps the example offline.', 2: 'Types describe exactly what the API returns, so the page breaks loudly if the shape changes.', 13: 'Check res.ok before reading the body, so a stopped server gives a clear message.', 16: 'Handle the empty case on purpose. Empty lists are where demos break.'})}
 {stack([
     ['FastAPI or Flask', 'Small Python web APIs in a few lines', 'Your team writes Python and needs routes today'],
@@ -321,12 +366,17 @@ K.lesson('stack', 'A thin UI over a small API', f'''
     ['Streamlit or Gradio page', 'About an hour', 'A few internal users this week', 'Rarely, it is usually rewritten'],
     ['Static HTML over a JSON file', 'About an hour', 'A read only view you can email or host anywhere', 'No, but it travels well'],
     ['Small API plus a plain page', 'Half a day to a day', 'A screen that will become the real front end', 'Yes, with hardening']])}
+<h3>Which one should you take</h3>
+<p>Ask how many people will use it and until when. Three colleagues, this week: a Streamlit page, one hour. Somebody would like to have it by email: a static page. It will become a real screen: a small interface with a page on top of it, one day.</p>
+<p>And if you hesitate, take the one you already know. This week is not for learning a new tool.</p>
 {see('python', 'py-fastapi', 'FastAPI in the Python subject', 'Routes, path and query parameters, models and running the server, taught from the start.')}
 {see('javascript', 'js-http-node', 'HTTP from JavaScript', 'How fetch, requests and responses work when your page talks to the prototype API.')}
 ''', kw=['FastAPI', 'SQLite', 'stub model', 'thin UI', 'fetch', 'run script', 'prototype stack'])
 
 K.lesson('where', 'Where it runs, the model swap and the debt register', f'''
-{talk('Three quiet decisions decide whether a prototype helps or hurts later. First, where it runs. Your own company\u2019s sandbox is quick to set up, but the customer\u2019s rules may forbid their real data from going there. The customer\u2019s own cloud account, often called their tenant, is slower to get into, but real data may live there. Second, how the model is plugged in. If the screen talks to one small interface, you can run the demo on a stub with no network at all and switch to the real model later by changing one setting. Third, honesty about shortcuts. Every fake, hard coded value and missing retry goes on one list, the debt register, before anyone sees the demo. A list nobody hides is a plan. Shortcuts nobody wrote down become surprises.')}
+<h3>In your kitchen or in theirs</h3>
+<p>A caterer can cook in their own kitchen and bring the food along. Or they cook at the customer&rsquo;s. In their own it goes faster, everything is where it belongs. At the customer&rsquo;s they first have to find the fuse box. But if the customer says &ldquo;My mother&rsquo;s silver does not leave the house&rdquo;, they have to cook there.</p>
+<p>With data it is the silver.</p>
 {versus('Where the prototype runs', ['', 'Vendor sandbox (your account)', 'Customer tenant (their account)'], [
     ['Setup time', 'Hours, you control it', 'Days to weeks, their IT controls it'],
     ['Data allowed', 'Synthetic data, or a sample only if the contract and the customer allow it', 'Real data under their own controls'],
@@ -339,8 +389,17 @@ K.lesson('where', 'Where it runs, the model swap and the debt register', f'''
     ['The customer tenant needs two weeks for an account', 'Build on synthetic data in the sandbox now, and file the tenant request on the same day'],
     ['The model provider is not approved for their data yet', 'Run on the stub model through the same interface, and say so on screen'],
     ['The demo room has no network', 'Switch the interface to the stub with one setting, which the swap program below shows']])}
+<h3>The spreadsheet in the email</h3>
+<p>The first line in the table is the one that will happen to you in your first month. Somebody means well and sends you a file with 4,000 real people. &ldquo;So that you can start.&rdquo;</p>
+<p>Say thank you, do not open it, do not load it. Ask who is responsible for the data where it may lie, and delete the mail when that is settled. It feels unfriendly for a moment. But the person who sent it can lose their job over it, and you are the only one who can still prevent it.</p>
 {run('swap')}
+<h3>A switch for the model</h3>
+<p>Three lines of output, three situations. First the stub. Then the real model with a network. Then the real model without a network, and the program falls back to the stub by itself and says so: &ldquo;stub (fallback)&rdquo;.</p>
+<p>This is not a technical refinement. It is the difference between a demo in a cellar without reception that goes on, and one in which twelve people are looking at a rotating wheel.</p>
 {run('debtreg')}
+<h3>Writing down the debts</h3>
+<p>Whoever borrows ten from a friend and writes it down is an honest person. Whoever does not write it down is one as well, in their own opinion, and after a month they have forgotten.</p>
+<p>The program lists five shortcuts with weights and adds up 11 points. More important than the number is the split: three things that have to be put right before the pilot, two that are said out loud in the demo. &ldquo;Summaries come from the stub model.&rdquo; &ldquo;Synthetic data only, 200 rows.&rdquo; Two sentences, eight seconds. After this nobody can say that they did not know.</p>
 {table(['Debt kind', 'Example', 'What happens to it'], [
     ['Fake', 'Login is a demo user, the summaries come from a stub', 'Said out loud in the demo, made real before the pilot'],
     ['Hard code', 'Team names or thresholds typed into the code', 'Moved into a config file before the pilot'],
@@ -356,20 +415,23 @@ Total open items: <n>      Reviewed with the customer on: <date>""")}
 ''', kw=['vendor sandbox', 'customer tenant', 'model interface', 'stub model', 'offline demo', 'debt register', 'prototype debt'])
 
 K.lesson('stop', 'When to stop polishing', f'''
-{talk('A prototype is done when it has answered its question, not when it looks finished. Polishing a button colour feels like progress, but if the customer has already said yes, that is the design we want, every extra hour on the prototype is an hour not spent making the real thing safe. Stop when users can do the golden path themselves, when you have heard their main objection, and when the next step is clear: throw it away, or start building it properly. Sometimes the best prototype is not about AI at all. It is about watching one person struggle and building the small tool that removes the struggle.')}
+<h3>The birthday cake at one in the morning</h3>
+<p>The cake is finished. It tastes good, it is standing, there is a candle on it. And now somebody is sitting in the kitchen at one in the morning modelling a seventh marzipan bee. Tomorrow they will be tired, and the child will not count the bees.</p>
 {story('The Parquet viewer', '2025', '<p>Latent Space tells how one data quality engineer blocked a whole migration from CSV files to Parquet. She checked data by opening CSV files and reading them by eye, and Parquet files cannot be read that way. An FDE watched her work instead of arguing. The team built a small Parquet viewer overnight. She signed off, the migration went ahead, and the job\u2019s runtime fell from about 17 hours to about 2 hours.</p>', 'https://latent.space/p/forward-deployed-engineer-best-practices')}
+<h3>A tool that nobody had ordered</h3>
+<p>Nobody had asked for a viewer. The order was a migration, and it was stuck. One person looked for half an hour at how somebody works, and one night later there was a small tool that opens files. It has no artificial intelligence in it, and it saved 15 hours each night.</p>
+<p>So with a prototype the question is not &ldquo;Does it look finished?&rdquo;. It is &ldquo;Do we know now what we wanted to know?&rdquo;</p>
 {table(['Signal', 'What it means', 'Next move'], [
     ['Users finish the golden path alone', 'The idea works for them', 'Stop building, plan the real version'],
     ['The same objection comes up three times', 'You found the real blocker', 'Prototype only that blocker next'],
     ['You are tuning colours and fonts', 'The question is already answered', 'Write the decision note instead'],
     ['Nobody can say who will own it', 'There is no path to production yet', 'Raise it with the sponsor before more code']])}
-{ladder(
-    '<p>A prototype is a quick model of the software, built in a few days, so people can see it and say what they want.</p>',
-    '<p>Time box it, build the golden path for real on safe data, fake or cut the rest, and say which is which.</p>',
-    '<p>Decide throwaway or evolutionary up front, move from synthetic to approved real samples, and use flags to keep fakes visible.</p>',
-    '<p>Use prototypes to find the true blocker, often a person or a process, and turn the winning one into a scoped, owned production plan.</p>')}
-{grow('Build a one screen prototype on synthetic data in a day.', 'Run a three day prototype with real users and a written keep or toss decision.', 'Use prototypes across an account to find the use cases worth a full build.')}
-{lab('Your own three day prototype', 'Pick a tiny problem at your school, club or work, such as finding the oldest unanswered message. Make 20 synthetic rows with the synthrows program, load them into SQLite with the protoapp program, and answer one question. Write down what you faked, then answer the five keep or toss questions.')}
+<h3>Three signs that you may stop</h3>
+<p>Users get to the end of the path without your help. The same objection has come for the third time. And the next step can be said in one sentence.</p>
+<p>If you catch yourself comparing two shades of blue, one of the three has probably happened already, and you have not noticed it because the blue was more pleasant.</p>
+<h3>What it costs and what it saves</h3>
+<p>A prototype in a week with two people is about 8,000 euros. Suppose that out of five ideas three do not work, and without a prototype one finds this out after two months with four people, so after 110,000 each.</p>
+<p>Five prototypes are 40,000. Three wrong large projects are 330,000. Even if the prototype only uncovers every second one of them, it is a good deal. And the two ideas that work have already been changed twice by the time the actual building starts.</p>
 {tmpl('prototype decision note', """Prototype: <name>     Demo date: <date>     Owner: <name>
 Question it answers: <one user question, in their words>
 Built for real: <list>
@@ -378,10 +440,35 @@ Cut: <list>
 Data used: synthetic / approved sample <ticket number>, delete by <date>
 Keep or toss: <throwaway | evolutionary>, score <n> of 10
 Next step: <delete on date | scope the real build | prototype the next blocker>""")}
+<h3>A second example: the glasshouses of Almería</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>Around Almería in the south of Spain there is a sea of plastic film, under which grow tomatoes and peppers. A cooperative with 340 growers wanted to know every morning how much would be harvested on that day, because the lorries have to be ordered at eight. So far 340 people were phoned, and at the end the number was wrong by a fifth.</p>
+<p>Inés Góngora came from a software company with a week&rsquo;s time. The idea of the board was a camera in every glasshouse that counts ripe peppers. She said: &ldquo;On Friday I will show you something. It will not be the camera.&rdquo;</p>
+<p>On Monday she wrote down one question: how many crates will come today, per village, by half past seven. She made up 40 glasshouses with quantities, and in five of them she left the field empty.</p>
+<p>On Tuesday there was a page with a table and one with three large buttons for the phone: less than yesterday, about the same, more. The forecast was not a model. It was yesterday&rsquo;s number, plus or minus 15 percent.</p>
+<p>On Wednesday she drove to three growers. The first one, Don Paco, was 71 and looked at the phone from some distance. He said: &ldquo;I know that at six, when I go in. At half past seven I have wet hands.&rdquo; So she moved it to six. The second wanted a fourth button, &ldquo;today nothing&rdquo;. In her made up data this had been the empty field. For her it had meant &ldquo;unknown&rdquo;. For him it meant that he was at a wedding.</p>
+<p>On Thursday she built in the button. Whoever did not answer was phoned, by a real person who was sitting in the office. The page said: &ldquo;Being checked.&rdquo; Behind it was Marisa with a telephone.</p>
+<p>On Friday there were eleven people from the board. Inés showed the page and said straight away: &ldquo;The forecast is not artificial intelligence, it is yesterday&rsquo;s number. And &rsquo;being checked&rsquo; is Marisa. Wave to them, Marisa.&rdquo; There was laughter. Then somebody pulled out the real number from that morning, since 26 growers had already been pressing the buttons since Thursday. It was four percent off.</p>
+<p>Nobody talked about the camera any more. The board wanted to go on using the page on Monday. Inés took out a sheet of paper on which it said since Monday: throwaway, will be deleted in three weeks. She offered to build it properly within these three weeks, with a login, a backup and a real calculation. They grumbled and agreed.</p>
+<p>The camera came two years later, for the large glasshouses, as a fourth source of the same number.</p>
+<h3>A wrong belief: a good prototype is nearly the finished product</h3>
+<p>&ldquo;That already looks great, so it just needs the finishing touches.&rdquo; After a good demo you will hear this sentence for certain. And it is flattering, so one likes to believe it.</p>
+<p>What can be seen is perhaps a tenth. What is missing is everything that happens when something does not go to plan. Two people at the same time. A field with nothing in it. Someone who should not see it. The night in which the server restarts. In a prototype all of this is not half finished. It is not there at all.</p>
+<p>Say so with a number: &ldquo;What you are seeing took four days. To make it safe will take six weeks.&rdquo; On the day of the demo this is a small disappointment. Four weeks later it would be a large one.</p>
+{ladder(
+    '<p>A prototype is a quick model of the software, built in a few days, so people can see it and say what they want.</p>',
+    '<p>Time box it, build the golden path for real on safe data, fake or cut the rest, and say which is which.</p>',
+    '<p>Decide throwaway or evolutionary up front, move from synthetic to approved real samples, and use flags to keep fakes visible.</p>',
+    '<p>Use prototypes to find the true blocker, often a person or a process, and turn the winning one into a scoped, owned production plan.</p>')}
+{grow('Build a one screen prototype on synthetic data in a day.', 'Run a three day prototype with real users and a written keep or toss decision.', 'Use prototypes across an account to find the use cases worth a full build.')}
+{lab('Your own three day prototype', 'Pick a tiny problem at your school, club or work, such as finding the oldest unanswered message. Make 20 synthetic rows with the synthrows program, load them into SQLite with the protoapp program, and answer one question. Write down what you faked, then answer the five keep or toss questions.')}
 {see('rag', 'rg-project', 'A full RAG project', 'When the prototype is a question answering tool over documents, this project shows the full build behind it.')}
 ''', kw=['stop polishing', 'Parquet viewer', 'decision note', 'done criteria', 'change management'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<h3>What you should take with you</h3>
+<p>First the date, then the content. The thin path from one end to the other, and everything else real, faked or left out, and said openly. Decide beforehand if it is a napkin or a ground floor. Start with invented data that has holes, and ask for the real sample on the same day. Hide the model behind one function. Write down your debts. And stop when the question has been answered.</p>
+<p>Something for today: build something out of paper that you are planning, a shelf, a page, a timetable, in twenty minutes. Let somebody use it, and do not say anything while they do. Write down the first thing that surprises you.</p>
 {recap([
     '<b>Time box</b>: fix the demo date first, then choose what fits, golden path first.',
     '<b>Real, faked or cut</b>: build for real if it fits, fake it honestly if that is cheap, otherwise cut it and say so.',
