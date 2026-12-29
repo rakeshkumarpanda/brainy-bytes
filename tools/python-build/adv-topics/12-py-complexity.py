@@ -308,6 +308,9 @@ K.lesson('timing', 'Measuring with timeit', f'''
 <h3>Good, average and unlucky</h3>
 <p>If you are looking for a name in an unsorted list, it may be right at the front. Then it takes one step. It may be at the very back, then n. On average half. People usually speak of the worst case, because that is the one on which one can rely. &ldquo;It never takes longer than this&rdquo; is a more useful sentence than &ldquo;with luck it is quick&rdquo;.</p>
 <p>With a dictionary the talk is of the average instead. In theory all keys could land on the same hook, and then the search would be as slow as with a list. In practice this does not happen, since Python deliberately mixes the numbers differently at each start. That is why everybody calculates with O(1) here.</p>
+<h3>What the letters do not tell you</h3>
+<p>Two procedures can both be O(n), and one can nevertheless be fifty times faster. The letters say how it grows, not how long one step takes. A bus and a bicycle both need twice as long for twice the distance. Nevertheless you would not take the bicycle to Rome.</p>
+<p>For small amounts it can even be the other way round. Searching through a list of five things is quicker than first building a set of them. This is why Python&rsquo;s own sorting uses a simple procedure for short pieces, one which would be a disaster for long ones. So take the letters for the question of whether it will still work in three years&rsquo; time, and the stopwatch for the question of whether it is fast enough today. Whoever has only one of the two is blind in one eye.</p>
 ''', kw=['timeit', 'timeit.repeat', 'python -m timeit', 'perf_counter', 'benchmark', 'fair timing'])
 
 K.lesson('profile', 'Finding the slow part with cProfile', f'''
