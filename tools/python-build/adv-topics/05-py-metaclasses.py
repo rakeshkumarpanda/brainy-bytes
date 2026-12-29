@@ -342,6 +342,10 @@ K.lesson('idea', 'Classes are objects too', f'''
 <p><code>type(rex)</code> is Dog: the biscuit was made by the cutter. <code>type(Dog)</code> is type: the cutter was made by the workshop. And <code>type(type)</code> is type again. The workshop made itself, and there the chain ends. That sounds like a riddle, but in the real world too somebody had to forge the first hammer without a hammer.</p>
 <p>Because a class is a thing, one can put it into a dictionary, take it out under a name and make an object from it. The function <code>build</code> gets a cutter handed over and stamps out three pieces.</p>
 {note('type has two jobs. With one argument, type(x) tells you the class of x. With three arguments, type(name, bases, namespace) builds a new class. And type(type) is type: type is its own class, which is where the chain ends.', 'exam')}
+<h3>Why it is useful that a class is a thing</h3>
+<p>In some older languages a class is only a plan on the architect&rsquo;s desk. When the program runs, the plan has been thrown away. Nobody can ask it anything any more. In Python the plan comes along and lies in the memory like everything else. From this follow three everyday uses.</p>
+<ul><li>One can choose. A program that saves files in three formats keeps the three classes in a dictionary and takes the right one according to the ending of the file name.</li><li>One can look. A program for tests goes through a file, looks at every class in it and picks out those whose name begins with Test. That is how the tests in the next chapters are found, without anybody having written a list.</li><li>One can hand over. You tell a function not only what it should work with but also what it should build. A function that reads lines from a table gets the class for the lines as an argument, and you can use it for customers as well as for invoices.</li></ul>
+<p>All three work with what you already know. No workshop of your own is needed for them, only the knowledge that a class may be carried about like a number.</p>
 ''', kw=['metaprogramming', 'metaclass', 'type', 'class object', 'first class', '__bases__', 'vars'])
 
 K.lesson('dynamic', 'Building classes with type()', f'''
@@ -387,6 +391,9 @@ K.lesson('introspect', 'Introspection: looking inside while the program runs', f
     ['Speed', 'Checks branches one by one', 'One lookup', 'One lookup'],
     ['Safety with user input', 'Safe, only listed names', 'Can reach any attribute, so check the name first', 'Safe, only listed names']],
     'use getattr for names you control (like LeetCode style command lists) and a dict for names that come from users.')}
+<h3>Everyday programs that look</h3>
+<p>You have benefited from this looking many times. When you type a dot in an editor and a list of suggestions appears, a program has called something like <code>dir</code>. When a console shows you the help text for a function, it has read <code>__doc__</code>. When a web framework answers &ldquo;the field age must be a number&rdquo;, it has looked at the signature of your function and the types beside the parameters. And the little table that shows the fields of an object in the debugger is <code>vars</code>.</p>
+<p>So introspection is not a trick for wizards. It is the reason why Python tools can be so helpful without your having to tell them anything.</p>
 ''', kw=['introspection', 'getattr', 'setattr', 'hasattr', 'delattr', 'callable', 'dir', 'vars', 'inspect.signature', '__subclasses__', '__class__'])
 
 K.lesson('hooks', '__init_subclass__ and class decorators', f'''
@@ -416,6 +423,9 @@ K.lesson('metaclass', 'Metaclasses', f'''
 {run('metaclass')}
 <p><code>CheckMeta.__new__</code> gets everything that came together in the body of the class: name, parents, dictionary. It may look, add and refuse. With <code>Job</code> it lets everything pass, because that is the parent itself. <code>Backup</code> has a <code>run</code> and also gets a field called <code>kind</code> as a present. <code>Broken</code> has none, and the workshop refuses to deliver. The error comes when the class is written, before there is a single object.</p>
 {note('A metaclass is a subclass of type. Its __new__(mcs, name, bases, namespace) gets everything the class statement collected and must return the new class, normally from super().__new__. Children of Job use CheckMeta too, because Python uses the metaclass of the base class when none is given. The check fires when the class is DEFINED, long before anyone uses it.', 'exam')}
+<h3>What the workshop is allowed to do and what it is not</h3>
+<p>The workshop has its say once for each class, when the class comes into being. It does not stand beside you later while objects are being made or methods are being called. If you want something to happen with every call of a method, the workshop has to wrap this method during the building, as with a decorator.</p>
+<p>It is also inherited. Whoever writes <code>class Backup(Job)</code> also gets the workshop of Job, without reading a word about it. That is convenient, because a rule then holds for the entire family. And it is the reason for the bad reputation, because somebody three levels further down gets an error from a file of whose existence they knew nothing. If you do build one, write error messages that are so clear that nobody has to look for the workshop: &ldquo;Broken must define run()&rdquo; is a good one.</p>
 <h3>The only one of its kind</h3>
 {run('singleton')}
 <p>When you write <code>Config("prod")</code>, strictly speaking you are calling the class, and what this calling means is decided by the workshop. Here it says: if there is already one, give out the same one. That is why the second call with &ldquo;test&rdquo; gets the old object, in which &ldquo;prod&rdquo; still stands.</p>
@@ -453,6 +463,9 @@ K.lesson('order', 'The full order of class creation', f'''
     'Store the result under the class name. Later, calling the class runs Meta.__call__, which runs __new__ and __init__.'])}
 <p>You do not have to know this sequence by heart. It helps when something surprises you. &ldquo;Why is my field not there yet?&rdquo; Because you asked at step 5 and it is only set at step 7.</p>
 {deep('Going further: __prepare__, __mro_entries__ and types.new_class', '<p>__prepare__ may return any mapping, for example one that refuses duplicate names or records the order of definitions. __mro_entries__ lets an object that is not a class appear in a base list (typing.Generic uses it). types.new_class(name, bases, kwds, exec_body) is the safe way to build a class with a metaclass and keywords from code, because it follows every step above exactly like a class statement.</p>')}
+<h3>A question that comes up in job interviews</h3>
+<p>&ldquo;What is a metaclass?&rdquo; Many people learn a definition by heart. A better answer has three sentences and an example. An object is made by a class, and a class is also an object, so it too is made by something, normally by <code>type</code>. If one writes a class of one&rsquo;s own that inherits from <code>type</code>, one can check or change classes while they are being made. <code>ABC</code> does this in order to notice missing methods, and <code>Enum</code> does it in order to turn plain lines into members.</p>
+<p>If you then add that today you would take <code>__init_subclass__</code> for most cases, the person opposite you knows that you have not only read about it but thought about it.</p>
 ''', kw=['class creation order', '__prepare__', '__set_name__', '__init_subclass__', 'Meta.__init__', 'types.new_class', '__mro_entries__'])
 
 K.lesson('maths', 'The maths: counting classes, lookups and steps', f'''
