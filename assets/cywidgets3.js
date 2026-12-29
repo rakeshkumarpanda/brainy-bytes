@@ -1099,7 +1099,7 @@
       });
       const hits = EV.filter(([d]) => d >= 59 && d < pd).length;
       const win = Math.max(0, Math.min(pd, 200) - 31);
-      fr.push({ st: 2, done: true, n: 4, hits, win, say: `Window of exposure: ${win} days${pd >= 200 ? ' and counting' : ''}. ${hits ? `You were hit by ${hits} attack${hits > 1 ? 's' : ''}.` : 'No attack reached you.'} WannaCry hit more than 200000 computers, and many were Windows machines left unpatched for two months. CISA now asks US agencies to fix known exploited flaws within two weeks.` });
+      fr.push({ st: 2, done: true, n: 4, hits, win, say: `Window of exposure: ${win} days${pd >= 200 ? ' and counting' : ''}. ${hits ? `You were hit by ${hits} attack${hits > 1 ? 's' : ''}.` : 'No attack reached you.'} WannaCry hit more than 200000 computers, and many were Windows machines left unpatched for two months. CISA now asks US agencies to fix most known exploited flaws within 14 days, and the worst within 3.` });
       return fr.map(x => ({ ...x, pd }));
     },
     paint(z, f) {
