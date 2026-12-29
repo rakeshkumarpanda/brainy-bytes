@@ -287,7 +287,7 @@ total: 41538</pre></div></div>
 <p>Primes are to be counted up to 500,000. The range is divided into four sacks, and each worker gets one. Every one of them reports a number at the end, and the main thread only needs to add up four numbers: 41,538.</p>
 <p>Look at how the number of primes decreases from sack to sack, although the later ones contain more work. Large numbers take longer to check. So the four do not finish at the same time. If you want to do it well, you make many small sacks and let everybody fetch the next one.</p>
 <div class="viz" data-viz="flow" data-k="worker"></div>
-<p>In the picture you see that the two sides share nothing. Everything goes through messages, and what arrives is a copy. Click on the boxes for the details.</p>
+<p>In the picture you see that the two sides share nothing. Everything goes through messages, and what arrives is a copy. Press Play and follow one message on its way there and back.</p>
 <div class="codewrap" data-k="web-worker"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">Web Workers in the browser · Runs in a browser</span><button type="button" class="copy">Copy</button></div><pre class="src main"><span class="c">// main.js in the browser: keep the page responsive while a big CSV is parsed</span>
 <span class="k">const</span> worker = <span class="k">new</span> <span class="t">Worker</span>(<span class="k">new</span> <span class="t">URL</span>(<span class="s">"./parse-worker.js"</span>, <span class="k">import</span>.meta.url), { type: <span class="s">"module"</span> });
 worker.postMessage(file);                          <span class="c">// file from an &lt;input type="file"&gt;</span>

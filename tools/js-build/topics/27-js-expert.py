@@ -461,7 +461,7 @@ PARTS = [
 <p>Primes are to be counted up to 500,000. The range is divided into four sacks, and each worker gets one. Every one of them reports a number at the end, and the main thread only needs to add up four numbers: 41,538.</p>
 <p>Look at how the number of primes decreases from sack to sack, although the later ones contain more work. Large numbers take longer to check. So the four do not finish at the same time. If you want to do it well, you make many small sacks and let everybody fetch the next one.</p>
 <div class="viz" data-viz="flow" data-k="worker"></div>
-<p>In the picture you see that the two sides share nothing. Everything goes through messages, and what arrives is a copy. Click on the boxes for the details.</p>
+<p>In the picture you see that the two sides share nothing. Everything goes through messages, and what arrives is a copy. Press Play and follow one message on its way there and back.</p>
 [[web-worker]]
 <p>In the browser it is the same idea. A large CSV file is read in the background, and the page can be operated all the while.</p>
 <div class="note">Use workers for heavy CPU work such as parsing, hashing, image work or big calculations. For waiting on the network or disk, plain <code>async</code> code is already enough. Test runners use the same idea: Jest, Vitest and Playwright run test files in parallel workers.</div>
