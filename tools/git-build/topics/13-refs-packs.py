@@ -33,6 +33,12 @@ refs/heads/main
 {note('Never edit ref files with a text editor. Use git update-ref, which writes safely, checks the old value if you ask and records the change in the reflog.', 'warn')}
 {deep('reftable', '<p>Thousands of loose ref files are slow on some file systems and cannot be updated atomically as a group. The reftable format, added in Git 2.45 with git init --ref-format=reftable, stores all refs in a few sorted binary files. The plans for Git 3.0 make it the default. Commands do not change, which is one more reason to use git update-ref rather than touching files.</p>')}
 <p>If you do not find a file <code>refs/heads/main</code> in your own repository, nothing is wrong. Then your entries are either in <code>packed-refs</code> or already in the newer format. The commands from this course work in all three cases, and this is the reason for asking commands rather than files.</p>
+<h3>A second example: two branches with the same name</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>Kasia in Olsztyn and Piet in Delft work on the same project. Kasia has a Linux computer, Piet a Mac. Kasia creates two branches, <code>Login</code> and <code>login</code>. The first is an old trial, and she has forgotten that it exists. For Linux these are two different names, and so there are two small files in the drawer.</p>
+<p>Piet fetches the news. On his Mac the disk makes no difference between capital and small letters. The second entry overwrites the first, and from then on Git tells him at every fetch that the branch has moved, although nobody has done anything. Two times it jumps to and fro between the same two commits.</p>
+<p>This looks like witchcraft as long as you imagine a branch as something large and mysterious. When you know that it is a file with a name, the explanation is two lines long. The two of them delete the old trial on the server, Piet clears up with <code>git fetch --prune</code>, and there is peace.</p>
+<p>The newer storage format from the box above no longer has this problem, because it does not make files out of names. Until it is in use everywhere, the simplest rule helps: write branch names in small letters only.</p>
 ''', kw=['refs', 'refs/heads', 'refs/tags', 'refs/remotes', 'HEAD', 'symbolic ref', 'packed-refs', 'update-ref', 'reflog files', 'reftable'])
 
 K.lesson('plumbing', 'add and commit done by hand', f'''
@@ -69,6 +75,9 @@ aaa96ced2d9a1c8e72c56b253a0e2fe78393feb7
 <p>Luka in Zadar has written a small program that shows on a screen in the office whether everything has been committed. It calls <code>git status</code> and looks for the sentence &ldquo;nothing to commit, working tree clean&rdquo;. For two years it works.</p>
 <p>Then a new colleague joins whose computer is set to Croatian. Git answers in Croatian there, the sentence does not occur, and the screen shows red all day although everything is in order. On another computer the sentence changes by one word after an update.</p>
 <p>Luka changes a single line. The program now calls <code>git status --porcelain</code> and checks whether the output is empty. If nothing comes, everything is committed. This form is the same in every language and in every version. He had not done anything unusual before. He had read the display on the basin when he should have looked at the pipe.</p>
+<h3>What happens when two people commit at once</h3>
+<p>Two programs can work in the same repository at the same moment, for example you in the terminal and your editor in the background. Both want to change the entry main. To make sure that they do not get in each other&rsquo;s way, Git first creates a small file with the ending <code>.lock</code>. Whoever has it may write. The other one has to wait or gives up with a message.</p>
+<p>If a program is killed at exactly this moment, the lock file is left behind. The next command then reports that a file such as <code>index.lock</code> exists and that another Git process seems to be running. First look whether that is true, for example whether your editor is still busy. If really nothing is running any more, you may delete this one file. It contains nothing of your work. It is only the sign &ldquo;occupied&rdquo; on a door behind which nobody is standing any longer.</p>
 ''', kw=['porcelain', 'plumbing', 'update-index', 'write-tree', 'commit-tree', 'update-ref', 'ls-files --stage', 'index file', 'stage number', 'read-tree'])
 
 K.lesson('packs', 'Packfiles, deltas and garbage collection', f'''
@@ -96,6 +105,9 @@ pack-e477b897487a7cae224bc4db7d3d282d6086dc65.rev""", 'Real output, shortened: 1
     fx('Count', '<code>git count-objects -vH</code>', 'Loose and packed objects and their sizes.'),
     fx('Background upkeep', '<code>git maintenance start</code>', 'Schedules prefetch, commit-graph and repacking in the background for big repositories.'))}
 <p>You will rarely type these commands. Git tidies up by itself when enough has accumulated, and sometimes you then see a line saying that it is optimising the repository in the background. <code>git fsck</code> is worth knowing if a disk has had errors. It calculates the fingerprint for each object anew and reports everything that does not fit.</p>
+<h3>Why the clearing up can wait</h3>
+<p>You might ask why Git does not put everything into packs from the beginning. The answer is the same as with the duvet. Making a good pack takes time. Git has to find out which objects are similar to each other, try out what can be written as a difference, and compress the whole thing. A commit, on the other hand, should be finished in the blink of an eye. So the work is divided. When you are waiting, Git writes quickly and wastes some space. When nobody is waiting, it tidies up thoroughly.</p>
+<p>You will find this division in many programs. A shop assistant puts the takings into the drawer during the day and counts them in the evening. A database writes a change into a log first and sorts it in later. Fast first and tidy afterwards is a sensible rule wherever somebody is standing at the counter.</p>
 <h3>What nobody needs any longer</h3>
 {sh('A dangling object and its fate', """echo bye > b.txt
 git hash-object -w b.txt
