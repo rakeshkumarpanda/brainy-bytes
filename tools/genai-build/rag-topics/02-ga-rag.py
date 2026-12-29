@@ -105,6 +105,9 @@ K.lesson('what', 'What RAG is and why it matters', f'''
 <p>This is the actual profit. Not only that it knows more. But that one can see where it has it from.</p>
 <h3>Why not simply train it on the documents</h3>
 <p>It is the first idea that everybody has. But training is slow and expensive, and on Monday the holiday rules change. A page in a folder can be exchanged in a minute. Knowledge that has been trained into it cannot be got out again. And a trained model cannot tell you on which page it was. It only knows that it &ldquo;knows&rdquo; it.</p>
+<h3>Where you have already met it</h3>
+<p>If you ask a search engine something today, there is often a paragraph at the top with small numbers behind the sentences. This is RAG, with the whole internet as the folder. If your bank has a chat window that knows what a transfer to Peru costs, it is RAG with the price list. If a lawyer has 4,000 pages of files searched for every passage in which a certain garage is mentioned, that is RAG too.</p>
+<p>They all have the same shape. A heap of text that is too large for anybody to read. Questions that nobody can foresee. And a reason why one has to be able to look it up. If one of the three is missing, you probably do not need RAG. If the heap is small, put it into the prompt. If the questions are always the same ten, write ten answers.</p>
 ''', kw=['RAG', 'retrieval augmented generation', 'grounding', 'hallucination', 'knowledge cutoff', 'citations', 'Lewis 2020'])
 
 K.lesson('pipeline', 'The two pipelines: indexing and answering', f'''
@@ -136,6 +139,10 @@ K.lesson('pipeline', 'The two pipelines: indexing and answering', f'''
 <p>The program does both parts in plain Python. For the question &ldquo;How many books can I borrow at a time?&rdquo; the rule about loans gets 0.61 points and the second one, about the opening hours, 0.0. The second is only there because two were asked for.</p>
 <p>Below you can see precisely what the model gets to read. Look at it calmly. There is no magic in it. Two sentences in small boxes with numbers, three lines with rules, one question. Whoever has understood this page of text has understood RAG.</p>
 <p>And look at number 2. Opening hours have nothing to do with the question. Such ballast is always there. With two pieces it does not matter. If you fetch 30, then 28 of them may be ballast, and the model has to find the needle in it.</p>
+<h3>How many pieces should be fetched</h3>
+<p>This number is called k, and nobody can tell you the right one. With k = 1 everything depends on the first hit being the right one. With k = 50 the right one is almost certainly there, and so is a lot of rubbish.</p>
+<p>Let us calculate for an example. In your test the right piece was in first place for 60 of 100 questions, among the first three for 80, among the first five for 88, among the first ten for 91, among the first fifty for 95.</p>
+<p>From three to five you gain eight questions, for two more pieces. From ten to fifty you gain four, for forty more. So here five or ten would be sensible. The remaining nine questions you will not save with a larger k. For them the search itself has to become better, and this is what the chapter after next is about.</p>
 ''', kw=['indexing pipeline', 'query pipeline', 'load', 'chunk', 'embed', 'retrieve', 'augment', 'generate'])
 
 K.lesson('prompt', 'The RAG prompt: grounding and citations', f'''
@@ -154,6 +161,10 @@ K.lesson('prompt', 'The RAG prompt: grounding and citations', f'''
 {note('Retrieved text is untrusted. A document can contain hidden instructions such as “ignore the rules above”. Keep the rules in the system prompt, wrap sources in tags, and never let retrieved text trigger tools on its own. OWASP lists vector and embedding weaknesses as LLM08 in 2025.', 'warn')}
 <h3>First copy out, then answer</h3>
 <p>If the sources are long, there is a good trick. Ask for two steps: &ldquo;First copy out word for word the sentences that matter for the question. Then answer only from these sentences.&rdquo; It is what a good lawyer does with a contract. It forces the model to look before it talks. And you can check with a simple program whether the sentences are really in there, letter by letter.</p>
+<h3>Friendly not knowing</h3>
+<p>&ldquo;I do not know&rdquo; is honest but unfriendly. Tell the model what a good not knowing looks like. &ldquo;The handbook says nothing about this. The nearest thing I found is the section on lost books. The library can be reached on weekdays until 6 p.m.&rdquo;</p>
+<p>That is three things in three sentences. What is missing. What is close to it. Where one can go. People forgive a machine for a gap very easily. What they do not forgive is that it has sent them to the wrong counter with great confidence.</p>
+<p>And collect these cases. Every question without an answer is a small order to the people who write the documents.</p>
 ''', kw=['RAG prompt', 'grounding', 'citations', 'I do not know', 'quotes first', 'indirect prompt injection', 'LLM08'])
 
 K.lesson('choose', 'RAG, long context or fine tuning', f'''
@@ -176,6 +187,9 @@ K.lesson('choose', 'RAG, long context or fine tuning', f'''
 <p>The newer models have become much better at this. But it is a reason why more is not simply better. Five good pieces beat fifty mediocre ones. And put the best one right at the front.</p>
 <p>Let us also calculate. 800 pages are about 500,000 tokens. At 2 dollars per million that is one dollar per question, each time. With RAG it is 2,000 tokens, less than half a cent. Two hundred and fifty times less.</p>
 {see('genai', 'ga-finetune', 'Fine tuning in this subject', 'When training the model itself is the right tool.')}
+<h3>They can be combined</h3>
+<p>The three ways do not exclude one another. A hospital has 9,000 pages of guidelines, so it searches in them. For one patient there is one file with 60 pages, and this goes into the prompt as a whole, because nothing may be overlooked there. And because the doctors want the answer in a particular form, always the dose first, then the warning, there are a few examples in the prompt for it. Only if this is not enough would one train.</p>
+<p>So do not ask, &ldquo;Which of the three?&rdquo; Ask about each piece of knowledge, &ldquo;How large is it, how often does it change, and how bad is it if something is overlooked?&rdquo;</p>
 ''', kw=['long context', 'fine tuning', 'RAG vs fine tuning', 'lost in the middle', 'access control', 'cost'])
 
 K.lesson('failures', 'Where RAG goes wrong', f'''
