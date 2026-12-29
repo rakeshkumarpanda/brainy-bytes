@@ -68,25 +68,45 @@ print("AWQ style  output error:", round(err(W_awq), 6))
 ''')
 
 K.lesson('why', 'Why language models need special care', f'''
-{talk('Language models are big, so quantising them matters most. An 8 billion parameter model is 16 gigabytes in float16, too big for most laptops and every phone. At 4 bits it is under 5 gigabytes. But plain rounding to 4 bits hurts language models more than vision models, for two reasons. First, in 2022 Tim Dettmers and colleagues found that from about 6.7 billion parameters, a few hidden dimensions carry huge activation values, called outlier features, which ruin activation quantisation. Second, at 4 bits each step is so coarse that small errors pile up over dozens of layers. So the field invented methods that are smarter than plain rounding, without retraining the whole model.')}
+<h3>A lorry that has to fit into a garage</h3>
+<p>A picture network has perhaps 20 megabytes. If it does not become smaller, that is a pity, and the telephone can carry it anyway. A language model with 8 billion parameters has 16 gigabytes in the 16 bit format. This does not fit onto any telephone and hardly onto any laptop. With 4 bits it is under 5, and suddenly it runs on a normal laptop on your desk. So for language models quantising is not a refinement. It decides whether the thing is possible at all.</p>
+<p>And as reading speed depends on how many bytes have to be fetched for each word, it also becomes about three to four times faster.</p>
+<p>But if one simply rounds a language model to 4 bits, as in the last two chapters, it often begins to talk nonsense. Why these in particular? There are two reasons.</p>
 {wwh('LLM quantisation shrinks language model weights, usually to 4 bits, and sometimes activations and the KV cache, with methods built for their outliers and size.',
      'Memory and memory bandwidth decide whether an LLM fits on a device and how many tokens per second it makes. 4 bits gives about four times both, compared with float16.',
      'Quantise in small groups with their own scales, use a little calibration data to decide how to round (GPTQ) or which weights to protect (AWQ), and pack the result in a format such as GGUF.')}
+<h3>The first reason: the loud voices</h3>
+<p>In 2022 Tim Dettmers and colleagues looked at which numbers flow through such models. Almost all of them are small. But in a few places, always the same ones, there are numbers that are 100 times larger. They called them outlier features. From about 6.7 billion parameters on they appear in every layer.</p>
+<p>You know from the chapter on calibration what a single outlier does. The range becomes huge, and all the others fall into the same drawer. Cutting off does not help here, since these loud voices are important. If you cut them off, the model is broken.</p>
+<h3>The second reason: many small mistakes</h3>
+<p>A language model writes word by word, and each word goes through 32 or more layers. At 4 bits each layer makes a small mistake. The mistake from the first one goes into the second, and so on. And the word that was chosen in the end is then the input for the next word. This is like the game in which children whisper a sentence into each other&rsquo;s ear in a long row.</p>
 {table(['Problem', 'What it means', 'Fix'], [
     ['Outlier features', 'A few channels with activations 100 times larger', 'Keep them in float16 (LLM.int8), or move the difficulty into the weights (SmoothQuant)'],
     ['Coarse 4 bit steps', 'Rounding errors add up over many layers', 'Small groups, error correcting rounding (GPTQ), protecting salient weights (AWQ)'],
     ['Huge model, no retraining budget', 'Training a 70B model again is too costly', 'One shot methods with a few hundred calibration samples']])}
+<p>The table names the three problems and next to them the medicine. The following lessons go through them one by one. What they all have in common is that nobody has to train the model again. That would cost millions. A few hundred texts and a few hours must be enough.</p>
 ''', kw=['LLM quantisation', 'outlier features', 'LLM.int8', '4 bit', 'weight only', 'memory bandwidth'])
 
 K.lesson('groups', 'Group wise quantisation', f'''
-{talk('The first trick is simple. Instead of one scale for a whole row of thousands of weights, use one scale for every small group, for example 32, 64 or 128 weights. An outlier then only spoils its own small group. The price is a few extra bits for the scales: a float16 scale shared by 32 weights adds half a bit per weight, so 4 bit weights become 4.5 bits per weight. That is exactly the old Q4_0 format in llama.cpp. The newer K quants go further with super blocks of 256 weights, where the small group scales are themselves quantised.')}
-{fx('Bits per weight with group scales', 'bpw = b + ' + frac('bits of one scale', 'group size'), '4 bit weights, a 16 bit scale per 32 weights: 4 + 0.5 = 4.5.', key=True)}
+<h3>Quarrelling only within one room</h3>
+<p>Imagine a school class of 256 children, and one of them screams. All 256 cannot hear anything any more. Now divide them among eight rooms with 32 each. The child still screams, but only 31 others suffer. In the other seven rooms it is quiet.</p>
+<p>This is the first trick, and it is the most effective one. Instead of one step for the entire row with thousands of weights, each small group of 32, 64 or 128 weights gets one of its own. A large weight spoils only its own group.</p>
 {viz('eallmq')}
+<p>In the animation there are 16 weights, and one of them is 2.1, while the others are below 0.25. The groups have 4 weights. Look at the steps: 0.0357, 0.3000, 0.0243, 0.0343. Only in the second group is it large. Its integers are 0, 7, 0, −1. So of its three small weights hardly anything is left. In the other three groups there are lively numbers such as −7, 1, −6.</p>
+<p>The average error is 0.0146. Now take the second suggestion, one step for all 16. The error is 0.0663, more than four times as large. The third one shows that without an outlier a single step would be perfectly fine too. So the groups are an insurance against outliers.</p>
+<h3>What the insurance costs</h3>
+<p>Each group has to remember its step, a number with 16 bits. If you divide this among 32 weights, each of them pays half a bit.</p>
+{fx('Bits per weight with group scales', 'bpw = b + ' + frac('bits of one scale', 'group size'), '4 bit weights, a 16 bit scale per 32 weights: 4 + 0.5 = 4.5.', key=True)}
+<p>4 + 16 ÷ 32 = 4.5. With groups of 128 it is 4.125. With groups of 4, as in the animation, it is 8, and then you could have taken 8 bits from the beginning. So the groups must not be too small.</p>
 {run('group')}
+<p>The program shows the trade. With 256 the mean error is 0.0125 for 4.06 bits. With 32 it is 0.0039 for 4.5 bits. So for 11 per cent more space you get an error that is only a third. There is hardly a better offer in this whole subject.</p>
+<p>Even the steps themselves can be quantised. In the K formats of llama.cpp eight groups with 32 weights each form a block of 256. The block has one exact number, and the eight steps are written down as small whole numbers in relation to it. So one saves at the saving.</p>
 ''', kw=['group wise quantisation', 'group size', 'block scale', 'bits per weight', 'Q4_0', 'K quants', 'super block'])
 
 K.lesson('gptq', 'GPTQ: rounding that corrects its own errors', f'''
-{talk('GPTQ, by Elias Frantar and colleagues, published at ICLR 2023, quantises one layer at a time. Inside a layer it quantises the weights one column at a time, and after each column it adjusts the columns not yet quantised to cancel the error it just made. Which adjustment is best depends on how the inputs to the layer are correlated, which GPTQ measures from a small calibration set using a second order quantity called the Hessian. The authors quantised 175 billion parameter models to 3 or 4 bits in about four GPU hours. GPTQ files are common on Hugging Face for GPU inference.')}
+<h3>Making up for a mistake at once</h3>
+<p>You are sharing out a bill of 100 among three friends, in whole coins. The first should pay 33.33. You say 33. A clumsy person does the same with all three, 33 + 33 + 33 = 99, and one coin is missing. A clever one remembers the 0.33 that is missing after the first and adds it to the next: 33.66 becomes 34. Now the sum is right, although each single number was rounded.</p>
+<p>This is exactly the idea of GPTQ. It rounds the weights of a layer column by column. After each column it asks: how large is the mistake that I have just made, and how can the columns that have not been rounded yet make up for it? Those are changed a little before they are rounded in their turn.</p>
 {steps('How GPTQ processes one layer', [
     'Run about 128 calibration samples to collect the inputs X of this layer.',
     'Compute H = 2 X X<sup>T</sup>, which says how input dimensions move together.',
@@ -94,44 +114,73 @@ K.lesson('gptq', 'GPTQ: rounding that corrects its own errors', f'''
     'Spread its rounding error onto the remaining columns, weighted using the inverse of H, so the layer output barely changes.',
     'Repeat column by column, in blocks for speed.',
     'Move on to the next layer, using the quantised layers so far.'])}
+<p>Step two needs an explanation. When can one weight make up for another? Only if their inputs behave similarly. If input 5 and input 9 are always large at the same time, then a mistake in weight 5 can be corrected in weight 9. If they have nothing to do with each other, it is not possible. In order to know this you let about 128 texts run through and write down which inputs move together. This table is called the Hessian, H. It is large but it is only needed once.</p>
+<h3>A small example with numbers</h3>
+<p>Two weights, 0.4 and 0.4, both inputs are always 1. The output is 0.8. The grid has steps of 1. Rounded in the ordinary way: 0 and 0, output 0, error 0.8. With GPTQ: the first becomes 0. The error of 0.4 is pushed onto the second: 0.8. Rounded this is 1. Output 1, error only 0.2.</p>
+<p>And if the inputs had nothing to do with each other? Then nothing would be pushed, and it would be the same as ordinary rounding. So the method never does any harm, and it helps where there is something to help with.</p>
+<p>In this way the authors processed models with 175 billion parameters in about four hours on one graphics card. Before that people had thought that one would have to train again for weeks.</p>
 {note('GPTQ needs calibration data, but no labels and no training. It is often called one shot quantisation.', 'tip')}
+<p>&ldquo;No labels&rdquo; means that nobody has to say what the right answer to these 128 texts would be. You only watch how the numbers flow. So any texts will do that resemble your real ones. If your model is to write Hindi, take Hindi texts and not only English ones. This is often forgotten, and then the model is good in English and strangely bad in the language that you need.</p>
 ''', kw=['GPTQ', 'Hessian', 'second order', 'error compensation', 'Optimal Brain Quantization', 'one shot', 'calibration'])
 
 K.lesson('awq', 'AWQ and SmoothQuant: protect what matters', f'''
-{talk('AWQ, activation aware weight quantisation, from Ji Lin, Song Han and colleagues at MIT, won the best paper award at MLSys 2024. They noticed that about one percent of weight channels matter far more than the rest: the ones that meet large activations. Keeping those in float16 would work but is awkward for hardware. Instead AWQ multiplies those weight channels by a scale before quantising, and divides the matching activations by the same scale, which changes nothing mathematically but makes the important weights round more precisely. SmoothQuant, from the same lab in 2023, uses the same scaling trick in the other direction, to make activations easier to quantise so both weights and activations can be int8.')}
+<h3>Giving the soloist a better microphone</h3>
+<p>An orchestra has 100 musicians. One plays the solo. If you have only a few good microphones, you do not give them out at random. The soloist gets the best one.</p>
+<p>In a language model about one per cent of the weights are soloists. You recognise them not by their own size but by what comes in: they are multiplied by the large inputs, the loud voices from the first lesson. A rounding error in such a weight is multiplied by 100. The same error in another is hardly noticed.</p>
+<p>The first idea would be to store these weights with 16 bits. This works, but the chip does not like it if there are weights of two kinds in one row.</p>
 {fx('The scaling trick', 'y = (x / s) &middot; (s &middot; W)', 'Same output. Choose s so that the hard part becomes easy to quantise.', key=True)}
+<p>AWQ solves this with a trick from school. If you make one factor twice as large and the other half as large, the product stays the same. 0.13 × 100 is the same as 0.26 × 50. Now look at what happens when rounding to steps of 0.1. 0.13 becomes 0.1, the product is 10 instead of 13. But 0.26 becomes 0.3, times 50 is 15. That is closer. With a factor of 4: 0.52 becomes 0.5, times 25 is 12.5. Almost right. By making the weight larger before rounding, the rounding error becomes smaller in proportion.</p>
+<p>So AWQ looks for a factor for each channel, large for the soloists and near 1 for the rest. The inputs are divided by the same factor. Usually one can put this into the layer before it, so that it costs nothing at all while running.</p>
 {run('awq')}
+<p>The output error falls from 0.0059 to 0.0020, so to a third. And that at the same 4 bits, without one single additional byte.</p>
+<h3>The same trick the other way round</h3>
+<p>SmoothQuant from the same group uses this too, but for a different purpose. It makes the loud inputs quieter and the weights louder in exchange. Then the inputs can be stored with 8 bits as well, and the chip can calculate completely in whole numbers. It moves the difficulty to the place where it is easier to bear.</p>
 {tradeoff([
     ['GPTQ', 'Strong 3 and 4 bit results, widely supported on GPUs', 'Calibration takes longer, can overfit the calibration set'],
     ['AWQ', 'Fast, robust, good on edge GPUs and phones', 'Weight only'],
     ['SmoothQuant (W8A8)', 'Both weights and activations int8, so integer maths', '8 bits, not 4'],
     ['GGUF K quants (llama.cpp)', 'No calibration needed, runs on CPUs and laptops everywhere', 'Without an importance matrix, a little worse at very low bits']])}
+<p>If you do not know which one to take: on a laptop or a processor GGUF, because it runs everywhere. On a graphics card or a telephone AWQ or GPTQ. In quality they are so close to each other that your own test decides and not the name.</p>
 ''', kw=['AWQ', 'activation aware', 'salient weights', 'SmoothQuant', 'W8A8', 'scaling', 'MLSys 2024'])
 
 K.lesson('gguf', 'GGUF and the llama.cpp formats', f'''
-{talk('If you have run a model with Ollama or LM Studio, you have used GGUF. It is the single file format of llama.cpp: weights, tokenizer and settings in one file. Its names tell you the method. Q8_0 is 8 bits with one scale per block of 32. Q4_K_M is a 4 bit K quant, medium, where the most sensitive tensors get more bits. IQ types use smarter codebooks for 1 to 4 bits. An importance matrix, made from calibration text, can guide any of them. For an 8 billion parameter Llama 3.1, Q4_K_M uses about 4.89 bits per weight, so the file is around 4.6 GiB. Q4_K_M is the usual sweet spot. Q5_K_M and Q6_K are safer if memory allows. Below about 3.5 bits per weight, quality falls quickly.')}
+<h3>What the strange names mean</h3>
+<p>If you want to download a model for Ollama or LM Studio, you see a list of files: Q4_K_M, Q5_K_S, IQ3_XS. It looks like codes from a car workshop. You can read it now.</p>
+<p>GGUF is the format of the file. Everything is in it: the weights, the vocabulary, the settings. So you need only one file. The number after the Q says how many bits a weight has roughly. K stands for the blocks of 256 from the second lesson. S, M and L stand for small, medium and large. The difference is how many of the sensitive layers get more bits. In Q4_K_M most have 4 bits, and a few important ones have 6.</p>
 {run('bpw')}
+<p>The program calculates the size for a model with 8.03 billion parameters. Take the line Q4_K_M: 4.89 bits. 8.03 billion × 4.89 ÷ 8 = 4.9 billion bytes, and divided by 1,073,741,824 this is 4.57 GiB. Why is it almost 5 and not 4 bits? Because the steps of the groups and the better layers count as well. If you have to calculate quickly, take 0.6 bytes per parameter for Q4_K_M. With 3 billion parameters that is about 1.8 gigabytes.</p>
+<h3>Which one should you take</h3>
+<p>Think of it in this way. From 16 to 8 bits you save half, and nobody notices any difference. From 8 to 5 or 6 you hardly notice anything. At 4, with K_M, there is a small loss that one can measure and seldom sees. Below that it goes downhill quickly. With 2 bits the model still writes fluently, but it makes mistakes that it did not make before.</p>
+<p>And one comparison that surprises many: with 4 gigabytes of space, is it better to have a large model with 2 bits or a smaller one with 4? Nearly always the smaller one with 4. A clever person who is very tired is worse at arithmetic than an average one who has slept.</p>
 {setup('quantising a model to GGUF with llama.cpp', [
     ('Get llama.cpp.', '<code>git clone https://github.com/ggml-org/llama.cpp</code>, then build it with CMake as its README says, or install a release.'),
     ('Convert.', '<code>python convert_hf_to_gguf.py path/to/hf-model --outtype f16 --outfile model-f16.gguf</code>.'),
     ('Optional importance matrix.', '<code>llama-imatrix -m model-f16.gguf -f calibration.txt -o imatrix.dat</code>.'),
     ('Quantise.', '<code>llama-quantize --imatrix imatrix.dat model-f16.gguf model-Q4_K_M.gguf Q4_K_M</code>.'),
     ('Check quality.', '<code>llama-perplexity -m model-Q4_K_M.gguf -f test.txt</code> and compare with the f16 file.')])}
+<p>Go through the five steps once with a small model. You will need about half an hour for this, and most of it is waiting. Step three is worthwhile if you go below 4 bits. In the importance matrix it says which weights are used particularly strongly, the soloists again. Step five measures the perplexity: how surprised is the model by a real text? Smaller is better. If it rises from 8.0 to 8.2, all is well. If it rises to 12, something has gone wrong.</p>
 {gotcha('Comparing quantised models only by file size. Always measure quality on your own prompts or with perplexity on the same text. Two Q4 files from different tools can differ noticeably.')}
 ''', kw=['GGUF', 'llama.cpp', 'Q4_K_M', 'Q8_0', 'IQ quants', 'importance matrix', 'perplexity', 'Ollama'])
 
 K.lesson('beyond', 'KV cache, NF4 and new formats', f'''
-{talk('Weights are not the only thing to shrink. For long chats the KV cache can grow larger than the weights, so runtimes can store it in 8 or 4 bits too. QLoRA, in 2023, introduced NF4, a 4 bit format whose levels follow a bell curve, because trained weights are bell shaped. Hardware is adding small float formats with shared block scales: the Open Compute Project’s microscaling formats, such as MXFP4, where 32 numbers share one power of two scale, and NVIDIA’s NVFP4. OpenAI’s gpt-oss models in August 2025 shipped most weights in MXFP4. On phones, int4 weights with float16 or int8 activations remain the most common recipe.')}
+<h3>The notebook becomes thicker than the book</h3>
+<p>So far we have shrunk the weights. While chatting a second thing grows, the KV cache. With long conversations it can become larger than the model itself. A model with 8 billion parameters and room for 32,000 tokens needs about 4 gigabytes for it at 16 bits, almost as much as its weights at 4 bits.</p>
+<p>So one does the same with it. With 8 bits it is half, and you notice nothing. With 4 bits it is a quarter, and on long texts it can happen that the model remembers details from the beginning less exactly. Try it out with a question about the first page.</p>
+<h3>Drawers where they are needed</h3>
+<p>The 16 drawers of int4 are at equal distances from each other. But the weights are not: most of them lie near zero, and only a few far out. That is as if a shop had 16 shelves of the same size, one for bread, which everybody wants, and one for candles, which two people a year buy.</p>
+<p>NF4 arranges the drawers in such a way that each is about equally full: many narrow ones near zero, few wide ones outside. It became known through QLoRA, a method for further training large models on a single graphics card.</p>
+<p>Others make the drawers from tiny floating point numbers. With MXFP4, 32 weights share one common size, and each has 4 bits for the rest. The advantage is that newer graphics cards can calculate with it directly.</p>
 {table(['Format', 'Idea', 'Where'], [
     ['NF4', '16 levels placed for bell shaped weights', 'QLoRA fine tuning, bitsandbytes'],
     ['MXFP4', 'Tiny 4 bit floats, 32 share an 8 bit power of two scale', 'gpt-oss, newer GPUs'],
     ['int8 or int4 KV cache', 'Store past keys and values in fewer bits', 'llama.cpp, vLLM, phone runtimes'],
     ['int4 weights, float16 activations (W4A16)', 'The phone and laptop default', 'LiteRT-LM, ExecuTorch, MLC, llama.cpp']])}
+<p>For telephones nothing of this is really necessary today. There the last line of the table is the normal case: weights with 4 bits, activations with 16. The weights are what has to be carried, so they are made small. The activations are few, so they may remain exact. If you remember only one recipe from this chapter, then this one.</p>
 {see('genai', 'ga-lora', 'LoRA, QLoRA and efficient fine tuning', 'The Generative AI subject shows QLoRA training on top of NF4 weights.')}
 ''', kw=['KV cache quantisation', 'NF4', 'QLoRA', 'MXFP4', 'NVFP4', 'microscaling', 'gpt-oss', 'W4A16'])
 
 K.lesson('levels', 'From beginner to expert', f'''
-{talk('A beginner downloads a Q4_K_M file and runs it. A student understands groups and bits per weight. A professional chooses between GPTQ, AWQ and GGUF for a device and measures quality. An expert writes quantisation kernels and new methods.')}
+<h3>Where you stand</h3>
 {ladder(
     '<p>Big chat models are squeezed to 4 bits so they fit on laptops and phones.</p>',
     '<p>Group scales, bits per weight, outlier features, Q4_K_M versus Q8_0.</p>',
@@ -139,9 +188,12 @@ K.lesson('levels', 'From beginner to expert', f'''
     '<p>Hessian based rounding, rotation methods that remove outliers, MX formats and low bit kernels.</p>')}
 {grow('Run a 4 bit model.', 'Choose and verify a method.', 'Invent new ones.')}
 {deep('rotations remove outliers', '<p>Methods such as QuaRot and SpinQuant (2024) multiply weights and activations by a random looking rotation matrix and its inverse. The output does not change, but the outliers get spread over all dimensions, so every channel becomes easy to quantise and even 4 bit activations work.</p>')}
+<h3>A wrong belief</h3>
+<p>&ldquo;4 bits are 4 bits.&rdquo; Two files with 4 bits can be of very different quality, depending on how large the groups are, whether the soloists were protected and with which texts the calibration was done. So do not compare names. Give both the same 50 questions.</p>
 ''', kw=['beginner', 'expert', 'QuaRot', 'SpinQuant', 'rotation'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<p>Work out for yourself: a model with 4 billion parameters, 4 bits per weight, a step with 16 bits for every 64 weights. Bits per weight: 4 + 16 ÷ 64 = 4.25. Size: 4 billion × 4.25 ÷ 8 = 2.125 billion bytes. Then look up a real model of this size and compare the size of the Q4 file. You will be close to it, and the difference is explained by the better layers.</p>
 {recap([
     '<b>Why special</b>: outlier features from about 6.7B (LLM.int8, 2022) and error build up at 4 bits.',
     '<b>Groups</b>: one scale per 32 to 128 weights. bpw = b + scale bits / group size (Q4_0 = 4.5).',
