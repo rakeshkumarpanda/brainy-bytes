@@ -156,6 +156,10 @@ K.lesson('why', 'How the web works, and why Rust', f'''
 <h3>Why Rust for this</h3>
 <p>A server runs for months and is asked by many at the same time. Memory that gets lost adds up. A crash hits everyone. And for each request it should need as little as possible. A small service in Rust often needs 10 to 20 megabytes of memory, where others need several hundred. If you run 40 of them, then you notice this on the bill.</p>
 <p>For a website with 200 visitors a day none of this matters. There you choose the language that you know best.</p>
+<h3>What a request really looks like</h3>
+<p>It is surprising how simple it is when you look at it. A few lines of text go through the cable. The first one says <code>GET /umbrellas/2 HTTP/1.1</code>. Below it come lines with a name and a value, the headers: which server is meant, which language I would like to have, here is my slip. Then an empty line, and after that perhaps some content. The answer looks the same, only the first line says <code>HTTP/1.1 200 OK</code>.</p>
+<p>You could type this by hand, and further down in the chapter the example does precisely that. Newer versions of the protocol pack the same thing more tightly and send several at once through one line. For you as the author of a handler nothing changes.</p>
+<p>The best friend for trying it out is <code>curl</code>. <code>curl -i http://localhost:3000/hello/Asha</code> shows you the answer with all the lines. When a website behaves strangely, looking at this is quicker than any guess.</p>
 ''', kw=['HTTP', 'request', 'response', 'GET', 'POST', 'status code', 'Pingora', 'web server'])
 
 K.lesson('axum', 'Your first axum app', f'''
@@ -182,6 +186,10 @@ K.lesson('axum', 'Your first axum app', f'''
 <p>In the animation you choose the verb and the path. Take <code>/todos/2</code>: the board finds the line <code>/todos/{{id}}</code>, the 2 is taken out and turned into a number, the handler looks in the list and gives back the entry.</p>
 <p>Then try the path <code>/todos/abc</code>. The board fits, but &ldquo;abc&rdquo; cannot become a number. The answer is 400, and your function was never called. So inside it you can rely on having a real number.</p>
 <p>Try the other suggestions too, and pay attention each time to how far the request gets. The earlier it is stopped, the less can go wrong.</p>
+<h3>Two kinds of additional information</h3>
+<p>An address can carry a question at the end: <code>/boats?at=15:00&amp;seats=4</code>. This is suited to filters and page numbers, things that may be missing. In axum you make a small struct out of them with <code>at: Option&lt;String&gt;</code> and <code>seats: Option&lt;u8&gt;</code>, and write <code>Query(q): Query&lt;Filter&gt;</code> in the brackets.</p>
+<p>As a rule: what names a thing belongs in the path, <code>/boats/7</code>. What narrows down a list belongs behind the question mark. And what is long or secret belongs in the content. Addresses are written down everywhere, in the log, in the history of the browser. A password in an address is a password on a postcard.</p>
+<p>The order in the brackets matters in one case: <code>Json</code> has to be the last one, because it uses up the content, and that can only be read once. If you put it first, the message is long and does not say it clearly. There is the attribute <code>#[axum::debug_handler]</code> that you can write above the function, and it then tells you in one sentence what is wrong.</p>
 ''', kw=['axum', 'Router', 'route', 'handler', 'extractor', 'Path', 'get', 'post', 'oneshot'])
 
 K.lesson('json', 'A JSON API with shared state', f'''
@@ -204,6 +212,10 @@ K.lesson('json', 'A JSON API with shared state', f'''
 <h3>Not everything that arrives should be believed</h3>
 <p>axum checks the shape. The sense is up to you. A title with 0 characters is allowed, one with 2 million as well. axum refuses content of more than 2 megabytes by default, and that is a good start. In addition check in the handler what makes sense: not empty, not longer than 200 characters. Give back 422 with a sentence that says what is wrong.</p>
 <p>And think about who is allowed to do what. In this example everyone may read each entry. As soon as there are several users, <code>one</code> has to ask not only &ldquo;does number 9 exist&rdquo; but &ldquo;does number 9 belong to the person who is asking&rdquo;. Forgetting this is one of the most common mistakes in web programs, and no type will point it out to you.</p>
+<h3>One place for all the errors</h3>
+<p>With three handlers you can write the error answers individually. With thirty there are thirty slightly different ones. So make an enum for it, <code>AppError</code>, with variants such as <code>NotFound</code>, <code>NotAllowed</code>, <code>Invalid(String)</code> and <code>Internal</code>. In a single place you say how each one becomes an answer: which number, which text.</p>
+<p>After that a handler gives back <code>Result&lt;Json&lt;Todo&gt;, AppError&gt;</code>, and inside you use the question mark. For errors of the database you write a <code>From</code> once, and they become <code>Internal</code>.</p>
+<p>Here an important decision is made in one place: what the visitor gets to see. For <code>Internal</code> it is only &ldquo;something went wrong&rdquo; and a number. The full text with the name of the table goes into your log, next to the same number. If somebody calls and reads out the number, you find the line in ten seconds, and nobody outside has learned anything about your database.</p>
 ''', kw=['Json', 'State', 'Arc<Mutex>', 'REST API', 'StatusCode', '201 Created', '404', '422', 'with_state'])
 
 K.lesson('serve', 'Serving for real, and calling other APIs', f'''
@@ -229,6 +241,9 @@ K.lesson('serve', 'Serving for real, and calling other APIs', f'''
 <p>So when somebody asks &ldquo;how much can the server take&rdquo;, look first for the narrowest place. It is nearly never the framework.</p>
 <h3>Closing properly</h3>
 <p>When a new version is put in place, the old one gets the signal to stop. With <code>axum::serve(listener, app).with_graceful_shutdown(signal)</code> it lets the open requests finish and does not take any new ones. Without this a few visitors will see an error with every update, and nobody can explain it.</p>
+<h3>Asking twice</h3>
+<p>A guest presses &ldquo;book&rdquo;, and the telephone loses the connection. Did it work or not. The guest presses again. Now there are two bookings.</p>
+<p>With GET this does not matter, since looking twice changes nothing. DELETE and PUT are harmless too: gone is gone, and setting the same value twice gives the same result. POST is the one that needs care. The usual way out is that the page thinks up a random number for each booking and sends it along. If the same number comes a second time, the server gives back the answer from before and does not book anything new. That is two or three lines with a map, and it saves you the most unpleasant kind of telephone call.</p>
 <h3>A second example: the boat hire at Lake Bled</h3>
 <p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
 <p>Neža and a brother hire out rowing boats on a lake in Slovenia. There are 22 boats. The list hangs on a nail, and in the hut there is a telephone. In summer people call: &ldquo;Is there still one for three o&rsquo;clock?&rdquo;</p>
