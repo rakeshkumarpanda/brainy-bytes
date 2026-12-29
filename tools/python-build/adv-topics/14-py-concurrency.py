@@ -340,6 +340,10 @@ K.lesson('gil', 'The GIL and processes', f'''
 <p>And packing costs time. If the job consists of adding two numbers, the packing takes a thousand times as long as the calculating. Processes are worthwhile when each job takes at least some hundredths of a second. If your jobs are tiny, bundle a thousand of them into one parcel.</p>
 <h3>Python without a microphone</h3>
 <p>At the bottom of the first run you see a Python that was built without the GIL. There four threads really are quicker. Since version 3.14 it has been officially supported, but it is still a separate variant that one has to install specially, and not every library is ready for it. For you this means for the time being: the rule &ldquo;waiting with threads, calculating with processes&rdquo; continues to hold. But do not be surprised if it is out of date in a few years. And one thing does not change at all by this: the shopping list on the fridge still needs a lock.</p>
+<h3>How to recognise which kind of work it is</h3>
+<p>Before you hire helpers, watch the program for a minute. Open the display that shows how busy the processor is, and start your program.</p>
+<p>If one core is at full load, it is calculating. The cook is chopping. Here a second kitchen helps, that is, processes. If the processor is almost asleep while you are waiting, the program is waiting. The cook is standing in front of the oven. Here threads or asyncio help. And if both are low and the light of the disk is flickering, then the disk is the bottleneck, and more helpers would only get in one another&rsquo;s way in front of it.</p>
+<p>This look takes one minute, and it saves you from the most frequent mistake in this area: repairing the wrong thing with a great deal of effort. In the workshop it is the same. First one listens to where the noise is coming from.</p>
 ''', kw=['GIL', 'global interpreter lock', 'multiprocessing', 'ProcessPoolExecutor', 'Pool', '__main__ guard', 'pickle', 'free-threaded', 'python3.14t', 'fork', 'spawn', 'forkserver', 'subinterpreters'])
 
 K.lesson('maths', 'The maths: speedup, Amdahl and pool sizes', f'''
