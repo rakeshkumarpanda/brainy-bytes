@@ -216,6 +216,11 @@ K.lesson('forecast', 'A monthly forecast with a range', f'''
     ['An agent loop runs all night', 'Budgets per run enforced in code, not only alerts. The observability chapter covers enforcement']])}
 <h3>The second month</h3>
 <p>The third line in this table will happen to you. The bill has doubled, and everybody looks at you. If you have the log, you look first at how much was reused, and second at how many tasks there were. In nine out of ten cases it is one of the two, and you have the answer within five minutes.</p>
+<h3>The same thing without a computer</h3>
+<p>You can do this calculation on the back of an envelope in front of the customer, and it makes a better impression than any spreadsheet. Six thousand in, four hundred out. How many of these per day? Four thousand. So 24 million in and 1.6 million out per day. At 1 and 5 per million that is 24 plus 8, so 32 a day. Times 22 is 704.</p>
+<p>This is the upper limit, without any reuse, and it took one minute. Then you say: &ldquo;Two thirds of what goes in are always the same, so it will probably be around 400.&rdquo; The customer has seen where the number comes from. If the volume turns out to be different, they can work it out for themselves.</p>
+<h3>The busy hour</h3>
+<p>There is a second limit that is not about money. An account may only send so many tokens per minute. If half of the 4,000 tasks come between nine and eleven, that is 2,000 in 120 minutes, about 17 a minute, and with 6,400 tokens each about 107,000 per minute. Look up what your account is allowed, and do it on the day of the forecast. A higher limit is often only one form, but it can take two weeks to be answered.</p>
 {see('fde', 'fd-observe', 'Observability, SLOs and cost', 'Track cost per task and cache hit rate in production, and enforce token budgets in code.')}
 ''', kw=['monthly forecast', 'cost range', 'cache hit rate', 'stable prefix', 'batch pricing', 'provisioned throughput', 'quota'])
 
@@ -314,6 +319,9 @@ K.lesson('lifecycle', 'Models change: pinning, deprecation and drift', f'''
 <h3>Who gets the letter</h3>
 <p>The mail with the date goes to the address with which somebody opened the account. This person has perhaps been in a different department since summer. This is why in the file there is a date for each model, and next to it a name at the customer. And once a month somebody looks at the provider&rsquo;s page. It takes five minutes, and it is the best insurance in this chapter.</p>
 {note('Set a calendar reminder for every pinned model, and check each provider\u2019s deprecation page every month. A notice that sits in one person\u2019s inbox is the most common way a 60 day window becomes a two week panic.', 'tip')}
+<h3>Pinned does not mean finished</h3>
+<p>There is a third thing that changes, and it is not the model at all. It is the customer. In January they ask about winter damage, in June about storms, and in September there is a new form. The model is the same down to the last digit, and still it is right less often, because the questions have moved on.</p>
+<p>You only notice this if you go on measuring after the start. Each month take 50 fresh cases from the log, have them marked by somebody who knows, and put the percentage beside the one from last month. If it goes 92, 91, 91, 86, then something happened between the third and the fourth month, and you can go and look for it as long as people still remember.</p>
 ''', kw=['model deprecation', 'model retirement', 'version pinning', 'silent drift', 'model registry', 'deprecation calendar'])
 
 K.lesson('migrate', 'The migration runbook and the customer notice', f'''
