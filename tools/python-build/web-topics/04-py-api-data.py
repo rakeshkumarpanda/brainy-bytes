@@ -344,6 +344,10 @@ K.lesson('paging', 'Pagination: getting every page', f'''
 <h3>The caller should not notice anything of this</h3>
 <p>Look at how <code>by_page</code> and <code>by_cursor</code> are used. A simple <code>for</code> or <code>list(...)</code>. The whole business with the pages is inside the generator. Whoever uses it sees one long row of things. And if they only want the first ten and stop, the remaining pages are never fetched. This is one of the most beautiful applications of generators there is.</p>
 <p>Pay attention to the end, too. The loop needs a clear condition for stopping: no more bookmark, or the last page reached. If you forget it, or if the service has an error and keeps sending the same bookmark, your program will run until somebody notices. A second safeguard, &ldquo;at most 1,000 pages&rdquo;, costs one line.</p>
+<h3>Carrying on where you left off</h3>
+<p>Whoever fetches 3,000 pages has to expect that something will go wrong on page 2,400. The power, the network, the service, or you yourself close the lid of the laptop. If everything is only in memory, you begin again at page 1.</p>
+<p>Do it like somebody reading a thick book. Put a bookmark in it. After each page write the data away, and note in a small file how far you have got: the last cursor, the number so far. At the start the program looks to see whether there is a bookmark. This costs perhaps ten lines and turns a fragile night into a calm one.</p>
+<p>And make sure that it does no harm if a page is stored twice. If each entry has a number and you write &ldquo;insert or replace&rdquo;, then the same page can come five times, and the result is the same. You know the word for this by now: idempotent.</p>
 ''', kw=['pagination', 'page', 'offset', 'limit', 'cursor', 'Link header', 'generator', 'yield from', 'r.links'])
 
 K.lesson('retries', 'Retries with backoff, jitter and Retry-After', f'''
@@ -386,6 +390,9 @@ K.lesson('limits', 'Rate limits: the token bucket', f'''
 {note('A token bucket holds up to capacity tokens and refills rate tokens every second. Each call takes one token, and with no token the call must wait or gets 429. So it allows short bursts but keeps the average at the rate. Servers use it to protect themselves, and clients can use it to stay polite.', 'exam')}
 <h3>Being a good guest</h3>
 <p>You can use the same bowl on your side. Then you never send too fast in the first place and never have to be turned away. This is more polite, and at the end it is also faster, because every rejection costs time. If the service tells you in its headers how many calls are left, look at them. If there are only twelve for this hour, it is better to become slower than to stand before a closed door in five minutes.</p>
+<h3>What does a limit really mean</h3>
+<p>&ldquo;5,000 calls per hour&rdquo; sounds like a lot. Per second it is not even one and a half. If you use up the whole allowance in the first minute, you will stand in front of a closed door for 59. That is why it is better to spread the calls evenly.</p>
+<p>Find out too what the limit is counted by. Per key? Per address on the internet? Then everybody in the same office shares it. And some services have two at the same time, a small one per second and a large one per day. Your own bowl of tokens should respect the narrower one. If you need more on a regular basis, ask. Behind most services there are people, and an email with an honest description of what you intend to do works surprisingly often.</p>
 ''', kw=['rate limit', 'token bucket', 'burst', 'X-RateLimit-Remaining', 'Retry-After', 'throttling', '429'])
 
 K.lesson('validate', 'Checking the data with pydantic', f'''
@@ -406,6 +413,9 @@ K.lesson('validate', 'Checking the data with pydantic', f'''
 {note('By default pydantic ignores fields it does not know (like "extra" above). Set model_config = ConfigDict(extra="forbid") to reject them, or strict=True to refuse "7" for an int.', 'tip')}
 <h3>Strict or lenient</h3>
 <p>Imagine the service adds a field tomorrow. Should your program fail because of this? Usually not, otherwise you will be rung up at night because of something that does not concern you. That is why unknown things are ignored by default. But what you need you should insist on. Be lenient with what is surplus and strict with what is missing.</p>
+<h3>Where a wrong value costs the most</h3>
+<p>A wrong value that is noticed at the door costs one line in a log. One that gets as far as the database costs a correction. One that gets into a report costs a conversation with the boss. And one on the basis of which somebody has made a decision costs what it costs.</p>
+<p>That is why the check belongs right at the beginning, as soon as the answer is there, and not where you happen to need the value. Behind this line you can then relax. There a <code>book.year</code> is a number between 0 and 2100, and nobody has to ask again. This drawing of a line between &ldquo;outside, distrust&rdquo; and &ldquo;inside, trust&rdquo; makes programs simpler, because the distrust stands in one place and not scattered everywhere.</p>
 ''', kw=['validation', 'pydantic', 'BaseModel', 'Field', 'ValidationError', 'model_validate', 'model_dump', 'TypeAdapter', 'JSON schema', 'type hints'])
 
 K.lesson('async', 'Many calls at once with httpx', f'''
