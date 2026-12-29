@@ -497,11 +497,15 @@ print("   limit=1000000 -> at most 100 rows, here", len(list_users(1_000_000)))'
 WHY = 'FastAPI&#39;s test client runs the app in a helper thread, and threads do not work in the browser&#39;s Python. Install everything with <code>pip install fastapi httpx pyjwt python-multipart</code>.'
 
 K.lesson('idea', 'What API security is and why every endpoint needs it', f'''
+<h3>The hotel at night</h3>
+<p>Imagine a hotel. At the reception somebody asks for your identity card: who are you? You get a key card. It opens your room and the breakfast room, but not the room next door and not the office: what may you do? If somebody tries thirty doors in a row at three in the morning, a lamp goes on at reception: how often? And the master key hangs in a safe and not on a nail behind the counter.</p>
+<p>Four simple things. A hotel in which one of them is missing is not a safe one, even if the other three are perfect. With an interface on the internet it is exactly the same, only that the corridor is open to the entire world, and that somebody can try not thirty doors but thirty thousand.</p>
 {src('RFC 7519 (JWT), RFC 6749 (OAuth 2.0), RFC 7636 (PKCE), RFC 6750 (Bearer tokens), the WHATWG Fetch standard (CORS), the OWASP API Security Top 10 2023, the OWASP Password Storage and Secrets Management cheat sheets, the FastAPI security tutorial, PyJWT 2.15 and the Django 6.1 password hashers.')}
 {wwh('<b>API security</b> is the set of checks that decide who is calling (<b>authentication</b>), what they may do (<b>authorization</b>), and how much they may ask for. It also covers how secrets such as passwords and keys are stored, and what a browser is allowed to share between sites.',
      'An API is open to the whole internet. Anyone can send any request with curl, change an id in the URL, add a field to the JSON or send a million requests. Most real breaches of APIs are not clever cryptography attacks. They are a missing check on one endpoint.',
      'Passwords are stored as slow salted hashes. A login gives a <b>signed token</b> (often a JWT) that each request carries in the Authorization header. Every endpoint checks the token, the scope and the owner of the object. CORS tells browsers which other sites may read the answers. Rate limits, input models and secret keys outside the code close the rest.')}
 {viz('pyapisec')}
+<p>Choose the story of a token from logging in to the address that answers. At each step you see what the server knows at that moment and what it checks. Remember the order. Nearly every gap in real interfaces is a check that is missing or that stands in the wrong place.</p>
 {versus('Four ways to know who is calling', ['', 'Session cookie', 'JWT bearer token', 'API key', 'OAuth 2.0'], [
     ['What the client holds', 'A random session id in a cookie', 'A signed token with claims', 'A long random string', 'An access token from an authorization server'],
     ['What the server keeps', 'A session table', 'Only the secret key', 'A table of hashed keys', 'Depends on the token type'],
@@ -509,10 +513,18 @@ K.lesson('idea', 'What API security is and why every endpoint needs it', f'''
     ['Watch out for', 'CSRF, so use SameSite and CSRF tokens', 'Long lifetimes, alg confusion, storing in localStorage', 'Keys leaked in code or logs', 'Using the wrong flow'],
     ['Good for', 'Websites with server pages (Django, Flask)', 'APIs and mobile apps', 'Server to server calls', 'Letting another app act for a user']],
     'These are not rivals. A typical system uses OAuth 2.0 to log in, gets a JWT as the access token, and uses API keys for partner servers.')}
+<h3>What this chapter is for</h3>
+<p>It shows you how to protect your own interfaces. In some programs a mistake is shown so that you recognise it, always with invented data in the memory of your own computer, and always together with the repair. Trying out other people&rsquo;s interfaces without their permission is a criminal offence in most countries, even if one only wants to look.</p>
 ''', kw=['API security', 'authentication', 'authorization', 'JWT', 'OAuth 2.0', 'API key', 'session cookie', 'CORS', 'OWASP'])
 
 K.lesson('passwords', 'Storing passwords and secrets', f'''
+<h3>The recipe and the cake</h3>
+<p>From flour, eggs and sugar you can bake a cake. From the cake nobody can get the eggs back. But whoever has the same ingredients can bake again and compare: does it taste the same?</p>
+<p>This is a hash. You store the cake, never the ingredients. If somebody logs in, you bake again with what they have typed and compare.</p>
 {run('passwords')}
+<p>The first section shows why a quick, simple hash is not enough. Two people with the password &ldquo;sunshine&rdquo; have the same cake. Somebody can bake all the frequent passwords in advance and only needs to compare.</p>
+<p>The second adds a pinch of something random for each person, the salt. Same password, two completely different cakes. The advance baking becomes worthless.</p>
+<p>The third shows the slowness, and that is intentional. With 600,000 rounds one attempt takes 76 milliseconds on this computer. Nobody notices that when logging in. But whoever has stolen a table and wants to try out a billion words pays 76 milliseconds a billion times, for every single person anew.</p>
 {table(['Way to store a password', 'Verdict', 'Why'], [
     ['Plain text', 'Never', 'One leak shows every password, and people reuse them on other sites'],
     ['Encrypted', 'Never', 'Whoever has the key can read them all'],
@@ -526,10 +538,19 @@ K.lesson('passwords', 'Storing passwords and secrets', f'''
     'hmac.compare_digest compares in constant time, so the response time leaks nothing.',
     'Tokens, keys and reset codes come from the secrets module. The random module is for games and simulations only.'])}
 {note('Keep secret keys out of the code: read them with <code>os.environ["SECRET_KEY"]</code>, keep a local .env file in .gitignore, and use a vault (AWS Secrets Manager, HashiCorp Vault) in production. A key that was ever pushed to git is burnt: rotate it, because deleting the commit does not remove copies.', 'exam')}
+<h3>Nothing of your own invention</h3>
+<p>Please do not invent anything yourself here, no &ldquo;first turn it round, then hash it, then hash it again&rdquo;. It feels clever, and it is almost always weaker than the finished thing. In Django, in Flask with Werkzeug and in the package <code>argon2-cffi</code> there are functions which have been checked by people who do nothing else. Two calls, one for hashing, one for checking.</p>
+<p>And another thing which is often forgotten: random values for tokens and codes come from <code>secrets</code> and not from <code>random</code>. <code>random</code> is made for games. Its numbers can be calculated in advance if one has seen enough of them.</p>
 ''', kw=['password hashing', 'salt', 'PBKDF2', 'bcrypt', 'scrypt', 'Argon2id', 'rainbow table', 'compare_digest', 'secrets', 'environment variables'])
 
 K.lesson('jwt', 'JSON Web Tokens from scratch', f'''
+<h3>The sealed letter of recommendation</h3>
+<p>In the old days a traveller carried a letter with him: &ldquo;The bearer of this is the son of my friend and may stay for three nights.&rdquo; Below it the seal of the lord. The innkeeper could read the letter, and so could everybody else on the way. But nobody could change &ldquo;three&rdquo; to &ldquo;thirty&rdquo; without breaking the seal.</p>
+<p>A JWT is such a letter. It says who you are and until when the letter is valid, and it carries a seal. The server does not have to look anything up. It checks the seal and the date.</p>
 {run('jwt_by_hand')}
+<p>The program puts one together by hand, so that you see that there is nothing magic in it. Three parts with dots between them: what kind of seal, what stands in the letter, the seal itself.</p>
+<p>The second section is the most important one. Anybody can read the letter. It looks encrypted, and it is not. It has only been written in a different alphabet. So never put anything in it that is not meant for strangers&rsquo; eyes.</p>
+<p>The rest shows the server saying no. The contents were changed: the seal no longer fits. A different seal: no. Sixteen minutes later: expired. And a letter which claims about itself that it does not need a seal is refused, because the server decides which seals count and not the letter.</p>
 {table(['Part', 'What it holds', 'Example'], [
     ['Header', 'The algorithm and the type', '&#123;"alg": "HS256", "typ": "JWT"&#125;'],
     ['Payload (claims)', 'Who, what and until when', 'sub (user), exp (expiry), iat (issued), nbf (not before), aud (audience), iss (issuer), jti (id), scope'],
@@ -542,10 +563,18 @@ K.lesson('jwt', 'JSON Web Tokens from scratch', f'''
     'The verify function decides the algorithm itself. A token that says "alg": "none" is refused instead of trusted.',
     'PyJWT, the library used next, made the exact same token from the same claims and key, byte for byte.'])}
 {deep('HS256 or RS256', '<p><b>HS256</b> uses one shared secret to sign and to check, so every service that checks tokens could also make them. <b>RS256</b> and <b>ES256</b> sign with a private key and check with a public key, which an auth server publishes as a <b>JWKS</b> (a JSON list of public keys, chosen by the kid in the header). Use them when many services must check tokens but only one may issue them.</p>')}
+<h3>The disadvantage of the letter</h3>
+<p>A letter that is on its way cannot be called back. If you throw somebody out, their letter remains valid until it expires. This is why letters have a short life. With a session, where the server keeps a list, you delete the line and that is that. For an ordinary website with a login, sessions are therefore often the simpler and better choice. JWTs are worthwhile when several servers have to check something without asking one another.</p>
 ''', kw=['JWT', 'claims', 'HS256', 'HMAC', 'base64url', 'exp', 'alg none', 'RS256', 'JWKS'])
 
 K.lesson('tokens', 'Real tokens with PyJWT: expiry, refresh and key rotation', f'''
+<h3>The day ticket and the season ticket</h3>
+<p>For the ski lift you get a day ticket that you wear openly on your jacket. If you lose it, it is worthless the next day. The season ticket with which you fetch a new day ticket each morning you keep in your inside pocket and show only at the ticket office.</p>
+<p>The day ticket is called the access token. It lives for a quarter of an hour and goes along with each request. The season ticket is the refresh token. It lives for some days and is only shown at one single place, where it is exchanged for a new day ticket.</p>
 {run('pyjwt_tokens')}
+<p>The library <code>PyJWT</code> does the checking. In the second section there are five letters that must not get through, and each gets its own reason: expired, for a different house, season ticket instead of day ticket, wrong seal, no letter at all.</p>
+<p>The third is subtle. Each season ticket is valid once. When it is exchanged, you get a new one with it. If the same one suddenly appears a second time, then two people have it. One of them is a thief, and we do not know which. So both are logged out. The real owner logs in again. The thief cannot.</p>
+<p>The fourth shows how one changes the seal without locking everybody out. For a while both the old and the new are valid. Then the old one is destroyed.</p>
 {table(['Practice', 'Why'], [
     ['Pin algorithms=["HS256"] when decoding', 'Stops alg confusion and alg none tricks'],
     ['Short access tokens (5 to 15 minutes)', 'A stolen token is useful only for minutes'],
@@ -558,7 +587,12 @@ K.lesson('tokens', 'Real tokens with PyJWT: expiry, refresh and key rotation', f
 ''', kw=['PyJWT', 'access token', 'refresh token', 'rotation', 'audience', 'issuer', 'kid', 'jti', 'revocation', 'HttpOnly cookie'])
 
 K.lesson('oauth', 'OAuth 2.0 logins, scopes and owner checks in FastAPI', f'''
+<h3>The parking key</h3>
+<p>Some cars have a second key for the car park attendant. With it one can drive the car, but not open the boot, and not go further than a kilometre. You do not have to hand over your real key to somebody whom you hardly know.</p>
+<p>OAuth 2.0 is the parking key of the internet. An app that is to read your calendar does not get your password. It gets a permission that says: only the calendar, only reading, until you take it back. The individual rights are called scopes.</p>
 {local('oauth2_api', WHY)}
+<p>Go through the output line by line.</p>
+<ul><li>A wrong password: 401, and nothing is said about whether the name was right.</li><li>No letter, a rubbish letter: 401.</li><li>Ann reads her note: 200.</li><li>Ben reads Ann&rsquo;s note: 404. Ben is logged in. His letter is genuine. He may read notes. But not this one. The line <code>note["owner"] != user</code> is the most important one in the entire program.</li><li>Ben wants to write, although he only has the right to read: 403.</li></ul>
 {table(['OAuth 2.0 flow', 'Who uses it', 'Notes'], [
     ['Authorization code with PKCE', 'Web, mobile and single page apps logging users in', 'The standard choice today. PKCE stops a stolen code from being used'],
     ['Client credentials', 'A server calling another server, with no user', 'The client id and secret give a token'],
@@ -576,10 +610,16 @@ K.lesson('oauth', 'OAuth 2.0 logins, scopes and owner checks in FastAPI', f'''
     ['Typical cause', 'No token, bad signature, expired', 'Missing scope or role'],
     ['Client should', 'Log in or refresh the token', 'Not retry, ask for access']],
     'For another user&#39;s object many APIs answer 404, so that the caller cannot tell which ids exist.')}
+<h3>A detail that looks strange</h3>
+<p>If the name does not exist, the program nevertheless calculates a hash. It is thrown away. Why? Otherwise the answer for unknown names would come much faster than for known ones, and with a stopwatch one could find out who has an account. This is called a timing leak. It costs one line to close it.</p>
 ''', kw=['OAuth 2.0', 'PKCE', 'authorization code', 'client credentials', 'scopes', 'OAuth2PasswordBearer', 'Security', '401', '403', 'WWW-Authenticate'])
 
 K.lesson('cors', 'CORS, CSRF and security headers', f'''
+<h3>The strict post room</h3>
+<p>You are sitting in your office and have two letters open, one from your bank and one from a stranger. The stranger&rsquo;s letter must not be able to read the bank&rsquo;s. In the browser it is the same. A page from one address may not read the answers of another. This is one of the most important rules on the web.</p>
+<p>Sometimes, however, it is wanted. Your shop at <code>shop.example.com</code> has to talk to the interface at <code>api.example.com</code>. CORS is the list with which the interface tells the browser: &ldquo;These pages may read my answers.&rdquo;</p>
 {local('cors_headers', 'FastAPI&#39;s test client runs the app in a helper thread, and threads do not work in the browser&#39;s Python. Install everything with <code>pip install fastapi httpx</code>.')}
+<p>The first call comes from the shop, and the browser gets the permission. The second comes from an unknown page. Look closely: the server has answered nevertheless. Only the permission is missing, and so the browser hides the answer. It follows that CORS protects the users of a browser. It does not protect your interface. Somebody who writes a request by hand does not care about any list. For that there is logging in.</p>
 {steps('What the example shows', [
     'For the listed origin the answer carried Access-Control-Allow-Origin with that exact origin, plus Vary: Origin so caches keep one copy per origin.',
     'For an unknown origin the header was missing, so a browser hides the answer. The server still ran the request, which is why CORS never replaces a login.',
@@ -593,10 +633,16 @@ K.lesson('cors', 'CORS, CSRF and security headers', f'''
     ['The fix or setting', 'An exact list of origins, never * with credentials', 'SameSite=Lax or Strict cookies plus a CSRF token (Django has it built in)'],
     ['Bearer tokens', 'Still needed', 'Not a risk: the browser never adds the Authorization header by itself']],
     'CORS loosens the same origin policy on purpose. CSRF protection closes a hole that cookies open.')}
+<h3>The star</h3>
+<p>When something does not work with CORS, somebody on the internet always advises you to allow <code>*</code>, that is, everybody. For a public interface with train times this is right. For one with logged-in people it is not. Write down the addresses that you really need. There are seldom more than three.</p>
 ''', kw=['CORS', 'preflight', 'Access-Control-Allow-Origin', 'same origin policy', 'CSRF', 'SameSite', 'HSTS', 'Content-Security-Policy', 'security headers'])
 
 K.lesson('owasp', 'The OWASP API Security Top 10', f'''
+<h3>The list of the ten most frequent holes</h3>
+<p>An organisation called OWASP collects which gaps really occur in interfaces and publishes a list of ten. It is worth going through it once a year with your own program next to it. What is remarkable is how simple most of them are. Hardly any of them needs a genius. They are forgotten lines.</p>
 {run('owasp_demo')}
+<p>Four of them are shown here, each time with the repair.</p>
+<ul><li>Text becomes an instruction. Whoever puts a query together with an f-string allows the input to have a say in the query. With the question mark it remains a value. You know this one.</li><li>A field too many. Somebody sends <code>is_admin: true</code> when registering. Whoever takes over the entire body has created an administrator. The model with a list of permitted fields refuses it.</li><li>Fetching on behalf of others. Your server is to load a picture from an address that a user gives. What if the address leads into your own network? The function looks beforehand at where the journey goes.</li><li>Give me everything. A request for a million rows. The client may ask, the server decides.</li></ul>
 {table(['OWASP API 2023', 'What goes wrong', 'Python fix'], [
     ['API1 Broken Object Level Authorization', 'Change the id in the URL and read someone else&#39;s data', 'Check the owner on every object (filter by user in the query)'],
     ['API2 Broken Authentication', 'Weak passwords, no rate limit on login, tokens that never expire', 'Slow hashes, login limits, short exp, pinned algorithms'],
@@ -614,9 +660,13 @@ K.lesson('owasp', 'The OWASP API Security Top 10', f'''
     'The URL check refused http, 127.0.0.1, the cloud metadata address 169.254.169.254 and a private 10.x address.',
     'A client that asked for a million rows got at most 100.'])}
 {scene('a bug bounty report', '<p>A tester signs up for a delivery app and opens their own order: GET /api/orders/81234. They change the number to 81233 and see a stranger&#39;s name, address and phone. Every endpoint checked that the token was valid, and none checked who owned the order. The fix was to write Order.objects.get(id=order_id, customer=request.user), and a test now calls every id endpoint with a second user and expects 404.</p>')}
+<h3>Number one, again and again</h3>
+<p>At the very top of the list there has been the same thing for years: somebody changes a number in the address and sees somebody else&rsquo;s data. No tool finds this reliably, because from the outside everything looks right. The request is valid, the person is logged in, the answer is 200. Only a person knows that order 1041 does not belong to Ben. So write a test for each address: a second user tries it and gets nothing. It is the most valuable security test there is.</p>
 ''', kw=['OWASP API Top 10', 'BOLA', 'mass assignment', 'SQL injection', 'SSRF', 'resource consumption', 'misconfiguration', 'extra forbid'])
 
 K.lesson('ops', 'Rate limits, HTTPS, logging and secrets in production', f'''
+<h3>What is still missing after programming</h3>
+<p>A house can have the best lock and still be broken into if the window is open. Much of the protection does not sit in the code but in how it runs.</p>
 {table(['Control', 'How in Python', 'Notes'], [
     ['HTTPS everywhere', 'TLS at the proxy (nginx, a cloud load balancer), HSTS header', 'Tokens and passwords travel in every request'],
     ['Rate limits', 'A token bucket per client, often in Redis, or slowapi for FastAPI and DRF throttles', 'Send 429 Too Many Requests with Retry-After'],
@@ -632,9 +682,14 @@ K.lesson('ops', 'Rate limits, HTTPS, logging and secrets in production', f'''
     'Passwords use a slow salted hash, tokens are short lived and checked with pinned algorithms, aud and iss.',
     'CORS lists exact origins, security headers are set, DEBUG is off and keys come from the environment.',
     'Login and expensive endpoints have rate limits, and logs never contain tokens.'])}
+<h3>What belongs in the log and what does not</h3>
+<p>Write down who logged in when, what was refused, and which address was called how often. When something happens, you will be glad of it. But never write passwords, tokens or complete card numbers in it. Logs are copied, searched and kept for a long time, often by people who should not know any of this. It has happened to very large companies that they stored passwords in plain text in their log for years, without noticing.</p>
+<p>And think beforehand about what you will do on the day on which something goes wrong. Who is to be told? How do you change all the keys? How do you log everybody out? Somebody who reads this for the first time at two in the morning will make mistakes.</p>
 ''', kw=['HTTPS', 'TLS', 'rate limiting', '429', 'token bucket', 'secrets management', 'logging', 'pip-audit', 'least privilege'])
 
 K.lesson('maths', 'The maths: guessing, entropy, hashing cost and rate limits', f'''
+<h3>How long can one guess</h3>
+<p>A code with six digits has a million possibilities. That sounds like a lot. For a script that makes a thousand attempts per second it is seventeen minutes.</p>
 {fxs(fx('Entropy of a random secret', 'bits = length &times; log<sub>2</sub>(alphabet size)', '12 random lower case letters: 12 &times; log<sub>2</sub> 26 &asymp; 56.4 bits.', key=True),
      fx('Guesses to try every value', 'guesses = 2<sup>bits</sup>', 'A 6 digit code: 10<sup>6</sup> = 1,000,000 values.', key=True),
      fx('Time to crack', 'time = guesses &times; cost per guess / machines', 'With PBKDF2 at 0.12 s, one million guesses take 120,000 s on one core.', key=True),
@@ -647,10 +702,12 @@ K.lesson('maths', 'The maths: guessing, entropy, hashing cost and rate limits', 
     'With 5 attempts per code and a new code each time, the chance of a lucky guess is 5 / 1,000,000.',
     'The code also expires after 10 minutes, so an attacker cannot collect tries over days.',
     eq('short codes are only safe together with attempt limits and expiry')])}
+<p>With a limit of five attempts per code the chance is five in a million, one in two hundred thousand. The code has not become any longer. The door has only learned to say &ldquo;enough&rdquo;. From this you can see that it is not only the length of a secret that counts, but also how often one may guess. For something that somebody can take home and guess at in peace, a stolen table for instance, only the length helps.</p>
 {deep('Why HMAC and not sha256(secret + message)', '<p>SHA-256 is built so that from sha256(secret + message) anyone can compute sha256(secret + message + more) without knowing the secret. This is the <b>length extension attack</b>. HMAC hashes twice with two derived keys, which closes it. That is why JWTs, webhooks and signed cookies all use HMAC.</p>')}
 ''', kw=['entropy', 'brute force', 'key stretching', 'token bucket', 'birthday bound', 'length extension', 'HMAC'])
 
 K.lesson('levels', 'From beginner to expert', f'''
+<h3>From the first lock to a security concept</h3>
 {ladder(
     '<p>Never store passwords in plain text, keep secrets out of code, use HTTPS and know 401 from 403.</p>',
     '<p>Hash passwords with PBKDF2 or Argon2, issue and check JWTs with PyJWT, protect FastAPI endpoints with OAuth2PasswordBearer and scopes, and set CORS correctly.</p>',
@@ -658,6 +715,19 @@ K.lesson('levels', 'From beginner to expert', f'''
     '<p>Run an OAuth 2.0 server with PKCE and RS256 keys published as JWKS, threat model each API against the OWASP list, and audit logs and dependencies in CI.</p>')}
 {grow('Safe defaults.', 'Correct tokens and checks.', 'Defence in depth.')}
 {deep('OpenID Connect', '<p>OAuth 2.0 only says what an app may do. <b>OpenID Connect</b> adds who the user is: the auth server also returns an <b>ID token</b>, a JWT with the user&#39;s id, name and e-mail, signed with RS256. "Log in with Google" is OpenID Connect. Libraries such as Authlib handle the flow in Flask, Django and FastAPI.</p>')}
+<h3>A second example: the vet&rsquo;s practice in Plovdiv</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>In Plovdiv in Bulgaria Desislava runs a vet&rsquo;s practice with three colleagues. Her brother Ivo has built her an app in which people can see the vaccinations of their animals. Under <code>/api/animals/212</code> stands the dog Balkan.</p>
+<p>One evening a customer rings up. He is embarrassed. He had typed 213 instead of 212 out of curiosity and saw the cat of his neighbour, with address and telephone number. He only wanted to say so. Ivo turns pale. Everybody was logged in and nobody had been checked. He filters by the owner in all eleven addresses and writes a test for each, in which a second person tries it.</p>
+<p>While doing so he looks at the passwords. They are hashed, but with a simple SHA-256 without salt. Two customers have the same hash. He does not know the password, and nevertheless he knows that it is the same one. He moves to the function that his framework brings along, and each person gets a new hash the next time they log in.</p>
+<p>The secret key was in the code, and the code was in a public store, for two years. He changes it at once. All the customers have to log in again, and Desislava puts a note in the window of the practice.</p>
+<p>The customer with the dog gets a call. &ldquo;Thank you,&rdquo; she says. &ldquo;You could simply have said nothing.&rdquo; For Balkan there is a bag of biscuits.</p>
+<p>At the end Ivo prints out a list of twelve points and hangs it next to his screen. The first says: &ldquo;Whose is it?&rdquo;</p>
+<h3>A wrong belief: nobody is interested in my small project</h3>
+<p>Nobody chooses your project. But programs try out every address on the internet, day and night, without looking at whose it is. A new server gets its first strange requests within minutes. They are not looking for your data in particular. They are looking for a computer that they can use, for passwords that people also use elsewhere, for keys that cost money. Small projects are not uninteresting. They are only less well locked.</p>
+<h3>What you should take with you</h3>
+<ul><li>Four questions: who, what, how often, and where do the keys hang.</li><li>Passwords as a slow hash with salt, with a finished function.</li><li>A JWT is sealed and can be read by everybody.</li><li>A short access token, a refresh token that is valid once.</li><li>Being logged in is not the same as being allowed. Check the owner every time.</li><li>CORS protects people in the browser and not your interface.</li><li>Only accept the fields you know. Only as many rows as you want.</li><li>Keys never in the code, passwords never in the log.</li><li>For each address a test with a second person.</li></ul>
+<p>Something for today: take your own service from the last chapters, create a second user, and try to read the first one&rsquo;s things with it. If it succeeds, you have found the most frequent hole in the world, in the best place for it, at home.</p>
 ''', kw=['beginner', 'expert', 'OpenID Connect', 'ID token', 'Authlib', 'threat model'])
 
 lc(2325, 'Decode the Message', 'decode-the-message', 'e', 'Build a substitution table from first appearances', 'This is a simple substitution cipher. The first time each letter appears in the key it stands for the next letter of the alphabet. A dict holds the table, and spaces stay as they are. Ciphers like this are easy to break, which is why real systems use keys and HMAC instead.', r'''
@@ -782,6 +852,7 @@ def longest_prefix(s):
 K.lesson('leetcode', 'LeetCode practice', leet('<p>Problems that match the ideas of this chapter: substitution and shift ciphers, a transposition, the space of k bit codes, spotting replayed sequences, a value that differs from every known one, linking accounts that share an e-mail, a full strong password checker, a rolling hash and the KMP prefix table.</p>'), kw=['LeetCode', 'hashing', 'rolling hash', 'union find', 'KMP', 'greedy', 'strings'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<h3>The chapter in short</h3>
 {recap([
     'Store passwords with a slow salted hash (PBKDF2, bcrypt, scrypt or Argon2id), compare with hmac.compare_digest and make tokens with the secrets module.',
     'A JWT is header.payload.signature in base64url. Anyone can read it, only the key holder can sign it. Pin the algorithm and check exp, aud and iss.',
