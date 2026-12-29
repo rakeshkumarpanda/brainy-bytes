@@ -159,23 +159,33 @@ resolve("www.example.com")
 ''')
 
 K.lesson('idea', 'How computers talk: packets and layers', f'''
-{talk('In the 1960s the US Department of Defense funded a network called ARPANET. Its designers had a bold idea called packet switching. Instead of holding a phone line open for a whole call, a message is chopped into small pieces called packets, each with an address, and every piece finds its own way through the network. If one path breaks, packets take another. In 1974 Vint Cerf and Bob Kahn described TCP and IP, and on the first of January 1983 ARPANET switched over to them. That day is often called the birthday of the internet. The protocols were designed for a small group of trusted researchers, so they had almost no security built in. Addresses could be faked, and anyone on the path could read the traffic. Almost every network attack you will study comes from that early trust, and almost every network defence was added later on top.')}
-{src('RFC 791, RFC 9293, RFC 1918, RFC 4632, RFC 1034 and 1035, RFC 9110, the IANA port registry and Kurose and Ross, Computer Networking.')}
+<h3>A moving house by post</h3>
+<p>Imagine you wanted to send a whole bookcase to a friend by letter post. You take it apart into 200 envelopes. On each you write your friend&rsquo;s address, your own, and a number: 1 of 200, 2 of 200. Then you put them into different letterboxes. Some go via Hamburg, some via Lyon. Number 87 gets lost. Your friend notices it as he has 86 and 88, and asks for it again. In the evening the bookcase is standing there.</p>
+<p>This is how the internet works. Nobody holds a line open. Everything is taken apart into small packets, each finds its own way, and at the other end somebody puts them in order.</p>
 {wwh('A <b>network</b> lets computers send data to each other in small pieces called <b>packets</b>. The work is split into <b>layers</b>: each layer does one job and uses the layer below it.',
      'An attacker who understands the layers knows where to listen, fake or flood. A defender who understands them knows where to filter, encrypt and watch. Every firewall rule and every packet capture is written in the language of layers.',
      'Going down the layers, each one wraps the data in its own <b>header</b> (encapsulation): the application data, then a TCP or UDP header with ports, then an IP header with addresses, then an Ethernet or Wi-Fi header for one link. The receiver removes them in reverse.')}
-<p>Press <b>Step</b> to wrap one web request layer by layer and unwrap it at the server.</p>
+{src('RFC 791, RFC 9293, RFC 1918, RFC 4632, RFC 1034 and 1035, RFC 9110, the IANA port registry and Kurose and Ross, Computer Networking.')}
 {viz('cyencap')}
+<h3>An envelope in an envelope in an envelope</h3>
+<p>The animation shows how one single request is packed. At the very inside is what the browser wants: a page. Around this comes an envelope with the number of the program that is to receive it. Around that one with the address of the computer. And around that one more with the address of the next device in your own home, the router.</p>
+<p>Each station on the way opens only the outermost envelope, puts a new one around it for the next stretch, and sends it on. At the destination everything is unpacked in the reverse order.</p>
+<p>Why so complicated? Because in this way nobody has to know everything. The postman does not need to know what is in the letter. The browser does not need to know whether there is a cable or a radio link. Each can be exchanged without the others noticing.</p>
 {table(['TCP/IP layer', 'OSI layers', 'Job', 'Address it uses', 'Examples', 'Typical attacks'], [
     ['Application', '7 Application, 6 Presentation, 5 Session', 'What the program says', 'Names, URLs', 'HTTP, DNS, SMTP, SSH, TLS', 'Phishing sites, SQL injection, DNS spoofing'],
     ['Transport', '4 Transport', 'Which program, in order, reliably', 'Ports', 'TCP, UDP', 'Port scans, SYN floods, session hijacking'],
     ['Internet', '3 Network', 'Across networks, hop by hop', 'IP addresses', 'IPv4, IPv6, ICMP', 'IP spoofing, ping floods, route hijacking'],
     ['Link', '2 Data link, 1 Physical', 'Across one cable or radio link', 'MAC addresses', 'Ethernet, Wi-Fi, ARP', 'ARP spoofing, MAC flooding, rogue Wi-Fi']])}
+<h3>The last column</h3>
+<p>Each layer has attacks of its own, since on each something different is believed. Somebody can lie about the name, about the number, about the address or about the device. If you are told about an attack, ask first: on which envelope was the lie?</p>
+<p>And there is one more thing to know about the whole design. It was made by people who knew each other. On an envelope you can write any sender you like, and nobody checks it. This was not carelessness. In 1975 it was a village. Nearly everything that you will learn about network security is a lock that was fitted to village doors afterwards.</p>
 {note('A memory aid for the 7 OSI layers from 1 to 7: "Please Do Not Throw Sausage Pizza Away" (Physical, Data link, Network, Transport, Session, Presentation, Application).', 'tip')}
 ''', kw=['network', 'packet', 'packet switching', 'layers', 'OSI model', 'TCP/IP model', 'encapsulation', 'header', 'ARPANET'])
 
 K.lesson('address', 'Addresses: MAC, IPv4, IPv6, private ranges and NAT', f'''
-{talk('Every device on a network needs an address, just like every house needs one for the post. Networks actually use two kinds. The MAC address is burned into the network card by the maker. It is like a person’s name, and it is only used on the local network. The IP address is like a postal address: it tells routers across the whole internet where to deliver. The first internet addresses, IPv4, have 32 bits, which allows about 4.3 billion addresses. That sounded like plenty in 1981 but ran out as phones and laptops spread. Two fixes followed. One was private addresses with NAT, which lets a whole home share one public address. The other was IPv6, with 128 bits, enough to give every grain of sand on Earth many addresses. Security people must know these ranges by heart, because firewall rules and logs are full of them.')}
+<h3>The name and the house number</h3>
+<p>Your friend has a name. She keeps it wherever she lives. And she has an address, and it changes when she moves. If you are both standing in the kitchen, you call her by her name. If you want to send her a parcel from another city, the name is no use to the post.</p>
+<p>Devices have both. The MAC address is the name, given by the manufacturer. It is only used in the same room, that is, in the same network. The IP address is the address and works across the world.</p>
 {table(['Address', 'Size', 'Looks like', 'Used for'], [
     ['MAC', '48 bits', '3C:22:FB:1A:09:7E', 'One device on one local link. Can be changed in software'],
     ['IPv4', '32 bits', '192.168.1.20', 'Routing across networks. About 4.3 billion addresses'],
@@ -188,22 +198,38 @@ K.lesson('address', 'Addresses: MAC, IPv4, IPv6, private ranges and NAT', f'''
     ['0.0.0.0', 'Any address on this machine (for a server listening everywhere)'],
     ['255.255.255.255', 'Broadcast to everyone on the local network'],
     ['192.0.2.0/24, 198.51.100.0/24, 203.0.113.0/24', 'Reserved for documentation and examples, like this page']])}
+<h3>Three rows that are worth learning</h3>
+<p>The first row of the second table is the one that you will need most often. Addresses that begin with 10, with 172.16 to 172.31, or with 192.168 are private. They are like room numbers in a hotel. There is a room 12 in every hotel, and &ldquo;room 12&rdquo; is not an address to which anybody can send a letter from outside.</p>
+<p>If you see such an address in a record, then it is one of your own. If you see a different one, then it came from outside. With this one distinction half of all entries can already be sorted.</p>
+<p>The second is 127: this always means &ldquo;I myself&rdquo;. The third, 169.254, means: &ldquo;I asked for an address, and nobody answered.&rdquo; If a colleague reads you such an address on the phone, then the cable is usually the problem.</p>
 {run('private_or_public')}
+<p>Look at the last but one line: 172.32.0.1 is public. It looks almost like the others. But the private range ends at 31. Somebody who writes a rule by feel leaves a door open here.</p>
 {scene('your home router and NAT', '<p>Your phone, laptop and TV all have private addresses like 192.168.1.x. Your router has one public address from your internet provider. When your laptop opens a website, the router swaps the private address for its public one and remembers the swap in a table, so the reply finds its way back. This is <b>network address translation</b> (NAT). As a side effect, a computer on the internet cannot start a connection to your laptop, because the router has no table entry for it. NAT is not a firewall, but it blocks a lot of unwanted traffic by accident.</p>')}
+<h3>The porter who only knows outgoing guests</h3>
+<p>The box at your home remembers who has gone out. If a reply comes, it knows to whom it belongs. If somebody comes from the outside without anyone having asked for them, then there is no note, and nobody opens.</p>
+<p>This helps you a great deal every day, although nobody built it for that. But do not rely on it. It is a porter who does not let in strangers because he does not know where to send them. It is not a porter who checks what is in the bag. And whatever goes out from the inside, he lets through without a glance.</p>
 {note('172.32.0.1 is public, not private. The private block is 172.16.0.0/12, which ends at 172.31.255.255. This is a favourite trick question.', 'exam')}
 ''', kw=['MAC address', 'IP address', 'IPv4', 'IPv6', 'private addresses', 'RFC 1918', 'loopback', 'localhost', 'NAT', 'link local', 'port'])
 
 K.lesson('subnet', 'Subnet maths with CIDR', f'''
-{talk('Big networks are cut into smaller pieces called subnets, the same way a city is cut into neighbourhoods. Subnets keep traffic local, make addresses easier to manage, and, most importantly for security, let us put walls between parts of a company: the guest Wi-Fi in one subnet, the servers in another, the payment machines in a third. Since 1993, networks have been written with CIDR notation, a slash and a number, like slash twenty four. The number tells how many of the 32 address bits are the network part. Everything else is a little binary maths with AND and OR, exactly the bit operations from the maths chapter. Network engineers and penetration testers do this maths in their heads, and it is asked in every networking and security exam.')}
+<h3>Tables at the wedding</h3>
+<p>At a wedding with 250 guests nobody can talk to everybody. So there are tables. Whoever sits at a table hears one another. If somebody at table 3 wants something from table 7, they have to stand up and go past the waiter, and the waiter can say: &ldquo;Not now.&rdquo;</p>
+<p>A subnet is such a table. The cash desk systems at one, the guests&rsquo; phones at another. And between them stands a waiter, the firewall. If everybody sat at one long table, there would be no place where he could stand.</p>
 {wwh('<b>CIDR</b> notation a.b.c.d/n says the first n bits of the address are the <b>network</b> part and the remaining 32 &minus; n bits are the <b>host</b> part. The <b>subnet mask</b> is n ones followed by zeros.',
      'Firewall rules, routing tables, cloud security groups and access lists are all written as networks like 10.0.0.0/16. To read or write them, you must know which addresses a prefix covers.',
      'Network address = address AND mask (host bits set to 0). Broadcast = network with all host bits set to 1. Usable hosts = 2<sup>32 &minus; n</sup> &minus; 2.')}
 {viz('cysubnet')}
+<h3>Where one cuts</h3>
+<p>An address has 32 bits. The number after the slash says where the cut is made. /26 means: the first 26 say which table, the last 6 say which chair.</p>
+<p>The animation takes 192.168.10.77. It writes it in lamps. Then it sets the last six to 0: this is the table itself, 192.168.10.64. Then it sets all six to 1: 192.168.10.127, and whoever calls this calls the whole table. In between are 62 chairs.</p>
+<p>Six lamps give 64 possibilities. Two are used up, the table and the call to everybody. So 62. This &ldquo;minus 2&rdquo; is the most frequent slip in examinations.</p>
 {run('subnet_calc')}
 {fxs(fx('Hosts in a subnet', 'hosts = 2<sup>32 &minus; n</sup> &minus; 2', 'Minus 2 for the network and broadcast addresses. /24 gives 254, /26 gives 62, /30 gives 2.', key=True),
      fx('Network and broadcast', 'network = IP AND mask &nbsp;&nbsp; broadcast = network OR (NOT mask)', 'Bit operations on the 32 bit numbers.', key=True),
      fx('Mask from prefix', 'mask = 2<sup>32</sup> &minus; 2<sup>32 &minus; n</sup>', '/24 = 255.255.255.0, /26 = 255.255.255.192, /16 = 255.255.0.0.'),
      fx('Block size', 'block = 2<sup>32 &minus; n</sup> = 256 &minus; (last non 255 mask byte)', '/26: 256 &minus; 192 = 64, so networks start at .0, .64, .128, .192.'))}
+<h3>The trick with the steps</h3>
+<p>If you are supposed to do it in your head, do not calculate with lamps. Calculate the step. With /26 the step is 64. So the tables begin at 0, 64, 128 and 192. 77 lies between 64 and 128. Done: the table is 64, the last place is 127, just before the next table begins.</p>
 {steps('Worked example: which network is 10.1.5.200/22 in?', [
     '/22 leaves 10 host bits. The third byte has 6 network bits and 2 host bits, so the block size there is 2<sup>2</sup> = 4.',
     'Third byte 5 lies in the block 4 to 7 (multiples of 4: 0, 4, 8, ...).',
@@ -211,10 +237,15 @@ K.lesson('subnet', 'Subnet maths with CIDR', f'''
     'Broadcast: the last address of the block, 10.1.7.255.',
     eq('hosts = 2<sup>10</sup> &minus; 2 = 1,022'),
     'So a firewall rule for 10.1.4.0/22 covers 10.1.4.0 to 10.1.7.255.'])}
+<p>The second example does the same in the third number. The step is 4, so 0, 4, 8. The 5 lies between 4 and 8. This is why 10.1.5.200 belongs to a table that begins at 10.1.4.0, which nobody would guess at first sight.</p>
+<h3>Why somebody who does security needs this</h3>
+<p>One wrong number after the slash, and a rule covers something different from what was intended. Somebody wants to let in one table, 62 chairs, and writes /16 instead of /26. This is 65,534 chairs. The rule works, nobody complains, everything that was supposed to get in gets in. And everything else too. You will only ever find a mistake like that by doing the calculation.</p>
 ''', kw=['subnet', 'subnetting', 'CIDR', 'subnet mask', 'prefix', 'network address', 'broadcast address', 'hosts formula', 'block size'])
 
 K.lesson('ports', 'Ports, TCP and UDP', f'''
-{talk('An IP address gets a packet to the right computer, but a computer runs many programs at once: a browser, a mail app, a game. Ports tell the computer which program the packet is for. Think of an apartment building: the IP address is the building, and the port is the flat number. Servers listen on well known ports, so the web is on port 443, secure shell on 22, and so on. Attackers scan ports to see which doors are open, because each open port is a program that could have a bug. There are two main transport protocols. TCP is like a phone call: it sets up a connection, numbers every byte and resends anything lost. UDP is like dropping postcards in a box: fast and simple, but with no promise that they arrive. Both have their place, and both have their own attacks.')}
+<h3>The bell plate at the block of flats</h3>
+<p>The address brings the postman to the right building. At the door is a plate with bells. Which one to press depends on who the parcel is for: the web server lives behind bell 443, the mail server behind 25, remote maintenance behind 22.</p>
+<p>An attacker walks along the street and presses all the bells, one after another. Not to visit someone. He writes down where somebody answers. Each bell that rings is a program that is listening, and each program that is listening can have a mistake in it.</p>
 {run('ports')}
 {table(['Port', 'Protocol', 'Service', 'Security note'], [
     ['20, 21', 'TCP', 'FTP', 'Passwords in plain text. Use SFTP or FTPS'],
@@ -231,6 +262,9 @@ K.lesson('ports', 'Ports, TCP and UDP', f'''
     ['445', 'TCP', 'SMB', 'Windows file sharing. Used by WannaCry. Never expose to the internet'],
     ['3306, 5432', 'TCP', 'MySQL, PostgreSQL', 'Databases should not face the internet'],
     ['3389', 'TCP', 'RDP', 'Remote desktop. A top ransomware entry point when exposed']])}
+<h3>Take the last column seriously</h3>
+<p>You do not need to be able to recite the list. But some rows are red. 23 is an old kind of remote control in which the password goes over the line in plain text. If you find it open somewhere, there is no reason in the world for it. 445 is for sharing files in your own house, and through it WannaCry spread. 3389 is the remote control of Windows, and in many ransomware cases it is the first sentence of the story.</p>
+<p>These two are allowed to exist. They must not have a bell facing the street.</p>
 {versus('TCP and UDP', ['', 'TCP', 'UDP'], [
     ['Connection', 'Yes, three way handshake first', 'No, just send'],
     ['Delivery', 'Reliable: numbered bytes, acknowledgements, resends', 'Best effort: may be lost, repeated or out of order'],
@@ -238,26 +272,46 @@ K.lesson('ports', 'Ports, TCP and UDP', f'''
     ['Used for', 'Web, email, file transfer, SSH', 'DNS queries, video calls, games, VPNs such as WireGuard'],
     ['Typical attacks', 'SYN flood, session hijacking, RST injection', 'Spoofed source addresses, reflection and amplification floods']],
     'TCP when every byte must arrive, UDP when speed matters more than perfection. Because UDP has no handshake, its source address is easy to fake, which makes it the favourite tool for reflection attacks.')}
+<h3>A phone call or a postcard</h3>
+<p>With TCP both sides greet each other first. You notice if the other person is not there. You notice if a sentence is missing. This costs time, and it is worth it with a bank transfer. With UDP you throw a postcard into the box. With a video call this is better: if a picture is missing, you do not want to wait until it is delivered later.</p>
+<p>For security there is a difference in it that matters. With a phone call the other person has to answer, so the number has to be right. On a postcard you can write any sender. So somebody can write 10,000 postcards with your address as the sender, &ldquo;Please send me the big catalogue&rdquo;. Then 10,000 catalogues arrive at your place. This is how the largest floods on the internet come about.</p>
 {note('Port ranges: 0 to 1023 well known (need admin rights to listen on Linux), 1024 to 49151 registered, 49152 to 65535 dynamic or private (used for the client side of connections).', 'exam')}
 ''', kw=['ports', 'well known ports', 'TCP', 'UDP', 'SSH 22', 'HTTPS 443', 'SMB 445', 'RDP 3389', 'DNS 53', 'port ranges', 'TCP vs UDP'])
 
 K.lesson('tcp', 'The TCP handshake and reading a packet', f'''
-{talk('TCP has to solve a hard problem: deliver every byte in order across a network that loses, delays and repeats packets. Its answer is to number every byte. At the start, each side picks a starting number and tells the other in a short three step greeting, called the three way handshake: SYN, SYN ACK, ACK. After that, each side acknowledges the next byte it expects. If an acknowledgement does not come back, the sender resends. This handshake matters for security in two ways. First, a SYN flood sends thousands of first steps and never finishes them, filling the server’s memory. Second, in the 1980s many systems picked predictable starting numbers, and in 1994 Kevin Mitnick famously used guessed sequence numbers to inject fake packets into a trusted connection. Today starting numbers are random. Let us watch the numbers move.')}
+<h3>Two people on a bad telephone line</h3>
+<p>&ldquo;Hello, can you hear me? I will start counting at 1000.&rdquo; &ldquo;I can hear you, you are at 1000, I will start at 5000.&rdquo; &ldquo;Good, you are at 5000.&rdquo; Now both know that the line works in both directions and where the other one began. Three sentences, fewer do not do it.</p>
 {viz('cytcp')}
+<h3>Follow the numbers</h3>
+<p>The animation shows it with real numbers. The first message has 1000. The answer names 1001: this is the next number I am waiting for. Then the client sends 120 bytes, numbered 1001 to 1120. The answer: 1121.</p>
+<p>If you understand one thing, everything is clear: the number in the answer is never &ldquo;this is what I got&rdquo;. It is always &ldquo;this is what I am waiting for next&rdquo;. If 1121 comes again, although you have already sent further, then something was lost on the way, and you send it once more.</p>
 {run('handshake')}
 {fxs(fx('Acknowledgement number', 'ack = seq of the received segment + its data length (+ 1 for a SYN or FIN)', 'It always names the next byte the receiver expects.', key=True),
      fx('IPv4 header checksum', 'sum of 16 bit words with carries folded back = 0xFFFF for a correct header', 'One’s complement addition (RFC 791). It catches accidents, not attackers, because anyone can recompute it.'))}
-<p>Every packet is just bytes. The program below reads a real 20 byte IPv4 header, the same way tools like Wireshark and intrusion detection systems do, and checks its checksum.</p>
+<h3>The unfinished greetings</h3>
+<p>The server has to remember every greeting that has been started: &ldquo;Somebody began with 1000, I am waiting for the third sentence.&rdquo; For this there is a list, and in the program it has 128 places.</p>
+<p>Now somebody sends only first sentences, 500 a second, each with a different sender. After a quarter of a second, 0.256, the list is full. Whoever really wants to come in now hears nothing any more. Nothing was broken, nothing stolen. The receptionist is merely waiting for 128 people who do not exist.</p>
+<p>There is an elegant answer to this. The server no longer writes anything down. It hides what it needs to know in the number 5000 itself, calculated with a secret. If the third sentence comes, it can check from the number whether it had greeted this person. These are called SYN cookies, and today they are built in nearly everywhere.</p>
+<h3>Why nobody should be able to guess the first number</h3>
+<p>If the first number were always 5000, somebody could join in a conversation that they cannot hear. They would send the right third sentence without ever having received the second. In the nineties this really happened. Today the numbers are random, and that is the whole defence: an unpredictable beginning.</p>
 {run('ip_header')}
 {show('A TCP handshake in tcpdump (lines shortened)', '''10:01:02.100 IP 192.168.1.20.51514 > 203.0.113.10.443: Flags [S], seq 1000
 10:01:02.130 IP 203.0.113.10.443 > 192.168.1.20.51514: Flags [S.], seq 5000, ack 1001
 10:01:02.131 IP 192.168.1.20.51514 > 203.0.113.10.443: Flags [.], ack 5001''', {1: 'Flags [S] is a SYN from the client’s port 51514 to the server’s port 443.', 2: 'Flags [S.] is SYN plus ACK (the dot means ACK). ack 1001 = 1000 + 1.', 3: 'Flags [.] is the final ACK. The connection is established.'}, lang='text')}
+<h3>Twenty bytes with the naked eye</h3>
+<p>The program reads the address label of a real packet: 20 bytes, version 4, 64 stations still allowed, from 192.168.0.1 to 192.168.0.199. And it adds everything up and gets ffff, &ldquo;intact&rdquo;.</p>
 {note('A checksum is not security. It detects random damage, but an attacker who changes a packet simply recomputes it. Protection against tampering needs a keyed MAC or a signature, which the Cryptography section teaches.', 'warn')}
+<p>This note is important. The check figure is like the last digit on a parcel number: it finds typing errors. It does not find fraud, as the fraudster calculates it again.</p>
 ''', kw=['TCP handshake', 'SYN', 'SYN-ACK', 'ACK', 'sequence number', 'acknowledgement', 'SYN flood', 'IPv4 header', 'checksum', 'tcpdump', 'Wireshark', 'Mitnick'])
 
 K.lesson('dns', 'DNS, ARP and DHCP: the helpers that trust too much', f'''
-{talk('Three small helper protocols make networks easy to use, and all three were designed to trust whoever answers first. DNS turns names like example dot com into IP addresses, so you never have to remember numbers. It was designed by Paul Mockapetris in 1983. ARP, from 1982, lets a computer on a local network find the MAC address that owns an IP address by simply shouting a question and believing the reply. DHCP, from 1993, hands a new device its IP address, its router and its DNS server automatically. Because none of them checks who is answering, an attacker on the same network can lie. A fake ARP reply puts the attacker in the middle of your traffic. A fake DNS answer sends you to a copy of your bank. A fake DHCP server can make every device use the attacker’s DNS. Knowing how they work tells you exactly what the attacker fakes.')}
+<h3>The most helpful person in the village</h3>
+<p>A stranger arrives in a village and asks loudly in the square: &ldquo;Where is the bank?&rdquo; The first person who answers is believed. &ldquo;Over there, second on the left.&rdquo; Mostly it is true. People in villages are helpful.</p>
+<p>Three small helpers in the network work like this. Someone asks: &ldquo;Where is example.com?&rdquo; Someone asks: &ldquo;Which device has the address 192.168.1.1?&rdquo; Someone asks: &ldquo;I am new, which address may I have?&rdquo; And whoever answers first is believed.</p>
 {run('dns_lookup_model')}
+<h3>Asking from the top down</h3>
+<p>The program shows how a name turns into a number. First it asks at the very top: &ldquo;Who knows about .com?&rdquo; Then there: &ldquo;Who knows about example.com?&rdquo; Then there: &ldquo;What is the number?&rdquo; Three questions, three answers. And the second time it does not ask at all, as it has made a note of it.</p>
+<p>This note saves an enormous amount of time. It is also the most rewarding place for a lie. Whoever manages to get a wrong note in there has not deceived one person but everybody who asks at this place from now on.</p>
 {table(['DNS record', 'Holds', 'Security use'], [
     ['A and AAAA', 'IPv4 and IPv6 address of a name', 'Changing them redirects all visitors'],
     ['CNAME', 'An alias to another name', 'Dangling CNAMEs to deleted cloud services allow subdomain takeover'],
@@ -265,6 +319,9 @@ K.lesson('dns', 'DNS, ARP and DHCP: the helpers that trust too much', f'''
     ['TXT', 'Free text', 'Holds SPF and DMARC email policies, and domain ownership proofs'],
     ['NS', 'The authoritative name servers', 'Whoever controls these controls the whole domain'],
     ['PTR', 'Name for an address (reverse lookup)', 'Seen in logs and mail checks']])}
+<h3>Whoever owns the name owns everything</h3>
+<p>Look at the row NS. It says who may answer for a name. Whoever can change this can redirect the website, receive the emails, and have certificates issued in your name. In many companies this depends on a single account with the domain provider that somebody set up eleven years ago, with a private email address.</p>
+<p>If you look after something, look at this account today. It needs a second factor more urgently than anything else.</p>
 {attack([
     ['ARP spoofing: tells the LAN "the router’s IP is at my MAC"', 'Dynamic ARP inspection on switches, static ARP for key hosts, and encryption (TLS) so stolen traffic is unreadable'],
     ['DNS spoofing or cache poisoning: a fake answer for a bank’s name', 'DNSSEC signs DNS answers, random source ports and IDs in resolvers, HTTPS certificates catch the fake site'],
@@ -276,10 +333,14 @@ K.lesson('dns', 'DNS, ARP and DHCP: the helpers that trust too much', f'''
     '<b>Offer</b>: the server offers an address, say 192.168.1.20, with the router and DNS server.',
     '<b>Request</b>: the laptop asks to take that offer.',
     '<b>Acknowledge</b>: the server confirms. The laptop now uses those settings, which is why a fake server that answers first can control them.'])}
+<h3>What helps against the first answer</h3>
+<p>Look at the right-hand column and you will notice a pattern. There are two kinds of help. The first: a switch, that is, the box into which all the cables go, knows at which socket the real helper sits and does not let anybody else answer. The second: one no longer relies on it at all. If the fake bank does not have the right certificate, the browser gives a warning, even if the way there was a lie.</p>
+<p>Both together are good. If you can only have one, take the second. You cannot control every village through which your packets travel.</p>
 ''', kw=['DNS', 'DNS records', 'A record', 'MX', 'TXT', 'CNAME', 'DNSSEC', 'cache poisoning', 'ARP', 'ARP spoofing', 'DHCP', 'DORA', 'rogue DHCP', 'DNS tunnelling', 'amplification'])
 
 K.lesson('http', 'HTTP and HTTPS in one page', f'''
-{talk('The web runs on HTTP, the HyperText Transfer Protocol, which Tim Berners Lee created at CERN between 1989 and 1991. HTTP is a simple conversation: your browser sends a request, such as get this page, and the server sends a response with a status code and the content. Plain HTTP travels as readable text, so anyone on the path, such as the owner of a cafe Wi-Fi, can read your passwords and change the pages. HTTPS is the same HTTP conversation wrapped inside TLS encryption, which keeps it secret and proves you are talking to the real site. Today almost all web traffic is HTTPS. The Application Security section goes deep into web attacks. Here you only need to read a request and a response.')}
+<h3>The order at the counter</h3>
+<p>&ldquo;One coffee, please, to go, my loyalty card number is 7f3a9c.&rdquo; &ldquo;Here you are, a coffee.&rdquo; In a web conversation nothing else happens. One line says what is wanted, a few lines give additional information, and an answer comes with a number that says how it went.</p>
 {show('An HTTP request and response', '''GET /account HTTP/1.1
 Host: shop.example
 Cookie: session=7f3a9c
@@ -290,23 +351,33 @@ Content-Type: text/html
 Set-Cookie: session=7f3a9c; Secure; HttpOnly; SameSite=Lax
 
 <html>...</html>''', {1: 'Method GET, path /account, protocol version.', 2: 'Host says which website, because one IP can host many sites.', 3: 'The session cookie proves who you are. Stealing it is as good as stealing the password.', 6: 'Status 200 means success. 301 and 302 redirect, 401 needs login, 403 is forbidden, 404 not found, 500 is a server error.', 8: 'Secure sends the cookie only over HTTPS, HttpOnly hides it from JavaScript, SameSite limits cross site sending.'}, lang='http')}
+<h3>The loyalty card</h3>
+<p>Read the third line. There is a cookie, and it is what proves who you are. You typed in your password this morning. Since then only this row of characters has been shown each time. Whoever has it is you, without ever having known your password.</p>
+<p>So the three words in line 8 are not decoration. &ldquo;Secure&rdquo;: only show it on an encrypted line. &ldquo;HttpOnly&rdquo;: no program inside the page may look at it. &ldquo;SameSite&rdquo;: do not show it just because another page has sent you here. Three words, and each closes a door.</p>
 {table(['Status class', 'Meaning', 'Examples'], [
     ['1xx', 'Information', '101 Switching Protocols'],
     ['2xx', 'Success', '200 OK, 201 Created, 204 No Content'],
     ['3xx', 'Redirection', '301 Moved Permanently, 302 Found, 304 Not Modified'],
     ['4xx', 'Client error', '400 Bad Request, 401 Unauthorized, 403 Forbidden, 404 Not Found, 429 Too Many Requests'],
     ['5xx', 'Server error', '500 Internal Server Error, 502 Bad Gateway, 503 Service Unavailable']])}
+<h3>Reading the first digit</h3>
+<p>You do not need to know all the numbers. The first digit is enough for a start. 2: it worked. 3: go somewhere else. 4: you did something wrong. 5: we did something wrong.</p>
+<p>With this one can read a record file. A lot of 404 from one address within one minute: somebody is trying out doors. A lot of 401 and then a 200: this is the visitors&rsquo; book from the last chapter. Suddenly many 500: something is broken, or somebody is making it break.</p>
 {note('401 means "who are you? log in". 403 means "I know who you are, and you may not". Many apps mix them up, and testers check both.', 'exam')}
+<h3>Written on a postcard or in a letter</h3>
+<p>Without encryption everything that you have just read travels in plain text through every station on the way: the page, the cookie, the password. Anyone can read it, and what is worse, they can change it. With HTTPS it is in a sealed envelope. What remains visible from the outside is where the envelope goes, how big it is and when it was sent. That is less than before, but it is not nothing.</p>
 ''', kw=['HTTP', 'HTTPS', 'request', 'response', 'methods', 'status codes', 'headers', 'cookies', 'Secure HttpOnly SameSite', '401 vs 403'])
 
 K.lesson('versus', 'Comparing the models and protocols', f'''
-{talk('Two models describe networks. The OSI model, published by the International Organization for Standardization in 1984, has seven neat layers and is used to teach and to talk about where a problem sits. The TCP IP model has four layers and describes what the internet actually runs. Security people use both: you will hear that a web application firewall works at layer seven, while a simple packet filter works at layers three and four. Next to these models, we compare IPv4 with IPv6. IPv6 is not just bigger. It removed broadcasts, made a neighbour discovery protocol that replaces ARP, and is often switched on by default even when nobody manages it, which can open a door that the IPv4 firewall does not cover.')}
+<h3>Two maps of the same city</h3>
+<p>One map shows the city with every street, neatly coloured, all districts of equal size. It hangs in the school. The other is the one the bus driver has on his dashboard: fewer lines, but every bus stop is right. If you want to explain where something is, you take the first. If you want to get there, the second.</p>
 {versus('OSI and TCP/IP', ['', 'OSI model', 'TCP/IP model'], [
     ['Layers', '7: physical, data link, network, transport, session, presentation, application', '4: link, internet, transport, application'],
     ['Origin', 'ISO standard, 1984', 'The protocols of ARPANET and the internet, 1970s and 1980s'],
     ['Used for', 'Teaching, naming where a device or attack works ("a layer 7 firewall")', 'Describing the real internet stack'],
     ['Session and presentation', 'Separate layers', 'Part of the application layer (TLS sits here in practice)']],
     'Learn both. Use the OSI numbers to say where something works, and the TCP/IP model to understand real packets.')}
+<p>If somebody says &ldquo;a firewall on layer 7&rdquo;, then they are talking with the school map. They mean: it reads the letter and not only the address. &ldquo;On layer 3 and 4&rdquo; means: it looks at the address and the bell.</p>
 {versus('IPv4 and IPv6', ['', 'IPv4', 'IPv6'], [
     ['Address size', '32 bits, about 4.3 billion', '128 bits, about 3.4 &times; 10<sup>38</sup>'],
     ['Written as', '192.168.1.20', '2001:db8::1 (hex groups, :: shortens zeros)'],
@@ -314,21 +385,49 @@ K.lesson('versus', 'Comparing the models and protocols', f'''
     ['NAT', 'Common, hides many devices behind one address', 'Usually not needed, every device can have a public address'],
     ['Security trap', 'Spoofing and ARP attacks', 'Enabled by default but forgotten in firewall rules and monitoring']],
     'IPv6 does not make networks secure by itself. Make sure firewall rules, logging and monitoring cover IPv6 as well as IPv4.')}
+<h3>The door that nobody has noticed</h3>
+<p>The last row of the second table is the reason why this comparison is in a security course. Many companies have a carefully looked after firewall for the old addresses. And next to it every device has quietly had one of the new ones for years. If the rules only talk about the old ones, then there is a second door, without a lock, and nobody has ever used it. Except perhaps one person.</p>
+<p>So with every rule ask: does this apply to both?</p>
 ''', kw=['OSI vs TCP/IP', 'IPv4 vs IPv6', 'layer 7', 'neighbour discovery', 'comparison'])
 
 K.lesson('levels', 'From beginner to expert', f'''
-{talk('Networking for security goes from simple to very deep. A beginner knows that data travels in packets with addresses. A college student reads headers, calculates subnets and knows the common ports and their risks. A masters student studies routing protocols such as BGP, the system that ties the internet’s networks together, and how a single false route announcement can pull a country’s traffic into the wrong place. Researchers measure the whole internet, build programmable networks and design protocols with formal proofs. In 2008, for example, the security researcher Dan Kaminsky found a way to poison DNS caches at scale, and the whole industry patched DNS servers together in secret before announcing it. Pick your level and keep climbing.')}
+<h3>How far away is far enough</h3>
+<p>A child knows that a letter arrives if one writes the address on it. A postman knows the round. Somebody in the sorting centre knows how the cities are connected. And a few people know what happens if someone sticks a new label with &ldquo;Paris&rdquo; on the shelf at the sorting centre.</p>
+<p>This last thing really happened on the internet. In 2008 one country only wanted to block a video site at home. By mistake it told the whole world: &ldquo;The way to this site leads through us.&rdquo; For two hours half the world believed it.</p>
 {ladder(
     '<p>Computers send data in small packets. Each packet has an address so it reaches the right computer, and a port so it reaches the right app. Some traffic is locked (HTTPS) and some is not (HTTP).</p>',
     '<p>Use the four TCP/IP layers, compute subnets with CIDR, read IP and TCP headers, know the handshake and the common ports, and explain ARP, DNS and DHCP spoofing.</p>',
     '<p>The internet is a network of autonomous systems that exchange routes with BGP, which by default trusts announcements. Prefix hijacks (for example the 2008 Pakistan Telecom YouTube incident) send traffic the wrong way. RPKI signs which network may announce which prefix. TCP congestion control, QUIC (HTTP/3 over UDP with built in TLS 1.3) and DNS over HTTPS change what defenders can see.</p>',
     '<p>Research measures attacks across the whole internet (network telescopes that watch unused address space see scans and backscatter from spoofed floods), builds verified protocol implementations, and studies traffic analysis: even encrypted packets leak which site you visit through sizes and timing, which motivates padding and anonymity networks such as Tor.</p>')}
+<h3>What encrypted traffic still tells</h3>
+<p>At the top level there is a thought that anybody can follow. You see from the outside that somebody gets a letter, every evening at nine, always 40 pages. You cannot open it. But you soon know that it is a serial novel, and perhaps even which.</p>
+<p>Encryption hides what is being said. It does not hide that something is said, how much and when. For most people this does not matter. For some it does, and for them there are methods with padding and detours.</p>
 {grow('Explain packets, addresses and ports, and why HTTPS is safer than HTTP.',
       'Calculate subnets, read packet headers, trace a TCP handshake and explain ARP, DNS and DHCP attacks.',
       'Explain BGP hijacks and RPKI, QUIC and encrypted DNS, and traffic analysis on encrypted traffic.')}
 ''', kw=['beginner', 'expert', 'BGP', 'prefix hijack', 'RPKI', 'QUIC', 'HTTP/3', 'DNS over HTTPS', 'traffic analysis', 'Tor', 'Kaminsky'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<h3>What separate tables are worth</h3>
+<p>One example. An office with 40 computers, a till, two printers and guests in the waiting room, all on one network. If one computer catches something, it reaches the 39 others within minutes. Rebuilding 40 computers at two hours each: 80 hours, at 60 euros 4,800, and three days in which nobody works.</p>
+<p>With four tables and a waiter in between it stays at the table where it began: say 12 computers, 1,440 euros, and the till goes on running. Setting it up took a day. The box in the corridor could do it all the time. No one had asked it.</p>
+<h3>A second example: the marble workshop of Prilep</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>In Prilep in North Macedonia a workshop cuts marble for half of Europe. There are three large saws that are controlled by computer, an office with nine people, and a room for customers with coffee and free wireless. Elena Risteska did the accounts and had &ldquo;set up the internet&rdquo;, eight years ago, in one afternoon.</p>
+<p>One morning in March saw number two stopped in the middle of a slab. Then number three. No error message, only nothing. The fitter drove from Skopje, changed a cable, and charged for it. In the afternoon it happened again.</p>
+<p>Elena wrote down when. 9:12, 11:40, 14:05. She looked at what else had happened at that time. At 9:10 a customer had been there. At 11:35 one as well. In the afternoon two from Bari. She laughed at herself, but she went into the customers&rsquo; room and looked at her phone. It had the address 192.168.1.44. She went to the saw. 192.168.1.44.</p>
+<p>She needed a while to understand it. The saws had been given fixed addresses eight years ago. The box in the corridor did not know about it and also gave them out to visitors. Two people with the same house number. The parcels sometimes went to one and sometimes to the other. Nobody had attacked the saw. A man from Bari had wanted to read his emails.</p>
+<p>But then a thought came to her that kept her awake that night. If a phone can stop the saw without wanting to, what about somebody who wants to?</p>
+<p>Her nephew Filip was studying in Bitola. He came at the weekend with a pencil. They drew four circles on the back of a delivery note: saws, office, guests, and the camera at the gate. Between the circles they wrote what is allowed to pass. From the office to the saws: only the cutting plans, only from two computers. From the guests: nothing, only out. The camera: they looked where it was sending its pictures to. It was a company in another country. They cut this line.</p>
+<p>It took until Sunday evening. On Monday saw number three did not work, since it had been fetching its plans from the old laptop in the storeroom, which nobody had thought of. Elena added it to the drawing.</p>
+<p>The delivery note is now framed next to the box in the corridor. Under it stands: &ldquo;Whoever draws a new line writes down why.&rdquo;</p>
+<h3>A wrong belief: we are behind a firewall, so inside we are safe</h3>
+<p>The box in the corridor keeps strangers out. From this many people conclude that everything behind it is among friends: no passwords for the printer, no encryption between the computers, everything on one table.</p>
+<p>But hardly anybody comes in through the wall. They come in through an email that somebody opens at their desk. Through a visitor&rsquo;s laptop. Through a camera which was bought cheaply. Then the attacker is sitting inside, and inside everybody is trusted.</p>
+<p>Ask not only &ldquo;Who can come in?&rdquo;. Ask: &ldquo;If somebody is at this table, whom can they reach from there?&rdquo; With one large table the answer is: everybody.</p>
+<h3>What you should take with you</h3>
+<p>Everything travels in numbered envelopes, one inside another, and each layer believes something without checking it. 10, 172.16 to 31, and 192.168 are your own rooms. Calculate the step, and do not forget the minus 2. A bell that nobody needs is taken down. The answer names what is expected next. Whoever answers first is believed, so do not rely on it. And seat the guests at a different table from the till.</p>
+<p>Something for today: look at which devices are in your home network. The box from your provider has a list. Count how many you recognise at once. With the others find out what they are. Usually there is at least one of which you had forgotten that it existed.</p>
 {recap([
     'Data travels in <b>packets</b>. Each layer adds a header (encapsulation): application data, TCP or UDP (ports), IP (addresses), Ethernet or Wi-Fi (MAC addresses).',
     'TCP/IP has 4 layers, OSI has 7. Memory aid: Please Do Not Throw Sausage Pizza Away.',
