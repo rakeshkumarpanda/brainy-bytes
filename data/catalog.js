@@ -10983,7 +10983,7 @@ function mlopsModules() {
         { id: "django", title: "Django: when the model joins a full web application", emoji: "", group: "Lesson", keywords: ["Django", "JsonResponse", "settings.configure", "require_POST", "csrf_exempt", "WSGI", "runserver"] },
         { id: "modes", title: "Online against batch prediction", emoji: "", group: "Lesson", keywords: ["online prediction", "batch prediction", "real time", "chunksize", "latency", "freshness"] },
         { id: "production", title: "From the development server to production", emoji: "", group: "Lesson", keywords: ["development server", "production server", "Gunicorn", "Waitress", "Uvicorn", "WSGI", "ASGI", "workers", "reverse proxy", "HTTPS", "Little's law", "rate limit"] },
-        { id: "versus", title: "Flask, FastAPI, Django and model servers compared", emoji: "", group: "Lesson", keywords: ["Flask vs FastAPI", "Django", "BentoML", "TorchServe", "KServe", "model server"] },
+        { id: "versus", title: "Flask, FastAPI, Django and model servers compared", emoji: "", group: "Lesson", keywords: ["Flask vs FastAPI", "Django", "BentoML", "Ray Serve", "KServe", "model server"] },
         { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "capacity planning", "tail latency"] },
         { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
         { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
