@@ -47,6 +47,10 @@
 <p>Suppose you join customers with orders and with the order lines and then add up the shipping costs per order. An order with three lines has its shipping costs in there three times. The total is wrong, and it does not look wrong.</p>
 <p>This is the most expensive mistake with joins. Before you add anything up, ask yourself: what does one row stand for now? At first it was one order. After joining the lines it is one line. Everything that belongs to the order has now been repeated. Count the rows before and after each join. If the number goes up, you know what has happened.</p>
 <div class="sq-lab" data-lab="l-inner"></div>
+<h3>Counting before you trust it</h3>
+<p>Here is a habit that protects you from most of the accidents. Write down three numbers with each join: how many rows on the left, how many on the right, how many afterwards.</p>
+<p>In our shop there are 10 orders and 16 order lines. If you join orders with lines, you expect 16, because each line has exactly one order. If 16 come out, all is well. If you now count the orders with <code>COUNT(*)</code>, you get 16 and not 10, because each order stands there as often as it has lines. <code>COUNT(DISTINCT o.id)</code> gives 10 again.</p>
+<p>If 160 came out, a condition would be missing, and everything would have been combined with everything. If 15 came out, a line would point to an order that does not exist. Each of the wrong numbers tells you a different story. Whoever looks only at the first ten rows of the result will not see any of them, because the first ten look perfect in all cases.</p>
 <nav class="cv-lnav"></nav></article><article class="cv-lesson" id="outer" data-l="outer" hidden><div class="cv-lno">Lesson 2 of 5</div><h2>LEFT, RIGHT and FULL joins: keeping the unmatched</h2>
 <h3>The class list and the money for the trip</h3>
 <p>The teacher has a list with all 24 children and a pile of envelopes with money. She puts each envelope next to the name. At the end there are three names without an envelope. These three are exactly the ones that she needs, because she has to ring their parents.</p>
@@ -64,6 +68,10 @@
 <h3>FULL, when both sides may have gaps</h3>
 <p>You are comparing two lists, for example the bookings according to your own records and those according to the bank. Some stand only in yours, some only in the bank&rsquo;s. With FULL you keep everything from both sides and see the gaps on the left and on the right. Bookkeepers do this every month and call it reconciliation.</p>
 <div class="sq-lab" data-lab="l-noorder"></div>
+<h3>Several tables with gaps in a row</h3>
+<p>If you have started with a <code>LEFT JOIN</code>, you usually have to go on with it. Suppose you join customers with a <code>LEFT JOIN</code> to the orders, so that Kabir remains, and then with an ordinary <code>JOIN</code> to the order lines. The second join looks for a line with the order number of Kabir&rsquo;s row. This number is a gap. No line fits, and Kabir disappears again.</p>
+<p>It is like a chain in which the first link is made of rubber and the second of glass. The chain breaks at the glass. So the rule of thumb is: from the first <code>LEFT JOIN</code> on, all that hang on it are <code>LEFT</code> too.</p>
+<p>You can find this mistake quickly by means of the numbers from the previous lesson. At the front there were eight customers. If at the end not all eight are there with <code>COUNT(DISTINCT c.id)</code>, somebody was lost on the way. Take out the joins one after the other from the bottom, and count each time. At the point where the eight come back, you have found the glass link.</p>
 <nav class="cv-lnav"></nav></article><article class="cv-lesson" id="more" data-l="more" hidden><div class="cv-lno">Lesson 3 of 5</div><h2>Three tables, self joins and CROSS JOIN</h2>
 <h3>The chain of four links</h3>
 <p>&ldquo;Which products did Asha buy?&rdquo; The customer knows nothing about products. She knows her orders. The orders know their lines. The lines know the products. To get from one end to the other one has to go through every link.</p>
@@ -81,6 +89,10 @@
 <p>One needs it seldom, but then it is just right: all the pairings of a tournament, all the days of a month with all the branches, so that even days without a sale get a row. In the overwhelming majority of cases, however, a cross join is an accident.</p>
 <div class="note note-warn"><b>Common mistake</b><div>A join with a missing or wrong ON condition can turn into an accidental cross join: 10 000 rows times 10 000 rows is 100 million rows. If a result is suddenly huge, check the ON clauses first.</div></div>
 <div class="sq-lab" data-lab="l-self"></div>
+<h3>Finding pairs in one and the same table</h3>
+<p>The table that looks at itself can do more than bosses and employees. &ldquo;Which customers live in the same town and could share a delivery?&rdquo; For this one puts the customers next to themselves and compares the town: <code>FROM customers a JOIN customers b ON a.city = b.city</code>.</p>
+<p>The first attempt brings nonsense. Asha is paired with Asha, since she lives in the same town as herself. So one adds <code>a.id &lt;&gt; b.id</code>. Now Asha and Kabir come, and also Kabir and Asha. The same pair twice, once in each direction. The small trick for it is <code>a.id &lt; b.id</code>. Only the one with the smaller number may stand on the left. Three pairs remain: Asha with Kabir in Pune, Ravi with Nisha in Delhi, Meera with Vikram in Chennai.</p>
+<p>This trick with the smaller number is worth remembering. One needs it for finding duplicates, for the matches of a tournament in which everybody plays against everybody once, and for &ldquo;customers who bought the same thing&rdquo;. Arjun by the way is in no pair, because his town is unknown, and you know what a gap answers when it is compared.</p>
 <nav class="cv-lnav"></nav></article><article class="cv-lesson" id="onwhere" data-l="onwhere" hidden><div class="cv-lno">Lesson 4 of 5</div><h2>ON versus WHERE, USING and NATURAL</h2>
 <h3>Searching first or sorting out afterwards</h3>
 <p>Back to the teacher. She says to her assistant: &ldquo;Put next to each child the envelope, but only if there is enough money in it.&rdquo; So for a child with too little money the place remains empty, and the child still stands on the list.</p>
