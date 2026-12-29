@@ -167,6 +167,7 @@ K.lesson('idea', 'Bayes rule as a classifier', f'''
 K.lesson('text', 'Text classification with multinomial naive Bayes', f'''
 <h3>Sorting letters without reading them</h3>
 <p>In a town hall 300 letters arrive every day. Somebody has to decide: building authority, registry office, dog tax. An experienced employee does this at a glance. She does not read, she skims. &ldquo;Extension&rdquo;, &ldquo;neighbour&rdquo;, &ldquo;wall&rdquo;, building authority, next one.</p>
+<p>How does she do it? Over the years she has learned which words go with which office, and how strongly. &ldquo;Neighbour&rdquo; occurs in building matters and in complaints about noise. &ldquo;Wall&rdquo; practically only in building matters. She has never written this list down. The program writes it down, and it needs nothing more for it than a tally sheet.</p>
 {wwh('<b>MultinomialNB</b> works on word counts. P(word | class) is the share of that class’s words that are this word. With CountVectorizer in front, it becomes a complete text classifier in two lines.',
      'Email filtering, support ticket routing, sentiment and language detection all start from word counts. Naive Bayes trains in seconds on millions of documents and needs no feature scaling.',
      'CountVectorizer turns each text into word counts. MultinomialNB learns P(word | class) with smoothing α and the class priors. predict_proba then gives the class probabilities for new texts.')}
@@ -204,6 +205,7 @@ K.lesson('gauss', 'Gaussian naive Bayes for numbers', f'''
 {run('gaussian_iris')}
 <p>Training here means: calculate one mean and one variance for each class and each feature. Nothing more. With the irises this gives 95.3 per cent, practically the same as much more complicated methods.</p>
 <p>Look at the last line. A petal of 4.8 centimetres. The means are 4.26 and 5.55. 83 per cent for the middle kind, 17 for the large one, 0 for the small one. For the small one, with a mean of 1.46 and a tiny spread, this flower is as impossible as an elephant in the duck pond.</p>
+<p>And do not be put off by the fact that real measurements are never perfect bells. Petals can be a little lopsided. As long as each group has a middle and a width, the comparison usually comes out right. If a feature is very lopsided, for example income, then take the logarithm first. After that it often looks like a bell, and the method is happy.</p>
 {fx('Gaussian likelihood', 'p(x<sub>j</sub> | c) = (1 / &radic;(2&pi;&sigma;<sub>jc</sub><sup>2</sup>)) exp(&minus;(x<sub>j</sub> &minus; &mu;<sub>jc</sub>)<sup>2</sup> / (2&sigma;<sub>jc</sub><sup>2</sup>))', 'One mean and one variance per feature and class.', key=True)}
 ''', kw=['GaussianNB', 'Gaussian naive Bayes', 'normal distribution', 'class mean', 'class variance', 'numeric features'])
 
@@ -213,6 +215,7 @@ K.lesson('kinds', 'Which naive Bayes to use', f'''
 <p>If one counts how often a word occurs, one takes the multinomial sibling. If it is only about whether something is there, the Bernoulli one. With measured values the Gaussian one.</p>
 {run('bernoulli_words')}
 <p>There is one fine difference that is worth knowing. For Bernoulli the absence of a word is a clue too. &ldquo;In this message there is no &rsquo;meeting&rsquo;, and with friendly ones it often is there.&rdquo; The multinomial one does not notice anything of the kind. It only looks at what is there.</p>
+<p>Look at the numbers. &ldquo;free&rdquo; is found in three of four spam messages. With one added for smoothing, and two for the two possibilities at the bottom, it becomes 4 through 6, that is 0.67. &ldquo;meeting&rdquo; was in none of them and still gets 1 through 6, 0.17. A message with &ldquo;free&rdquo; and &ldquo;win&rdquo; is spam with 96.4 per cent. One that contains only &ldquo;meeting&rdquo; is friendly with 93.8.</p>
 <p>You know this from everyday life. The dog that did not bark in the night. Whoever thinks of that is thinking like Bernoulli.</p>
 {table(['Model', 'Features', 'P(x<sub>j</sub> | c)', 'Typical use'], [
     ['MultinomialNB', 'Counts (how many times)', 'Share of counts', 'Text with word counts or TF-IDF'],
@@ -250,6 +253,7 @@ K.lesson('versus', 'Naive Bayes compared', f'''
     ['Probabilities', 'Overconfident', 'Well calibrated', 'Rough (share of votes)']],
     'naive Bayes is the fastest strong baseline for text, and logistic regression is usually better when data is plentiful.')}
 <p>There is a nice way of keeping them apart. Naive Bayes learns what a typical one looks like, a typical spam message, a typical friendly one. It could even make one up. Logistic regression only learns where the border is. And the neighbours learn nothing at all, they look it up.</p>
+<p>There is a further difference that one only notices when something is missing. If a value is not known, the logistic regression is stuck, because it needs a number for every place in the sum. Naive Bayes simply leaves out this clue and multiplies the others. A witness who did not come to court does not stop the trial.</p>
 <p>If you have to have a text classifier by this evening, take naive Bayes. It is written in five minutes, trained in one second, and it gives you a number that everything that you build later has to beat. If the large language model is only 2 per cent better than it, then you should think about the electricity bill.</p>
 ''', kw=['naive Bayes vs logistic regression', 'naive Bayes vs KNN', 'generative', 'discriminative'])
 
