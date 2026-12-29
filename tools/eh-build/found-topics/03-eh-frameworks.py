@@ -70,7 +70,10 @@ print("start with:", [f for f, s in scores.items() if s == scores[weakest]])
 
 # ------------------------------------------------------------------------------------------------ lessons
 K.lesson('why', 'Why defenders use frameworks', f'''
-{talk('A framework is a shared map. When a doctor says “fracture of the left wrist”, every other doctor knows exactly what is meant. Security frameworks do the same for attacks and defences. Instead of saying “the hacker did some stuff and then got in”, a defender can say “initial access through a phishing link, then credential access, then lateral movement”, and anyone in the world who knows MITRE ATT&CK understands. Frameworks also help with planning. NIST’s Cybersecurity Framework helps a company decide what to build, the CIS Controls tell a small team what to do first, and coverage maps show where the gaps are. In this chapter you will meet the main ones, see what each is for, and learn when to use which.')}
+<h3>Two doctors and one word</h3>
+<p>In the evening a doctor rings up a colleague in another town. &ldquo;Fracture of the left radius, not displaced.&rdquo; Four words, and the colleague knows what is to be done. If instead she had said, &ldquo;She fell and her arm is a bit funny,&rdquo; then a long conversation would have followed.</p>
+<p>People who defend computers had this problem for a long time. After an attack one of them wrote, &ldquo;Somehow they got in, looked around, and then did something with the files.&rdquo; Somebody else in another company had experienced precisely the same thing and wrote it down completely differently. Nobody noticed that it was the same group.</p>
+<p>A framework is the common language. Somebody has sat down, given each thing a name and put it on a map. Instead of &ldquo;somehow got in&rdquo; one now says &ldquo;initial access through phishing&rdquo;, and in Tokyo as well as in Lima people know what is meant.</p>
 {table(['Framework', 'Made by', 'Answers the question'], [
     ['MITRE ATT&amp;CK', 'MITRE, since 2013 (public 2015)', 'What do real attackers do, step by step?'],
     ['MITRE D3FEND', 'MITRE, with NSA funding, 2021', 'Which defensive techniques counter which attacker behaviours?'],
@@ -79,10 +82,15 @@ K.lesson('why', 'Why defenders use frameworks', f'''
     ['Diamond Model', 'Caltagirone, Pendergast and Betz, 2013', 'How do the attacker, their tools, their infrastructure and the victim connect?'],
     ['NIST CSF 2.0', 'NIST, February 2024', 'What should our whole security programme cover?'],
     ['CIS Controls v8.1', 'Center for Internet Security, 2024', 'What should we do first, with limited time and money?']])}
+<h3>Seven maps of the same town</h3>
+<p>That is a lot at once. But you know this from a town. There is a map for the bus, one for walkers, one for the water pipes. It is the same town, and nobody would ask which map is the right one. You ask, &ldquo;What do I want to do?&rdquo;</p>
+<p>If you want to know what attackers do, take ATT&CK. If you want to know what you can do against it, D3FEND. If you want to explain it to your boss, the Kill Chain. If you want to know which trace is worth following, the Pyramid. If you want to look at the whole company, NIST CSF. And if you have three people, no money, and want to know what you should do on Monday, the CIS Controls.</p>
 ''', kw=['framework', 'MITRE ATT&CK', 'D3FEND', 'Cyber Kill Chain', 'Pyramid of Pain', 'Diamond Model', 'NIST CSF', 'CIS Controls'])
 
 K.lesson('attck', 'MITRE ATT&CK: the 15 tactics', f'''
-{talk('MITRE ATT&CK is a free, public knowledge base of how real attackers behave, built from published incident reports. It is organised as a matrix. The columns are tactics, which are the attacker’s goals at each stage, such as getting in, staying in or stealing passwords. Under each tactic are techniques and sub techniques, which are the ways that goal is reached, each with an ID like T1078 for valid accounts. The Enterprise matrix now has 15 tactics, because the old Defense Evasion tactic was split into two: Stealth, which is about blending in and hiding, and Defense Impairment, which is about switching off or damaging the defender’s tools. Since the October 2025 release, ATT&CK also lists detection strategies and analytics for techniques, which tell defenders what to look for. Defenders use ATT&CK to describe incidents, plan purple exercises and measure coverage.')}
+<h3>The burglar&rsquo;s day, hour by hour</h3>
+<p>The police in a town look at 500 burglaries. They notice that they always go through similar stages. Somebody looks at the house. Somebody gets hold of a ladder. They get in. They look for the bedroom. They look for the jewellery. They put it into a bag. They carry it out. How they do each of these things is different, through the window or the cellar. The stages are nearly always the same.</p>
+<p>ATT&CK is this collection for computers. MITRE, an organisation that works for the common good, has been gathering what was seen in real incidents since 2013. The stages are called tactics. A tactic is a goal, a &ldquo;what for&rdquo;. The ways of reaching it are called techniques, a &ldquo;how&rdquo;. Each has a number. T1078 means &ldquo;uses real accounts&rdquo;, for example with a stolen password.</p>
 {table(['ID', 'Tactic', 'The attacker’s goal in plain words', 'A key defence'], [
     ['TA0043', 'Reconnaissance', 'Learn about the target', 'Limit what you publish, watch for lookalike domains'],
     ['TA0042', 'Resource Development', 'Set up accounts, servers and tools', 'Brand and domain monitoring, threat intelligence'],
@@ -99,13 +107,22 @@ K.lesson('attck', 'MITRE ATT&CK: the 15 tactics', f'''
     ['TA0011', 'Command and Control', 'Talk to their own servers', 'Egress filtering, DNS and proxy monitoring'],
     ['TA0010', 'Exfiltration', 'Take data out', 'Egress limits, alerts on large uploads'],
     ['TA0040', 'Impact', 'Encrypt, wipe or disrupt', 'Offline backups, tested recovery']])}
+<h3>Reading the fifteen lines</h3>
+<p>Do not learn them by heart. Read them once as a story, from the top down. Look around, prepare, get in, do something, stay, get more rights, hide, switch off the alarm, collect passwords, look around inside, go into the next room, pack, talk to home, carry out, and possibly break everything.</p>
+<p>There used to be 14. Then one was divided up, because two different things had been in it. To hide, that is, not to be noticed, is now called Stealth. To cut the wire of the alarm is Defense Impairment. For you as a defender these are two completely different tasks. Against the first you need good eyes. Against the second you need an alarm which reports when it has gone quiet.</p>
+<p>In the last column there is a defence for each line. You will meet all of these again.</p>
 {viz('ehattck')}
+<h3>Colouring in your own map</h3>
+<p>In the animation the company has a second step when logging in, updates, a program on each computer that watches, and a central place for the logs. Step by step the columns take on colour. In the end 9 of 15 are green, 4 yellow, 2 grey. Grey are the first two: looking around and preparing. This all happens outside, before anybody has even knocked. Hardly anyone sees it.</p>
+<p>Now choose only the first two, second step and updates. The front door is strong. But behind it nearly everything is grey. If somebody gets in nevertheless, they can move about without anyone noticing. Many small companies look precisely like this.</p>
 {run('coverage')}
+<p>The program does the same with a different company. 8 of 15, 53 percent. And it lists what is grey and what is only logged. The percentage is nice for a slide. The two lists are for Monday.</p>
 {note('Do not chase 100 percent coverage of every technique. Start with the techniques that the attackers who target your sector use most, which threat intelligence reports list.', 'tip')}
 ''', kw=['MITRE ATT&CK', 'tactic', 'technique', 'sub technique', 'T1078', 'Stealth', 'Defense Impairment', 'TA0112', 'TA0005', 'detection strategy', 'coverage map', 'Enterprise matrix'])
 
 K.lesson('d3fend', 'MITRE D3FEND: the defender’s matrix', f'''
-{talk('If ATT&CK lists what attackers do, D3FEND lists what defenders can do about it. It was released by MITRE in 2021 with funding from the US National Security Agency, and reached version 1.0 in 2025. Its tactics are Model, which means knowing what you have, Harden, Detect, Isolate, Deceive, Evict and Restore. Each defensive technique links to the attacker techniques it counters, so a team can start from an ATT&CK technique and find the defences, or start from a tool they own and see what it covers. In this subject every chapter ends its defence lessons with a small ATT&CK to D3FEND map like the one below.')}
+<h3>The other half of the book</h3>
+<p>Imagine a book with all the illnesses in it but no treatments. One would know precisely what one is suffering from. ATT&CK was a little like this. In 2021 MITRE wrote the second half, with money from the American NSA. For each behaviour there are the defences that help against it.</p>
 {table(['D3FEND tactic', 'Meaning', 'Example'], [
     ['Model', 'Know your assets, users and data', 'Asset inventory, network map'],
     ['Harden', 'Make attacks harder before they happen', 'MFA, patching, secure configuration'],
@@ -114,15 +131,22 @@ K.lesson('d3fend', 'MITRE D3FEND: the defender’s matrix', f'''
     ['Deceive', 'Mislead attackers with decoys', 'Honeypots, canary tokens'],
     ['Evict', 'Remove the attacker', 'Lock accounts, end sessions, remove malware'],
     ['Restore', 'Bring systems back safely', 'Restore from backup, rebuild from a clean image']])}
+<h3>Seven things that one can do</h3>
+<p>You can sort every defence that you will ever buy or build into one of these seven drawers. Try it with your flat. You have a list of what is in it, for the insurance: Model. A good lock: Harden. A camera: Detect. A safe within the flat, so that somebody who gets in still does not have everything: Isolate. A light with a timer, which makes it look as if somebody were at home: Deceive. Getting the person out and changing the lock: Evict. The insurance pays, and you buy a new television: Restore.</p>
+<p>You notice that most people have two of the seven, a lock and an insurance. With companies it is the same. They have a lot of Harden, a little Detect, and in the drawer &ldquo;Evict&rdquo; there is nothing at all. This only becomes noticeable on the day on which one needs it.</p>
 {attck([
     ['Initial Access: phishing (T1566)', 'Harden: email filtering and link rewriting. Detect: user reports and sandbox verdicts.'],
     ['Credential Access: brute force (T1110)', 'Harden: MFA and lockout. Detect: many failures then a success.'],
     ['Lateral Movement: remote services (T1021)', 'Isolate: segmentation. Detect: admin logins from unusual machines.'],
     ['Impact: data encrypted (T1486)', 'Restore: offline backups. Detect: many files renamed in minutes.']])}
+<h3>How to read such a table</h3>
+<p>At the end of many chapters there is one like this. On the left there is what somebody does, with its number. On the right what helps. Read the last line. &ldquo;Data encrypted.&rdquo; There, a stronger door is of no use any longer. What helps is a copy that lies somewhere else. For each line on the left, there should be at least two things on the right with you, from two different drawers. If the first fails, the second is still there.</p>
 ''', kw=['D3FEND', 'Model', 'Harden', 'Detect', 'Isolate', 'Deceive', 'Evict', 'Restore', 'defensive technique', 'NSA'])
 
 K.lesson('killchain', 'The Cyber Kill Chain and the Diamond Model', f'''
-{talk('In 2011 three Lockheed Martin researchers described intrusions as a chain of seven links, borrowing the military idea of a kill chain. The point for defenders is that breaking any one link stops the whole attack, and the earlier the better. The seven links are reconnaissance, weaponisation, delivery, exploitation, installation, command and control, and actions on objectives. The chain is simpler than ATT&CK and is good for explaining an incident to managers. The Diamond Model, published in 2013, is a different tool. It says every intrusion event has four corners: an adversary, a capability such as a tool, infrastructure such as servers and domains, and a victim. If you know two or three corners you can often discover the rest, which helps threat intelligence analysts link separate incidents to the same group.')}
+<h3>The chain of the domino stones</h3>
+<p>Seven domino stones stand in a row. If you take one of them out, no matter which one, then the last one remains standing. You do not have to hold on to all seven.</p>
+<p>In 2011 three people at Lockheed Martin described attacks in this manner. Seven links in a chain, and if one breaks, then the whole thing is over. This was a new way of thinking. Before that people used to say, &ldquo;The attacker has to be right only once, the defender always.&rdquo; The chain turns it round. The attacker has to succeed seven times in a row, and you only have to break one link.</p>
 {table(['Kill chain link', 'What happens', 'A chance to break it'], [
     ['Reconnaissance', 'The attacker researches the target', 'Publish less, watch for lookalike domains'],
     ['Weaponisation', 'They prepare a harmful file or link', 'Threat intelligence on new campaigns'],
@@ -131,16 +155,23 @@ K.lesson('killchain', 'The Cyber Kill Chain and the Diamond Model', f'''
     ['Installation', 'Something is installed to stay', 'Application allow lists, EDR'],
     ['Command and control', 'The installed program calls home', 'Egress filtering, DNS monitoring'],
     ['Actions on objectives', 'Data stolen, files encrypted', 'Data loss prevention, backups']])}
+<h3>Playing it through with one email</h3>
+<p>An employee gets an email with a false invoice attached. If the filter catches it, then it ends at link three. It gets through, but the program with which it is opened is up to date: end at link four. It is out of date, but on this computer only known programs may start: end at five. Even this does not hold, but the thing cannot reach its home, because the firewall lets only known connections out: end at six.</p>
+<p>Four chances, and none of them has to be perfect. If each catches only 70 percent, then 30 percent get through the first, 9 through the second, 2.7 through the third and 0.8 through the fourth. Of 1,000 attempts, 8. Four mediocre nets are better than one good one with 95 percent, through which 50 would get.</p>
 {versus('Kill Chain or ATT&CK', ['', 'Cyber Kill Chain', 'MITRE ATT&amp;CK'], [
     ['Detail', '7 links', '15 tactics, hundreds of techniques'],
     ['Best for', 'Explaining an attack simply', 'Detailed detection and coverage work'],
     ['Inside the network', 'Little detail after installation', 'Rich detail on discovery and lateral movement'],
     ['Updated', 'Fixed since 2011', 'Updated twice a year']],
     'Use the kill chain to explain, and ATT&amp;CK to engineer defences.')}
+<h3>The diamond</h3>
+<p>The second model in the title has a different question. For each incident it knows four corners: who, with what, from where, against whom. If you find an address in one incident, &ldquo;from where&rdquo;, and the same one appears in a second one at another company, then the two diamonds are touching at one corner. Perhaps it is the same &ldquo;who&rdquo;. In this way people whose profession this is link cases with each other, just as the police do with a tyre track.</p>
 ''', kw=['Cyber Kill Chain', 'Lockheed Martin', 'weaponisation', 'delivery', 'actions on objectives', 'Diamond Model', 'adversary', 'capability', 'infrastructure', 'victim'])
 
 K.lesson('pyramid', 'The Pyramid of Pain: block what hurts', f'''
-{talk('In 2013 David Bianco drew a simple pyramid that changed how defenders think about indicators. At the bottom are hash values, the fingerprints of files. Blocking a hash is trivial for the attacker to get around, because changing one byte of the file gives a new hash. Above that are IP addresses, then domain names, which are easy and simple to change. Next are network and host artefacts, such as an unusual user agent string or a registry key, which are annoying to change. Then tools, which are challenging to replace. At the top are tactics, techniques and procedures, TTPs, the attacker’s actual behaviour. Detecting behaviour is tough for them to get around, because they would have to change how they work. Good detection engineering climbs the pyramid.')}
+<h3>The shoplifter with the red cap</h3>
+<p>A shop has a photo of a thief on the wall, with a red cap. The next day he comes with a blue one. The photo was worthless. Then they write down the number plate of his car. He comes with a different one, that takes him an hour. Then somebody notices how he works. He always goes to the till with a large bag and buys a single chewing gum. If the staff look out for this, he can change caps as much as he wants. He would have to learn his trade anew.</p>
+<p>In 2013 David Bianco drew this as a pyramid. At the bottom there are traces that the other side changes in a second. At the top there is what they can hardly change. He called it the Pyramid of Pain, and what is meant is the pain of the attacker.</p>
 {table(['Level', 'Indicator', 'Pain for the attacker when blocked'], [
     ['1 (bottom)', 'Hash values', 'Trivial'],
     ['2', 'IP addresses', 'Easy'],
@@ -148,12 +179,20 @@ K.lesson('pyramid', 'The Pyramid of Pain: block what hurts', f'''
     ['4', 'Network and host artefacts', 'Annoying'],
     ['5', 'Tools', 'Challenging'],
     ['6 (top)', 'Tactics, techniques and procedures (TTPs)', 'Tough']])}
+<h3>From the bottom to the top</h3>
+<p>A hash is the fingerprint of a file. If one single letter in the file changes, then it is a completely different one. The other side does this automatically, a new one for each victim. A list with a million hashes only ever catches yesterday.</p>
+<p>An address is changed in a few minutes. A domain costs a few dollars and a little waiting. A particular odd way in which a program introduces itself is annoying to change. A tool that somebody has used for years, that hurts. And at the top there are habits. &ldquo;Logs in, and two minutes later sets up a rule that forwards all the emails.&rdquo;</p>
 {run('pyramid')}
+<p>The program sorts six traces by it. Imagine you had one afternoon. With the lowest one you block one file. With the top one you write a rule that catches everybody who does it like this, also those whom nobody knows yet.</p>
 {scene('Around you', '<p>A shop that bans one shoplifter by photo stops one person. A shop that trains staff to notice the behaviour of hiding items in a bag stops every shoplifter who works that way. Hashes and IP addresses are the photos. TTPs are the behaviour.</p>')}
+<h3>So throw away the bottom?</h3>
+<p>No. Lists with hashes and addresses cost nothing and work by themselves. They catch the lazy ones, and these are many. Only do not spend your best people&rsquo;s time on them. The machine does the bottom, people do the top.</p>
 ''', kw=['Pyramid of Pain', 'David Bianco', 'indicator of compromise', 'IOC', 'hash', 'IP address', 'domain', 'artefact', 'tool', 'TTP', 'behaviour detection'])
 
 K.lesson('nist', 'NIST CSF 2.0 and the CIS Controls', f'''
-{talk('The frameworks so far describe attacks. Two others describe a whole security programme. NIST’s Cybersecurity Framework version 2.0, published on 26 February 2024, has six functions. Govern, added in version 2.0, covers strategy, roles and risk decisions. Identify means knowing your assets and risks. Protect covers safeguards like access control and training. Detect means finding attacks. Respond means acting on them. Recover means getting back to normal. The Center for Internet Security publishes the CIS Critical Security Controls, now version 8.1, which list 18 controls in a sensible order, from keeping an inventory of devices and software at the top to penetration testing at the bottom. Their Implementation Group 1, with 56 safeguards, is described as essential cyber hygiene, the minimum every organisation should do.')}
+<h3>The health check and the list on the fridge</h3>
+<p>There are two ways of dealing with your health. Once a year you go for a check. Heart, blood, teeth, movement, sleep, how is everything as a whole? Then there is the list on the fridge: drink water, go for a walk, brush your teeth. One is for the overview, the other for today.</p>
+<p>The NIST Cybersecurity Framework is the check. Version 2.0 appeared on 26 February 2024 and has six areas.</p>
 {table(['NIST CSF 2.0 function', 'Question it answers'], [
     ['Govern', 'Who decides, what is our strategy and appetite for risk?'],
     ['Identify', 'What do we have and what could go wrong?'],
@@ -161,7 +200,9 @@ K.lesson('nist', 'NIST CSF 2.0 and the CIS Controls', f'''
     ['Detect', 'How will we know it is happening?'],
     ['Respond', 'What do we do when it happens?'],
     ['Recover', 'How do we get back to normal and learn?']])}
+<p>The first was newly added, Govern, and it has a reason. In many companies everything was there, tools and people, but nobody could say who decides. How much risk do we want to take? Who may switch off the shop if there is a suspicion? If the answer is given only on the day itself, it costs hours.</p>
 {run('csf')}
+<p>Here a company has given itself marks from 0 to 4. The average is 2.0, and this says nearly nothing. It becomes interesting further down: Detect 1, Recover 1. They have good locks, but they would not notice if somebody was in, and they would not know how to get back up again. This is precisely the profile of the companies that you read about in the newspaper. So these two first, and not the 3 to a 4, although the latter would be easier.</p>
 {table(['First CIS Controls', 'Why they come first'], [
     ['1 Inventory of enterprise assets', 'You cannot protect devices you do not know about'],
     ['2 Inventory of software assets', 'Unknown software is unpatched software'],
@@ -169,32 +210,57 @@ K.lesson('nist', 'NIST CSF 2.0 and the CIS Controls', f'''
     ['4 Secure configuration', 'Defaults are often unsafe'],
     ['5 Account management', 'Remove old accounts, control admin accounts'],
     ['6 Access control management', 'MFA and least privilege']])}
+<h3>The list on the fridge</h3>
+<p>The CIS Controls, version 8.1, are 18 points in an order that makes sense. Of the many small steps under them, 56 are marked as the minimum for everybody.</p>
+<p>Nobody is pleased when they see number 1. &ldquo;Make a list of all your devices.&rdquo; How boring. But think of it. In a company with 200 computers the program that installs updates runs on 187. Everybody is content, 100 percent of the 187 are up to date. The other 13 are not on any list. One of them stands in the storeroom, still runs, and has not had an update for four years. One cannot protect what one does not know about.</p>
 ''', kw=['NIST CSF 2.0', 'Govern', 'Identify', 'Protect', 'Detect', 'Respond', 'Recover', 'CIS Controls v8.1', 'Implementation Group 1', 'IG1', 'cyber hygiene', 'inventory'])
 
 K.lesson('use', 'Putting frameworks to work', f'''
-{talk('Frameworks are only useful when they change what you do. A practical way to use them together: use NIST CSF 2.0 once a year to check the whole programme and choose priorities. Use the CIS Controls to turn those priorities into concrete tasks. Use ATT&CK with threat intelligence to pick the attacker behaviours that matter for your sector, and D3FEND to pick defences for them. Then use purple exercises to test those behaviours and colour in the coverage map. Report progress with the map and with MTTD and MTTR.')}
+<h3>Cooking from several books</h3>
+<p>Somebody has seven cookery books and never cooks. Somebody else has a stained slip of paper and there is dinner every evening. Frameworks have this danger. One can fill whole years with sorting everything into tables. A table has never stopped an intruder.</p>
 {steps('A yearly cycle', ['Score each NIST CSF function from 0 to 4 with your managers.',
        'Pick the weakest areas and match them to CIS safeguards.',
        'From threat reports, list the ATT&amp;CK techniques used against your sector.',
        'For each, choose defences from D3FEND and build them.',
        'Test each technique in a purple exercise and colour the coverage map.',
        'Report coverage, MTTD and MTTR, then repeat.'])}
+<h3>One round, told briefly</h3>
+<p>A transport company with 90 people. In January they sit down for two hours and give themselves the six marks. Detect is at 1. They look in the CIS list for what belongs to it: collect logs in one place. In February they do this for the three most important systems, not for all.</p>
+<p>In March somebody reads a report: companies in transport are mostly attacked with stolen passwords and then by email with changed account numbers. Two techniques. For the first they already have the second step when logging in. For the second they write a rule, &ldquo;tell us when somebody sets up forwarding&rdquo;.</p>
+<p>In April they try it out, with a test account. The first time nothing happens, since the log for emails was not even switched on. They switch it on. Second attempt, alert after three minutes. On the map one field goes from grey to green. In May the next one.</p>
+<p>After a year eleven fields have changed colour. This is not much, and it is more than most achieve. In the report for the management there are three pictures: the marks before and after, the map before and after, and the minutes until somebody noticed.</p>
 {teams('Chooses which ATT&amp;CK techniques to emulate based on real threat reports.',
        'Owns the coverage map and builds the defences D3FEND suggests.',
        'Runs the tests, updates the map after each loop and reports progress.')}
 ''', kw=['coverage map', 'threat informed defence', 'purple exercise', 'yearly cycle', 'prioritisation'])
 
 K.lesson('levels', 'From beginner to expert', f'''
-{talk('A beginner can name the six NIST functions and explain that ATT&CK lists attacker behaviour. A student can map an incident to ATT&CK tactics and place indicators on the Pyramid of Pain. A professional builds coverage maps and uses D3FEND and the CIS Controls to plan work. An expert contributes to these frameworks, for example by publishing research that MITRE adds to ATT&CK.')}
+<h3>Where you stand</h3>
 {ladder(
     '<p>Frameworks are shared maps. ATT&amp;CK lists what attackers do, D3FEND what defenders do, NIST CSF what a programme needs.</p>',
     '<p>15 ATT&amp;CK tactics with Stealth and Defense Impairment, the seven kill chain links, the Pyramid of Pain levels, the Diamond Model corners, CSF 2.0 functions.</p>',
     '<p>Build coverage maps from purple exercises, prioritise with CIS IG1 to IG3, write threat informed detection plans.</p>',
     '<p>Publish new technique research, contribute to ATT&amp;CK and D3FEND, design sector wide threat informed defence programmes.</p>')}
 {grow('Name the main frameworks and what each answers.', 'Map an incident to ATT&amp;CK and choose D3FEND defences.', 'Run a threat informed defence programme with coverage reporting.')}
+<h3>Does green really mean green</h3>
+<p>A company says, &ldquo;We cover 80 percent of ATT&CK.&rdquo; Ask what this means. Do they have a rule for one technique under each tactic? There are hundreds. If under &ldquo;stay in the house&rdquo; there are 20 ways and you see one of them, is the field green then?</p>
+<p>Calculate it for one tactic. 20 techniques. For 8 there is a rule. 5 of them have been tested, and 3 of these really fired. So one could say 40 percent, or 25, or 15. All three are true, and the third is the honest one.</p>
+<p>And not all are equally important. If three of the 20 make up 70 percent of all the cases seen in your industry, then these three, tested, are worth more than the other 17 on paper. So do not colour in fields in order to have a colourful map. Colour in those through which people really come to you.</p>
+<h3>A second example: the beekeepers in the Black Forest</h3>
+<p>Around Triberg there are 14 beekeepers, and for years each had their own words. &ldquo;Something was at the hive.&rdquo; &ldquo;The bees were funny.&rdquo; When in one autumn eleven colonies were lost, each believed that they were the only one.</p>
+<p>Annegret Faller, who used to be a nurse, sat down with all of them one evening with a large sheet of paper. &ldquo;What precisely happened? In which order?&rdquo; After two hours there were seven columns on it. Somebody looks for the hive. Gets in. Settles down. Multiplies. Takes honey. Weakens the colony. Spreads to the next one. Underneath each one wrote what they had seen. With wasps and with mites completely different things stood there, but the columns fitted for both.</p>
+<p>Now they could speak on the phone. &ldquo;I have something in column two, small, brown, at the entrance hole.&rdquo; And the other said, &ldquo;I had that last week.&rdquo;</p>
+<p>On the second sheet Annegret wrote what one can do. Know how many hives one has. Make the entrance hole smaller. Look underneath on Sundays. Put new colonies on their own for four weeks. Hang up a bottle with sugared water as a trap. Remove what is infested. Have a young colony in reserve. For each beekeeper they looked at what was there. All of them had made the entrance small. Nobody looked underneath.</p>
+<p>Old Wendelin fought against the wasps by swatting them. Every day 30, for weeks. &ldquo;You are very hard working,&rdquo; said Annegret. &ldquo;But there are 3,000 of them.&rdquo; Together they looked at how they came. Always in the late afternoon, always from below, always when the fallen plums were lying there. He gathered up the plums. &ldquo;Now they would have to learn something new,&rdquo; she said.</p>
+<p>A young beekeeper came with a printed scheme from an association with 164 points. He wanted to work through all of them. After four months he had ticked off 31, and three of his colonies were dead, because he had been inside writing. Annegret took a pencil and marked six points. &ldquo;These this year. And the first one is that you count your hives. How many do you have?&rdquo; &ldquo;Nine,&rdquo; he said. They walked through his garden. There were eleven.</p>
+<p>At the end of the winter they meet and colour in the big sheet. Green is where somebody has really tried it out and it worked, not where somebody believes that it would work. In the first year that was a small patch. They have hung the sheet in the inn, and strangers sometimes think that it is a map of the hiking paths.</p>
+<h3>A wrong belief</h3>
+<p>&ldquo;If we fulfil the framework, then we are safe.&rdquo; A map is not the landscape. Companies with every certificate on the wall have been broken into, because between &ldquo;we have a process for this&rdquo; and &ldquo;it worked on Sunday at four o&rsquo;clock&rdquo; there is a gap. The framework tells you where to look. Whether something is really there is only shown by trying it out.</p>
 ''', kw=['beginner', 'expert', 'frameworks career'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<p>Take a burglary from a film that you know well and tell it in the words of ATT&CK. Which of the 15 columns come up? Where could one have broken the chain with little effort?</p>
+<p>Then sort the protection of your own flat or your bicycle into the seven drawers of D3FEND. Which drawer is empty? And one last thing for everyday life: write down how many devices are in your WiFi at home, from memory. After that look in the router. Most people are out by at least two. This was number 1 of the CIS list.</p>
 {recap([
     '<b>ATT&amp;CK</b>: 15 Enterprise tactics from Reconnaissance to Impact. Defense Evasion split into Stealth (TA0005) and Defense Impairment (TA0112). Detection strategies since v18 (October 2025).',
     '<b>D3FEND</b>: Model, Harden, Detect, Isolate, Deceive, Evict, Restore, linked to ATT&amp;CK techniques.',
