@@ -56,6 +56,9 @@ func main() {
 <p><code>9000 true site 30s</code>. The name was not given, so &ldquo;site&rdquo; stayed. <code>--timeout=30s</code> with two dashes and an equals sign works just as well. And a duration understands <code>30s</code> by itself. Whoever asks for a plain number here gets the question, &ldquo;Seconds or milliseconds?&rdquo;</p>
 <p><code>rest: [start ./public] 2</code>. Two words that are left over.</p>
 <p>The explanation in the third place is not decoration. From it <code>-h</code> makes the help page. In half a year you will be the first to read it.</p>
+<h3>Who may have the last word</h3>
+<p>A setting can come from several places. From a file in the home directory. From an environment variable. From a flag. What if they contradict each other? There is a custom that nearly all tools follow. The flag wins, since the person has just typed it. Then the environment variable. Then the file. And right at the bottom the default.</p>
+<p>Whoever types something has thought of it now. Whoever wrote it in the file has perhaps forgotten it. If your tool does it differently, then somebody will sit in front of it for an hour, type <code>-port 9000</code>, and see 8080 each time. Print with <code>-v</code> where each value has come from, and this hour becomes a minute.</p>
 ''', kw=['command line', 'CLI', 'flag package', 'flag.Int', 'flag.Parse', 'os.Args'])
 
 K.lesson('sub', 'Subcommands and exit codes', f'''
@@ -130,6 +133,9 @@ func main() {
 <h3>Two mouths</h3>
 <p>A program has two exits. Standard output is for the result. Standard error is for everything that it wants to tell a person: warnings, progress, mistakes. On the screen both look the same. The difference only appears when somebody writes <code>tool list &gt; file.txt</code>. Then the result lands in the file, and the message remains on the screen. If you mix the two of them up, then in the middle of the list with the prices there is the sentence &ldquo;Please wait...&rdquo;.</p>
 {note('Keep os.Exit in main only. It skips deferred functions, so a run function that returns a code is easier to test and cleans up properly.', 'warn')}
+<h3>Help that really helps</h3>
+<p>Compare two messages. &ldquo;Invalid argument.&rdquo; And: &ldquo;unknown command &rdquo;remvoe&ldquo;. Did you mean &rdquo;remove"? Run <code>todo help</code> to see all commands." With the first one somebody goes to look for the instructions. With the second one they have already carried on.</p>
+<p>A good error message says three things. What went wrong, with what was typed in quotation marks. Why. And what one can do now. If you type something wrong yourself, look at your own message as if you had never seen the tool. Would you know what to do? If not, then write one more sentence. In the entire tool there is hardly a place where five minutes bring so much.</p>
 ''', kw=['subcommands', 'FlagSet', 'exit codes', 'os.Exit', 'stderr', 'Cobra'])
 
 K.lesson('pipe', 'Pipes, signals and embedded files', f'''
@@ -201,6 +207,9 @@ if err := process(ctx, files); errors.Is(err, context.Canceled) {
       3: 'Long work checks ctx.Done() and returns early.'}, title='Stopping cleanly on Ctrl+C')}
 <p><code>signal.NotifyContext</code> turns the key press into a context. The work looks at it from time to time, &ldquo;should I stop?&rdquo;, finishes writing the line, cleans up and leaves. The 130 at the end is an agreement among the shells: 128 plus 2, and 2 is the number of the signal from Ctrl+C. In this way a script can tell whether somebody interrupted it or whether something really went wrong.</p>
 <p>If you write a file, write it under a different name first and rename it at the very end. Renaming happens in one go. Then there is either the old one or the new one, and never half of one.</p>
+<h3>Is a person sitting there or a program</h3>
+<p>If you call <code>ls</code> on its own, it shows several columns, in colour. If you write <code>ls | cat</code>, then there is one name per line and no colour. It has noticed that nobody is looking, and that the next one in the chain needs lines.</p>
+<p>Your tool can do this too. <code>term.IsTerminal</code> from the package <code>golang.org/x/term</code> says whether there is a screen at the other end. Colours, progress bars and the question &ldquo;Are you sure?&rdquo; only belong there. If in a script that is running at night a program asks &ldquo;Are you sure? y/n&rdquo;, then it waits until the morning. So for each question there should also be a flag, <code>-yes</code>, with which one can answer it beforehand.</p>
 ''', kw=['stdin', 'pipes', 'signal.NotifyContext', 'Ctrl+C', 'go:embed', 'embed.FS'])
 
 K.lesson('ship', 'Building and shipping your tool', f'''
@@ -234,6 +243,9 @@ func main() {
 <p>It has one condition: no C may be involved. As soon as a package needs C, you also need a C compiler for each of the targets. So look for the version in pure Go. The sqlite from the chapter on databases was one.</p>
 <p><code>go version -m</code> looks into a finished program and says which packages in which version are inside. If a security hole is reported in one of them, then you know in one second whether you are affected.</p>
 <p>GoReleaser puts all of this together: building for all the systems, packing, checksums, and publishing. The checksum is a fingerprint. With it, whoever downloads the file can check that nobody has exchanged it on the way.</p>
+<h3>The first five minutes of a stranger</h3>
+<p>Somebody finds your tool. How long is it until it does something useful for the first time? Download, unpack, on the Mac a warning because it is not signed, move it into a folder that is in the path, open a new window, read the help. Each of these steps loses some of the people.</p>
+<p><code>go install example.com/tool@latest</code> is one line, for everybody who has Go. For the others <code>brew install</code>, and GoReleaser prepares this. In the README the very first example should be one that one can copy and that works without any preparation. Give the page to a friend, and watch without saying anything. At the place where they hesitate, there you have something to do.</p>
 ''', kw=['cross compile', 'GOOS', 'GOARCH', 'ldflags', 'version stamping', 'GoReleaser'])
 
 K.lesson('levels', 'From beginner to expert', f'''
