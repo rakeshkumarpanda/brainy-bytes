@@ -102,8 +102,8 @@ K.lesson('why', 'From scores to a choice', f'''
 <p>Always to take the one with the highest number is called greedy. The answer is the same every time. It is reliable, often a little stiff, and sometimes it gets caught in a loop: &ldquo;very, very, very, very&rdquo;. If you let the numbers decide by lot, it is called sampling.</p>
 {viz('gasample')}
 <h3>Step by step through the animation</h3>
-<p>The beginning is &ldquo;The cat sat on the&rdquo;. The candidates have scores: mat 4.0, rug 3.2, sofa 2.5, floor 2.2, moon 0.5, banana −1.0.</p>
-<p>First they are turned into chances. For each, e is raised to the power of the score, and then one divides by the sum. e to the power of 4 is 54.6, to the power of 3.2 it is 24.5, and so on. Together 100.6. So mat gets 54.6 ÷ 100.6 = 54%.</p>
+<p>Think of a sentence such as &ldquo;The cat sat on the&rdquo;. The candidates have scores: mat 4.0, rug 3.2, sofa 2.5, floor 2.2, moon 0.5, banana −1.0.</p>
+<p>First they are turned into chances. For each, e is raised to the power of the score, and then one divides by the sum. e to the power of 4 is 54.6, to the power of 3.2 it is 24.5, and so on. Together 102.3. So mat gets 54.6 ÷ 102.3 = 53%.</p>
 <p>Then the unlikely ones are cut off. Then a random number is drawn, 0.164, and it lands on &ldquo;mat&rdquo;.</p>
 <h3>The temperature</h3>
 <p>With one control one can change how daring the drawing is. Before the calculation all the scores are divided by a number, the temperature. Below 1 the differences get larger: the favourite wins nearly always. Above 1 they get smaller: the outsiders get a chance.</p>
@@ -176,6 +176,12 @@ K.lesson('context', 'The context window', f'''
 <p>The first models had room for about 2,000. Today a million is possible, several novels at once. It is tempting. &ldquo;I will just put everything in!&rdquo;</p>
 <p>In 2023 researchers tried something. They hid one important sentence in a long text, sometimes at the beginning, sometimes in the middle, sometimes at the end. If it was at the beginning or at the end, the model found it. In the middle it often overlooked it. They called their paper &ldquo;Lost in the Middle&rdquo;. You know this from yourself. From a long speech one remembers how it began and how it ended.</p>
 <p>Newer models have become a lot better at this, but the tendency has remained. So three rules. Put in only what is needed. Put the most important things at the beginning or at the end. And with long documents the question goes at the end, after the document.</p>
+<h3>What to do when the desk is full</h3>
+<p>Sooner or later a long conversation no longer fits. There are three ways, and each costs something.</p>
+<p>The simplest: the oldest sheets go. It is quick, but perhaps the name of the customer was on the first one.</p>
+<p>The second: summarise. A model writes one page out of the first 50, and this page remains. It is good, but a summary leaves things out, and you do not notice what.</p>
+<p>The third: put everything into a cupboard and fetch out what is needed. This is what retrieval does. It needs the most work and forgets the least.</p>
+<p>Most good assistants do a bit of all three. The last ten messages word for word, the ones before that as a summary, and the important facts on a card that always lies on top.</p>
 ''', kw=['context window', 'context length', 'one million tokens', 'Lost in the Middle', 'context budget', 'long context'])
 
 K.lesson('thinking', 'Thinking before answering', f'''
