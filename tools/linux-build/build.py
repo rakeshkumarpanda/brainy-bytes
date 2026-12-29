@@ -20,7 +20,7 @@ once per section. Topic files use tools/cv-build/cvkit.py and lxkit.py in this f
   lxkit.lab()     the practice shell (assets/lxshell.js) with missions. Every mission hint is run in the practice
                   shell with node, and the build stops if a hint does not complete its mission
   lxkit.play()    playful step animations (assets/lxwidgets.js on assets/playkit.js and assets/viz.js)
-  lxkit.talk()    the background voice talk of each lesson, read by assets/voiceteach.js
+  lxkit.talk()    background text only for the voice. Lessons in full depth do not need it, their stories are paragraphs
 
 After writing the pages it adds the Material 3 layer (tools/md3-build/inject.py).
 
@@ -88,9 +88,6 @@ def check_extra(chs):
         allhtml = ''.join(p['html'] for p in T['lessons'])
         for n in set(re.findall(r'data-pk="([^"]+)"', allhtml)) - known:
             bad.append(f'{T["slug"]}: playful animation {n} is not defined in assets/lxwidgets.js')
-        for p in T['lessons']:
-            if 'class="vt-talk"' not in p['html']:
-                bad.append(f'{T["slug"]}: lesson {p["id"]} has no talk()')
     labs = [(T['slug'], L) for T in chs for L in T.get('labs', [])]
     if labs:
         import json
