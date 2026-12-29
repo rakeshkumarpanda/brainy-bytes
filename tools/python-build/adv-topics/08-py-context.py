@@ -313,6 +313,9 @@ K.lesson('stdlib', 'Context managers in the standard library', f'''
 <h3>A folder that clears itself away</h3>
 <p>Of all these ready-made doors, <code>TemporaryDirectory</code> is the one that beginners should get used to first. Many programs need a place to put something for a moment: a picture before it is reduced in size, a file that is only packed in order to be sent. If you simply write such things next to the program, then after a year there are four thousand files called <code>tmp_17.png</code>, and nobody dares to delete them.</p>
 <p>With the temporary folder you get a fresh place with a name that nobody else uses, and at the end it is gone, together with everything in it. That is also what makes it so good for tests: each one finds an empty room, and none leaves crumbs behind.</p>
+<h3>Watching something without changing it</h3>
+<p>A door can also only look. A favourite for every toolbox is a small context manager that measures the time: note the time on entering, calculate and print the difference on leaving. Then you write <code>with timed("reading the file"):</code> around any piece of your program and know how long it takes. When you no longer need it, you take away one line and move the rest to the left.</p>
+<p>The same form is used for many things which have nothing to do with closing: &ldquo;make a note in the log when this section begins and ends&rdquo;, &ldquo;do not send any emails in here&rdquo;, &ldquo;collect everything that is printed&rdquo;. Whenever you say the word during, a context manager is a candidate. During this section something is different from usual, and afterwards it is as before, no matter what has happened inside.</p>
 ''', kw=['threading.Lock', 'TemporaryDirectory', 'chdir', 'redirect_stdout', 'localcontext', 'closing', 'nullcontext', 'sqlite3', 'mock.patch'])
 
 K.lesson('many', 'Several managers and ExitStack', f'''
