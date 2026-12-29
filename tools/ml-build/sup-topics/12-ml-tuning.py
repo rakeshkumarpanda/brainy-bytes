@@ -125,26 +125,44 @@ print("tuned threshold", round(float(tuned.best_threshold_), 3), " F1", round(f1
 ''')
 
 K.lesson('idea', 'Parameters and hyperparameters', f'''
-{src('Bergstra and Bengio (2012), Li and others, Hyperband (2018), Cawley and Talbot (2010), Platt (1999), Zadrozny and Elkan (2002), Niculescu-Mizil and Caruana (2005), Guo and others (2017), and the scikit-learn 1.8 user guide sections 3.2, 3.3 and 1.16.')}
+<h3>The oven in the new kitchen</h3>
+<p>You have moved. Your bread recipe has worked for years, and now the bread is burnt on top and wet inside. You have done nothing differently. Only the oven is a different one.</p>
+<p>The recipe has two kinds of things in it. How the dough rises, how the crust forms, that all happens by itself in the oven. Nobody has to tell the yeast what to do. But the temperature, the height of the tray and the time have to be set by you beforehand, and the bread cannot change anything about them.</p>
+<p>In machine learning it is the same. What a model finds by itself during training, the weights, the questions in the tree, are called parameters. What you have to set beforehand, how deep the tree may grow, how strong the rubber bands are, how many neighbours one asks, are called hyperparameters. The word is frightening, and what is meant is only the knobs on the oven.</p>
+<p>And there is only one way of finding the right setting: bake, taste, turn a little, bake again. This is called tuning.</p>
 {wwh('<b>Parameters</b> are learned from the data during fit, such as the weights of a linear model or the splits of a tree. <b>Hyperparameters</b> are chosen by you before training, such as C and gamma for an SVM, max_depth for a tree, or the learning rate for boosting.',
      'The same algorithm can underfit or overfit badly depending on its hyperparameters. Tuning them with validation, not by guessing or by looking at the test set, is often worth more accuracy than switching algorithms.',
      'Sweep one hyperparameter and plot the training and validation scores (a <b>validation curve</b>) to see where underfitting turns into overfitting. Then search several at once with GridSearchCV or RandomizedSearchCV, always inside cross validation.')}
 {run('validation_curve')}
+<p>One knob, six settings. The training goes from 0.924 up to 1.0, deeper and deeper, better and better. But the taster says: best at 2, 0.928, and after that it goes down slightly. This is the most important picture for every knob. On the left the bread is too raw, on the right it is burnt, and somewhere in between there is a summit.</p>
+<p>Notice too how flat it is on the right. 0.917, 0.916, 0.914, 0.917. This is not a real difference any more, that is wobble. If you do not find a clear summit for a knob, then it is not important. Leave it alone and look at another one.</p>
 {note('Training accuracy climbs to 1.0 as the tree deepens, but validation accuracy peaks at depth 2 (0.928) and then slips. To the left of the peak the tree underfits, to the right it overfits. The validation curve shows exactly where to stop.', 'tip')}
 {scene('tuning a guitar', '<p>The strings of a guitar are its parameters: they vibrate on their own when played. The tuning pegs are the hyperparameters: you set them before you play, by ear, and a small turn changes everything that follows. You tune by listening to how it sounds, not by reading the notes off the sheet music you will perform.</p>')}
+{src('Bergstra and Bengio (2012), Li and others, Hyperband (2018), Cawley and Talbot (2010), Platt (1999), Zadrozny and Elkan (2002), Niculescu-Mizil and Caruana (2005), Guo and others (2017), and the scikit-learn 1.8 user guide sections 3.2, 3.3 and 1.16.')}
 ''', kw=['hyperparameter', 'parameter', 'validation curve', 'underfitting', 'overfitting', 'model complexity'])
 
 K.lesson('search', 'Grid search and random search', f'''
+<h3>Looking for the lost ring in the meadow</h3>
+<p>A ring has been lost in a meadow. You have time for nine places. The tidy person puts a grid of string over the meadow, three by three, and looks at the nine crossing points. The other throws nine stones over their shoulder and looks where they land.</p>
+<p>The first sounds more sensible. But let us assume that the ring rolled into a ditch that runs from north to south. Then it is only important how far to the east you look. With the grid you have tried only three different places in the east-west direction, each of them three times. With the stones it was nine different ones.</p>
+<p>With knobs this is nearly always so. Out of five knobs two are important, and you do not know which ones. The grid wastes most of its attempts on turning the unimportant ones.</p>
 {viz('mlgridrandom')}
+<p>The animation shows exactly this. The brightness depends almost only on the direction from left to right. Watch how the grid looks into the same three columns again and again. Then change the seed a few times. Sometimes the stones are unlucky. On average they win.</p>
 {wwh('<b>Grid search</b> tries every combination of listed values. <b>Random search</b> draws a fixed number of combinations at random from ranges or distributions you give.',
      'A grid grows exponentially: 5 values for each of 4 hyperparameters is 625 settings, times the number of folds. Usually only one or two hyperparameters really matter, and random search tests many more distinct values of each for the same budget (Bergstra and Bengio, 2012).',
      'GridSearchCV(pipe, param_grid, cv=5) and RandomizedSearchCV(pipe, distributions, n_iter=50, cv=5). Name pipeline steps with a double underscore, such as svc__C. Search scale parameters like C, gamma, alpha and learning rate on a log scale with scipy.stats.loguniform.')}
 {run('grid_search')}
 {run('random_search')}
+<p>Twelve attempts in both cases. The grid gets 0.979, the stones 0.981. Practically the same. But look at what the stones found: C = 10.32 and gamma = 0.01512. Nobody would have written such numbers into a grid. And in this space the range went from 0.01 to 1,000. The grid had only looked at four places in it.</p>
 {note('The grid tried 12 settings (60 fits) and found 0.979. Random search with the same number of settings over wide log ranges found C = 10.3 and gamma = 0.015, scoring 0.981, values a coarse grid could never hit. After the search, best_estimator_ is already refitted on all the data you passed.', 'exam')}
+<p>A small word in the second program is important: <code>loguniform</code>. With such knobs it is not about whether it is 500 or 501. It is about the order of magnitude, 0.01, 0.1, 1, 10. If one drew evenly between 0.01 and 1,000, then 90 per cent of all the stones would land above 100. So one draws evenly over the number of zeros.</p>
 ''', kw=['GridSearchCV', 'RandomizedSearchCV', 'param_grid', 'loguniform', 'log scale', 'random search', 'Bergstra Bengio'])
 
 K.lesson('smart', 'Smarter searches: halving and Bayesian optimisation', f'''
+<h3>The talent show</h3>
+<p>A singing contest with 81 participants. Nobody listens to all 81 for a whole evening. In the first round each gets one minute. 27 are allowed to continue. They get three minutes. Then 9 with nine minutes. Then 3. Then one.</p>
+<p>Most of the time is spent on those for whom it is worthwhile. Whoever sings off key is noticed after a minute. This principle is called successive halving. One gives all the settings only a few data or a few trees at first, throws out the bad ones and gives the rest more.</p>
+<p>There is a second way, and this is the one a good cook uses. She does not try things out at random. After three attempts she has a feeling for how the taste depends on the salt. She next tries where it could be good or where she does not have the slightest idea yet. She draws a map of the taste in her head and always goes to where it promises the most. This is Bayesian optimisation.</p>
 {wwh('<b>Successive halving</b> starts many candidates on a small budget (few rows or few trees), keeps the best third, gives them more budget, and repeats. <b>Bayesian optimisation</b> fits a model of the score as a function of the hyperparameters and picks the next setting where it expects the most improvement.',
      'Most candidates are obviously bad after a little training, so spending the full budget on each is wasteful. These methods reach the same quality with far fewer full fits, which matters for big data and deep learning.',
      'scikit-learn offers HalvingGridSearchCV and HalvingRandomSearchCV (import sklearn.experimental.enable_halving_search_cv first). Optuna and scikit-optimize provide Bayesian optimisation with tree structured Parzen estimators or Gaussian processes, plus pruning of bad trials.')}
@@ -154,38 +172,61 @@ K.lesson('smart', 'Smarter searches: halving and Bayesian optimisation', f'''
     ['Successive halving, Hyperband', 'Small budget for many, big budget for the best', 'Expensive models where early results predict final ones'],
     ['Bayesian optimisation (Optuna)', 'A model of score versus settings picks the next try', 'Each fit is expensive, up to about 20 hyperparameters']])}
 {fx('Successive halving', 'n candidates &rarr; n/&eta; &rarr; n/&eta;<sup>2</sup> ..., budget &times; &eta; each round', 'With &eta; = 3, 81 candidates need 5 rounds to reach 1.', key=True)}
+<p>When is it worth it? If one single attempt takes a second, throw stones, a thousand of them. If one attempt takes six hours and costs 40 euros, then it is worth thinking carefully about each one, and the cook with the map is the right one.</p>
 ''', kw=['successive halving', 'Hyperband', 'HalvingRandomSearchCV', 'Bayesian optimisation', 'Optuna', 'TPE'])
 
 K.lesson('nested', 'Nested cross validation', f'''
+<h3>The best of thirty archers</h3>
+<p>Thirty people shoot five arrows each. One of them hits the bull&rsquo;s-eye four times. You take him into your team and tell everybody: &ldquo;He hits it 80 per cent of the time!&rdquo; In the next competition he hits it twice.</p>
+<p>He did not get worse. You had chosen him because he had a good day. Among thirty people there is always somebody with a good day. The number with which he was chosen cannot at the same time be the number that one expects of him.</p>
+<p>This is precisely what happens in tuning. One tries thirty settings and takes the one with the highest score. This score contains the skill and the luck.</p>
 {wwh('<b>Nested cross validation</b> wraps the whole tuning procedure inside an outer cross validation. The inner loop chooses the hyperparameters, and the outer loop scores that choice on folds it never saw.',
      'The best inner score is optimistic: you picked the maximum of many noisy scores, so part of its height is luck. If you report it as your expected performance, you will be disappointed later. Nested cross validation measures the whole recipe "tune, then train" honestly.',
      'cross_val_score(GridSearchCV(pipe, grid, cv=inner), X, y, cv=outer). It costs outer folds &times; inner folds &times; settings fits. Use it to report performance, then run the plain search once on all data to get the final model.')}
 {run('nested_cv')}
+<p>0.953 was the number with which it was chosen. 0.933 is the honest one. Two points of luck.</p>
+<p>How does one get the honest number? By wrapping one round inside another. In the outer round a part is put aside. On the rest the entire search takes place, with all thirty settings and their own inner round. The winner is then tested on the part that was put aside. And this five times. It is expensive, since everything is multiplied. But with little data it is the only way of not fooling yourself.</p>
+<p>With a lot of data it is enough to keep one test part in the cupboard and to take it out only once. You know this from the last chapter.</p>
 {note('On 150 rows with 30 settings, the best inner score is 0.953 but the nested estimate is 0.933. Two points of the inner score were the luck of picking the best of 30. With a locked test set you would see the same drop.', 'exam')}
 ''', kw=['nested cross validation', 'optimistic bias', 'winner curse', 'inner loop', 'outer loop', 'model selection'])
 
 K.lesson('calib', 'Calibrating probabilities', f'''
+<h3>The thermometer that always shows too much</h3>
+<p>You have an old thermometer that always exaggerates. When it is warm, it shows hot. When it is cool, it shows frost. If you want to know which of two days was warmer, it is perfect. If you want to know whether the pipes are going to freeze, it is dangerous.</p>
+<p>But you do not have to throw it away. Hang a correct one next to it for two weeks and write down: when it says 35, it is 28. When it says minus 5, it is plus 2. From then on you have a table with which you can translate it.</p>
+<p>Many models are such thermometers. Their order is right, their percentages exaggerate. The translation is called calibration.</p>
 {viz('mlcalib')}
+<p>The animation makes a model deliberately loud. All the predictions are sorted into drawers, &ldquo;everybody around 10 per cent&rdquo;, &ldquo;everybody around 30&rdquo;, and so on. In each drawer it is counted how many of them really happened. If the model is honest, the points lie on the diagonal. Turn up the control for overconfidence, and the points form a flat line. Then the translation comes, and they jump back onto the diagonal.</p>
 {wwh('A classifier is <b>calibrated</b> when its probabilities mean what they say: among all cases given 0.7, about 70% are really positive. A <b>reliability diagram</b> plots predicted probability against observed frequency, and <b>CalibratedClassifierCV</b> fixes a miscalibrated model.',
      'Many models rank well but give distorted probabilities. Naive Bayes and boosted trees push them towards 0 and 1, random forests and SVM scores pull them towards the middle. Risk scores, expected costs, pricing and thresholds chosen from costs all need honest probabilities.',
      'Fit a calibrator on held out predictions: <b>Platt scaling</b> (method="sigmoid") fits a logistic curve to the scores and suits small data. <b>Isotonic regression</b> (method="isotonic") fits any increasing step function and needs more data. calibration_curve gives the points of the reliability diagram.')}
 {run('calibration')}
+<p>Naive Bayes, the village gossip from earlier on. In the drawer in which it says 97 per cent, in truth 83 per cent happen. In the drawer with 3 per cent it is 24! If somebody had said &ldquo;3 per cent risk, go home&rdquo;, then one in four would have been wrong.</p>
+<p>After the translation: 0.94 to 0.93, 0.1 to 0.14. You can believe this now.</p>
 {note('Naive Bayes says 0.97 for its most confident bin, yet only 83% of those are positive, and says 0.03 where 24% are positive. After isotonic calibration the predicted and observed values match within about 0.04 and the Brier score falls from 0.203 to 0.168. This is the fix promised in the naive Bayes chapter.', 'tip')}
 {fxs(fx('Platt scaling', 'p&prime; = 1 / (1 + exp(&minus;(A s + B)))', 's is the model score, A and B fitted on held out data.', key=True),
      fx('Expected calibration error', 'ECE = &Sigma;<sub>b</sub> (n<sub>b</sub>/n) |mean predicted<sub>b</sub> &minus; observed<sub>b</sub>|', 'Weighted gap between the curve and the diagonal.', key=True))}
 ''', kw=['calibration', 'reliability diagram', 'CalibratedClassifierCV', 'Platt scaling', 'isotonic regression', 'calibration_curve', 'ECE'])
 
 K.lesson('imbalance', 'Imbalanced classes: weights and thresholds', f'''
+<h3>Ninety-five quiet children and five who need help</h3>
+<p>In a school there are a hundred children, and five of them urgently need help with reading. If a teacher treats everybody the same, she gives five per cent of her attention to these five. She does nothing wrong, and yet they go under.</p>
+<p>She can do two things. She can count these five more heavily, so that a mistake with them weighs as much as twenty others. Or she can leave the lessons as they are, but prick up her ears earlier, with the first small sign.</p>
+<p>These are the two tools for rare classes. Weights during the training, or another threshold after it.</p>
 {wwh('With a rare positive class, a default model often predicts the majority class too often. Two simple fixes: <b>class weights</b> make mistakes on the rare class cost more during training, and a <b>tuned threshold</b> moves the decision point after training.',
      'They target the metric you care about (recall, F1, cost) instead of accuracy. Both are simpler and usually as effective as generating synthetic examples (SMOTE), which can add noise and must be done inside the folds.',
      'class_weight="balanced" in most scikit-learn classifiers weights each class by n / (classes &times; n<sub>class</sub>). TunedThresholdClassifierCV(model, scoring="f1") picks the threshold by cross validation. Evaluate with recall, precision and PR AUC, never accuracy alone.')}
 {run('class_weight')}
+<p>Without weights the model finds half of the rare ones, and when it reports something, it is right in 83 per cent of cases. With weights it finds 92 per cent, but only 28 out of a hundred reports are correct. That is not better or worse. It is a different place in the same fishing net.</p>
 {note('With 5% positives the default logistic regression finds only half of them (recall 0.5). Balanced weights find 92%, but precision drops to 0.28: more catches, many more false alarms. Whether that trade is right depends on the costs, which is why the threshold should be tuned for the metric you care about.', 'exam')}
 {run('tuned_threshold')}
+<p>The second way leaves the model alone and only moves the line, here from 0.5 to 0.251. The gain is tiny, 0.625 to 0.632. This too is an honest answer. Often there is not much more to be got out of the same model. If you need more, you need better columns.</p>
 {note('Tuning the threshold for F1 moves it from 0.5 to 0.25 and lifts F1 a little, from 0.625 to 0.632. With a different metric, such as a cost per missed case, the best threshold would be different again.', 'tip')}
+<p>There is a third way that is recommended everywhere, inventing additional rare examples. Be careful with that. Invented children do not teach you anything about real ones. And afterwards the percentages no longer add up either, because in the model&rsquo;s world half of all children suddenly need help.</p>
 ''', kw=['class imbalance', 'class_weight', 'balanced', 'TunedThresholdClassifierCV', 'threshold tuning', 'SMOTE'])
 
 K.lesson('versus', 'Tuning tools compared', f'''
+<h3>Which knob first</h3>
 {versus('Which tool for which job', ['Goal', 'Tool', 'Remember'], [
     ['See over and underfitting for one knob', 'validation_curve', 'Plot train and validation together'],
     ['Search a small space', 'GridSearchCV', 'Cost = settings &times; folds'],
@@ -195,9 +236,12 @@ K.lesson('versus', 'Tuning tools compared', f'''
     ['Honest probabilities', 'CalibratedClassifierCV', 'Sigmoid for small data, isotonic for large'],
     ['Rare classes', 'class_weight, TunedThresholdClassifierCV', 'Pick the metric first']],
     'tune inside cross validation, report with a test set or nested CV, and calibrate when probabilities matter.')}
+<p>People who are new to it love tuning. One lets the computer run overnight and has a better number in the morning, it is like a gift. But compare what you usually get for it. Good columns often bring 5 or 10 points. Cleaner data a few. Another kind of model a few. The perfect setting of the knobs usually half a point to two.</p>
+<p>So put it at the end. First the data, then the columns, then two or three kinds of model with their usual settings. Only the winner goes to the piano tuner.</p>
 ''', kw=['tuning tools', 'grid vs random search', 'calibration methods', 'imbalance methods'])
 
 K.lesson('maths', 'The maths, all in one place', f'''
+<h3>Everything on one card</h3>
 {fxs(fx('Grid size', '|grid| = &Pi;<sub>j</sub> (number of values for hyperparameter j)', 'Grows exponentially.', key=True),
      fx('Random search coverage', 'P(at least one try in the top q share) = 1 &minus; (1 &minus; q)<sup>n</sup>', '60 tries: 95% chance of the top 5%.', key=True),
      fx('Balanced class weight', 'w<sub>c</sub> = n / (K &times; n<sub>c</sub>)', 'K classes, n<sub>c</sub> rows in class c.', key=True),
@@ -209,15 +253,27 @@ K.lesson('maths', 'The maths, all in one place', f'''
     'Sixty independent tries all miss with probability 0.95<sup>60</sup>.',
     eq('0.95<sup>60</sup> = 0.046, so P(hit) = 1 &minus; 0.046 = 0.954'),
     'This holds however many hyperparameters there are, which is why random search scales where grids do not (Bergstra and Bengio, 2012).'])}
+<p>This calculation is one of the most useful in the chapter. It does not say that after sixty attempts you have found the best setting. It says that with 95 per cent certainty you have found one that is among the best five per cent. This is nearly always enough. And the most beautiful thing about it is that the number of knobs does not occur in the calculation at all. Two knobs or twenty, sixty stones.</p>
 {deep('Calibration in theory and in deep networks', '<p>A proper scoring rule such as log loss is minimised in expectation by the true probabilities, so a model trained by log loss with enough data and capacity tends to be calibrated. Margin based methods (SVMs, boosting with exponential loss) are not trained that way, which is why Niculescu-Mizil and Caruana (2005) found boosted trees and SVMs need calibration while logistic regression and bagged trees often do not. Guo and others (2017) showed that modern deep networks are overconfident, and that temperature scaling, dividing all logits by one learned number T, fixes most of it. Calibration is also only on average: a model can be calibrated overall and badly miscalibrated for a subgroup, which matters for fairness.</p>')}
+<h3>A second example: the coffee machine of Lecce</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>In a bar in the old town of Lecce Donato bought a new espresso machine. It has four things to adjust: how finely it grinds, how much powder, how hot the water is, and for how long it runs. In the first week the coffee is bitter, then sour, then watery. He turns everything at once and no longer knows what is responsible for what.</p>
+<p>His daughter Chiara makes a plan. Five settings each for four knobs, that would be 625 cups. &ldquo;I can&rsquo;t drink that much coffee,&rdquo; says Donato. So she draws lots. Twenty random combinations, spread over four days. Three regular guests taste, without knowing what they are getting.</p>
+<p>After twenty cups something becomes visible that nobody had expected. Whether the water is 91 or 95 degrees is hardly noticed by anybody. How finely it is ground decides nearly everything. If they had made a grid, four fifths of the cups would have been about the temperature.</p>
+<p>She now takes the best three and has each made five times. One of them had got 9 points out of 10 at first. Now it gets 7. &ldquo;The first time Beppe was in a good mood,&rdquo; says Chiara. Another one had 8 and still has 8. They take that one.</p>
+<p>Two weeks later the coffee is sour again. The setting is the same. Donato is about to begin all over again. Chiara looks out of the window. It has been raining for three days. The powder has absorbed moisture. From then on there is a note hanging on the machine, with two settings, &ldquo;dry&rdquo; and &ldquo;rain&rdquo;. And Beppe, who tasted twenty cups, still says that number 14 was the best of his life. It was the one with 9 points.</p>
+<h3>A wrong belief: the best settings from the internet</h3>
+<p>In every forum there are lists, &ldquo;the optimal parameters for XGBoost&rdquo;. They were optimal, for somebody else&rsquo;s oven. As a starting point they are good, because then you do not begin with a burnt loaf. But how deep a tree may grow depends on how many rows you have, how much noise there is in them, and how many columns count. Nobody in the forum knows this. Take their numbers as the middle of the meadow, and throw your stones around it.</p>
 ''', kw=['grid size', 'random search probability', 'class weight formula', 'Platt formula', 'temperature scaling', 'proper scoring rule'])
 
 K.lesson('levels', 'From beginner to expert', f'''
+<h3>From turning to letting go</h3>
 {ladder(
     '<p>Hyperparameters are the settings you pick before training. Try several and keep the one that scores best on validation data.</p>',
     '<p>Use validation curves, GridSearchCV and RandomizedSearchCV on pipelines with log scale ranges, calibrate with CalibratedClassifierCV, and handle rare classes with weights and thresholds.</p>',
     '<p>Explain why random search beats grids, run nested cross validation for honest scores, read reliability diagrams, and choose between Platt and isotonic calibration.</p>',
     '<p>Study Bayesian optimisation with Gaussian processes and TPE, Hyperband and BOHB, multi fidelity and population based training, temperature scaling and conformal prediction, and the overfitting of model selection itself.</p>')}
+<p>At first you turn a knob and see what happens. Then you search systematically, and preferably with stones instead of a grid. After that you distrust the number with which you have chosen. And one day you know when to stop, because the next hour is better spent on the data than on the third digit after the point.</p>
 {grow('Try settings and keep the best on validation data.',
       'Search, calibrate and handle imbalance in pipelines.',
       'Analyse search efficiency, selection bias and calibration.')}
@@ -307,6 +363,8 @@ K.lesson('leetcode', 'LeetCode practice', leet('<p>Tuning is searching for the b
          kw=['LeetCode', 'binary search', 'binary search on the answer', 'peak finding'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<h3>What you should take with you</h3>
+<p>Parameters are found by the model, hyperparameters are set by you. Throw stones instead of stretching strings, and measure in orders of magnitude. The number that was used for choosing is always too good. An order can be right although the percentages are wrong, and these can be translated. And tuning comes last.</p>
 {recap([
     '<b>Hyperparameters</b> are chosen before training. A <b>validation curve</b> shows where underfitting turns into overfitting.',
     '<b>GridSearchCV</b> tries every combination, <b>RandomizedSearchCV</b> samples them. Random search covers important settings better.',
@@ -315,6 +373,7 @@ K.lesson('recap', 'Chapter summary', f'''
     '<b>Calibration</b> makes probabilities honest: Platt (sigmoid) for small data, isotonic for large. Check with a reliability diagram.',
     'For rare classes use <b>class_weight</b> and a <b>tuned threshold</b>, judged by the metric you care about.'],
     'The Supervised section is complete. The Unsupervised section starts with clustering: finding groups in data that has no labels.')}
+<p>Something for today: take something that you do every day, tea, scrambled eggs, the way to work. Write down three knobs that it has. Change only one of them for three days, then another. Notice which of them makes no difference at all. You can forget about that one for the rest of your life.</p>
 {files('Three tasks: the size of a grid, Platt scaling, and the expected calibration error.')}
 ''', kw=['summary', 'recap'])
 
