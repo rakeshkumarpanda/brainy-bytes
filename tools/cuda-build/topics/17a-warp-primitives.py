@@ -190,99 +190,145 @@ print("saving: about", round(naive / max(agg, 1), 1), "times fewer")
 ''', stdin='7\n4096\n0.3\n', long=True)
 
 K.lesson('lanes', 'Inside a warp: lanes, masks and the _sync rule', f'''
-<p>A warp is 32 threads that the hardware schedules together (chapter 2.4). Each thread in it is a <b>lane</b>, numbered 0 to 31, and <code>threadIdx.x &amp; 31</code> gives the lane of a 1-D block. Shared memory lets threads talk through memory. <b>Warp primitives</b> let the 32 lanes talk directly, register to register, with no shared memory and no <code>__syncthreads()</code>.</p>
-<p>Every primitive takes a <b>mask</b>: a 32 bit number with one bit per lane. Bit k set means "lane k takes part". <code>0xffffffff</code> names all 32 lanes. The rule is strict: every lane named in the mask must call the same primitive with the same mask, otherwise the result is undefined.</p>
+<h3>Passing the salt</h3>
+<p>Thirty-two people are sitting at one long table. Somebody at the top would like the salt. They could stand up, walk to the sideboard, where it is put down for everybody, wait until it is there, and walk back again. Or the person next to them could simply pass it along. That takes two seconds, and nobody has to get up.</p>
+<p>But it only works if everybody is sitting at the table. If somebody has just gone out to telephone, the salt stops at their empty chair.</p>
+<p>In a warp 32 workers sit side by side like this. Up to now, whenever they wanted to tell each other something, they used the table in the middle of the room, shared memory, and after that everybody in the block waited for everybody. Warp primitives are the passing along. A worker, here called a lane, looks directly into the register of another. No table and no waiting for the entire block.</p>
+<p>And because a chair can be empty, you have to say each time who is sitting there. That is the mask.</p>
 {fxs(
     fx('Lane and warp of a thread', 'lane = t mod 32, warp = ⌊t ÷ 32⌋', 'Thread 70 is lane 6 of warp 2.', key=True),
     fx('Mask of the first k lanes', 'mask = 2ᵏ − 1', 'k = 20 gives 0x000fffff.'),
     fx('Lanes below me', 'lanemask_lt = 2^lane − 1', 'Lane 5: 0b11111 = 31. Used to rank lanes with __popc.'))}
-<p><b>Why _sync?</b> Before 2017 the old forms (<code>__shfl</code>, <code>__ballot</code>, <code>__any</code>) had no mask, because a warp was assumed to always step together. Volta (compute 7.0) brought <b>independent thread scheduling</b>: each thread has its own program counter, so after a branch the lanes of a warp may run apart and meet again later. NVIDIA deprecated the old forms in CUDA 9.0 and added the <code>_sync</code> versions, which wait for the named lanes before they swap. On Volta and later they are safe even inside divergent branches.</p>
+<p>A mask is a number with 32 places, one for each lane. A 1 means: is taking part. If all of them are, it says <code>0xffffffff</code>, that is 32 ones. If only the first 20 are, it is twenty ones, <code>0x000fffff</code>. The third line describes the ones who are sitting on my left. Lane 5 has five of them, 0 to 4, and that is the number 31. You will need this in the lesson before last.</p>
+<p>Why _sync? In the past there was a version without a mask. At that time 32 workers really were tied together, and nobody could go out to telephone. Since Volta, in 2017, each has had their own bookmark and can fall behind for a moment. So the new functions wait until all the lanes that have been named have arrived, and only then do they swap. What used to be a matter of course now has to be said.</p>
 {steps('Getting the mask right for a part full warp', [
     'n = 20 elements, 32 threads. Lanes 20 to 31 have no data.',
     'Wrong: <code>if (i &lt; n) { v += __shfl_down_sync(0xffffffff, v, 1); }</code>. The mask names 32 lanes but only 20 are inside the if.',
     'Also wrong: using <code>__activemask()</code> as the mask. It tells you which lanes happen to be running together right now, which is not a promise about who will arrive.',
     eq('Right: unsigned m = __ballot_sync(0xffffffff, i &lt; n) before the if, then use m inside')])}
+<p>These three attempts deserve your time, because almost everyone makes the first mistake. The mask says &ldquo;all 32&rdquo;, but the line stands inside an <code>if</code> through which only 20 go. Twelve are expected and never come. What happens then isn&rsquo;t fixed. It may hang, it may come out right for a year.</p>
+<p>The second is more subtle. <code>__activemask()</code> tells you who happens to be here at this moment. That is like looking round the table and counting. Somebody could just have bent down. It isn&rsquo;t an agreement. The right way is to ask before the <code>if</code>, while all of them are still sitting there: who is coming along? The answer is the list for what follows.</p>
 {scene('passing notes in a row of desks', '<p>In an exam hall, 32 pupils sit in one row. Walking to the teacher\'s desk to leave a note for a friend (shared memory) takes time, and everybody must wait for the teacher to say "go" (a barrier). Passing the note sideways along the row is much quicker. But the pupils must agree who is in the game. A pupil who has gone to the toilet cannot pass anything, so you write the names of the players on the note first. That list is the mask.</p>')}
 {note('__syncwarp(mask) is the warp sized barrier. It also orders memory for the named lanes, so a lane that writes shared memory and then calls __syncwarp can be sure its neighbours see the write.', 'tip')}
 ''', kw=['lane', 'mask', '0xffffffff', 'independent thread scheduling', 'Volta', '_sync', '__activemask', '__syncwarp'])
 
 K.lesson('shfl', 'Shuffles: four ways to read a neighbour', f'''
-<p>A shuffle reads a register of another lane. All four forms return the value of <code>var</code> held by a source lane. They differ only in how the source is chosen.</p>
+<h3>Four ways of looking at your neighbour&rsquo;s paper</h3>
+<p>In an exam you can look at the paper of the one on the left. Or of the one on the right. Or you and somebody else show each other your papers. Or all of you look at the paper of the one who is best at it. There aren&rsquo;t any other possibilities, and with graphics cards there are exactly these four as well.</p>
 {table(['Primitive', 'Lane l reads from', 'Typical use'], [
     ['<code>__shfl_sync(m, v, src)</code>', 'lane src (one fixed lane)', 'broadcast a value from one lane to all'],
     ['<code>__shfl_up_sync(m, v, d)</code>', 'lane l − d (keeps own value if l &lt; d)', 'scans (prefix sums)'],
     ['<code>__shfl_down_sync(m, v, d)</code>', 'lane l + d (keeps own value past the end)', 'reductions, lane 0 ends with the total'],
     ['<code>__shfl_xor_sync(m, v, b)</code>', 'lane l XOR b', 'butterfly: every lane ends with the total']])}
+<p><code>up</code> looks to the left, to smaller numbers. <code>down</code> looks to the right, to larger ones. It is easy to mix them up, because the names describe the direction in which the values travel and not the direction in which I look. With <code>down</code> the values move down to the smaller numbers. If you aren&rsquo;t sure, take the table and calculate it for lane 3 with a distance of 1.</p>
+<p><code>xor</code> always makes pairs. Lane 0 with 16, 1 with 17, and the other way round. Both look at each other&rsquo;s paper, and afterwards both know the same.</p>
 {viz('shuffle')}
-<p>The <b>down</b> pattern halves the distance each step: 16, 8, 4, 2, 1. After five steps lane 0 holds the sum of 32 values, but the other lanes hold partial sums. The <b>xor</b> pattern pairs lane l with l XOR 16, then l XOR 8, and so on. Every lane swaps with a partner, so after five steps every lane holds the full sum. That is an <b>all-reduce</b> inside a warp, handy when every lane needs the total, for example to normalise a value.</p>
+<p>Choose eight lanes and the pattern <code>down</code>. In every row there are arrows that show who is looking where. The grey numbers are those that nobody needs any more. At the end there is 25 in lane 0. Then <code>xor</code>: the arrows cross, and there is a 25 everywhere. Then <code>up</code>: the last row is a running total, 3, 4, 11, 11, 15, 16, 22, 25. That is the scan from the last chapter, only without a table. And finally the broadcast, in one single step.</p>
+<p>So the three great patterns from chapters 5.1 and 5.5, sum, sum for everybody and running total, are one and the same loop. Only the direction in which people look is different.</p>
 {cu('warp_shuffles.cu', SHFL, {3: 'A name for the full mask: all 32 lanes take part.', 8: 'm = 16, 8, 4, 2, 1. Lane l adds the value of lane l XOR m. Five steps.', 16: 'Lane l reads the value of lane l − d.', 17: 'Lanes below d got back their own value, so they must not add it.', 25: 'The third argument is the source lane. Every lane gets lane 0\'s value.'},
    out='broadcast 1, total 528, scan of lane 31 528')}
+<p>Read line 17 carefully. With <code>up</code> there is nobody to the left of the first ones. They get their own number back. If they added it on, they would count themselves twice. That is why the question <code>if (lane &gt;= d)</code> stands there. With <code>down</code> the same happens at the other end, but there nobody is interested, because only lane 0 counts.</p>
 {code('xor')}
 {note('A shuffle moves 4 bytes per lane per call. For an 8 byte double the compiler issues two shuffles. A width argument (the fifth, default 32) splits the warp into independent groups of 16, 8, 4 or 2 lanes.', 'tip')}
 ''', kw=['__shfl_sync', '__shfl_up_sync', '__shfl_down_sync', '__shfl_xor_sync', 'butterfly', 'all-reduce', 'broadcast'])
 
 K.lesson('scan', 'Warp reduce and warp scan, the building blocks', f'''
-<p>Most fast block level code is built from two warp level pieces: a <b>warp reduce</b> (32 values to one) and a <b>warp scan</b> (32 values to 32 running totals). A block of 256 threads is 8 warps, so a block reduce becomes: every warp reduces with shuffles, lane 0 of each warp writes one partial to shared memory, one barrier, then warp 0 reduces the 8 partials. Only one <code>__syncthreads()</code> is needed instead of eight.</p>
+<h3>First at the table, then between the tables</h3>
+<p>At a wedding there are eight tables with 32 guests each. The bride would like to know how many of them are going to stay overnight. If all 256 came to the front in pairs, there would be a crowd, and after every round everybody would have to wait for everybody. It is better for each table to count for itself by passing a slip along. That takes a minute. Then one person from each table comes to the front with a number, and those eight add up.</p>
+<p>The crowd in the middle of the room only happens once, and only eight people are standing in it.</p>
+<p>That is how nearly all fast kernels that add up something are built today. Inside the warp with looking at each other&rsquo;s papers, between the warps once over the table.</p>
 {fxs(
     fx('Shuffle steps for a warp reduce or scan', 'steps = log₂ 32 = 5', 'Each step is one shuffle and one add per lane.', key=True),
     fx('Block reduce with warps', 'barriers = 1, shuffle rounds = 2 × 5', 'Instead of log₂ B barriers in the shared memory tree.'),
     fx('Shuffle scan work', 'adds = Σ (32 − d) over d = 1, 2, 4, 8, 16 = 129', 'More than 31, but done in 5 steps with no memory traffic.'))}
+<p>Compare the second line with the tree in chapter 5.1. There a block of 256 had to wait nine times, once after loading and once after each of eight rounds. Here it is once. The third line is the price for the running total. 129 additions instead of 31. But since all of them happen at the same time and nothing goes to the memory, it is worth it.</p>
 {code('wscan')}
+<p>Go through the second line of the output. With a distance of 2, lane 2 has added the 3 of lane 0 to its 8, that makes 11. Lane 7 had 9 and has taken 5 from lane 5, 14. After the third step it is finished.</p>
 {steps('Block scan from warp scans (256 threads)', [
     'Each warp scans its 32 values with __shfl_up_sync. Lane 31 now holds the warp total.',
     'Lane 31 of each warp writes its total to warpSum[w] in shared memory. One __syncthreads().',
     'Warp 0 scans the 8 warp totals (a warp scan on 8 lanes).',
     'Another barrier. Every thread adds the scanned total of all warps before its own (exclusive value) to its result.',
     eq('256 running totals with 2 barriers')])}
-<p><b>Hardware warp reduce.</b> GPUs of compute capability 8.0 and newer have single instructions for integer warp reductions: <code>__reduce_add_sync</code>, <code>__reduce_min_sync</code>, <code>__reduce_max_sync</code> and the bitwise <code>and</code>, <code>or</code>, <code>xor</code> forms. They work on unsigned and int values only. For floats you still use the shuffle loop, or <code>cg::reduce</code> below.</p>
+<p>A running total for 256 numbers, built out of small pieces. Each table makes its own. The last person at each table knows the total of the table. They go to the front. The eight add up as they go along. Then everybody is told how much was at all the tables before theirs, and adds it to their own number. You have already seen this exact procedure with whole blocks in the last chapter. It is the same idea one floor further down.</p>
+<p>Hardware warp reduce. From the A100 onwards there are instructions of their own for this, such as <code>__reduce_add_sync</code>. One line instead of a loop. But only for whole numbers. For fractions the order plays a part, as you know, and therefore the loop is still needed there.</p>
 {note('A float warp sum adds in a fixed tree order, which differs from a serial loop. Expect small differences in the last bits (chapter 4.1).', 'tip')}
 ''', kw=['warp reduce', 'warp scan', 'block reduce', '__reduce_add_sync', 'compute capability 8.0'])
 
 K.lesson('vote', 'Votes: all, any and ballot', f'''
-<p>A <b>vote</b> asks every lane a yes or no question and combines the answers in one instruction.</p>
+<h3>Hands up</h3>
+<p>A guide is standing in front of a group of 32. &ldquo;Does everybody have a ticket?&rdquo; If all the hands go up, they can go in. &ldquo;Is anybody hungry?&rdquo; If there is a single hand, a break is planned. And sometimes she wants to know exactly who, and takes a photo of the raised hands.</p>
+<p>These are the three questions. All, any and the photo.</p>
 {table(['Primitive', 'Returns', 'Example'], [
     ['<code>__all_sync(m, p)</code>', 'non zero if p is true on every lane in m', 'all values converged? stop the loop'],
     ['<code>__any_sync(m, p)</code>', 'non zero if p is true on at least one lane', 'skip work nobody needs'],
     ['<code>__ballot_sync(m, p)</code>', 'a 32 bit mask, bit k = p of lane k', 'count, rank and pick lanes'],
     ['<code>__match_any_sync(m, v)</code>', 'mask of lanes holding the same v as me (compute 7.0 and up)', 'group lanes by key, for example by histogram bin']])}
-<p>The ballot is the most useful because it turns 32 answers into one number that every lane can read. Two bit tricks make it powerful. <code>__popc(x)</code> counts the set bits, so <code>__popc(ballot)</code> is how many lanes said yes. <code>__ffs(x)</code> gives the position of the lowest set bit plus one, so <code>__ffs(ballot) − 1</code> is the first lane that said yes, a natural <b>leader</b>.</p>
+<p>The photo is called a ballot. The answers of 32 lanes become a number with 32 places, and each lane gets the entire number. So afterwards everybody knows what everybody has answered. That is far more than a yes or no.</p>
+<p>Two small tools go with it. <code>__popc</code> counts the raised hands in the photo. <code>__ffs</code> says who is the first one with a raised hand. The first one is useful, since you often need exactly one to do something for all of them, and the lane that comes first is as good as any other. All of them come to the same result without having to talk about it, because they are all looking at the same photo.</p>
 {viz('ballot')}
+<p>In the list there are 32 numbers. The question is whether they are above 0. In the first step the hands go up, then the photo is taken, and 18 are up. The leader is lane 0. Then one single atomic operation reserves 18 places. Set the question to 8, and there are only two hands. Set it to 9, and there is nobody. Then nothing is reserved, and a whole trip has been saved.</p>
 {cu('count_above.cu', VOTE, {8: 'The mask is computed before the if, with every lane calling. That is the pattern NVIDIA recommends.', 11: 'One instruction turns 32 answers into one bit mask.', 12: 'If nobody has a big value, the warp skips the atomic.', 13: '__ffs returns 1 + the index of the lowest set bit.', 14: 'One atomic per warp adds the whole warp\'s count.'})}
+<p>Look at the order of the lines. The mask is made before the <code>if</code>, with everybody there. Then the vote. If nobody has said yes, the warp goes on without doing anything. Otherwise the leader goes up to the counter once and says a number.</p>
 {scene('a show of hands', '<p>A teacher asks "who has finished?" and counts hands in one look, instead of walking to every desk. "Has anyone finished?" (any) and "has everyone finished?" (all) are answered in the same glance. The teacher also sees which hands are up, and picks the first one to collect the papers. That is a ballot and a leader.</p>')}
 ''', kw=['vote', '__all_sync', '__any_sync', '__ballot_sync', '__popc', '__ffs', 'leader lane', '__match_any_sync'])
 
 K.lesson('agg', 'Warp aggregated atomics', f'''
-<p>Filtering (keep only some values, in a packed output array) is a classic job. The simple way gives every kept value its slot with <code>atomicAdd(&amp;count, 1)</code>. If 30 percent of a million values are kept, that is 300,000 atomics on one address, all waiting in line (chapter 8.2).</p>
-<p><b>Warp aggregation</b> does one atomic per warp. The lanes vote with a ballot, the leader adds the number of yes votes to the counter in one atomic and gets back the old value (the base). A shuffle broadcasts the base, and each lane finds its own slot by counting the yes lanes below it with <code>__popc(mask &amp; lanemask_lt)</code>.</p>
+<h3>One person orders for the whole table</h3>
+<p>In a beer garden you fetch your drinks yourself. If all 32 at your table queue up and each orders one lemonade, there are 32 orders. If one person goes, says &ldquo;18 lemonades, please&rdquo;, and is given the numbers 401 to 418, it is one. At the table they are given out: who is sitting furthest to the left gets 401, the next one 402. Those who aren&rsquo;t thirsty get nothing.</p>
+<p>With this picture you have understood one of the finest tricks there is with graphics cards.</p>
+<p>It is about throwing things out of a list. In the last chapter we did that with a scan. The simpler way was a common counter: whoever stays fetches the next number. With a million values, of which 30 percent stay, that would be 300,000 people in one queue.</p>
 {fxs(
     fx('Atomics without aggregation', 'atomics = kept values', '300,000 for 30 percent of 10⁶.'),
     fx('Atomics with aggregation', 'atomics ≤ number of warps = ⌈n ÷ 32⌉', 'At most 31,250 for 10⁶ values.', key=True),
     fx('My slot', 'slot = base + popc(ballot AND (2^lane − 1))', 'Lane 9 with 3 yes lanes below it writes at base + 3.'))}
+<p>The third line is the handing out at the table. Everybody has the photo with the raised hands. To know which number is mine, I count the hands on my left. For this I cover up everything from my own seat onwards with a mask and count what is left. If there are three, I am the fourth and get start plus 3.</p>
+<p>Nobody has to ask anybody. Everybody comes to a different number, and there is no gap.</p>
 {cu('keep_positive.cu', AGG, {6: 'Lanes past the end vote false here and then leave. The mask live stays correct for the rest.', 10: 'Bit k is set if lane k keeps its value.', 12: 'The lowest keeping lane is the leader. __ffs(0) is 0, so leader is −1 when nobody keeps.', 14: 'One atomic reserves __popc(m) slots for the whole warp and returns where they start.', 15: 'Broadcast the start to every live lane.', 17: 'Count the keeping lanes below me: that is my offset inside the warp\'s block of slots.'})}
+<p>This kernel contains the whole chapter. In line 6 the empty chairs are dealt with, in line 10 there is the photo, in line 12 the leader is chosen, in line 14 the one order, in line 15 the leader tells everyone the first number, and in line 17 everybody counts to their left.</p>
 {code('agg')}
+<p>4,096 values, 1,293 of them stay. Without the trick 1,293 orders, with it 128, one per warp. If only very few values stay, the advantage shrinks. With 1 percent hardly any warp would have more than one yes, and then one order is just as good. If half stay, it is sixteen times fewer.</p>
+<p>One thing should be said about it. The order in the result is no longer the one from before. Within a warp it is right, but which warp comes to the counter first is a matter of chance. If you need the original order, take the scan. If you don&rsquo;t, this is quicker and shorter.</p>
 {scene('the canteen order', '<p>At lunch, every pupil in a class could queue at the canteen window to order one sandwich. Instead, the class monitor counts the hands, walks up once and says "28 sandwiches", gets tickets 401 to 428, and hands them out in seat order. The queue at the window is 30 times shorter. The NVIDIA compiler can apply this trick on its own to some simple atomics, but writing it yourself makes it certain and works in more complex code.</p>')}
 ''', kw=['warp aggregated atomics', 'filtering', 'stream compaction', 'leader', '__popc', 'lanemask_lt', 'atomic contention'])
 
 K.lesson('cg', 'Cooperative groups: named groups of threads', f'''
-<p>Masks and lane arithmetic are easy to get wrong. <b>Cooperative Groups</b> (CUDA 9 and later, header <code>cooperative_groups.h</code>) gives every group of threads a C++ object with <code>sync()</code>, <code>thread_rank()</code> and <code>size()</code>, and the shuffles and votes as member functions.</p>
+<h3>Name badges instead of seat numbers</h3>
+<p>At a conference you could say: &ldquo;The people with numbers 32 to 63, please go to room 2.&rdquo; Everybody looks at their number, calculates and makes a mistake. Or you hand out badges: Team Blue. Then you say: &ldquo;Team Blue, please come together.&rdquo; Nobody has to calculate.</p>
+<p>Cooperative groups are these badges. Instead of doing sums with <code>threadIdx</code>, division and masks, you create a group and ask it: how many are we, which one am I, please wait for each other.</p>
 {table(['Group', 'How you get it', 'What it is'], [
     ['thread_block', '<code>cg::this_thread_block()</code>', 'the whole block. <code>sync()</code> is __syncthreads()'],
     ['thread_block_tile&lt;N&gt;', '<code>cg::tiled_partition&lt;N&gt;(block)</code>', 'the block cut into tiles of N = 1, 2, 4, 8, 16 or 32 threads, with shfl, any, all, ballot'],
     ['coalesced_group', '<code>cg::coalesced_threads()</code>', 'the lanes that are active together right now, inside a branch'],
     ['grid_group', '<code>cg::this_grid()</code>', 'every thread of the launch. <code>sync()</code> needs a cooperative launch']])}
 {viz('cgtiles')}
-<p><code>cg::reduce(tile, v, cg::plus&lt;float&gt;())</code> (header <code>cooperative_groups/reduce.h</code>, CUDA 11 and later) writes the shuffle loop for you, with the right mask. Tiles smaller than 32 let you give 16 lanes to one small task, for example one row of a 16 wide matrix, and they do not need to know where they sit in the warp.</p>
-<p><b>Grid wide sync.</b> <code>grid.sync()</code> waits until every thread of the whole grid arrives, so one kernel can run phase 1 and phase 2 without a second launch. It only works if every block is on the GPU at the same time, otherwise blocks that have not started can never arrive and the grid would hang. So you launch with <code>cudaLaunchCooperativeKernel</code>, check the device attribute <code>cudaDevAttrCooperativeLaunch</code>, and size the grid with the occupancy API: at most SMs × blocks per SM.</p>
+<p>Take the block with 128 workers and tiles of 16. Worker 37 is in tile 2 and is number 5 there. 37 divided by 16 is 2, remainder 5. It is the same calculation as ever, only that now somebody else does it. Then set the tile to 4. That makes many very small teams. This is useful if a warp is to do several little tasks at the same time, eight rows with four numbers each for example.</p>
+<p><code>cg::reduce</code> contains the loop from the second lesson together with the right mask. One line. If you begin a new kernel today, take this one. The loops by hand are there so that you understand what happens in it, and so that you can read the many older programs.</p>
+<p>Grid wide sync. Sometimes an entire grid has to wait, all of the blocks. For that there is <code>grid.sync()</code>. And there is a danger in it that you know from chapter 2.4. If blocks are still standing outside in the yard because there is no room inside, they can never arrive. The ones inside wait for them, and they wait for a free place. Everything stands still. So you may only start as many blocks as fit in at the same time, and you have to say at the launch that you know this.</p>
 {cu('cg_examples.cu', CG, {7: 'The block as an object.', 8: 'Cut it into tiles of 32. A tile of 32 is a warp, but you never write a mask.', 12: 'cg::reduce does the shuffle tree inside the tile.', 13: 'meta_group_rank() is which tile of the block this is.', 14: 'block.sync() is the same barrier as __syncthreads().', 25: 'A grid stride loop over the whole grid (chapter 2.3).', 26: 'Waits for every thread of every block. Needs a cooperative launch.', 35: 'Not every GPU and system supports cooperative launch, so ask first.', 37: 'How many blocks of this kernel fit on one SM at once.', 38: 'Never launch more blocks than can be resident together.', 40: 'The cooperative launch checks the size and fails instead of hanging.'})}
+<p>In line 35 the card is asked whether it can do it at all. In line 37 you ask how many fit in, and in line 40 it is started with a special function that checks this again. If you have got it wrong, it returns an error instead of hanging. That is the difference between an annoying morning and an annoying week.</p>
 {deep('when not to use grid.sync', '<p>A grid sync costs about as much as ending one kernel and starting the next, and it caps the grid at what fits on the GPU. Use it when the phases share registers or shared memory state worth keeping, as in persistent kernels. For simple two phase jobs, two launches in one stream are just as correct and simpler. CUDA graphs (chapter 7.3) cut the launch cost further.</p>')}
 ''', kw=['cooperative groups', 'thread_block', 'tiled_partition', 'thread_block_tile', 'coalesced_threads', 'cg::reduce', 'grid.sync', 'cudaLaunchCooperativeKernel'])
 
 K.lesson('levels', 'From intuition to research', f'''
+<h3>Whispering, voting, ordering together</h3>
 {ladder(
     '<p>Pupils in one row can pass notes sideways instead of walking to the teacher. Raising hands answers "anyone?" and "everyone?" in one look.</p>',
     '<p>Shuffles (idx, up, down, xor), votes (all, any, ballot), masks from __ballot_sync before branches, 5 step warp reduce and scan, one atomic per warp, cooperative groups tiles and cg::reduce.</p>',
     '<p>Independent thread scheduling means a warp is not a lock step unit any more: the _sync forms and __syncwarp make the meeting points explicit. Grid sync needs every block resident. Hardware __reduce_*_sync on 8.0 and later. __match_any_sync groups lanes by key for histogram style work.</p>',
     '<p>Libraries such as CUB (WarpReduce, WarpScan, BlockScan) build every primitive from these pieces, and Hopper adds thread block clusters, a group between the block and the grid, with distributed shared memory. Research on persistent kernels and work stealing uses warp votes to hand out tasks without locks.</p>')}
+<h3>A second example: the choir of Tórshavn</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>In Tórshavn on the Faroe Islands Rannvá leads a choir. In the front row there are 32 people. When the ferry company asked her how many would be coming along to the festival in Bergen, and how many beds were needed, she used to have each of them come to her desk after the rehearsal. It took half an hour, with coats on.</p>
+<p>Her nephew Jákup sings bass in the second row and writes programs for graphics cards in a company that calculates ocean currents. &ldquo;Do it while they&rsquo;re standing,&rdquo; he says. She tries it. &ldquo;Whoever is coming, raise your hand.&rdquo; 23. She takes a photo of it with her telephone, so that she knows afterwards who it was.</p>
+<p>Then the beds. The hotel gives out room keys, and in the past everybody had gone to reception individually. In Bergen, Jákup goes alone. &ldquo;Twenty-three beds, please.&rdquo; He gets the keys 340 to 362 and comes back. The choir is standing in the hall in the same order as in the photo. &ldquo;Count how many of those on your left are coming,&rdquo; he says, &ldquo;and add 340.&rdquo; There is a moment of silence. Then all of them walk up to him and each takes a key, and not one is asked for twice.</p>
+<p>In the lift, Rannvá wants to know what would have happened if somebody had just been in the toilet. &ldquo;Then it would have to be on the list beforehand,&rdquo; he says. She thinks of Hanus, who had raised his hand in the rehearsal and then fallen ill. His key is still lying there. &ldquo;So 23 was wrong,&rdquo; she says. &ldquo;It was right when you asked,&rdquo; says Jákup, &ldquo;and it stopped being right when he wasn&rsquo;t there and nobody had changed the list.&rdquo;</p>
+<p>On the next trip she takes the photo in the hall of the hotel.</p>
+<h3>A wrong belief: a warp always marches in step</h3>
+<p>Up to 2017 that was true, and many books and programs still contain it as a tacit assumption. Somebody leaves out a waiting line because &ldquo;the 32 are in step anyway&rdquo;. On an old card it works. On a new one the program is right nearly every time. If you find something like this in an older kernel, a register that is passed on over shared memory without <code>__syncwarp</code>, or a shuffle without a mask, then don&rsquo;t trust it, even if all the tests are green. What counts isn&rsquo;t whether they are in step today, it is whether somebody has promised you that they will be.</p>
+<h3>What you should take with you</h3>
+<p>The 32 lanes of a warp can look into each other&rsquo;s registers, without a table and without the entire block waiting. Each time you have to say who is taking part, and the list belongs before the <code>if</code>. Looking to the right gives a sum, looking to the left a running total, looking at each other a sum for everybody. A vote gives everyone a photo of all the raised hands. With it one person can order for all of them, and each finds their own number by counting to the left. Cooperative groups do the same with name badges.</p>
+<p>Something for today: try it at a table with friends. Everybody thinks of whether they would like tea. Hands up, one goes and fetches a stack of numbered slips, and each works out their own number without speaking. If two people reach for the same slip, somebody has counted themselves as well.</p>
 ''', kw=['ladder', 'CUB WarpReduce', 'clusters', 'persistent kernels'])
 
 K.quiz('e', 'How many lanes does a warp have?', ['16', '32', '64', '1024'], 1, 'NVIDIA warps.', '32.')
