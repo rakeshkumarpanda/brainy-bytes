@@ -200,11 +200,15 @@ print(answer({"If-None-Match": '"v6"'}, '"v7"'))
 WHY_NET = 'It opens a real network socket, and the Python inside this page has no network sockets.'
 
 K.lesson('idea', 'How the web works: one request, one response', f'''
+<h3>A letter with a reply card</h3>
+<p>In the days of mail order you filled in a card. At the top the address of the company, below it what you wanted: &ldquo;Please send me the catalogue for spring.&rdquo; A few days later there was an envelope in the letterbox. On it was a stamp that said whether it had worked: &ldquo;Delivered&rdquo;. Or &ldquo;Address unknown&rdquo;. Or &ldquo;Out of stock&rdquo;. And inside was the catalogue.</p>
+<p>The web is exactly this, only faster. Your browser sends a card, the request. A computer somewhere sends back an envelope, the response. The rules for how the card and the envelope must be filled in are called HTTP. Each time you open a page, this happens dozens of times: once for the text, once for each picture, once for each font.</p>
 {src('RFC 9110 (HTTP semantics), RFC 9111 (caching), RFC 3986 (URLs) and the Python 3.14 documentation of urllib, http.server and http.client.')}
 {wwh('<b>HTTP</b> (HyperText Transfer Protocol) is the language that browsers, apps and servers use to talk. A client sends a <b>request</b> (a method such as GET, a path and some headers) and the server sends back a <b>response</b> (a status code, headers and usually a body). <b>HTTPS</b> is the same thing inside an encrypted TLS connection.',
      'Programs written in different languages on different computers need one shared, simple set of rules to ask for data and send it. Without a standard every website and app would need its own protocol.',
      'HTTP messages are plain text lines sent over a TCP connection: a first line, headers, a blank line, then the body. Because the format is so simple, any language can read and write it, and Python has it in the standard library.')}
 {viz('pyhttp')}
+<p>Start with the GET of a book. Each step adds one line, and you see the real text that travels through the cable. Then take the POST and compare. There something comes along inside the card, and the answer has a different number.</p>
 {versus('Ways for programs to talk over the network', ['', 'REST over HTTP', 'GraphQL', 'gRPC', 'WebSocket'], [
     ['Idea', 'URLs name resources, methods say what to do', 'One URL, the client writes a query for exactly the fields it wants', 'Call functions on a server, messages in Protocol Buffers', 'One connection that stays open, both sides send at any time'],
     ['Data', 'Usually JSON', 'JSON', 'Binary, typed', 'Text or binary frames'],
@@ -212,10 +216,16 @@ K.lesson('idea', 'How the web works: one request, one response', f'''
     ['Caching', 'Built into HTTP', 'Harder', 'Do it yourself', 'Not for messages'],
     ['In Python', 'requests, Flask, Django, FastAPI', 'graphene, strawberry', 'grpcio', 'websockets']],
     'Learn REST over HTTP first: almost every API you will call uses it, and the others build on the same ideas.')}
+<h3>One question, one answer, and then forgotten</h3>
+<p>There is something about this that surprises many people. When the answer has been sent, the server forgets you. The next request from you is, for the server, one from a complete stranger. HTTP has no memory. This sounds like a disadvantage and is the reason why the web works for billions of people: any server can answer any card, nobody has to keep anything in mind. How one can stay logged in nevertheless, we shall see with the cookies.</p>
 ''', kw=['HTTP', 'HTTPS', 'request', 'response', 'client', 'server', 'TCP', 'TLS', 'DNS', 'REST', 'GraphQL', 'gRPC', 'WebSocket'])
 
 K.lesson('urls', 'URLs: the address of a resource', f'''
+<h3>An address, read from the front</h3>
+<p>A postal address goes from the small to the large: name, street, town, country. A web address has its own order, and each piece has a job.</p>
 {run('url_parts')}
+<p>Take <code>https://api.example.com:8443/v1/books/42?fields=title,year&amp;lang=en#reviews</code> apart.</p>
+<ul><li><code>https</code> says how one talks. The s stands for encrypted.</li><li><code>api.example.com</code> is the house. A telephone directory of the internet, DNS, turns it into a number.</li><li><code>8443</code> is the door in the house, the port. Usually it is left out, because everybody knows that 443 is the one for https.</li><li><code>/v1/books/42</code> is the thing in the house you want: book 42.</li><li><code>?fields=title,year&amp;lang=en</code> are wishes about it, in pairs.</li><li><code>#reviews</code> is a bookmark for yourself. The browser keeps it and does not send it along.</li></ul>
 {table(['Part', 'Example', 'Meaning'], [
     ['scheme', 'https', 'How to talk: http, https, ftp, mailto ...'],
     ['host', 'api.example.com', 'Which computer. DNS turns it into an IP address'],
@@ -223,12 +233,21 @@ K.lesson('urls', 'URLs: the address of a resource', f'''
     ['path', '/v1/books/42', 'Which resource on the server'],
     ['query', 'fields=title,year&amp;lang=en', 'Extra options as name=value pairs joined with &amp;'],
     ['fragment', 'reviews', 'A place inside the page. The browser keeps it and never sends it']])}
+<h3>Signs that need packing</h3>
+<p>What do you do if somebody searches for &ldquo;python & web&rdquo;? The <code>&amp;</code> already has a job in the address, it separates the wishes. So it has to be packed: <code>%26</code>. A blank becomes a plus or <code>%20</code>, and é becomes two pieces, because it consists of two bytes. <code>urlencode</code> does this for you. If you stick addresses together with f-strings, it goes well until the first person searches for &ldquo;Marks & Spencer&rdquo;.</p>
 {note('URLs may only contain a small set of characters. Others, like spaces, é or &amp; inside a value, must be <b>percent encoded</b>: each byte becomes % and two hex digits, so a space is %20 and é (2 bytes in UTF-8) is %C3%A9. Use urlencode or let requests do it with params=, never glue query text together by hand.', 'exam')}
+<p>The last two lines show how relative links work. From the page <code>/docs/intro.html</code> the link <code>api.html</code> leads to a neighbour in the same folder. <code>/api.html</code> with a stroke at the front begins again at the front door. This is the same as with files on your computer.</p>
 ''', kw=['URL', 'scheme', 'host', 'port', 'path', 'query string', 'fragment', 'urlsplit', 'parse_qs', 'urlencode', 'percent encoding', 'urljoin'])
 
 K.lesson('message', 'Inside an HTTP message', f'''
+<h3>Looking through the envelope</h3>
+<p>HTTP is astonishingly readable. It is ordinary text, line by line. The next program builds a card by hand, without any help, and sends it to a small server of its own.</p>
 {local('raw_http', WHY_NET)}
+<p>Look at the card. In the first line stand what you want, where and which version of the rules. Then come lines with a name and a value, the headers: which house, which format do I want, close the line afterwards. Then an empty line. It says: that was it. If you forget it, the server waits for more, and you wait for the server, and nothing happens any more.</p>
+<p>The answer is built in the same way. The first line contains the stamp, 200 OK. Then headers, among them how long the contents are. An empty line. And then the contents.</p>
 {note('BaseHTTPRequestHandler answers with HTTP/1.0 unless you set protocol_version = "HTTP/1.1" in the class. Every line ends with &#92;r&#92;n (carriage return and new line), and an empty line separates the headers from the body.', 'tip')}
+<h3>What you can ask for: the verbs</h3>
+<p>At the beginning of the card there is a verb. <code>GET</code> means: show me. <code>POST</code> means: here is something new. <code>PUT</code>: replace it with this. <code>PATCH</code>: change this one thing about it. <code>DELETE</code>: away with it.</p>
 {table(['Method', 'Means', 'Safe (changes nothing)', 'Idempotent (same result if repeated)', 'Has a body'], [
     ['GET', 'Read a resource', 'Yes', 'Yes', 'No'],
     ['HEAD', 'Like GET, but only the headers', 'Yes', 'Yes', 'No'],
@@ -237,17 +256,29 @@ K.lesson('message', 'Inside an HTTP message', f'''
     ['PATCH', 'Change part of a resource', 'No', 'Not always', 'Yes'],
     ['DELETE', 'Remove a resource', 'No', 'Yes', 'Usually no'],
     ['OPTIONS', 'Ask what is allowed (used by CORS)', 'Yes', 'Yes', 'No']])}
+<p>There are two words in this table that sound difficult and mean something very practical.</p>
+<p>Safe means that nothing changes when one looks. You can look into a shop window as often as you like. That is why nothing may ever be deleted with a GET. A search engine follows all the links it can find, and if one of them is called &ldquo;delete&rdquo;, it is deleted.</p>
+<p>Idempotent means that twice has the same effect as once. If you press the button in the lift three times, it still comes once. If you put three coins into the machine, you get three drinks. DELETE is the lift. POST is the machine. This becomes important when the connection breaks off and you do not know whether the card has arrived. Pressing the lift button again does no harm. With POST you might order twice.</p>
+<h3>The stamp on the envelope</h3>
 {run('status_codes')}
+<p>You do not have to learn sixty numbers. The first digit says almost everything.</p>
+<ul><li>**2** means: all right.</li><li>**3** means: look over there.</li><li>**4** means: you have done something wrong.</li><li>**5** means: I have done something wrong.</li></ul>
+<p>This difference decides what you do next. With a 404 there is no point in asking again, the book will not be there in ten seconds either. With a 503 it is worthwhile, the server is only overloaded at the moment.</p>
 {table(['Range', 'Meaning', 'Common codes'], [
     ['1xx', 'Wait, more is coming', '101 Switching Protocols (WebSocket)'],
     ['2xx', 'Success', '200 OK, 201 Created, 204 No Content'],
     ['3xx', 'Look somewhere else', '301 Moved Permanently, 302 Found, 304 Not Modified'],
     ['4xx', 'The client made a mistake', '400 Bad Request, 401 Unauthorized (not logged in), 403 Forbidden (not allowed), 404 Not Found, 409 Conflict, 422 invalid data, 429 Too Many Requests'],
     ['5xx', 'The server failed', '500 Internal Server Error, 502 Bad Gateway, 503 Service Unavailable, 504 Gateway Timeout']])}
+<p>401 and 403 are often confused. 401 is the doorman who asks: &ldquo;Who are you?&rdquo; 403 is the doorman who says: &ldquo;I know who you are, and you are not coming in here.&rdquo;</p>
 ''', kw=['request line', 'status line', 'headers', 'body', 'GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'safe', 'idempotent', 'status codes', 'HTTPStatus'])
 
 K.lesson('rest', 'REST: designing an API with resources', f'''
+<h3>A counter where everything has its place</h3>
+<p>There are many ways of building a service on the web. One of them has established itself because it is so predictable. It is called REST, and the idea fits into one sentence: addresses name things, verbs say what is to happen.</p>
 {local('book_api', WHY_NET)}
+<p>Follow the six calls at the end of the output.</p>
+<ul><li>GET on <code>/books</code> gives all of them.</li><li>GET on <code>/books/2</code> gives one.</li><li>GET on <code>/books/99</code> gives 404, and in the body there is a sentence explaining why.</li><li>POST on <code>/books</code> with a title creates a new one. The answer is 201, &ldquo;created&rdquo;, and in the header <code>Location</code> stands where one can find it.</li><li>POST without a title gives 400, and it says what was expected.</li><li>At the end once again all of them, and now there are three.</li></ul>
 {table(['Action', 'Method and path', 'Success', 'Typical errors'], [
     ['List books', 'GET /books', '200 with a JSON list', ''],
     ['Read one book', 'GET /books/2', '200 with the book', '404 if it does not exist'],
@@ -261,11 +292,18 @@ K.lesson('rest', 'REST: designing an API with resources', f'''
     'Send and accept JSON with Content-Type: application/json, and give errors a JSON body such as {"error": "..."}.',
     'Keep every request <b>stateless</b>: it carries everything the server needs, such as an auth token, so any server in a group can answer it.',
     'Add a version (/v1/books) and paging (?page=2&amp;size=50) before many clients depend on the API.'])}
+<p>The nice thing about it is that you can guess. If you know that there is <code>/books</code>, then you can imagine how to delete book 2, without looking into any manual. That is the entire purpose. A supermarket in a foreign town works for you because the fruit is at the front there too.</p>
 {note('urllib.request.urlopen raises HTTPError for 4xx and 5xx answers. The requests library in the next chapters does not: it returns the response, and you call raise_for_status() when you want an exception.', 'exam')}
+<h3>Good error messages are part of the service</h3>
+<p>An answer of 400 without anything else is a slammed door. Somebody on the other side sits there and tries things out for an hour. <code>{{"error": "send JSON with a title"}}</code> is one line more work for you and saves that hour. But do not say too much either. The full error message from inside your program, with file names and lines, belongs in your log and not in the answer.</p>
 ''', kw=['REST', 'resource', 'endpoint', 'JSON API', 'Location header', 'stateless', 'versioning', 'pagination', 'urllib.request', 'HTTPError', 'http.server'])
 
 K.lesson('headers', 'Headers, cookies and caching', f'''
+<h3>The wristband at the festival</h3>
+<p>At a festival you show your ticket once at the entrance and get a wristband. After that you show only the wristband at every stage. The people at the stages do not know you. They know the wristband.</p>
+<p>A cookie is this wristband. When you have logged in, the server sends a header <code>Set-Cookie</code> with a long random value. Your browser keeps it and sends it along with every further card by itself. In this way something without a memory gets one.</p>
 {run('cookies_cache')}
+<p>The additions in the first line are the instructions for the wristband. <code>HttpOnly</code>: no program in the page may read it. <code>Secure</code>: only show it over an encrypted line. <code>SameSite</code>: do not hand it over when somebody else&rsquo;s page is asking. <code>Max-Age</code>: after an hour it falls off. A wristband that somebody copies opens all the doors for them. That is why these four words matter.</p>
 {table(['Header', 'Sent by', 'Does'], [
     ['Host', 'Client', 'Which site on a server with many sites'],
     ['Accept, Content-Type', 'Both', 'Which format is wanted, which format is sent'],
@@ -275,10 +313,15 @@ K.lesson('headers', 'Headers, cookies and caching', f'''
     ['Cache-Control, ETag, If-None-Match', 'Both', 'How long a copy may be kept, its version, and "is my version still right?"'],
     ['Location', 'Server', 'Where a new resource is, or where to go for a redirect'],
     ['Access-Control-Allow-Origin', 'Server', 'Which other websites may call this API from a browser (CORS)']])}
+<h3>Has anything changed since the last time</h3>
+<p>You ring up the library: &ldquo;I have edition 7 of the catalogue. Is there a newer one?&rdquo; &ldquo;No.&rdquo; You put down the receiver, and nobody had to send a parcel.</p>
+<p>This is what the lower part of the program shows. Each page has a label for its edition, an ETag. The browser sends along the one that it has. If it is still the same, the answer is 304, &ldquo;not changed&rdquo;, without contents. With a page that has large pictures that saves nearly everything.</p>
 {note('HTTP itself has no memory between requests. Logins work because the server gives the browser a session cookie or a token, and the client sends it back every time. Mark session cookies HttpOnly, Secure and SameSite, as in the example.', 'warn')}
 ''', kw=['headers', 'Content-Type', 'Accept', 'Authorization', 'User-Agent', 'cookies', 'Set-Cookie', 'session', 'Cache-Control', 'ETag', 'If-None-Match', '304', 'CORS'])
 
 K.lesson('maths', 'The maths: latency, bandwidth and caching', f'''
+<h3>Why far away is slow</h3>
+<p>The light needs time, even in a glass fibre. To a server on another continent and back it takes perhaps 150 milliseconds. That is called a round trip, and before the first letter of the answer arrives, about three of them are necessary: say hello, agree on the encryption, ask.</p>
 {fxs(fx('Time to first byte', 'about (TCP 1 + TLS 1 + request 1) round trips &times; RTT', 'RTT 50 ms: 3 &times; 50 = 150 ms before the first byte of the answer, however small it is.', key=True),
      fx('Transfer time', 'time = size &times; 8 / bandwidth', '2 MB at 40 Mbit/s: 16 Mbit / 40 = 0.4 s.'),
      fx('Average time with a cache', 'average = hit rate &times; hit time + (1 &minus; hit rate) &times; miss time', '80 % hits at 5 ms, misses at 200 ms: 0.8 &times; 5 + 0.2 &times; 200 = 44 ms.', key=True),
@@ -291,15 +334,29 @@ K.lesson('maths', 'The maths: latency, bandwidth and caching', f'''
     'So almost all the time is waiting for round trips, not sending data.',
     'Keeping the connection open (requests.Session, HTTP keep alive) saves the 2 handshake round trips on later requests: 150 ms instead of 450 ms.',
     eq('Latency, not bandwidth, decides the speed of small requests')])}
+<p>The result surprises people. With small answers the speed of your line is almost of no importance. 5 kilobytes are through in less than a thousandth of a second, but the greeting takes 450. A line that is ten times as fast changes nothing about this. Two things help: moving the server closer, and not hanging up after each question but asking the next one over the same connection.</p>
 ''', kw=['latency', 'RTT', 'round trip', 'bandwidth', 'transfer time', 'cache hit rate', 'Little law', 'keep alive'])
 
 K.lesson('levels', 'From beginner to expert', f'''
+<h3>From the card to the architecture</h3>
 {ladder(
     '<p>Read a URL, know GET and POST, the main status codes and what JSON in a body looks like.</p>',
     '<p>Design REST paths and status codes, use headers for content type, auth and caching, and run a small server with http.server.</p>',
     '<p>Understand safe and idempotent methods, conditional requests, cookies and CORS, and measure latency in round trips.</p>',
     '<p>Know HTTP/2 multiplexing and HTTP/3 over QUIC, TLS 1.3, CDNs, caching rules from RFC 9111, and how to design APIs that evolve for years.</p>')}
 {grow('Read and send simple requests.', 'Design REST endpoints and use headers well.', 'Tune latency, caching and protocol versions.')}
+<h3>A second example: the canal boats of Friesland</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>In Friesland in the north of the Netherlands Jelle looks after a small service. Skippers can look up which bridges are open. Under <code>/bridges</code> there is a list, and under <code>/bridges/17/open</code> the bridge keeper can open number 17 by clicking on a link.</p>
+<p>One Sunday morning at four o&rsquo;clock all 31 bridges go up. Nobody is on the water. The police ring up. It turns out that a search engine had found the page and dutifully followed every link. Opening had been a GET, and GET means looking. Jelle rebuilds it on the same day. Opening is now a <code>POST</code> to <code>/bridges/17/openings</code>, and only for people who are logged in.</p>
+<p>In summer the skippers complain about the display. It says &ldquo;open&rdquo; when the bridge has long been closed. He had told the browser it could keep the list for an hour. An hour is an eternity for a bridge. He reduces it to ten seconds and gives the list an ETag. Most of the answers are now a 304 with a few bytes, and that pleases above all those who have bad reception on the lake.</p>
+<p>Then an app is added by a different author. It reports &ldquo;All bridges are fine&rdquo; even when the server is down. Jelle looks at his answers. In the case of an error he had sent a page with the text &ldquo;Error!&rdquo;, with the stamp 200. The app only looked at the stamp. Since then a problem on his side has been a 503.</p>
+<p>&ldquo;What was the most difficult thing?&rdquo; his neighbour wants to know. &ldquo;Telling the truth in the first line,&rdquo; says Jelle.</p>
+<h3>A wrong belief: the padlock means that the page is honest</h3>
+<p>The s in https says two things. Nobody on the way can read along, and you are really talking to the house whose name stands in the address. It says nothing about whether good people live in this house. A fraudulent page can have a padlock too, that takes five minutes. So look at the name in the address, letter by letter, and not only at the lock.</p>
+<h3>What you should take with you</h3>
+<ul><li>One request, one response, and then the server forgets you.</li><li>An address has a house, a door, a thing and wishes.</li><li>Verbs: GET looks, POST creates, PUT replaces, PATCH changes, DELETE removes.</li><li>Nothing may change with a GET.</li><li>2 all right, 3 somewhere else, 4 your mistake, 5 my mistake.</li><li>The empty line separates the headers from the contents.</li><li>Cookies are the wristband. Protect them.</li><li>With small answers distance counts, not the thickness of the line.</li></ul>
+<p>Something for today: press F12 in your browser, open &ldquo;Network&rdquo;, and load a page you use every day. Count the requests, look for one that is not 200, and find out why.</p>
 ''', kw=['beginner', 'expert', 'HTTP/2', 'HTTP/3', 'QUIC', 'CDN', 'API design'])
 
 lc(1961, 'Check If String Is a Prefix of Array', 'check-if-string-is-a-prefix-of-array', 'e', 'Join pieces until the text is long enough', 'Like building a URL path from its parts. Add the words one by one and stop as soon as the joined text is as long as s.', r'''
@@ -438,6 +495,7 @@ def remove_invalid_parentheses(s):
 K.lesson('leetcode', 'LeetCode practice', leet('<p>Web code reads and checks a lot of text: URL paths, host names, IP addresses, query filters, search box suggestions and messages. These problems practise exactly that kind of parsing.</p>'), kw=['LeetCode', 'parsing', 'prefix', 'IP address', 'domain', 'autocomplete', 'Counter', 'backtracking', 'BFS'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<h3>The chapter in short</h3>
 {recap([
     'HTTP is a request (method, path, headers, optional body) and a response (status, headers, body) as text lines over TCP. HTTPS adds TLS encryption.',
     'A URL has a scheme, host, port, path, query and fragment. Build query strings with urlencode, never by hand.',
