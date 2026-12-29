@@ -301,75 +301,130 @@ console.log("broken:", results.filter(r => !r.ok).map(r => `${r.url} (${r.status
 
 PARTS = [
     part('event-loop', '🔄', 'One thread and the event loop', '''
-<p>JavaScript runs your code on <b>one thread</b>: one line at a time. Slow work such as a network request, a timer or reading a file is handed to the browser or Node.js, and your code keeps going. When the slow work finishes, a <b>callback</b> is queued. The <b>event loop</b> runs queued callbacks only when the call stack is empty.</p>
+<h3>The café with one waiter</h3>
+<p>A small café in Trogir has eight tables and one waiter. He takes an order, hands it to the kitchen and goes to the next table. He does not stand in front of the stove for ten minutes until the omelette is ready. When the kitchen rings, he brings the plate, but only after he has finished what he is doing at the moment.</p>
+<p>JavaScript is this waiter. There is one <b>thread</b>, which means one pair of hands. Slow things such as a request to a server, a timer or reading a file go to the kitchen, that is, to the browser or to Node.js. When something is ready, a small function is placed in a queue. The <b>event loop</b> is the habit of looking at the queue as soon as the hands are free.</p>
 <div class="viz" data-viz="lanes" data-k="loop"></div>
+<p>Follow the five lines through the animation. &ldquo;1 start&rdquo; is printed at once. The timer goes into the queue on the right, the promise and the microtask into the one in the middle. &ldquo;2 end&rdquo; is printed at once. Now the hands are free, and it becomes clear that the two queues have different priority.</p>
 [[order]]
-<p>Now try your own code. The simulator below accepts <code>console.log</code>, <code>setTimeout</code>, <code>queueMicrotask</code> and <code>Promise.resolve().then</code>, including callbacks inside callbacks. Predict the console first, then press Play.</p>
+<p>The order 1, 2, 3, 4, 5 does not match the order in which the lines stand in the file. The timer with 0 milliseconds comes last. Zero does not mean &ldquo;now&rdquo;. It means: as soon as possible, but at the back of the queue.</p>
 <div class="viz" data-viz="loopsim"></div>
+<p>Take the example &ldquo;Nested&rdquo; and predict before you press Simulate. A callback inside a callback goes into the queue only when the outer one runs.</p>
 <div class="tw"><table class="jt"><tr><th>Queue</th><th>What goes there</th><th>When it runs</th></tr>
 <tr><td>Microtasks</td><td>promise callbacks (<code>then</code>, code after <code>await</code>), <code>queueMicrotask</code></td><td>right after the current code, all of them, before anything else</td></tr>
 <tr><td>Tasks (macrotasks)</td><td><code>setTimeout</code>, <code>setInterval</code>, clicks, network and file events</td><td>one per turn of the loop, after the microtasks are empty</td></tr>
 </table></div>
-<p>Because there is only one thread, a long loop blocks everything: timers, clicks and screen updates all wait.</p>
+<p class="key">JavaScript has one thread. Slow work happens elsewhere, and its callback runs only when the current code is finished, promises first and timers afterwards.</p>
+<h3>When the waiter gets stuck</h3>
+<p>A guest involves the waiter in a long conversation about his holiday. In the kitchen it rings. It rings again. At the other tables people are looking at the clock.</p>
 [[blocking]]
+<p>The timer was set to 100 milliseconds. It fires after 500, because a loop occupied the only thread for so long. The kitchen was on time. Nobody came to fetch the plate. That is why there is a simple rule: long calculations are cut into pieces or handed to somebody else, as you saw in {{ch:js-how-it-runs}}.</p>
 ''', kw=['event loop', 'single thread', 'call stack', 'microtask', 'macrotask', 'task queue', 'setTimeout', 'queueMicrotask', 'blocking', 'non-blocking']),
     part('callbacks', '📞', 'Callbacks', '''
-<p>The first way to handle async work was to pass a function to call later. Node.js callbacks receive the error first and the result second. It works, but each step that depends on the previous one adds a level of nesting, known as callback hell, and error handling must be repeated at every level.</p>
+<h3>&ldquo;Ring me when it is ready&rdquo;</h3>
+<p>You take your shoes to the cobbler and leave him your telephone number. &ldquo;Ring me when they are ready.&rdquo; You go home and do something else. That is a <b>callback</b>: a function that you hand over so that somebody can call it later.</p>
+<p>This was the first way of dealing with slow things, and for a single step it is excellent. In Node.js there is a fixed form for it. The first argument is always the error, and the second one the result. If the error is empty, everything went well.</p>
 [[callbacks]]
+<p>The first part tries to read a file that does not exist. The code <code>ENOENT</code> means that there is no such entry. The line <code>if (err) return</code> deals with the error first.</p>
+<p>Then come three steps, each of which needs the previous one. Look at the shape of the code. It moves to the right with every step. With three steps you can still live with it. With seven, and with error handling at each one, nobody can read it any more. People called it the pyramid of doom or callback hell.</p>
+<p>Imagine it with the cobbler. &ldquo;Ring me when the shoes are ready, then I will ring my sister, and when she has time, she will ring you, and when you then have the bill, ring me again.&rdquo; Each single call is reasonable. The whole thing is a tangle.</p>
+<p class="key">A callback is a function that is called when slow work is finished. It is fine for one step, but steps that depend on each other become deeply nested.</p>
 <div class="tip">Most Node.js APIs now have promise versions: <code>import { readFile } from "node:fs/promises"</code>. For an old callback API, <code>util.promisify(fn)</code> creates one.</div>
+<p>You will still see callbacks every day, and rightly so. A click handler is one, and so is the function in <code>map</code>. They are the wrong tool only for long chains of slow steps.</p>
 ''', kw=['callback', 'error-first callback', 'callback hell', 'promisify', 'fs/promises']),
     part('promises', '🤝', 'Promises', '''
-<p>A <b>promise</b> is an object that stands for a result that is not ready yet. It starts <b>pending</b>, then becomes <b>fulfilled</b> with a value or <b>rejected</b> with an error, and never changes again. <code>then</code> runs when it fulfils, <code>catch</code> when it rejects and <code>finally</code> either way. Returning a value or a promise from <code>then</code> passes it to the next step, so the steps form a flat chain.</p>
+<h3>The cloakroom ticket for something that does not exist yet</h3>
+<p>You order a birthday cake for Saturday. The baker gives you a slip of paper. The cake does not exist yet, but the slip is real. You can put it in your pocket, show it or give it to your brother. On Saturday one of two things happens. Either there is a cake, or the baker says: &ldquo;I am sorry, the oven broke down.&rdquo; After that nothing changes any more. A cake that has been handed over does not turn back into an order.</p>
+<p>This slip is a <b>promise</b>. It has three states. At first it is <b>pending</b>. Then it becomes either <b>fulfilled</b>, with a value, or <b>rejected</b>, with an error. And then it stays that way.</p>
 [[promise]]
-<p>Follow one real chain below. Each <code>then</code> creates a <b>new</b> promise, which is why returning a value passes it on, returning a promise makes the chain wait for it, and one <code>catch</code> at the end handles a failure in any earlier step.</p>
+<p>In the first line of the output you see the slip itself: pending. With <code>then</code> you say what is to happen when the cake is there. With <code>catch</code> you say what happens if the oven has broken down. <code>finally</code> runs in both cases.</p>
+<p>The important thing stands in the middle. If a <code>then</code> gives back a new promise, the chain waits for it. So the steps stand below each other and no longer inside each other. And a single <code>catch</code> at the end is responsible for all of them. The third step fails, and the program jumps straight there.</p>
 <div class="viz" data-viz="lanes" data-k="states"></div>
+<p>Step through and watch the column &ldquo;State&rdquo;. Each <code>then</code> creates a new slip of its own. That is why one can pass something to the next.</p>
+<p class="key">A promise stands for a result that will come later. It is pending, then fulfilled or rejected once and for all, and then passes results along a flat chain.</p>
+<h3>When somebody else decides</h3>
 [[with-resolvers]]
+<p>Sometimes the result does not come from a single request. Here messages arrive one after the other, and only the third is the one you are waiting for. <code>Promise.withResolvers</code> gives you the slip and the pen with which it is signed. As soon as &ldquo;order-confirmed&rdquo; arrives, somebody signs it, and the <code>await</code> further down continues.</p>
 <div class="warn">A rejected promise that nobody catches is an <b>unhandled rejection</b>. In Node.js it crashes the process, and in test runners it often shows up as a confusing failure in a different test.</div>
+<p>A forgotten <code>catch</code> is like a call from the baker that nobody answers. The problem still exists. You learn of it on Saturday at three, in front of the guests.</p>
 ''', qa=True, qa_why='Every Playwright, WebdriverIO and Selenium call returns a promise, so you need to know what one is.',
         kw=['Promise', 'pending', 'fulfilled', 'rejected', 'then', 'catch', 'finally', 'chaining', 'unhandled rejection', 'Promise.withResolvers', 'resolve', 'reject']),
     part('async-await', '⏸️', 'async and await', '''
-<p><code>async</code> before a function makes it return a promise. Inside it, <code>await</code> pauses that function until a promise settles and gives you its value, while the rest of the program keeps running. Errors become normal exceptions you catch with <code>try</code> and <code>catch</code>.</p>
+<h3>Reading like a recipe again</h3>
+<p>&ldquo;Knead the dough. Wait until it has risen. Then bake it.&rdquo; That is how people write down things that take time. Nobody writes: &ldquo;Knead the dough, and hand over a function that is to be called when it has risen.&rdquo;</p>
+<p>With <code>async</code> and <code>await</code> a program can sound like that again. <code>async</code> stands in front of a function and means: something in here will take a while. <code>await</code> stands in front of a promise and means: wait here until it is ready, and give me the value.</p>
 [[async-await]]
-<h3>Sequential or parallel</h3>
-<p>Two <code>await</code> lines one after another run one after another. When the steps do not depend on each other, start both and wait for both with <code>Promise.all</code>.</p>
+<p><code>await login("asha")</code> looks like an ordinary line. The second login fails, and an ordinary <code>catch</code> picks up the error. But look at the first line of the output: <code>true</code>. It was printed before the login was complete. When a function waits, only this function waits. The waiter leaves the table and serves the others. An <code>async</code> function therefore always returns a promise, even if a simple text stands behind <code>return</code>.</p>
+<p class="key">await pauses only the function in which it stands and hands you the finished value. Everything else goes on running.</p>
+<h3>One after the other or both at once</h3>
+<p>Two pots of water have to boil. You can put one on, wait, take it off and then put the second one on. Or you put both on at the same time.</p>
 [[seq-par]]
-<h3>The most common bug in test code</h3>
-<p>Forgetting <code>await</code> lets the test finish before the check runs. The test is reported as passed even though the server returned an error. The Node.js runner at least prints a warning about activity after the test ended. Many other runners print nothing at all.</p>
+<p>600 milliseconds against 300, for the same two results. Two <code>await</code> lines below each other mean one after the other. <code>Promise.all</code> puts both pots on the stove. This is often the easiest way of making a page faster. Ask of every <code>await</code>: does this step need the result of the previous one. If not, they may run together.</p>
+<h3>The test that is always green</h3>
 [[forgot-await]]
+<p>This is probably the most expensive missing word in the world of testing. The server answers 500, which means it is broken. The first test should notice that. It starts the request and is over before the answer is there. Nobody has complained in the meantime, so it counts as passed. The second test has an <code>await</code> and fails as it should.</p>
+<p>Imagine an inspector who rings the bell, does not wait for anyone to open and writes &ldquo;everything in order&rdquo;. Node.js at least prints a warning. Many other tools say nothing.</p>
 <div class="qa-box">Every Playwright action (<code>click</code>, <code>fill</code>, <code>goto</code>) and every <code>expect(locator)</code> assertion must be awaited. WebdriverIO and Selenium JavaScript are the same. Cypress is the exception: its commands are queued and you must not await them. Turn on the lint rule <code>no-floating-promises</code> to catch a missing await automatically.</div>
 ''', qa=['Playwright', 'Selenium', 'WebdriverIO', 'Jest', 'Cypress'], qa_why='A missing await is the number one cause of flaky and falsely passing automated tests.',
         kw=['async', 'await', 'try catch', 'Promise.all', 'sequential', 'parallel', 'forgot await', 'floating promise', 'false positive', 'flaky test', 'top level await']),
     part('combinators', '🧮', 'Running many promises: all, allSettled, race, any', '''
-<p>Four helpers combine several promises into one. They differ in what counts as done and what happens on a failure.</p>
+<h3>Four ways of waiting for friends</h3>
+<p>You are meeting three friends in front of the cinema. There are different agreements.</p>
+<p>&ldquo;We go in when all of us are here. If one cancels, we go home.&rdquo; That is <code>Promise.all</code>. &ldquo;At eight o&rsquo;clock I make a list of who came and who did not.&rdquo; That is <code>Promise.allSettled</code>. &ldquo;The first one to show up or to cancel decides what we do.&rdquo; That is <code>Promise.race</code>. &ldquo;I go in with the first one who really comes. Cancellations do not interest me unless everybody cancels.&rdquo; That is <code>Promise.any</code>.</p>
 [[combinators]]
-<p>The timeline below runs the four helpers on the same three promises, so you can see the exact moment each one decides. Notice that the requests themselves keep running: <code>Promise.all</code> stops waiting, it does not cancel anything. Use an <code>AbortController</code> to really cancel requests.</p>
+<p>Go through the output with the four agreements in mind. <code>all</code> ends with &ldquo;b broke&rdquo;, although a was ready and c would have been. <code>allSettled</code> delivers both, the value and the reason. <code>race</code> takes the fast one. <code>any</code> skips the broken mirror and takes the second. If all fail, there is an <code>AggregateError</code> with all the reasons in it.</p>
 <div class="viz" data-viz="lanes" data-k="combine"></div>
+<p>All four run on the same three requests here, on one clock. After 100 milliseconds <code>race</code> and <code>any</code> have made up their minds. After 200 <code>all</code> gives up. Only after 300 does <code>allSettled</code> have its list. And note that the requests go on running even when nobody is interested in them any more.</p>
 <div class="tw"><table class="jt"><tr><th>Helper</th><th>Fulfils when</th><th>Rejects when</th><th>Good for</th></tr>
 <tr><td><code>Promise.all</code></td><td>all fulfil</td><td>the first one rejects</td><td>steps that must all succeed</td></tr>
 <tr><td><code>Promise.allSettled</code></td><td>all have finished, either way</td><td>never</td><td>reports: check every link, list each result</td></tr>
 <tr><td><code>Promise.race</code></td><td>the first one settles</td><td>the first one settles with an error</td><td>timeouts</td></tr>
 <tr><td><code>Promise.any</code></td><td>the first one fulfils</td><td>all reject (<code>AggregateError</code>)</td><td>the fastest of several mirrors</td></tr>
 </table></div>
-<h3>Cancelling</h3>
-<p>An <b>AbortController</b> gives you a <code>signal</code> to pass to <code>fetch</code> and other APIs, and an <code>abort()</code> method to stop them. <code>AbortSignal.timeout(ms)</code> aborts by itself, and <code>AbortSignal.any</code> combines signals.</p>
+<p class="key">all needs every result, allSettled reports every result, race takes the first to finish in any way, and any takes the first success.</p>
+<p>For a report you almost always want <code>allSettled</code>. If you check 50 links, one broken one should not swallow the other 49 results.</p>
+<h3>Calling something off</h3>
+<p>You have ordered a taxi, and then a friend takes you along. If you simply drive off with him, the taxi still comes. You have to ring and cancel.</p>
 [[abort]]
+<p>An <code>AbortController</code> is the telephone for this. You hand its <b>signal</b> along with the request, and with <code>abort()</code> you cancel. In the first example a user leaves the page. In the second the signal cancels by itself after 100 milliseconds. In the third two signals are combined, and whichever comes first counts. Without this your page goes on loading data for a view that has long been closed.</p>
 ''', qa=['Playwright', 'Jest'], qa_why='Clicking and waiting for a response together, checking many endpoints, and timeouts all use these helpers.',
         kw=['Promise.all', 'Promise.allSettled', 'Promise.race', 'Promise.any', 'AggregateError', 'AbortController', 'AbortSignal', 'AbortSignal.timeout', 'AbortSignal.any', 'cancel', 'timeout']),
     part('waiting', '⏱️', 'Retries, polling and waiting the right way', '''
-<p>Tests and scripts often wait for something that happens at an unknown time: an element appears, a job finishes, a service recovers. A <b>fixed sleep</b> guesses the time. It wastes time when the guess is too long and fails when it is too short. <b>Polling</b> checks again and again until the condition is true or a timeout is reached.</p>
+<h3>At the bus stop</h3>
+<p>According to the timetable the bus comes at 8:10. You can sit down with your eyes closed, count to six hundred and then get on, whether there is a bus or not. Nobody does that. You look up now and then, and when it is there, you get on.</p>
+<p>Programs do the first thing surprisingly often. &ldquo;Wait three seconds, then the report will be ready.&rdquo; Some days it takes four. On most days half a second.</p>
 <div class="viz" data-viz="wait"></div>
+<p>Move the slider and compare the two rows. The fixed sleep is right only by chance. The one that looks again and again is always just late enough.</p>
 [[poll]]
-<p>A <b>retry with exponential backoff</b> repeats a failing call with longer and longer pauses, which gives a struggling server room to recover.</p>
+<p><code>waitFor</code> receives a check and looks every 50 milliseconds. As soon as the check delivers something, it is returned. If the time runs out, an error is thrown, and it says <b>what</b> was being waited for: &ldquo;a button that never appears&rdquo;. This text costs you ten seconds when writing and saves somebody an hour later on.</p>
 [[retry]]
-<p>Modern tools build this in, so you rarely write the loop yourself.</p>
+<p>Repeating is something different from waiting. Here a call has failed, and it is tried again. After 20 milliseconds, then after 40. The pauses grow, so that a service that is just getting up is not immediately run over by everybody at once.</p>
+<p class="key">Look again and again until a condition is true, with a limit and a clear message. Repeat failed calls with growing pauses.</p>
 [[pw-waits]]
+<p>The good test tools do all this for you. Pay attention to the block with <code>Promise.all</code>. The waiting for the response begins <b>before</b> the click. If you clicked first, the answer could already have come and gone by the time you start listening. It is like opening the letterbox before the postman comes.</p>
 <div class="qa-box">Retrying a whole test hides flakiness. Use retries for setup calls to unstable services and report retried tests as flaky, but fix the cause: a missing wait for a response, a fixed sleep, or shared test data.</div>
 ''', qa=['Playwright', 'Cypress', 'Selenium', 'WebdriverIO'], qa_why='Waiting correctly is the difference between a stable suite and a flaky one.',
         kw=['wait', 'polling', 'waitFor', 'sleep', 'fixed sleep', 'retry', 'exponential backoff', 'auto-waiting', 'expect.poll', 'waitForResponse', 'flaky']),
     part('scenario', '🎬', 'Real world scenario: a link checker', '''
+<h3>Eight letters and three messengers</h3>
+<p>A town hall has eight letters to deliver and three messengers. Each one takes a letter, runs, comes back and takes the next. Nobody has two at the same time. If one stands in front of a closed gate for longer than agreed, he notes it down and comes back. In the evening there is a list with eight lines.</p>
 <div class="scenario"><b>The situation</b>Before a release you must check that 8 product pages respond. The server must not get more than 3 requests at once, a page that takes longer than 200 ms counts as broken, and the report must list every page, not stop at the first problem.</div>
 [[scenario]]
-<p><code>mapLimit</code> starts 3 workers that take the next URL as soon as they are free. <code>AbortSignal.timeout</code> stops slow requests, and catching each error turns it into a row in the report instead of stopping the run.</p>
+<p><code>mapLimit</code> is the desk with the letters. Three <code>worker</code> functions run at the same time. Each one takes the next number, <code>next++</code>, waits for the answer, enters it in the right line and takes the next one. Because there is only one thread, two of them can never take the same letter.</p>
+<p>Every request carries a signal with it that cancels after 200 milliseconds. Page 3 needs 400, so it is recorded as <code>TimeoutError</code>. Page 5 does not exist, so 404. The <code>catch</code> behind each request turns the error into a line of the list. That is why the run does not stop at the first problem.</p>
+<p>The proof stands under the table: at most 3 requests at the same time. The value was measured and not merely promised.</p>
+<h3>A second example: the seven weather stations around Bergen</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>Ingrid and Tor look after a hiking page for the area around Bergen. In the morning it is supposed to show the wind from seven small weather stations. Tor has written the first version. It asks one after the other, and each one needs about a second. The page appears after seven seconds, and by then most visitors have gone.</p>
+<p>He changes it to <code>Promise.all</code>. Now it takes one second. Both are pleased for exactly four days. On the fifth the page is empty. The station on the northern ridge is covered in snow and does not answer, and with it all the others are gone as well.</p>
+<p>&ldquo;What would you say on the telephone?&rdquo; asks Ingrid. &ldquo;Six stations have wind, one does not answer,&rdquo; says Tor. So that is what the page should say. He takes <code>allSettled</code> and gives each request a limit of two seconds. The northern station now gets a grey field with the words &ldquo;no data since yesterday, 18:40&rdquo;.</p>
+<p>On Sunday somebody writes that the page has become unreliable, because there is always a grey field. Ingrid writes back that it is the other way round. It was unreliable before. Now it says so.</p>
+<h3>A wrong belief: await makes a program slow</h3>
+<p>You hear that <code>await</code> blocks everything and should be avoided. It does not block. It lets the others go first. What makes a program slow is the wrong order: seven errands one after the other that could have been done at the same time. The word is not to blame. It is worth asking at each one whether you really have to wait here already.</p>
+<p class="key">Limit how many requests run at once, give each one a time limit, and turn every failure into a line of the report.</p>
+<h3>What you should take with you</h3>
+<p>There is one waiter, and he never stands around. Whatever is slow goes to the kitchen and comes back through a queue. A promise is the slip that you hold in the meantime, and with <code>await</code> the code reads like a recipe. Start together what is independent of each other. Decide deliberately what one failure means for the rest. And never guess how long something takes, if you can look.</p>
+<p>Something for today: write a function <code>wait(ms, value)</code> as in this chapter and use it to boil three pots, 300, 200 and 100 milliseconds. Measure the time once with three <code>await</code> lines and once with <code>Promise.all</code>. Write down both numbers before you run it. You should get about 600 and about 300.</p>
 ''', qa=True, kw=['link checker', 'concurrency limit', 'mapLimit', 'timeout', 'smoke test', 'AbortSignal.timeout', 'report']),
 ]
 
