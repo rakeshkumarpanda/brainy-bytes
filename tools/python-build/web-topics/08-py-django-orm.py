@@ -556,6 +556,10 @@ K.lesson('queries', 'QuerySets: filter, Q, F, aggregate and annotate', f'''
 {note('The QuerySet keeps the rows it read. Looping twice over the same QuerySet runs one query, but calling filter() again builds a new QuerySet and runs new SQL. Save a QuerySet in a variable when you need it twice.', 'tip')}
 <h3>Why F saves money</h3>
 <p>Look at the line <code>update(stock=F("stock") + 10)</code>. One could also write: fetch the book, add 10 in Python, save. You know what happens if two people do this at the same time. Both read 2, both write 12, and ten books have disappeared from the count. It is the shopping list on the fridge again. With <code>F</code> you do not send the result but the instruction: &ldquo;Add ten to whatever is there.&rdquo; The database does it in one step, and nobody gets in between.</p>
+<h3>Fetching only what one needs</h3>
+<p>Often one gets whole books although one only needs the titles. With ten books it does not matter. If each book has a full text of a hundred pages in it, it does.</p>
+<p>There are three ways of ordering less. <code>values_list("title", flat=True)</code> gives plain texts and no objects. <code>only("title", "year")</code> gives objects in which the rest is missing, and as soon as you ask for something that is missing, it is fetched afterwards, one by one. This is a trap. And <code>exists()</code> does not fetch anything but only answers whether there is one. For &ldquo;does this person already have an order&rdquo; it is the right one, because the database may stop at the first hit.</p>
+<p>It is as in the library. If you only want to know whether they have a certain book, you ring up. You do not have it brought to your home.</p>
 ''', kw=['filter', 'exclude', 'lookups', 'Q objects', 'F expressions', 'aggregate', 'annotate', 'Count', 'Avg', 'values', 'ManyToManyField', 'distinct', 'HAVING'])
 
 K.lesson('nplus1', 'Fast queries: the N + 1 problem', f'''
@@ -583,6 +587,10 @@ K.lesson('nplus1', 'Fast queries: the N + 1 problem', f'''
 <h3>How you notice it</h3>
 <p>You do not notice it at home. There are 20 books in your test database, and 21 questions take 20 milliseconds. In real operation there are 5,000, and the page needs eight seconds. Therefore count and do not feel. The tool <code>django-debug-toolbar</code> shows the number at the edge of every page. If it is larger than about ten, look closely. If it grows with the amount of data, you have found one.</p>
 {note('In tests, assertNumQueries(n) fails when a change adds queries, so an N + 1 problem cannot sneak back in. In development, django-debug-toolbar shows every query of a page.', 'exam')}
+<h3>When two people want the last one</h3>
+<p>Two visitors press &ldquo;Reserve&rdquo; at the same moment for the last place. Both requests read: one is free. Both write: reserved. There are now two people for one seat.</p>
+<p>The database can prevent this if one tells it to. With <code>select_for_update()</code> within <code>transaction.atomic()</code> the first one takes the row and holds on to it until it has finished. The second one waits for a tiny moment, then reads anew and sees: none free. In a changing room it is the bolt on the door. It does not make anybody faster, but nobody bursts in on anybody else.</p>
+<p>Even simpler and often better is a rule in the database itself: a <code>UniqueConstraint</code> on seat and performance. Then the second one gets an error, no matter how the program was written. Rules that must never be broken belong in the database, because everybody goes past there, including the script that somebody will write next year in a hurry.</p>
 ''', kw=['N+1 problem', 'select_related', 'prefetch_related', 'JOIN', 'only', 'defer', 'exists', 'count', 'bulk_create', 'index', 'assertNumQueries', 'CaptureQueriesContext'])
 
 K.lesson('migrations', 'Migrations: changing tables safely', f'''
@@ -656,6 +664,9 @@ K.lesson('auth', 'Users, logins and permissions', f'''
 {note('login_required sends a person who is not logged in to LOGIN_URL with ?next=, as the 302 above shows. permission_required with raise_exception=True gives 403 instead, which is right for a logged in user who simply may not do this.', 'exam')}
 <h3>Who you are and what you may do</h3>
 <p>These are two questions, and they are constantly being mixed up. Authentication: are you really Ann? Authorisation: may Ann do this? A page that only asks the first question lets every logged-in person look at everybody else&rsquo;s orders. This happens astonishingly often. The function finds order 1041 because somebody has typed 1041 into the address, and nobody asked whether it belongs to them. So always filter by the person: <code>Order.objects.filter(owner=request.user)</code>. What is not theirs then simply does not exist for them.</p>
+<h3>Signals and the hidden wires</h3>
+<p>Django can call a function whenever something is saved. This is called a signal, and at first it seems elegant. An order is saved, and all by itself an email goes out.</p>
+<p>After a year somebody is looking for the reason why a script that corrects old orders is sending four thousand emails. In the script there is nothing about emails. In the model there is nothing either. The wire runs behind the wall. For this reason many teams use signals only when there is no other way, for example with models from somebody else&rsquo;s package. Otherwise they write a function <code>place_order()</code>, in which one can read from top to bottom what happens: save, reduce the stock, send the email. A visible sequence is worth more than an elegant one.</p>
 ''', kw=['authentication', 'User', 'create_user', 'check_password', 'authenticate', 'login', 'login_required', 'permission_required', 'permissions', 'Group', 'AUTH_USER_MODEL', 'AbstractUser'])
 
 K.lesson('testing', 'Transactions and tests', f'''
