@@ -55,25 +55,32 @@ for k in (400, 1600):
 ''')
 
 K.lesson('rational', 'From preferences to the best action', f'''
-<p>Lecture 1 describes a rational individual with four pieces of knowledge. The agent knows the actions A, the outcomes X, which outcome each action leads to, and its own preference. With all four, choosing is a calculation.</p>
+<h3>The biggest number wins</h3>
+<p>You know what you can do. You know what comes out in each case. And you have a number for each outcome. Now choosing is no longer an art. You look for the action whose outcome has the biggest number.</p>
 {fxs(
     fx('Value of an action', '<i>v</i>(<i>a</i>) = <i>u</i>( <i>c</i>(<i>a</i>) )', 'First find the consequence, then score it.', key=True),
     fx('Rational choice', '<i>a</i>* ∈ arg max<sub><i>a</i> ∈ <i>A</i></sub> <i>v</i>(<i>a</i>) &nbsp; ⟺ &nbsp; <i>v</i>(<i>a</i>*) ≥ <i>v</i>(<i>a</i>) for every <i>a</i>', 'arg max is a set. If two actions tie for the top, both are rational.', key=True))}
+<p>The value of an action comes in two steps, and one has to read the formula from the inside to the outside. c(a): what comes out if I do a? u of it: how much do I like that? The sign arg max is worth a moment. &ldquo;Max&rdquo; would be the biggest number itself. &ldquo;Arg max&rdquo; is the action at which it occurs. If somebody asks how tall the tallest person in the room is, you say 1.94 metres. If they ask who it is, you say Peter. Arg max is Peter.</p>
 {note('The transcript sometimes wrote v(a*) &gt; v(a) for every other a. That strict version only fits when the best action is unique. With ties the right condition is ≥.', 'warn')}
-<h3>Maximizing and satisficing</h3>
+<p>And if two are equally tall? Then arg max has two names in it, and whichever you take, you have done nothing wrong. This is what the note is about.</p>
+<h3>The best or good enough</h3>
+<p>Hardly anybody really does it like that. If you need a new pair of trousers, you do not try on all the trousers in the city. You go into a shop, and if a pair fits, is not too expensive and does not itch, you buy it.</p>
 {table(['', 'Maximizing', 'Satisficing'], [
     ['Rule', 'Pick an action in arg max v', 'Pick any action with v(a) ≥ T, an aspiration level'],
     ['Search', 'Must compare everything', 'Can stop at the first good enough action'],
     ['Used', 'Throughout this course', 'Herbert Simon\'s model of real human choice under limited time']])}
-<h3>Machine learning is rational choice</h3>
-<p>A regression model that minimizes squared error L = (y − ŷ)² is maximizing the utility u = −(y − ŷ)². Changing the loss changes what counts as best. Rationality does not mean everyone wants the same thing. It means each agent consistently maximizes its own objective.</p>
+<p>This is called satisficing, a word made up from &ldquo;satisfy&rdquo; and &ldquo;suffice&rdquo;. It comes from Herbert Simon, who received a Nobel prize for it, among other things. It is not lazier, it is often cleverer, because looking costs something too. In this course we nevertheless look for the best. But keep the other possibility in mind. Whoever builds a program for real people should know that they stop at the first good thing.</p>
+<h3>What a learning program has to do with it</h3>
 {fxs(fx('Loss as negative utility', 'min (<i>y</i> − <i>ŷ</i>)² ⟺ max −(<i>y</i> − <i>ŷ</i>)²', 'Minimizing a loss and maximizing its negative pick the same answer.'))}
+<p>If a program learns to guess the price of a flat, one tells it: keep your mistake small. That is the same as: choose the setting with the biggest value, where value means &ldquo;minus the mistake&rdquo;. So learning is choosing, only among an enormous number of settings. And something important follows from this. If one changes how mistakes are counted, another setting becomes the best. The program has not become more stupid or cleverer. It has got a different taste.</p>
 ''', kw=['rational choice', 'arg max', 'action value', 'satisficing', 'maximizing', 'loss function', 'regression', 'Herbert Simon'])
 
 K.lesson('trees', 'Decision trees: the movie problem', f'''
-<p>A decision tree draws a choice as a picture. Square nodes are choices, branches are actions, and leaves are outcomes with their payoffs. A tree is a graph with no cycles, so every leaf has exactly one path from the root.</p>
-<p>Lecture 2 asks you to choose between two cinemas. INOX is 1 mile away and shows Aliens, Blade Runner and Casablanca. PVR is 3 miles away and shows Doctor Strange, Gone with the Wind and The Matrix. You rank the six films alphabetically from best to worst and give them utilities 6 down to 1.</p>
+<h3>Drawing the choice</h3>
+<p>If there are several decisions one after another, words soon become confusing. Then one draws a tree, on its side. At each fork one decides something. At the ends, the leaves, there is what comes out, with its number.</p>
+<p>The example comes from the lecture. There are two cinemas. INOX is one mile away and shows Aliens, Blade Runner and Casablanca. PVR is three miles away and shows Doctor Strange, Gone with the Wind and The Matrix. Somebody likes the films in alphabetical order, the first gets a 6, the last a 1. And walking is a nuisance: each mile costs one point.</p>
 {viz('movie')}
+<p>In the animation you can turn everything. Set the cost per mile to 0, then only the film counts. Then move INOX eight miles away. Suddenly the worse cinema wins, although its films have stayed exactly the same. That is because what one gets is not the film. One gets the film and the walk.</p>
 {steps('Solve it with walking costs of 1 per mile', [
     'Without walking, the best leaf is Aliens with utility 6, at INOX.',
     'Net payoff = film utility − miles walked.',
@@ -81,54 +88,73 @@ K.lesson('trees', 'Decision trees: the movie problem', f'''
     'PVR: Doctor Strange 3 − 3 = 0, Gone with the Wind −1, The Matrix −2.',
     eq('Best: go to INOX and watch Aliens, net payoff 5')])}
 {code('movie')}
-<p>Now drag the PVR distance down to 0 in the animation, or move Aliens to PVR. The tree changes and so can the answer. That is the point of the tree: once the payoffs are written on the leaves, the choice follows mechanically.</p>
+<p>The program goes through all six leaves. <code>net = u - miles[theatre]</code> is the number on the leaf. It always remembers the best so far, <code>best</code>. That is the whole art. The best plan is INOX with Aliens, 5 points.</p>
+<p>Look at the values for PVR: 0, −1, −2. The last two are negative. That means: compared with staying at home, which would be worth 0, one would be worse off. But staying at home was not on the list. That is a mistake that people make more often than wrong calculations. They choose the best from a list on which the best was missing.</p>
 {scene('route planning', '<p>A navigation app builds the same kind of tree. Each junction is a decision node, each road a branch, and each arrival a leaf scored by minus the travel time. The cost of walking in the movie problem is the cost of a longer route here.</p>')}
 ''', kw=['decision tree', 'decision node', 'leaf', 'movie problem', 'INOX', 'PVR', 'walking cost'])
 
 K.lesson('fruit', 'Problem 1.6: the fruit trees', f'''
-<p>You may plant at most two fruit trees. Each tree costs money to maintain but lowers your food bill. You care only about total spending, so lower is better.</p>
+<h3>The two trees in the garden</h3>
+<p>A family wants to plant fruit trees, two at most. A tree costs money, for fertiliser and cutting. But it also saves money, because one does not have to buy as much fruit.</p>
 {table(['Tree', 'Maintenance', 'Food bill reduction', 'Net change per tree'], [
     ['Apple', '$100', '$130', '−30'], ['Orange', '$70', '$90', '−20'], ['Pear', '$120', '$145', '−25']])}
 {fxs(
     fx('Spending after a plan', '<i>u</i>(plan) = <i>X</i> + Σ maintenance − Σ reduction', 'X is what you spend with no trees. A smaller number is better.', key=True),
     fx('Variety version', 'second tree of the same kind saves only half', 'Part (d) of the problem. Mixed pairs keep the full saving.'))}
+<p>Here less is better, for it is about spending. That trips many people up. If you want to use &ldquo;the biggest number wins&rdquo;, put a minus in front of it. The X in the formula is what the family spends anyway. It is the same in all cases, so it does not matter for the decision. This is a small general rule: what is the same everywhere can be left out when choosing.</p>
 {steps('Part (a) and (b): list every action and its spending', [
     'Actions: none, A, O, P, AA, OO, PP, AO, AP, OP. That is 10, since order does not matter.',
     'Single trees: A gives X − 30, O gives X − 20, P gives X − 25.',
     'Pairs: AA = X − 60, OO = X − 40, PP = X − 50, AO = X − 50, AP = X − 55, OP = X − 45.',
     eq('Lowest spending is X − 60: plant two apple trees')])}
+<p>First make a complete list. No tree, one of the three kinds, two of the same, two different ones. Ten possibilities. Then calculate each. Whoever begins to calculate before the list is complete almost always forgets &ldquo;none&rdquo; or &ldquo;two of the same&rdquo;.</p>
+<p>Two apple trees win. That is no surprise, for the apple saves the most per tree, and if the second one saves as much as the first, one takes the best twice.</p>
+<h3>But who wants to eat that many apples</h3>
+<p>And that is exactly where it is not true in real life. The first apple tree brings pies and stewed apples. With the second one, buckets of apples are standing in the cellar, and the neighbours close their door when they see one coming. So in the last part of the task a second tree of the same kind only saves half.</p>
 {steps('Part (d): a second tree of the same kind saves half', [
     'AA: maintenance 200, saving 130 + 65 = 195, so X + 5.',
     'OO: maintenance 140, saving 90 + 45 = 135, so X + 5.',
     'PP: maintenance 240, saving 145 + 72.5 = 217.5, so X + 22.5.',
     'Mixed pairs and single trees do not change: AP is still X − 55.',
     eq('Lowest spending is now X − 55: plant one apple and one pear')])}
+<p>Now two apple trees even cost more than none. An apple tree and a pear tree win. Economists call this diminishing marginal utility: the second of the same is worth less than the first. The second scoop of ice cream, the third pair of black shoes.</p>
 {viz('fruit')}
+<p>Turn the last slider from 1 to 0.5, slowly. At some point the best plan jumps from &ldquo;two apples&rdquo; to &ldquo;apple and pear&rdquo;. Look for this point. There the two are equally good, and at such places it is worth finding out the numbers more precisely.</p>
 {code('fruit')}
+<p>The two lines of the output are the same ten plans under two assumptions. In the program the whole difference is one line: <code>if variety and t in seen: save = save / 2</code>.</p>
 {note('A change in the payoff structure changed the rational choice. Nothing about the person\'s rationality changed, only the numbers on the leaves.', 'tip')}
 ''', kw=['problem 1.6', 'fruit trees', 'apple', 'orange', 'pear', 'variety', 'diminishing returns', 'expenditure'])
 
 K.lesson('parks', 'Problem 1.7: how much to spend on parks', f'''
-<p>A city has a budget of $20 million. By law, parks may receive at most 5%, which is $1 million. Spending c dollars gives a benefit that grows like a square root but has a cost that grows in a straight line.</p>
+<h3>When one cannot write a list</h3>
+<p>Up to now there were six leaves or ten plans. But if a city asks &ldquo;how much money for the parks?&rdquo;, every amount between zero and a million is an answer. Nobody can write that down.</p>
+<p>Think of watering a flowerpot. No water at all: bad. A little: much better. More: a bit better still. A bucketful: the plant is standing in a swamp. So there is a hill, and we are looking for the top of it.</p>
 {fxs(
     fx('Benefit', '<i>v</i>(<i>c</i>) = ' + sqrt('400<i>c</i>') + ' − ' + frac('<i>c</i>', '80') + ' = 20' + sqrt('<i>c</i>') + ' − ' + frac('<i>c</i>', '80'), 'The action set is the interval A = [0, 1,000,000]. It is continuous, so we cannot list the actions, we must use calculus.', key=True),
     fx('First order condition', '<i>v</i>′(<i>c</i>) = ' + frac('10', sqrt('<i>c</i>')) + ' − ' + frac('1', '80') + ' = 0', 'Marginal benefit equals marginal cost.', key=True),
     fx('Second order condition', '<i>v</i>″(<i>c</i>) = −5 <i>c</i><sup>−3/2</sup> &lt; 0', 'v is strictly concave, so a stationary point inside the interval is the unique maximum.'))}
+<p>The benefit grows with the square root. That means: the first euros bring a lot, the later ones less and less. The costs grow in a straight line, each euro hurts the same. At the beginning the benefit of an extra euro is bigger than what it costs. At some point it is smaller. The top is exactly in between, where the next euro brings just as much as it costs. This is what v′ = 0 says. It is the place where the hill is flat.</p>
+<p>The second derivative checks that it is a hill and not a valley. In a valley it is flat too.</p>
 {steps('Part (b): solve with √(400c)', [
     'Set 10 / √c = 1/80.',
     'Then √c = 800.',
     'Square both sides: c = 640,000.',
     '640,000 lies inside [0, 1,000,000], and v is concave, so this is the maximum.',
     eq('c* = $640,000 and v(c*) = 20 × 800 − 8,000 = 8,000')])}
+<p>640,000 dollars. That is less than what is allowed. So the city should not spend everything it is allowed to spend. This surprises many people. &ldquo;If we&rsquo;ve got the money, let&rsquo;s use it.&rdquo; But the last 360,000 would bring less than they cost.</p>
 {steps('Part (c): the benefit changes to √(1600c)', [
     'Now v(c) = 40√c − c/80 and v′(c) = 20/√c − 1/80.',
     'Setting v′ = 0 gives √c = 1,600, so c = 2,560,000.',
     'That is more than the legal cap of 1,000,000, so it is not allowed.',
     'v is concave and its peak lies to the right of the cap, so v is increasing on the whole interval.',
     eq('c* = $1,000,000, a corner solution')])}
+<p>Now the parks have become more valuable, and the top of the hill lies at 2.56 million. But the law says: a million at most. What now? You are standing on a hillside, and there is a fence. The top is behind it. Then the best place is right at the fence. This is called a corner solution.</p>
 {viz('parks')}
+<p>Take the first tip and then the second, and watch how the top moves past the orange line. Then switch on the slopes. At the top the two are equal. At the fence they are not: there one more euro would still bring more than it costs. If somebody from the city says &ldquo;the limit hurts us&rdquo;, they mean this difference.</p>
 {code('parks')}
+<p><code>min(stationary, cap)</code> is the line that takes care of the fence. If the top lies before it, take the top. If it lies behind it, take the fence.</p>
 {deep('The recipe for a one variable problem on an interval', '<p>To maximize v(c) on [L, U]: find every c with v′(c) = 0 inside the interval, then evaluate v at those points and at both ends L and U, and keep the largest. The second derivative tells you whether a stationary point is a peak (v″ &lt; 0) or a valley (v″ &gt; 0). For concave v the answer is the stationary point clipped to the interval: min(max(c₀, L), U).</p>')}
+<p>The recipe in the box is for everything of this kind: look at the flat places, look at both ends, and take the biggest. Whoever forgets the ends will be wrong as soon as there is a fence.</p>
 {ladder(
     '<p>Write down every choice, work out what each one gives you, and pick the one that gives the most. If there are too many choices to list, use a graph or calculus to find the top.</p>',
     '<p>v(a) = u(c(a)) and a* ∈ arg max v. Discrete problems are solved by listing or by a decision tree. Continuous ones are solved with v′ = 0, a check of v″, and a comparison with the boundary.</p>',
@@ -138,12 +164,29 @@ K.lesson('parks', 'Problem 1.7: how much to spend on parks', f'''
 
 
 K.lesson('levels', 'From intuition to research', f'''
-<p>Picking the best action means finding the largest value of a function. This lesson goes from listing options by hand to the hidden bias of choosing the maximum of noisy estimates.</p>
+<h3>From intuition to research</h3>
 {scene('choosing how many hours to study', '<p>Each extra hour of study raises your score, but tiredness grows too. If the benefit of x hours is 10x − x², the first hours help a lot and later hours help less, until extra hours start to hurt. The best plan sits where one more hour adds nothing.</p>')}
 {steps('Work it out: maximise u(x) = 10x − x² for 0 ≤ x ≤ 8', ['Derivative u′(x) = 10 − 2x, zero at x = 5.', 'Second derivative −2 < 0, so x = 5 is a maximum: u(5) = 25.', 'Check the ends: u(0) = 0 and u(8) = 80 − 64 = 16.', eq('Best action x = 5 with value 25')])}
+<p>The study hours are the same hill with other numbers. In the fifth hour one more hour no longer brings anything. In the eighth one would be better off with two hours fewer. Many people only notice this the next morning.</p>
+<h3>A second example: the gata bakery in Gyumri</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>Anahit bakes gata, a sweet flat bread with a filling of butter and sugar, in a tiny shop in Gyumri. She has one oven. Four trays fit into it per morning. Every day she makes four, and every day she has the feeling that she could do more.</p>
+<p>Her nephew Davit works out with her what a day brings. The more she bakes, the cheaper she has to sell the last ones, because the street only has so many hungry people in the morning. For x trays they arrive at 24x − 2x² thousand dram. With one tray that is 22. With four 64. &ldquo;So more is better,&rdquo; says Anahit. &ldquo;Up to now, yes,&rdquo; says Davit.</p>
+<p>An uncle offers her his old oven, a big one, eight trays. It costs only the transport. Anahit is delighted. In the first week she fills it. Eight trays every morning, she gets up at three. On Saturday she counts the money. &ldquo;64,&rdquo; she says. She counts again. &ldquo;That&rsquo;s exactly the same as before.&rdquo;</p>
+<p>Davit takes the slip and calculates everything that they had never written down, because it had not been possible. Five: 70. Six: 72. Seven: 70. Eight: 64. &ldquo;You&rsquo;ve run over the hill,&rdquo; he says. &ldquo;And down the other side.&rdquo; Anahit looks at the oven. &ldquo;But it&rsquo;s big,&rdquo; she says. &ldquo;It wants to be filled.&rdquo; &ldquo;The oven doesn&rsquo;t want anything.&rdquo;</p>
+<p>The next week she makes six. She sleeps an hour longer, and there is most in the till on every single day. The two empty shelves in the oven bother her for a while. Then she puts the tea glasses in them to warm them up.</p>
+<p>In the autumn a school wants to buy gata as well. &ldquo;Now the hill has moved,&rdquo; says Davit. They calculate again, now it is 40x − 2x², and the top is at ten. &ldquo;Ten won&rsquo;t fit in,&rdquo; says Anahit. &ldquo;No. So now you fill it. Eight.&rdquo; &ldquo;So that was right after all, what I did in the first week?&rdquo; &ldquo;It was right for a different street,&rdquo; says Davit.</p>
+<p>At the New Year he asks her whether she would buy a third oven. She does not say yes or no. She fetches the slip. &ldquo;What does the ninth tray bring me?&rdquo; she asks. He works it out: from eight to nine, from 192 to 198. &ldquo;Six,&rdquo; says Anahit. &ldquo;Then the oven may not cost more than six a day.&rdquo;</p>
+<h3>When one only guesses the numbers</h3>
 {deep('the analysis', '<p>The Weierstrass theorem guarantees a best action when the value function is continuous and the action set is closed and bounded, as with 0 ≤ x ≤ 8. On an open set such as 0 < x < 1 with u(x) = x there is no best action, only better and better ones. If u is concave, any point where the derivative is zero is a global maximum, which is why economists like concave payoffs.</p>')}
 {deep('the research view', '<p>The optimiser’s curse (Smith and Winkler 2006): when you pick the action with the highest estimated value and the estimates are noisy, the chosen estimate is biased upwards. In reinforcement learning the same effect makes Q-learning overestimate values, and double Q-learning (van Hasselt 2010) fixes it by choosing the action with one estimate and scoring it with another.</p>')}
+<p>There is a trap that does not come up with Anahit, because she really counted her money. Usually one only has estimates. Suppose you look at twenty flats and take the one with the most beautiful description. Then you are disappointed. That is not bad luck. The one with the most beautiful description is probably also the one with the most exaggerated description. Whoever takes the biggest of many uncertain numbers always takes along a bit of luck. This is called the optimiser&rsquo;s curse, and the learning programs from the chapter on Q-learning suffer from it as well. The remedy is simple: let one estimate choose, and have it checked by a second one that knows nothing about the first.</p>
 {note('Setting the derivative to zero is not enough. Check the second derivative and the end points of the allowed range.', 'warn')}
+<h3>A wrong belief: one should use up what one is allowed to use</h3>
+<p>An oven for eight trays, a budget of a million, ten days of holiday entitlement for a course. A limit says how far one may go. It says nothing about how far one should go. The two only have something to do with each other if the top of the hill lies behind the fence. In all the other cases the fence is just standing there.</p>
+<h3>What you should take with you</h3>
+<p>The best action is the one whose outcome has the biggest number, and if several are equally big, each of them is right. If there are few possibilities, write all of them down, including &ldquo;nothing&rdquo;. If there are several decisions, draw a tree. If the possibilities are a line, look for the place where one more brings exactly as much as it costs, and do not forget the ends. A limit is only the best answer if the top lies behind it. And whoever chooses the best of many estimates will probably be a little disappointed.</p>
+<p>Something for today: find something of which you always take the maximum, the biggest portion, the full washing machine, the longest screen time. Imagine one step less and one step more, and say honestly on which side of the hill you are standing.</p>
 ''', kw=['argmax', 'Weierstrass', 'concavity', 'optimiser curse', 'double Q-learning'])
 
 # ---------------------------------------------------------------- quiz
