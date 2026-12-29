@@ -79,6 +79,11 @@ K.lesson('why', 'Why catch values from responses', f'''
     ['JSON JMESPath Extractor', 'JSON with JMESPath', '<code>[0].name</code>']])}
 <h3>Which one you take</h3>
 <p>A simple rule. If the answer is JSON, take the JSON Extractor. If it is a web page, take the CSS Selector or the Boundary Extractor. Take the regular expression when none of these fits. Many old instructions only show the regular expression, since there was nothing else then.</p>
+<h3>The way of a value through a plan</h3>
+<p>There are always three stations, and it helps to say them aloud. Where does it come from? Where is it kept? Where is it needed?</p>
+<p>For the coat: it comes from the woman at the counter. It is kept in the trouser pocket. It is needed at the same counter after the play.</p>
+<p>For the hidden number: it comes from the answer to &ldquo;Open the sign-in page&rdquo;. It is kept in the variable csrf. It is needed in the request &ldquo;Send the sign-in&rdquo;.</p>
+<p>If you write these three words into a small table for each value before you build anything, then the plan is nearly finished. The first column tells you below which request the extractor has to hang. The second is the name. The third tells you where you have to write ${{...}} in place of the fixed text. People who begin by building usually forget the third. They fetch the value correctly, and then the old one is still in the request.</p>
 ''', kw=['extractor', 'post-processor', 'variable', 'dynamic value', 'token'])
 
 K.lesson('regex', 'Regular Expression Extractor, field by field', f'''
@@ -117,6 +122,13 @@ K.lesson('regex', 'Regular Expression Extractor, field by field', f'''
 <h3>The greedy one</h3>
 <p>This trap needs an example. On the page it says: &ldquo;a&rdquo; and then &ldquo;b&rdquo;. You are looking for everything between quotation marks and write &ldquo;(.+)&rdquo;. You expect a. You get: a&ldquo; and then &rdquo;b. The plus takes as much as it can get, up to the very last quotation mark on the page. It is greedy.</p>
 <p>With a question mark after it, &ldquo;(.+?)&rdquo;, it takes as little as possible. Or you say what is not allowed: &ldquo;([^&rdquo;]+)&ldquo; means &rdquo;everything except a quotation mark". The last one is the safest, and the fastest too.</p>
+<h3>Building a pattern in four steps</h3>
+<p>Nobody writes such a pattern in one go. Here is how to do it without guessing. The place on the page is: input type=&ldquo;hidden&rdquo; name=&ldquo;csrf&rdquo; value=&ldquo;9f3a61c0e2b4d785&rdquo;.</p>
+<p>Step one: copy the piece with something on the left and on the right of what you want. name=&ldquo;csrf&rdquo; value=&ldquo;9f3a61c0e2b4d785&rdquo;</p>
+<p>Step two: put brackets around what you want. name=&ldquo;csrf&rdquo; value=&ldquo;(9f3a61c0e2b4d785)&rdquo;</p>
+<p>Step three: replace the content by a description. Digits and small letters, any number of them. name=&ldquo;csrf&rdquo; value=&ldquo;([0-9a-f]+)&rdquo;</p>
+<p>Step four: try it out in the tester. One match is good. No match means that you copied something wrongly. Several matches mean that your piece on the left is too short, so take in a little more of the surroundings.</p>
+<p>Only one thing has to be remembered. Characters that have a meaning of their own, such as the dot, the question mark and the round bracket, need a backslash in front of them if they are meant literally. If you have many of these, take the Boundary Extractor. It does not know any special characters.</p>
 ''', kw=['Regular Expression Extractor', 'template $1$', 'Match No.', 'matchNr', 'default value', 'field to check', 'lazy regex'])
 
 K.lesson('json', 'JSON, CSS and Boundary extractors', f'''
@@ -146,6 +158,10 @@ K.lesson('json', 'JSON, CSS and Boundary extractors', f'''
 <h3>The two for web pages</h3>
 <p>The CSS Selector looks for an element in the way in which the designers of the page do it: input[name=csrf] is &ldquo;the input field with the name csrf&rdquo;. In addition you say which attribute you want, here value. This is stable. If somebody puts a line break in between or changes the order, it still finds it. The regular expression would stumble over it.</p>
 <p>The Boundary Extractor is the simplest of all. Left, right, done. It has no secret characters, so you cannot get anything wrong with them. For beginners it is the best start, and it is quick as well.</p>
+<h3>Finding the way in a large cabinet</h3>
+<p>With real answers the cabinet is often confusing: 300 lines, drawers inside drawers. Go from the inside to the outside. Look for the value that you need, for example 4711. Write down what stands in front of it: &ldquo;id&rdquo;. Then look at which bracket this belongs to, and what this drawer is called: &ldquo;address&rdquo;. Then the next one: &ldquo;customer&rdquo;. Read the other way round, this gives the way: $.customer.address.id.</p>
+<p>If there is a square bracket on the way, then it is a list, and you have to say which one of them you mean: [0] for the first, [*] for all, or a condition.</p>
+<p>Then into the tester. If nothing comes, take away the last part, so $.customer.address, and look at whether something comes now. If so, the mistake is in the last part. If not, take away another. This is like following a cable from the socket to the lamp: with every step you know a little more precisely up to where it is still all right.</p>
 ''', kw=['JSON Extractor', 'JSON path', 'CSS Selector Extractor', 'Boundary Extractor', 'filter expression', 'concatenation'])
 
 K.lesson('real', 'A real run: six extractors and a ForEach', f'''
@@ -185,6 +201,11 @@ K.lesson('debug', 'See your variables while you build', f'''
 <p>The page is different from the one that you see in the browser. The browser runs scripts, which add things. JMeter only gets what the server sent. So always test on the answer in View Results Tree and never on the page in the browser.</p>
 <p>A space or a quotation mark is different. On the page it says value=&rsquo;...&rsquo; with single quotation marks.</p>
 <p>And the answer was not the page you expected but the error page. Then the extractor is innocent. Look at the request before it.</p>
+<h3>An example of the wrong wall</h3>
+<p>Let us calculate this most frequent mistake through once. The plan has three requests: 1 sign-in page, 2 sign-in, 3 account. The extractor for csrf is at the level of the thread group, so it runs after each of the three.</p>
+<p>After request 1 it finds 9f3a, and csrf is 9f3a. Request 2 sends 9f3a. The sign-in works. After request 2 it runs again. On the welcome page there is no hidden number. So csrf is NOT_FOUND. Nobody notices, since the number is not needed any more.</p>
+<p>Months later somebody inserts a fourth request, &ldquo;change address&rdquo;, which also needs a hidden number from the account page. On this page the field is called token and not csrf. The request sends NOT_FOUND and is refused. The new colleague looks for the mistake in the new request, since everything worked before. It was in the plan from the very first day.</p>
+<p>So the rule is: an extractor belongs as a child below exactly the one request whose answer it is supposed to read.</p>
 ''', kw=['RegExp Tester', 'JSON Path Tester', 'Debug Sampler', 'Debug PostProcessor', 'extractor scope', 'overwrite default'])
 
 K.lesson('levels', 'From beginner to expert', f'''

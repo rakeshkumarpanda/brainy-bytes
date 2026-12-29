@@ -16,6 +16,8 @@
 <link rel="stylesheet" href="../../assets/genai.css">
 <link rel="stylesheet" href="../../assets/jmeter.css">
 
+
+
 <!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
 <link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
@@ -49,6 +51,11 @@
 <div class="tw"><table class="cvt "><thead><tr><th>Extractor</th><th>Best for</th><th>Expression example</th></tr></thead><tbody><tr><td>Regular Expression Extractor</td><td>Any text: HTML, headers, anything</td><td><code>name="csrf" value="([0-9a-f]+)"</code></td></tr><tr><td>Boundary Extractor</td><td>Text between a left and right string, no regex</td><td>Left <code>value="</code> Right <code>"</code></td></tr><tr><td>CSS Selector Extractor</td><td>HTML elements and attributes</td><td><code>input[name=csrf]</code>, attribute value</td></tr><tr><td>XPath2 Extractor</td><td>XML and well formed HTML</td><td><code>//input[@name="csrf"]/@value</code></td></tr><tr><td>JSON Extractor</td><td>JSON with JSON path</td><td><code>$.token</code>, <code>$[*].id</code></td></tr><tr><td>JSON JMESPath Extractor</td><td>JSON with JMESPath</td><td><code>[0].name</code></td></tr></tbody></table></div>
 <h3>Which one you take</h3>
 <p>A simple rule. If the answer is JSON, take the JSON Extractor. If it is a web page, take the CSS Selector or the Boundary Extractor. Take the regular expression when none of these fits. Many old instructions only show the regular expression, since there was nothing else then.</p>
+<h3>The way of a value through a plan</h3>
+<p>There are always three stations, and it helps to say them aloud. Where does it come from? Where is it kept? Where is it needed?</p>
+<p>For the coat: it comes from the woman at the counter. It is kept in the trouser pocket. It is needed at the same counter after the play.</p>
+<p>For the hidden number: it comes from the answer to &ldquo;Open the sign-in page&rdquo;. It is kept in the variable csrf. It is needed in the request &ldquo;Send the sign-in&rdquo;.</p>
+<p>If you write these three words into a small table for each value before you build anything, then the plan is nearly finished. The first column tells you below which request the extractor has to hang. The second is the name. The third tells you where you have to write ${...} in place of the fixed text. People who begin by building usually forget the third. They fetch the value correctly, and then the old one is still in the request.</p>
 <nav class="cv-lnav"></nav></article><article class="cv-lesson" id="regex" data-l="regex" hidden><div class="cv-lno">Lesson 2 of 7</div><h2>Regular Expression Extractor, field by field</h2>
 <h3>The wanted poster</h3>
 <p>A wanted poster does not describe a certain person. It describes a pattern: &ldquo;Man, about 1.80, red cap, carrying a bag. We want what is in the bag.&rdquo; Whoever fits this is meant, whatever his name is.</p>
@@ -73,6 +80,13 @@
 <h3>The greedy one</h3>
 <p>This trap needs an example. On the page it says: &ldquo;a&rdquo; and then &ldquo;b&rdquo;. You are looking for everything between quotation marks and write &ldquo;(.+)&rdquo;. You expect a. You get: a&ldquo; and then &rdquo;b. The plus takes as much as it can get, up to the very last quotation mark on the page. It is greedy.</p>
 <p>With a question mark after it, &ldquo;(.+?)&rdquo;, it takes as little as possible. Or you say what is not allowed: &ldquo;([^&rdquo;]+)&ldquo; means &rdquo;everything except a quotation mark". The last one is the safest, and the fastest too.</p>
+<h3>Building a pattern in four steps</h3>
+<p>Nobody writes such a pattern in one go. Here is how to do it without guessing. The place on the page is: input type=&ldquo;hidden&rdquo; name=&ldquo;csrf&rdquo; value=&ldquo;9f3a61c0e2b4d785&rdquo;.</p>
+<p>Step one: copy the piece with something on the left and on the right of what you want. name=&ldquo;csrf&rdquo; value=&ldquo;9f3a61c0e2b4d785&rdquo;</p>
+<p>Step two: put brackets around what you want. name=&ldquo;csrf&rdquo; value=&ldquo;(9f3a61c0e2b4d785)&rdquo;</p>
+<p>Step three: replace the content by a description. Digits and small letters, any number of them. name=&ldquo;csrf&rdquo; value=&ldquo;([0-9a-f]+)&rdquo;</p>
+<p>Step four: try it out in the tester. One match is good. No match means that you copied something wrongly. Several matches mean that your piece on the left is too short, so take in a little more of the surroundings.</p>
+<p>Only one thing has to be remembered. Characters that have a meaning of their own, such as the dot, the question mark and the round bracket, need a backslash in front of them if they are meant literally. If you have many of these, take the Boundary Extractor. It does not know any special characters.</p>
 <nav class="cv-lnav"></nav></article><article class="cv-lesson" id="json" data-l="json" hidden><div class="cv-lno">Lesson 3 of 7</div><h2>JSON, CSS and Boundary extractors</h2>
 <h3>The shelf with labels</h3>
 <p>In a pharmacy nobody searches through all the packets. There is a system: cabinet C, drawer 4, box 2. If you know the way, you put your hand directly on it.</p>
@@ -89,6 +103,10 @@
 <h3>The two for web pages</h3>
 <p>The CSS Selector looks for an element in the way in which the designers of the page do it: input[name=csrf] is &ldquo;the input field with the name csrf&rdquo;. In addition you say which attribute you want, here value. This is stable. If somebody puts a line break in between or changes the order, it still finds it. The regular expression would stumble over it.</p>
 <p>The Boundary Extractor is the simplest of all. Left, right, done. It has no secret characters, so you cannot get anything wrong with them. For beginners it is the best start, and it is quick as well.</p>
+<h3>Finding the way in a large cabinet</h3>
+<p>With real answers the cabinet is often confusing: 300 lines, drawers inside drawers. Go from the inside to the outside. Look for the value that you need, for example 4711. Write down what stands in front of it: &ldquo;id&rdquo;. Then look at which bracket this belongs to, and what this drawer is called: &ldquo;address&rdquo;. Then the next one: &ldquo;customer&rdquo;. Read the other way round, this gives the way: $.customer.address.id.</p>
+<p>If there is a square bracket on the way, then it is a list, and you have to say which one of them you mean: [0] for the first, [*] for all, or a condition.</p>
+<p>Then into the tester. If nothing comes, take away the last part, so $.customer.address, and look at whether something comes now. If so, the mistake is in the last part. If not, take away another. This is like following a cable from the socket to the lamp: with every step you know a little more precisely up to where it is still all right.</p>
 <nav class="cv-lnav"></nav></article><article class="cv-lesson" id="real" data-l="real" hidden><div class="cv-lno">Lesson 4 of 7</div><h2>A real run: six extractors and a ForEach</h2>
 <h3>A walk with six pockets</h3>
 <p>Now all of them in one plan. One user opens the sign-in page and fetches the same number out of it in three ways. Then they fetch the list of products and from it all the numbers, the first name and the names of the cheap ones. After this they open each product.</p>
@@ -130,6 +148,11 @@ INFO o.a.j.p.j.s.J.Show variables: missing          = NOT_FOUND</pre></div><div 
 <p>The page is different from the one that you see in the browser. The browser runs scripts, which add things. JMeter only gets what the server sent. So always test on the answer in View Results Tree and never on the page in the browser.</p>
 <p>A space or a quotation mark is different. On the page it says value=&rsquo;...&rsquo; with single quotation marks.</p>
 <p>And the answer was not the page you expected but the error page. Then the extractor is innocent. Look at the request before it.</p>
+<h3>An example of the wrong wall</h3>
+<p>Let us calculate this most frequent mistake through once. The plan has three requests: 1 sign-in page, 2 sign-in, 3 account. The extractor for csrf is at the level of the thread group, so it runs after each of the three.</p>
+<p>After request 1 it finds 9f3a, and csrf is 9f3a. Request 2 sends 9f3a. The sign-in works. After request 2 it runs again. On the welcome page there is no hidden number. So csrf is NOT_FOUND. Nobody notices, since the number is not needed any more.</p>
+<p>Months later somebody inserts a fourth request, &ldquo;change address&rdquo;, which also needs a hidden number from the account page. On this page the field is called token and not csrf. The request sends NOT_FOUND and is refused. The new colleague looks for the mistake in the new request, since everything worked before. It was in the plan from the very first day.</p>
+<p>So the rule is: an extractor belongs as a child below exactly the one request whose answer it is supposed to read.</p>
 <nav class="cv-lnav"></nav></article><article class="cv-lesson" id="levels" data-l="levels" hidden><div class="cv-lno">Lesson 6 of 7</div><h2>From beginner to expert</h2>
 <h3>Where you stand</h3>
 <div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>One Regular Expression Extractor with $1$.</p></div><div class="ld-p" data-ld="college" hidden><p>JSON, CSS and Boundary extractors, Match No. -1 with ForEach, defaults.</p></div><div class="ld-p" data-ld="masters" hidden><p>Extractors scoped to their sampler, assertions that the value was found, testers in View Results Tree.</p></div><div class="ld-p" data-ld="research" hidden><p>Cheap extractors at scale, shared patterns kept in modules, no Debug elements in load runs.</p></div></div>
@@ -294,6 +317,8 @@ if __name__ == '__main__':
 <script src="../../assets/jmwidgets.js"></script>
 <script src="../../assets/voiceteach.js"></script>
 <script src="../../assets/cv.js"></script>
+
+
 
 <!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
 </body>
