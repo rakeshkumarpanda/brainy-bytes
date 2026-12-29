@@ -114,53 +114,92 @@ for per_channel in [False, True]:
 ''')
 
 K.lesson('formats', 'Two ways to write a quantised graph', f'''
-{talk('ONNX Runtime can write a quantised model in two styles. In the QOperator style, each layer is replaced by a special integer operator, such as QLinearConv or QLinearMatMul, that takes integers in and gives integers out. In the QDQ style, the original float operators stay, and pairs of QuantizeLinear and DequantizeLinear nodes are placed around them to say exactly where values are rounded and with which scale and zero point. The QDQ file looks bigger and odd, but it is the recommended format today: it keeps the graph readable, and each runtime or NPU fuses the patterns it knows into its own fast integer kernels when it loads the model.')}
+<h3>Two ways of marking a recipe</h3>
+<p>You give a cook a recipe in which the amounts are in grams, and you want them to work with spoons. You can do this in two ways. Either you rewrite the recipe: &ldquo;3 spoons of sugar, 2 spoons of flour&rdquo;. Or you leave the recipe as it is and write in the margin: &ldquo;here convert to spoons&rdquo;, &ldquo;here back to grams&rdquo;. The second looks more complicated. But a cook with good scales can ignore the notes, and one with spoons follows them.</p>
+<p>There are exactly these two ways for a quantised model in ONNX. You already know the numbers in them, scale and zero point. Here it is only about how they are written down.</p>
+<p>The first is called QOperator. The normal step Conv is replaced by a special one, QLinearConv, which takes whole numbers and gives whole numbers. The second is called QDQ. The normal Conv stays. In front of it and behind it come small notes: Q for &ldquo;quantise&rdquo;, DQ for &ldquo;dequantise, so back again&rdquo;.</p>
 {local('formats', 'It needs onnx and onnxruntime from your lab.')}
+<p>The program makes both from the same network. In the QDQ version there are 7 DequantizeLinear, 5 QuantizeLinear and the old steps in between. It has 2,109 bytes. The QOperator version has 1,248 bytes and hardly any extra nodes. And at the bottom it says that the largest error is on average the same with both, 0.0042. No wonder, since the same rounding is described.</p>
+<p>So why does one recommend the longer one?</p>
 {viz('eaqdq')}
+<p>The animation shows what happens when loading. The runtime sees DQ, Conv, Q in a row. It recognises: aha, whole numbers go in, whole numbers come out. It replaces all three with one fast program for whole numbers. So the notes in the margin disappear before anything is calculated.</p>
+<p>Then take the second suggestion, a chip without such a program. It simply follows the notes: convert back, calculate with floating point numbers, convert again. This is slow, but it works, and the result is right. With QOperator such a chip would have had to give up, because it does not know the step QLinearConv.</p>
 {versus('QOperator', 'QDQ (recommended)', [
     ('Integer operators like QLinearConv in the file', 'Float operators wrapped in QuantizeLinear and DequantizeLinear'),
     ('Only works where those operators exist', 'Each provider fuses the patterns it supports'),
     ('Smaller and simple for CPUs', 'Required by the QNN, TensorRT and OpenVINO style providers'),
     ('Hard to mix precisions', 'Easy to keep some layers in float')])}
+<p>This is why nearly all the tools for NPUs want QDQ today. Each chip looks for the patterns that it knows. And if you want to keep one layer exact, you simply leave out the notes there.</p>
+<p>Go through one value in the animation: 0.7 with a step of 0.02. 0.7 ÷ 0.02 = 35. Back: 35 × 0.02 = 0.7. Lucky, it fits exactly. With 0.71 it would be 35.5, rounded 36, back 0.72. The third suggestion has the value 2.0 with a step of 0.02. That would be 100, and it still fits, since int8 goes up to 127. The highest value that fits is 127 × 0.02 = 2.54.</p>
 ''', kw=['QDQ', 'QOperator', 'QuantizeLinear', 'DequantizeLinear', 'QLinearConv', 'QLinearMatMul', 'quantised graph format'])
 
 K.lesson('recipe', 'A static quantisation recipe with ONNX Runtime', f'''
-{talk('Static quantisation needs a model and some calibration data. First, pre process the model: the tool python -m onnxruntime.quantization.preprocess runs shape inference and graph optimisation, which helps the quantiser see every tensor. Next, write a small class that hands over calibration inputs one batch at a time. Then call quantize_static with the QDQ format, per channel weights, and the types your target wants. Finally, compare the quantised model with the float one on a test set. For a Qualcomm NPU through the QNN provider, use get_qnn_qdq_config, which picks settings the NPU supports, including 16 bit activations for sensitive models.')}
+<h3>From beginning to end</h3>
+<p>Now we do it for real, with the complete route. The task: a picture model with 25 megabytes is to become int8, for the NPU of a telephone.</p>
 {steps('Static QDQ quantisation', [
     'Pre process: python -m onnxruntime.quantization.preprocess --input model.onnx --output model-pre.onnx',
     'Write a CalibrationDataReader that returns a few hundred real inputs, then None.',
     'Call quantize_static(model-pre.onnx, model-int8.onnx, reader, quant_format=QuantFormat.QDQ, per_channel=True).',
     'For the QNN provider use get_qnn_qdq_config(model, reader) and pass its result to quantize(...).',
     'Check accuracy against the float model and look at the file in Netron.'])}
+<p>Step one, preparing. The tool tidies up and fills in the shapes. If you leave this out, it still works, but the quantiser does not see some tables in between and leaves them as floats. Afterwards you wonder why half has stayed large.</p>
+<p>Step two, the reader. It is a tiny class with a function that hands out one example at each call and says None at the end. That is all. More important is what it hands out: 300 real pictures, prepared in exactly the same way as later in the app. If the app divides the brightness by 255 and you forget this here, then all the ranges are wrong by a factor of 255, and the model is useless. This is the most frequent mistake of all.</p>
+<p>Step three is one line. Per channel should be switched on. You know the reason from the chapter on PTQ: each channel gets its own shoe size.</p>
+<p>Step five, checking. Not with the 300 pictures from the calibration but with others. The model has seen the first ones already.</p>
 {table(['Target', 'Activations', 'Weights', 'Format'], [
     ['CPU (x86 or Arm)', 'uint8', 'int8, per channel', 'QDQ or QOperator'],
     ['Qualcomm NPU (QNN)', 'uint8 or uint16', 'uint8 or int8, per channel', 'QDQ'],
     ['NVIDIA TensorRT', 'int8 (symmetric)', 'int8 (symmetric)', 'QDQ'],
     ['Intel OpenVINO', 'uint8', 'int8', 'QDQ'],
     ['No calibration data', 'Quantised at run time', 'int8', 'quantize_dynamic']])}
+<h3>Why each chip wants something different</h3>
+<p>Look at the table. It says uint8 for one, int8 for the other, symmetric here, not there. This is not malice. Every chip was built for certain numbers. With int8 without a zero point it saves a subtraction. With 16 bits for activations it is slower but more exact.</p>
+<p>If you give it the wrong kind, one of two things happens. Either it refuses, that is the good case. Or it lets the layer run on the CPU, and you only notice because it is slow. So before you quantise, look up what your target wants. For Qualcomm there is a function that chooses the settings for you.</p>
 {gotcha('Quantising a model that was not pre processed. Without shape information the quantiser may skip tensors or insert extra nodes, and the result can be slower than expected. Run the preprocess step first.')}
 ''', kw=['quantize_static', 'preprocess', 'quant_pre_process', 'CalibrationDataReader', 'per_channel', 'get_qnn_qdq_config', 'uint16 activations', 'activation type', 'weight type'])
 
 K.lesson('int4', 'Four bit weights for language models', f'''
-{talk('For language models the weights are the problem, not the activations. ONNX Runtime has a special operator, MatMulNBits, that stores weights in 4 bits in small blocks, each with its own scale, and unpacks them inside the matrix multiply. The MatMulNBitsQuantizer tool converts every MatMul in a model. You choose the block size: 32 keeps more detail but stores more scales, 128 gives a smaller file. It can use simple round to nearest, or smarter methods such as GPTQ, HQQ, K quants and AWQ. The onnxruntime-genai model builder uses the same operator when it turns a Hugging Face language model into an ONNX model for phones and PCs.')}
+<h3>Books in boxes</h3>
+<p>In a language model nearly everything is in large multiplications of tables, MatMul. The activations are small in comparison. So one leaves these exact and packs only the weights, with 4 bits each.</p>
+<p>For this ONNX has a special step, MatMulNBits. The weights lie in small blocks, each with its own scale. When multiplying, a block is unpacked, used and forgotten again. So in the memory there is always only the small form.</p>
+<p>You decide the size of the block. You know the trade from the chapter on language models: small blocks are more exact and need more space for the scales.</p>
 {local('nbits', 'It needs onnx and onnxruntime. The weight is random, so real model weights may round with less error.')}
+<p>Let us check the output. The original: 1,024 by 1,024 weights with 4 bytes each are 4,194,304 bytes, plus a little packaging. With 4 bits it would be an eighth, 524,288. In the output it says 655,595 for blocks of 32. The difference is about 131,000 bytes, and that is exactly 32,768 blocks with 4 bytes each for the scale. With blocks of 128 it is only a quarter of that, 32,768 bytes, and the file has 557,292.</p>
+<p>And the error: 8.9 per cent with 32, 10.6 with 128. So four times larger blocks save 15 per cent of the space and cost a fifth more error. In the output the weights are random. With real ones the difference is usually larger, since outliers occur there.</p>
+<h3>The easier way</h3>
+<p>For a language model from Hugging Face you do not have to do any of this by hand. The package onnxruntime-genai has a model builder. You tell it the name of the model, the number of bits and the target, and it writes a finished folder with everything that is needed. It uses the same step inside. But now you know what is happening behind the button, and if the result is bad, you know which screws there are: the size of the blocks, the method, and which layers are left out.</p>
 {see('edge-ai', 'ea-llmquant', 'Quantising language models', 'Compression 2.1 explains group wise scales, outliers, GPTQ and AWQ.')}
 ''', kw=['MatMulNBits', 'MatMulNBitsQuantizer', 'int4', 'block size', 'weight only quantisation', 'RTN', 'GPTQ', 'HQQ', 'AWQ', 'onnxruntime-genai', 'model builder'])
 
 K.lesson('debug', 'Finding the layer that loses accuracy', f'''
-{talk('When accuracy drops, measure each layer. ONNX Runtime ships a small toolkit, qdq_loss_debug, that matches every float weight with its quantised copy, and every float activation with its quantised one, and reports the signal to quantisation noise ratio, SQNR, in decibels. Higher is better. Each extra bit adds about 6 decibels, so 8 bit values are often in the 30s and 40s. A layer far below the others is your suspect. In the program, one huge weight in layer 2 stretches its scale, and per channel scales fix most of it.')}
-{local('debug', 'It needs onnx and onnxruntime from your lab.')}
+<h3>The doctor with a stethoscope</h3>
+<p>The quantised model is worse than expected. You could now try things at random. Or you listen to one layer after another.</p>
+<p>For this there is a small tool in ONNX Runtime. It takes the original and the quantised version, compares every weight table and says how large the noise is in proportion to the music. You know the unit, decibels.</p>
 {fx('Signal to quantisation noise ratio', 'SQNR = 10 &middot; log<sub>10</sub> ( ' + frac('&Sigma; x<sup>2</sup>', '&Sigma; (x - x&#770;)<sup>2</sup>') + ' ) dB', 'Every extra bit adds about 6 dB.', key=True)}
+<p>Read the formula in words: the sum of the squares of the real values divided by the sum of the squares of the errors. Then the logarithm times 10. If the errors are a hundredth of the size, the squares are a ten-thousandth, and this gives 40 decibels. With errors of a tenth, 20.</p>
+{local('debug', 'It needs onnx and onnxruntime from your lab.')}
+<p>In the first line of the output there are three layers with 42.5, 23.6 and 45.0. You do not need to be a doctor to see who is ill. W2 is about 20 decibels below the others. So its errors are about ten times as large. In the program there is one single huge weight in this layer, which has stretched the step for all.</p>
+<p>The second line shows the treatment, one scale per channel. W2 climbs to 38.8. The outlier now only spoils its own channel. The other two improve a little too.</p>
+<h3>How to proceed</h3>
+<p>First compare the weights. This takes seconds and needs no pictures. If one is far below the others, you have found it. If all are good, compare the activations, as described in the note. There the error may come from a range that was chosen badly during calibration.</p>
 {note('Activation matching works the same way: create_activation_matching and compute_activation_error run the float and the quantised model on the same inputs and compare every intermediate tensor.', 'tip')}
+<p>Then a remedy for the layer that you have found, in this order: per channel, another method for the range, 16 bits for this one layer, leaving it out completely. After each one measure the accuracy and stop as soon as it is good enough.</p>
+<p>One more warning. A low value does not automatically mean harm. Some layers are robust. A layer with 25 decibels right at the beginning can ruin everything, and one with 20 in the middle may not matter. So always look at the final accuracy as well. The decibels tell you where to look, not what is true.</p>
 ''', kw=['qdq_loss_debug', 'SQNR', 'signal to quantisation noise ratio', 'decibels', 'layer wise error', 'create_weight_matching', 'compute_weight_error'])
 
 K.lesson('live', 'Try it: float32 against int8 on your device', f'''
-{talk('Here is a real pair of models, made for this subject. A small network reads 8 by 8 pictures of handwritten digits. The float32 file is 9,986 bytes. The int8 file, made with quantize_dynamic, is 4,096 bytes. On 450 test digits both got 97.33 percent right. Press the button and your own browser downloads ONNX Runtime Web, loads both files, and runs them side by side on the same digit. Compare the answer, the confidence and the time of the two. Do not be surprised if int8 is not faster here: on such a tiny model the extra quantise steps of a dynamic int8 model can cost more than they save. The big wins come with larger models and with hardware that has int8 kernels.')}
+<h3>Now you do it yourself</h3>
+<p>Until now it was theory and the output of programs that ran somewhere else. Here two real models are waiting for you, both made for this subject. They read handwritten digits, pictures of 8 by 8 dots.</p>
 {browser('compare', 'float32 and int8 side by side', 'Runs both digit models with ONNX Runtime Web on this device. The first run downloads the runtime, about 15 MB.')}
+<p>The first is the original with 9,986 bytes. The second is the int8 version with 4,096 bytes. When you press the button, your browser fetches the runtime, about 15 megabytes, and then both models. Everything is calculated on your device. You can switch off the internet afterwards, and it will still work.</p>
+<h3>What you should look for</h3>
+<p>First: do both give the same answer? With 450 test pictures both were right in 97.33 per cent of cases. So 438 out of 450. Second: how sure are they? You will see small differences, for instance 0.982 and 0.979. This is the rounding, visible to the naked eye. Third: the time.</p>
+<p>And here a surprise awaits you. The int8 version will probably not be faster. It may even be slower. After everything that you have read, this seems wrong. But think about it. The model is so tiny that calculating takes almost no time. The conversion into whole numbers and back takes about as long. It is as if you took the lift for a single floor: waiting takes longer than walking.</p>
+<p>With a model that is a thousand times larger, the conversion stays small, and the calculating dominates. There int8 wins clearly. So the lesson is: whether something is faster depends on the size. Rules of thumb apply to the usual case, and your own case may be a different one. This is why one measures.</p>
 ''', kw=['live demo', 'onnxruntime-web', 'int8 versus float32', 'accuracy check'])
 
 K.lesson('levels', 'From beginner to expert', f'''
-{talk('A beginner runs quantize_dynamic. A student uses static QDQ quantisation with calibration data. A professional targets each provider with its own settings, uses 4 bit weights for language models and debugs layers with SQNR. An expert designs mixed precision plans and new weight only methods.')}
+<h3>Where you stand</h3>
 {ladder(
     '<p>quantize_dynamic on a model and check the size.</p>',
     '<p>Pre processing, calibration readers, QDQ versus QOperator, per channel.</p>',
@@ -168,9 +207,12 @@ K.lesson('levels', 'From beginner to expert', f'''
     '<p>New calibration and rounding methods, tensor level overrides, contributions to the quantiser.</p>')}
 {grow('Quantise with one call.', 'Target providers and debug.', 'Design new methods.')}
 {deep('why 6 dB per bit', '<p>One more bit doubles the number of levels, so each step and the rounding error halve. The error power then falls by four times, and 10 &middot; log<sub>10</sub>(4) is about 6.02 decibels.</p>')}
+<h3>A wrong belief</h3>
+<p>&ldquo;The QDQ file has more nodes, so it must be slower.&rdquo; The nodes are notes for the runtime. When loading they are fused and disappear. What counts is what remains after loading. You can store the tidied graph and look at it.</p>
 ''', kw=['beginner', 'expert', 'mixed precision', 'tensor overrides'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<p>Take the step 0.05 and the value 1.33. What does Q make of it? 1.33 ÷ 0.05 = 26.6, so 27. And DQ? 1.35. What is the largest value that int8 can store with this step? 127 × 0.05 = 6.35. Then use the live demo above, draw or choose five digits, and note down both confidences. If you find one in which the two models disagree, look at the picture. It will be one with which you hesitate as well.</p>
 {recap([
     '<b>Formats</b>: QOperator uses integer operators. QDQ wraps float operators in QuantizeLinear and DequantizeLinear, and providers fuse them. QDQ is the default choice.',
     '<b>Recipe</b>: preprocess, calibration reader, quantize_static with QDQ and per channel, check accuracy. get_qnn_qdq_config for Qualcomm NPUs.',
