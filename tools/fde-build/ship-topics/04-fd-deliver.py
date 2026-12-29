@@ -542,7 +542,7 @@ K.lesson('window', 'Change windows, CAB and freezes', f'''
 <p>Write this time on a piece of paper and stick it to the screen. At three at night nobody calculates well, and everybody says: &ldquo;Just another ten minutes, we have almost got it.&rdquo;</p>
 {script('At the Tuesday change board', [
     ['CAB chair', 'Your request says the rollback takes 40 minutes. How do you know?'],
-    ['FDE', 'We rehearsed it in staging on Wednesday with your platform engineer. The log is attached. We will decide by 02:05 at the latest so a full rollback still ends inside the window.'],
+    ['FDE', 'We rehearsed it in staging on Wednesday with your platform engineer. The log is attached. We will decide by 03:05 at the latest so a full rollback still ends inside the window.'],
     ['CAB chair', 'And if the AI feature misbehaves after the window closes?'],
     ['FDE', 'It ships switched off. Your claims lead turns it on per team on Monday. Your on call can turn it off with one flag, no deploy needed, and the runbook says how.'],
     ['CAB chair', 'Approved for Saturday 01:00.']])}
