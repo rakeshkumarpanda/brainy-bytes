@@ -103,6 +103,12 @@ K.lesson('why', 'Why JMeter needs a little code', f'''
 {note('Old guides use BeanShell. The JMeter best practices page says to move from BeanShell to JSR223 with Groovy and from the __BeanShell function to __groovy. BeanShell is interpreted every time and is much slower under load.', 'warn')}
 <h3>Why Groovy and not something else</h3>
 <p>In the menu you will see several languages. BeanShell is an old one that you will often meet in instructions on the internet. It is slow, since it reads every script anew each time, line by line, like somebody who follows a recipe with their finger. Groovy translates the script once and then has it in its head. The makers of JMeter have recommended it since version 3.1. If you see BeanShell somewhere, you can usually copy the text into a JSR223 element with Groovy, and it runs.</p>
+<h3>The same task in three ways</h3>
+<p>It helps to see once where the border runs. The task: &ldquo;Open one of the products from the list.&rdquo;</p>
+<p>The first way needs no script. A JSON Extractor with $[*].id and Match No. 0 takes one at random. One element, one line, everybody understands it.</p>
+<p>The task changes: &ldquo;Open one that costs less than 100.&rdquo; No script yet. The path gets a condition, $[?(@.price < 100)].id, and the rest remains.</p>
+<p>The task changes again: &ldquo;Open the cheapest one of those that are in stock, and if there are none, the cheapest of all.&rdquo; Now you would need two extractors, an If Controller and a good deal of patience. In Groovy it is four lines, and these four lines can be read. This is the moment for the knife.</p>
+<p>So do not ask, &ldquo;Can I do it with a script?&rdquo; since you can nearly always. Ask, &ldquo;Would somebody else understand it faster with or without one?&rdquo;</p>
 ''', kw=['JSR223', 'Groovy', 'BeanShell', 'script', 'compiled'])
 
 K.lesson('objects', 'The ready made objects in every script', f'''
@@ -134,6 +140,10 @@ K.lesson('objects', 'The ready made objects in every script', f'''
 <h3>When two write on the board at the same time</h3>
 <p>There is a trap that the animation does not show. User 1 reads 5. At the same instant user 2 reads 5. Both add 1, both write 6. Two people counted, and only one of them has arrived. With three users this hardly ever happens. With 300 it happens all the time.</p>
 <p>This is why there is a word in the script of the next lesson: synchronized. It means, &ldquo;Only one at the board at a time, the others please wait.&rdquo; This costs time. So write on the board as seldom as possible.</p>
+<h3>Text and number</h3>
+<p>One thing surprises everybody in the first week. You write vars.get(&ldquo;stock&rdquo;) + 1, the stock is 5, and what comes out is 51. The reason is that everything in the pocket is text. The text &ldquo;5&rdquo; with a 1 attached is &ldquo;51&rdquo;.</p>
+<p>So first make a number out of it: (vars.get(&ldquo;stock&rdquo;) as int) + 1 gives 6. And when you put it back, make text out of it again: vars.put(&ldquo;stock&rdquo;, &ldquo;&rdquo; + 6), or with .toString().</p>
+<p>If the pocket is empty, then vars.get gives you nothing, which is called null, and a calculation with it breaks off with an error. This is what the odd characters ?: in the counting script are for. (vars.get(&ldquo;count&rdquo;) ?: &ldquo;0&rdquo;) reads, &ldquo;take count, and if there is nothing there, take 0&rdquo;. You will see this in nearly every script that counts something, since the first time there is never anything there.</p>
 ''', kw=['vars', 'props', 'log', 'ctx', 'prev', 'sampler', 'args', 'SampleResult', 'AssertionResult'])
 
 K.lesson('real', 'A real run: Groovy in every place', f'''
@@ -162,6 +172,13 @@ K.lesson('real', 'A real run: Groovy in every place', f'''
 <p>Read the six lines slowly. &ldquo;thread 1 vars.count=1 props.count=1&rdquo;. &ldquo;thread 2 vars.count=1 props.count=2&rdquo;. &ldquo;thread 1 vars.count=2 props.count=3&rdquo;. The first number begins anew with each user. The second goes on: 1, 2, 3, 4, 5, 6. And in each line there is discount=10, although nobody of the three wrote it. They read it on the board.</p>
 {run('cheapest')}
 <p>This is the search for the cheapest once more, outside JMeter. {{&rsquo;cheapId&rsquo;: &rsquo;1&rsquo;, &rsquo;cheapName&rsquo;: &rsquo;Blue Pen&rsquo;}}. If you are building something difficult, try it out in a small program first, with an answer that you have copied out of View Results Tree. When it works there, take it over.</p>
+<h3>Building such a script in small steps</h3>
+<p>Nobody writes the search for the cheapest in one go. Do it in four runs, each time with one user and one round.</p>
+<p>First run: only one line, log.info(prev.getResponseDataAsString()). Now you see in the log what the answer looks like at all. Perhaps it is a list. Perhaps it is a drawer called &ldquo;items&rdquo;, and the list is inside.</p>
+<p>Second run: read it in with JsonSlurper and write down how many there are. log.info(&ldquo;count &rdquo; + list.size()). It says 6. Good, so it was understood correctly.</p>
+<p>Third run: the cheapest. log.info(&ldquo;cheapest &rdquo; + list.min {{ it.price }}). Now you see the whole entry with all its fields.</p>
+<p>Fourth run: put the number and the name into the pocket, and use ${{cheapId}} in the next request.</p>
+<p>After this take out the lines with log.info, apart from perhaps one. Each of the four runs takes ten seconds. If you write all eight lines at once and it does not work, you need half an hour, since you do not know in which of them the trouble is.</p>
 ''', kw=['JsonSlurper', 'setUp thread group', 'setIgnore', '__groovy', 'JSR223 Assertion', 'Parameters'])
 
 K.lesson('cache', 'Fast scripts: cache and no ${} inside', f'''
