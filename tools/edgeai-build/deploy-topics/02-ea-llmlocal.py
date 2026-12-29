@@ -88,6 +88,11 @@ K.lesson('why', 'Your own chat model, on your own machine', f'''
     ('LiteRT-LM', 'Google’s engine for language models on Android and other devices.', 'Gemma class models in Android apps'),
     ('ONNX Runtime GenAI', 'Generate loop and KV cache on top of ONNX Runtime, with NPU providers.', 'Windows PCs and cross platform apps')])}
 <p>Which of these programs should you take? If you prefer clicking to typing: LM Studio. If one line in the terminal does not frighten you: Ollama. Under both of them there is the same engine, llama.cpp. You only need it directly if you want to set everything yourself. MLX is only for Macs, and the last two are for people who build apps.</p>
+<h3>A calculation for a small company</h3>
+<p>A tax office has 12 employees. Every day each of them wants to have about 30 letters summarised. That is 360 letters a day, each with about 800 tokens to read and 150 to write.</p>
+<p>With a service in the internet that would be cheap, perhaps a dollar a day. The money is therefore not the reason. The reason is that every letter contains names, incomes and tax numbers. Each of them would leave the building. For this the office would need contracts, checks and the consent of its clients.</p>
+<p>So it puts one computer with a good graphics card in the corner. The model with 8 billion parameters runs on it at about 50 tokens per second. One letter takes 3 seconds for writing and half a second for reading. 360 letters are 21 minutes of calculation a day. The computer is bored for the rest of the time. It costs about 2,000 dollars once, and nobody has to explain to a client where their letter went.</p>
+<p>The test before buying was simple. Somebody took 40 old letters, had them summarised and compared them with their own summaries. 37 were usable straight away. In 3 an amount was missing. So a rule was added: every summary shows the original amounts next to it. This is how a sensible local project begins, with 40 letters and not with a purchase.</p>
 ''', kw=['local LLM', 'on device language model', 'llama.cpp', 'Ollama', 'LM Studio', 'MLX', 'LiteRT-LM', 'privacy', 'offline'])
 
 K.lesson('fit', 'Will it fit? Weights and the KV cache', f'''
@@ -111,6 +116,9 @@ K.lesson('fit', 'Will it fit? Weights and the KV cache', f'''
 {gotcha('Planning only for the weights. A model that just fits at a 2,000 token context may run out of memory on a long document, because the KV cache grows with every token. Plan for the longest context you will allow.')}
 <h3>A setting that many overlook</h3>
 <p>Programs such as Ollama have a setting for the length of the context. If it is small, for example 4,096, the notebook stays thin. But then the model forgets the beginning of a long conversation without saying so. If you put in a document of 30 pages and it only knows about the last 6, then this is why. If it is large, more memory is reserved from the start, even if you only say &ldquo;hello&rdquo;. So set it to what you really need.</p>
+<h3>If it is just not enough</h3>
+<p>Suppose that you are short of 1 gigabyte. There are four ways out, in the order in which you should try them. Close the browser, since with 30 open tabs it alone takes 3 gigabytes. Halve the length of the context. Store the notebook with 8 bits instead of 16, which many programs offer as a setting. And only then take a smaller model.</p>
+<p>Some programs can also divide a model: 24 of 32 layers on the graphics card, 8 in the normal memory. This works, but the slow part sets the pace. If a quarter of the weights lies in memory that is five times slower, then for this quarter alone you need more time than for all the rest together. So the whole thing becomes about half as fast. It is a way out for trying something, and not for daily use.</p>
 ''', kw=['GGUF', 'Q4_K_M', 'bits per weight', 'KV cache', 'context length', 'memory planning', 'quantisation types'])
 
 K.lesson('speed', 'Prefill and decode: why tokens per second is about memory', f'''
