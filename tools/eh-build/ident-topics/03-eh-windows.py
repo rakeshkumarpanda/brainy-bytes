@@ -6,7 +6,7 @@
 # PowerShell script block logging (event 4104) and removing PowerShell 2.0, the Windows security audit events 4624,
 # 4625, 4688, 4698, 4720, 4732 and 1102 and the System event 7045, the MS17-010 bulletin (March 2017) and the WannaCry
 # outbreak (May 2017) that used SMBv1, BlueKeep CVE-2019-0708 (RDP, May 2019), and the MITRE ATT&CK entries T1566.001,
-# T1204.002, T1059.001, T1021.001, T1543.003, T1053.005 and T1070.001.
+# T1204.002, T1059.001, T1021.001, T1543.003, T1053.005 and T1685.005.
 from cvkit import Kit, fx, fxs, ladder, note, deep, table, steps, viz, eq, scene
 from coreaikit import wwh, versus, recap
 from pykit import chapter, run, files, grow, show
@@ -236,8 +236,8 @@ K.lesson('logging', 'Logging and detection on Windows', f'''
     ['Remote services: remote desktop (T1021.001)', 'Prevent: no RDP from the internet, NLA, gateway with MFA. Detect: 4624 logon type 10.'],
     ['Create or modify system process: Windows service (T1543.003)', 'Detect: event 7045.'],
     ['Scheduled task (T1053.005)', 'Detect: event 4698.'],
-    ['Indicator removal: clear Windows event logs (T1070.001)', 'Detect: event 1102, central log copies.']])}
-''', kw=['Windows logging', 'advanced audit policy', 'auditpol', 'event 4688', 'command line logging', 'script block logging', 'event 4104', 'event 4625', 'event 4720', 'event 4732', 'event 7045', 'event 4698', 'event 1102', 'SIEM', 'T1566.001', 'T1204.002', 'T1059.001', 'T1021.001', 'T1543.003', 'T1053.005', 'T1070.001'])
+    ['Disable or modify tools: clear Windows event logs (T1685.005)', 'Detect: event 1102, central log copies.']])}
+''', kw=['Windows logging', 'advanced audit policy', 'auditpol', 'event 4688', 'command line logging', 'script block logging', 'event 4104', 'event 4625', 'event 4720', 'event 4732', 'event 7045', 'event 4698', 'event 1102', 'SIEM', 'T1566.001', 'T1204.002', 'T1059.001', 'T1021.001', 'T1543.003', 'T1053.005', 'T1685.005'])
 
 K.lesson('setup', 'Setting it up: a hardened practice Windows machine', f'''
 <h3>The practice flat</h3>

@@ -170,9 +170,9 @@ K.lesson('logs', 'Logging and threat detection in the cloud', f'''
 <p>Finally Ben opens a storage room to the public. Perhaps it is a shop window, perhaps he does not know what he has done. One calls Ben.</p>
 <p>Notice how short the list of the loud events is. In an ordinary company a cloud account writes millions of lines a day. Five or six kinds of these are worth getting up for. Begin with these, before you think about anything more clever.</p>
 {attck([['T1078.004', 'Valid accounts: cloud accounts', 'MFA, sign in alerts, unused account removal'],
-        ['T1562.008', 'Disable or modify cloud logs', 'Alert on StopLogging and similar, separate log account'],
+        ['T1685.002', 'Disable or modify cloud logs', 'Alert on StopLogging and similar, separate log account'],
         ['T1530', 'Data from cloud storage', 'Block public access, access logs, data access alerts']])}
-''', kw=['CloudTrail', 'Azure Activity Log', 'Cloud Audit Logs', 'GuardDuty', 'Defender for Cloud', 'Security Command Center', 'log account', 'T1078.004', 'T1562.008', 'T1530'])
+''', kw=['CloudTrail', 'Azure Activity Log', 'Cloud Audit Logs', 'GuardDuty', 'Defender for Cloud', 'Security Command Center', 'log account', 'T1078.004', 'T1685.002', 'T1530'])
 
 K.lesson('posture', 'Posture management: scanning for mistakes every day', f'''
 <h3>Brushing teeth</h3>
@@ -273,7 +273,7 @@ K.quiz('m', 'Why send audit logs to a separate account?', ['It is cheaper', 'So 
 K.quiz('m', 'What does CSPM mean?', ['Cloud security posture management', 'Central server patch manager', 'Customer support portal', 'Cloud storage price model'], 0, 'Posture.', 'Continuous scans against a benchmark.')
 K.quiz('h', 'In SaaS, which layers stay fully with the customer?', ['None', 'Data, devices and accounts', 'Only the operating system', 'Physical hosts'], 1, 'Top three.', 'Identity setup is shared.')
 K.quiz('h', 'What made the 2024 Snowflake customer incidents possible?', ['A flaw in Snowflake’s datacenter', 'Stolen passwords used on accounts without MFA', 'A broken disk', 'An expired certificate'], 1, 'No MFA.', 'Credentials came from info stealing malware.')
-K.quiz('h', 'Which ATT&CK technique covers turning off cloud logs?', ['T1530', 'T1562.008', 'T1078.004', 'T1110'], 1, 'Impair defences.', 'Always alert on it.')
+K.quiz('h', 'Which ATT&CK technique covers turning off cloud logs?', ['T1530', 'T1685.002', 'T1078.004', 'T1110'], 1, 'Impair defences.', 'Always alert on it.')
 K.quiz('x', 'What changed for new S3 buckets in April 2023?', ['They became public', 'Block Public Access is on by default', 'Encryption was removed', 'They became free'], 1, 'Safe default.', 'Keep it on at account level.')
 K.quiz('x', 'Why check Terraform files before deployment?', ['To save money only', 'So misconfigurations are caught before they reach the cloud', 'Terraform requires it', 'For speed'], 1, 'Shift left.', 'Tools like Checkov scan IaC.')
 

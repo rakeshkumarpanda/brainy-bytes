@@ -283,10 +283,10 @@ K.lesson('detect', 'Detecting design, integrity and error problems', f'''
 <p>Parents know this. As long as there is noise in the children&rsquo;s room, everything is fine. If it becomes silent, one gets up.</p>
 <p>An app that has 3,000 entries per hour and suddenly none is not having a quiet day. Either the line is broken or somebody has cut it. So a small heartbeat is sent every minute, &ldquo;I am still here.&rdquo; If it is missing three times, then somebody is called. This is one of the simplest rules in this whole subject, and it has already uncovered a lot, mostly full disks.</p>
 {attck([
-    ['Defense Impairment: impair defenses, disable or modify tools (T1562)', 'Detect: logging gaps and heartbeat alerts.'],
-    ['Defense Impairment: indicator removal, clear logs (T1070)', 'Prevent: central logs the app cannot edit. Detect: log deletion events.'],
+    ['Defense Impairment: disable or modify tools (T1685)', 'Detect: logging gaps and heartbeat alerts.'],
+    ['Defense Impairment: clear Windows event logs (T1685.005)', 'Prevent: central logs the app cannot edit. Detect: log deletion events.'],
     ['Execution through unsafe deserialisation (via T1190)', 'Prevent: data only formats, no untrusted pickle or Java serialisation.']])}
-''', kw=['detection', 'heartbeat', 'logging gaps', 'T1562', 'T1070', 'signature failure', 'stack trace', 'business rule abuse'])
+''', kw=['detection', 'heartbeat', 'logging gaps', 'T1685', 'T1685.005', 'signature failure', 'stack trace', 'business rule abuse'])
 
 K.lesson('teams', 'Red, Blue and Purple on design and resilience', f'''
 <h3>The afternoon with the plug</h3>
@@ -403,7 +403,7 @@ K.must('A06 design', 'Threat model with the four questions and STRIDE, trust bou
 K.must('A08 integrity', 'Signed code and updates, HMAC on round trip data, SRI with sha384 on third party scripts, never deserialise untrusted pickle or Java objects (CWE-502).')
 K.must('A10 errors', 'Fail closed (CWE-636), generic errors with a reference id (CWE-209), size and time limits, transactions roll back, test failure paths.')
 K.must('A09 logging', 'Who, what, when, where, outcome in JSON with UTC, no secrets, new lines removed, central and tamper resistant, retention, alerts that people act on.')
-K.must('Detect', 'Security check error bursts, signature and SRI failures, stack traces in responses, logging silence (T1562, T1070). Target 2013: alerts need action.')
+K.must('Detect', 'Security check error bursts, signature and SRI failures, stack traces in responses, logging silence (T1685, T1685.005). Target 2013: alerts need action.')
 
 T = K.topic(
     slug='eh-design', topic='eh-design', step=(3, 'Logins, design and watching', 'eh-w3', 'Authentication, secure design, integrity, logging, error handling and watching applications in production.', 'Defending web applications'),

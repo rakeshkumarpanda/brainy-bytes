@@ -6,7 +6,7 @@
 # startup_items, crontab, scheduled_tasks), Fleet for managing osquery, Velociraptor, Wazuh, Microsoft Defender for
 # Endpoint device isolation, the LOLBAS project, NIST guidance on endpoint detection and response, and reporting on
 # the 19 July 2024 CrowdStrike Falcon content update (Channel File 291) that Microsoft estimated affected about
-# 8.5 million Windows devices. ATT&CK entries T1566.001, T1059.001, T1218, T1547.001 and T1562.001.
+# 8.5 million Windows devices. ATT&CK entries T1566.001, T1059.001, T1218, T1547.001 and T1685.
 from cvkit import Kit, fx, fxs, ladder, note, deep, table, steps, viz, eq, scene
 from coreaikit import wwh, versus, recap
 from pykit import chapter, run, files, grow, show
@@ -224,8 +224,8 @@ K.lesson('hunt', 'Finding odd things: process chains, rarity and built in tools'
     ['PowerShell (T1059.001)', 'Detect: Sysmon 1 command lines, script block logging.'],
     ['System binary proxy execution (T1218)', 'Detect: unusual use of built in tools, LOLBAS guidance.'],
     ['Registry run keys and startup folder (T1547.001)', 'Detect: Sysmon 12 to 14, startup_items.'],
-    ['Impair defenses: disable or modify tools (T1562.001)', 'Detect: agent health and coverage checks.']])}
-''', kw=['threat hunting', 'parent child', 'stacking', 'least frequency analysis', 'living off the land', 'LOLBAS', 'GTFOBins', 'lookalike names', 'T1566.001', 'T1059.001', 'T1218', 'T1547.001', 'T1562.001'])
+    ['Disable or modify tools (T1685)', 'Detect: agent health and coverage checks.']])}
+''', kw=['threat hunting', 'parent child', 'stacking', 'least frequency analysis', 'living off the land', 'LOLBAS', 'GTFOBins', 'lookalike names', 'T1566.001', 'T1059.001', 'T1218', 'T1547.001', 'T1685'])
 
 K.lesson('coverage', 'Coverage and health: the boring part that matters most', f'''
 <h3>The camera that is not there</h3>

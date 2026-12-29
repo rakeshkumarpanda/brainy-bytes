@@ -2703,24 +2703,24 @@
 (() => {
   const { trace } = MLZ;
   const { cbox, D } = CYZ;
-  const TA = ['Reconnaissance', 'Resource Development', 'Initial Access', 'Execution', 'Persistence', 'Privilege Escalation', 'Defense Evasion', 'Credential Access', 'Discovery', 'Lateral Movement', 'Collection', 'Command and Control', 'Exfiltration', 'Impact'];
+  const TA = ['Reconnaissance', 'Resource Development', 'Initial Access', 'Execution', 'Persistence', 'Privilege Escalation', 'Stealth', 'Defense Impairment', 'Credential Access', 'Discovery', 'Lateral Movement', 'Collection', 'Command and Control', 'Exfiltration', 'Impact'];
   const RULES = [
     ['Phishing attachment opened (T1566)', 2], ['PowerShell with encoded command (T1059.001)', 3], ['New Run key (T1547.001)', 4],
-    ['Event log cleared (T1070.001)', 6], ['Brute force (T1110)', 7], ['LSASS memory read (T1003.001)', 7],
-    ['Remote service login with admin share (T1021.002)', 9], ['Beaconing to rare domain (T1071)', 11], ['Mass file rename (T1486)', 13]
+    ['Event log cleared (T1685.005)', 7], ['Brute force (T1110)', 8], ['LSASS memory read (T1003.001)', 8],
+    ['Remote service login with admin share (T1021.002)', 10], ['Beaconing to rare domain (T1071)', 12], ['Mass file rename (T1486)', 14]
   ];
   trace('cyattackmap', {
     title: 'Mapping detections to MITRE ATT&CK',
-    sub: 'ATT&CK Enterprise lists 14 tactics, the attacker’s goals from reconnaissance to impact, with hundreds of techniques under them. Tagging every detection rule with its technique shows which tactics are covered and where the blind spots are.',
+    sub: 'ATT&CK Enterprise lists 15 tactics, the attacker’s goals from reconnaissance to impact, with hundreds of techniques under them. Tagging every detection rule with its technique shows which tactics are covered and where the blind spots are.',
     W: 600, H: 340,
     params: [],
     tips: [{ t: 'Play to add nine rules one by one and watch the coverage grow. Note the tactics still grey at the end.', play: true }],
     frames() {
-      const fr = [{ st: 0, n: 0, cov: [], say: 'Fourteen tactics, all grey: no detections mapped yet.' }];
+      const fr = [{ st: 0, n: 0, cov: [], say: 'Fifteen tactics, all grey: no detections mapped yet.' }];
       const cov = new Set();
-      RULES.forEach(([r, t], i) => { cov.add(t); fr.push({ st: 1, n: i + 1, cov: [...cov], say: `Rule ${i + 1}: ${r}, under <b>${TA[t]}</b>. Tactics covered: ${cov.size} of 14.` }); });
+      RULES.forEach(([r, t], i) => { cov.add(t); fr.push({ st: 1, n: i + 1, cov: [...cov], say: `Rule ${i + 1}: ${r}, under <b>${TA[t]}</b>. Tactics covered: ${cov.size} of 15.` }); });
       const gaps = TA.filter((_, i) => !cov.has(i));
-      fr.push({ st: 2, done: true, n: RULES.length, cov: [...cov], say: `${cov.size} of 14 tactics have at least one rule. Gaps: ${gaps.join(', ')}. The first two happen mostly outside our network, so intel covers them. Privilege Escalation, Discovery, Collection and Exfiltration are the next rules to write. Coverage counts are a start, not proof: one rule per tactic can still miss most techniques.` });
+      fr.push({ st: 2, done: true, n: RULES.length, cov: [...cov], say: `${cov.size} of 15 tactics have at least one rule. Gaps: ${gaps.join(', ')}. The first two happen mostly outside our network, so intel covers them. Privilege Escalation, Stealth, Discovery, Collection and Exfiltration are the next rules to write. Coverage counts are a start, not proof: one rule per tactic can still miss most techniques.` });
       return fr;
     },
     paint(z, f) {
@@ -2730,9 +2730,9 @@
         cbox(z, 14 + c * 115, 14 + r * 66, 108, 56, [t.length > 15 ? t.split(' ')[0] : t, t.length > 15 ? t.split(' ').slice(1).join(' ') : '', cnt ? `${cnt} rule${cnt > 1 ? 's' : ''}` : ''].filter(Boolean), { s: 10, b: true, fill: on ? (cnt > 1 ? col.cv : 'rgba(15,118,110,0.4)') : col.bg, c: on && cnt > 1 ? '#fff' : col.ink });
       });
       D.rect(g, 14, 226, 572, 18, { fill: col.bg });
-      D.rect(g, 14, 226, 572 * f.cov.length / 14, 18, { fill: col.cv });
-      D.text(g, `coverage ${f.cov.length} / 14 tactics`, 300, 266, { a: 'center', s: 12, b: true, c: col.ink2 });
-      if (f.done) cbox(z, 14, 306, 572, 28, `${f.cov.length} of 14 tactics covered, ${14 - f.cov.length} gaps to plan for`, { s: 13, b: true, fill: col.orange, c: '#fff' });
+      D.rect(g, 14, 226, 572 * f.cov.length / 15, 18, { fill: col.cv });
+      D.text(g, `coverage ${f.cov.length} / 15 tactics`, 300, 266, { a: 'center', s: 12, b: true, c: col.ink2 });
+      if (f.done) cbox(z, 14, 306, 572, 28, `${f.cov.length} of 15 tactics covered, ${15 - f.cov.length} gaps to plan for`, { s: 13, b: true, fill: col.orange, c: '#fff' });
     }
   });
 })();
