@@ -310,6 +310,11 @@ K.lesson('idea', 'Decorators: add behaviour without changing the code', f'''
 <p>The output then says &ldquo;calling add&rdquo; before the 5 appears. And the last line shows a side effect that we will put right in a moment: the function now suddenly calls itself &ldquo;wrapper&rdquo;.</p>
 <h3>Why one wants to have this</h3>
 <p>Imagine forty functions, and before each one it should be checked whether the user is logged in. Without a decorator the same five lines stand in it forty times. With a decorator there is one word above each of the forty functions. And when the check changes, you change it in one place.</p>
+<h3>Doing it by hand first</h3>
+<p>Before you use the <code>@</code>, it is worth going the long way once. Write in a file:</p>
+<ul><li>a function <code>add(a, b)</code> that returns the sum</li><li>below it <code>add = shout(add)</code>, without any special sign</li><li>and then <code>print(add(2, 3))</code></li></ul>
+<p>You get exactly the same output as in the program above. Then delete the line in the middle and put <code>@shout</code> above the function. Nothing changes. After this little exercise the sign has lost its mystery. It is only an abbreviation, invented because the long way of writing puts the important information below the function, where nobody looks.</p>
+<p>There is one more thing that is worth noticing. The line with the <code>@</code> is carried out when the function is **defined** and not when it is called. If the decorator itself prints something, you will see it as soon as the file is loaded, even if nobody ever uses the function. The outer office is furnished in the morning, before the first visitor comes.</p>
 ''', kw=['decorator', 'wrapper', '@ syntax', 'higher order function', 'PEP 318', 'add behaviour'])
 
 K.lesson('args', 'Extended argument syntax', f'''
@@ -335,6 +340,10 @@ K.lesson('first', 'Functions are objects, closures remember', f'''
 <p><code>make_greeter("Hello")</code> delivers a new function that has the word Hello in its rucksack. <code>namaste</code> has a different rucksack with a different word. The last line opens the rucksack and looks inside.</p>
 <p>Everything a decorator needs is now together. The outer office is a function that is made anew each time, and in its rucksack is the function it works for.</p>
 {note('A <b>closure</b> is a function that remembers the variables of the function it was made in, even after that function has returned. greet remembers greeting. That memory, stored in __closure__, is what lets a wrapper keep hold of the original function.', 'tip')}
+<h3>The three parts that every decorator has</h3>
+<p>If you look at ten decorators, you will find the same skeleton ten times. It helps to be able to recite it like a recipe.</p>
+<ul><li>An outer function that receives another function, usually called <code>func</code>.</li><li>Inside it a function that accepts everything, <code>wrapper(*args, **kwargs)</code>. In it something happens beforehand, then <code>func(*args, **kwargs)</code> is called, then something happens afterwards.</li><li>At the end of the outer function <code>return wrapper</code>, without brackets.</li></ul>
+<p>Two mistakes occur again and again. The first is to forget the <code>return result</code> in the wrapper. Then the wrapped function works and delivers None, because the answer got stuck in the outer office. The second is to write <code>return wrapper()</code> with brackets. Then the function is called immediately, before anybody has asked for anything, and the name points to its result and no longer to a function.</p>
 ''', kw=['first class functions', 'closure', '__closure__', 'cell', 'function factory', 'higher order'])
 
 K.lesson('wraps', 'functools.wraps: keep the name and docstring', f'''
@@ -375,6 +384,9 @@ K.lesson('factory', 'Decorators with arguments', f'''
 <p>The second half of the program is one you will really need. <code>retry(3)</code> tries something three times before it gives up. Twice the network does not answer, the third time it works, and the caller gets &ldquo;data&rdquo; without having noticed anything of the trouble. In real programs one also waits a little between attempts and longer each time, so that a server that is struggling is not knocked on without a pause.</p>
 {note('A decorator with arguments has three nested functions: the factory (settings), the decorator (the function) and the wrapper (the call). Forgetting the brackets, @retry instead of @retry(3), passes the function as attempts and fails in a confusing way.', 'warn')}
 <p>When does it need brackets and when not? Ask yourself whether there is something to order. <code>@shout</code> has nothing to be set. <code>@retry(3)</code> has. Whoever writes <code>@retry</code> without brackets gives the function in the place where a number was expected, and the error appears far away and is hard to understand.</p>
+<h3>Where you have already met decorators</h3>
+<p>You have seen some without knowing what they were. <code>@dataclass</code> writes the boring methods for a class. <code>@property</code> turns a method into something that looks like a field. <code>@abstractmethod</code> puts a sign on a method: this one has to be filled in by a child. In web frameworks <code>@app.get("/users")</code> says at which address a function is to be reached. And in tests <code>@pytest.mark.parametrize</code> lets one and the same test run with ten different values.</p>
+<p>All these are ordinary functions, just like <code>shout</code>. Somebody wrote them, and since this chapter you could have done so yourself. When you come across an unknown one, ask three questions. What does it do before the call, what does it do afterwards, and does it change what comes back?</p>
 ''', kw=['decorator factory', 'decorator with arguments', 'retry', 'repeat', 'three levels'])
 
 K.lesson('stack', 'Stacking decorators', f'''
@@ -404,6 +416,9 @@ K.lesson('cache', 'Built in decorators and caching', f'''
     ['@contextlib.contextmanager', 'contextlib', 'Turns a generator into a with statement helper', '2.3'],
     ['@app.route("/")', 'Flask', 'Registers a function as a web page', 'Web 3.1']])}
 {note('Only cache <b>pure</b> functions, whose result depends only on the arguments. Arguments must be hashable. @cache never forgets, so for many different arguments use lru_cache with a maxsize.', 'warn')}
+<h3>Watching the memory being filled</h3>
+<p>Take <code>fib(5)</code> with the memory switched on and follow it with a pencil. For 5 it needs 4 and 3. For 4 it needs 3 and 2. So it goes down to 1, which is known, and to 0, which is known. On the way back each result is written on the wall: 2 is 1, 3 is 2, 4 is 3. And now 5 asks for its second number, the 3. It is on the wall already. The whole lower part of the tree, which without a memory would have to be gone through again, is simply not there any more.</p>
+<p>Without a memory <code>fib(5)</code> needs 15 calls, with one it needs 6. That is a small difference. With 25 it is 242,785 against 26. The size of the gain depends on how often the same question is asked again, and that is the thing you should think about before you write <code>@cache</code> above something.</p>
 <h3>A wrong belief: remembering never does any harm</h3>
 <p>It does harm if the answer can change. The departure to Hamburg is moved by ten minutes, and the clerk continues to announce the old time in a friendly voice. So remember only things whose result depends on the question alone. The current temperature, the balance of an account and the content of a file do not belong in it. And a second kind of harm: <code>@cache</code> never forgets anything. In a program that runs for months and is asked a different question each time, the memory grows until nothing works any more.</p>
 ''', kw=['functools.cache', 'lru_cache', 'memoization', 'built in decorators', 'cache_info', 'pure function'])
