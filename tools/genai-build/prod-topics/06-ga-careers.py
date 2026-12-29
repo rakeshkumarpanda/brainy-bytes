@@ -72,6 +72,9 @@ K.lesson('roles', 'Jobs in generative AI', f'''
 <p>And somebody for safety tries to break everything before others do it.</p>
 <h3>Your job is perhaps already on the list</h3>
 <p>There is a second group, and it is the larger one. The nurse who knows which notes nobody reads. The lawyer who can say what must never be in a contract. The teacher who notices that the explanation is right and still helps no child. They do not need to change their job. They need to understand enough about it to be able to say what is good. This knowledge is rarer than knowing how to program. If you have ten years in a field behind you, do not throw them away. Put this on top of them.</p>
+<h3>How one moves from one to the other</h3>
+<p>Hardly anybody starts in the job in which they stay. Somebody tests software and notices that testing answers is similar and more exciting. Now she builds evals, and people fight over her. Somebody from customer service knows all the questions by heart and writes the best test cases in the building. A database man takes over the folder because nobody else can do it, and a year later he is responsible for retrieval.</p>
+<p>What these paths have in common is that people began with what they could already do. So look at the table once more and do not ask, &ldquo;What do I want to be?&rdquo; Ask, &ldquo;In which line do I already have one foot?&rdquo;</p>
 ''', kw=['careers', 'AI engineer', 'LLM engineer', 'ML engineer', 'applied scientist', 'data engineer', 'AI product manager', 'AI safety'])
 
 K.lesson('skills', 'The skills map and a study plan', f'''
@@ -93,6 +96,9 @@ K.lesson('skills', 'The skills map and a study plan', f'''
 <h3>Which things stay</h3>
 <p>The names of the tools change every year. What does not change: writing clean, simple programs. Being able to say precisely what you want. Measuring instead of believing. Finding the reason for an error. Explaining something to a person who does not come from the field. If you have to choose between a course on the newest framework and a month in which you build something properly to the end, take the month.</p>
 {see('python', 'py-start', 'Start with Python', 'If Python is new to you, begin with the Python subject before this one.')}
+<h3>A week that works</h3>
+<p>Monday evening an hour of reading, one chapter, with a pencil. Wednesday an hour in which you type the program from it yourself and change something until it breaks. Saturday morning three hours of building, on your own thing. On the bus the quiz questions. This is about seven hours.</p>
+<p>Do not leave out the breaking. Whoever only copies a program and sees that it runs has learned to copy. Whoever turns a number around and says beforehand what will happen, and is wrong, has learned something. And if you miss a week, then just go on in the next one. Do not make up for it. Making up for it is how most people stop.</p>
 ''', kw=['skills map', 'learning path', 'Python', 'TypeScript', 'Git', 'SQL', 'Docker', 'study plan'])
 
 K.lesson('portfolio', 'A portfolio that gets noticed', f'''
@@ -140,6 +146,9 @@ K.lesson('interview', 'Interviews and staying current', f'''
 {note('The interview page for this subject has questions on every chapter, from basic to expert, with answers.', 'tip')}
 <h3>Keeping up without going under</h3>
 <p>Every day something appears that &ldquo;changes everything&rdquo;. You cannot read it all, and nobody does. An hour a week is enough. The release notes from the two providers that you use. One paper or a good summary of it. And once a month try something new, on something that you know, with your own 40 questions. Then you see within an evening whether it is really better or only louder. What is important you will hear about three times from three different people. You may wait for the third time.</p>
+<h3>The questions that you should ask</h3>
+<p>At the end they say, &ldquo;Have you got any questions?&rdquo; This is not politeness. You are choosing as well.</p>
+<p>&ldquo;How do you know today whether your assistant is good?&rdquo; If somebody answers with a number and a story, it is a good place. If they say, &ldquo;The customers are very happy&rdquo;, then you know what your first task would be. &ldquo;What was the last thing that went wrong, and what did you change after it?&rdquo; A team that can tell this calmly is one in which one can make mistakes. And, &ldquo;What would I be doing in the first month?&rdquo; If nobody knows, then perhaps they are only looking for somebody who knows something about AI, whatever this may be.</p>
 ''', kw=['interviews', 'system design interview', 'coding interview', 'staying current', 'release notes', 'papers'])
 
 K.lesson('ethics', 'Working responsibly', f'''
