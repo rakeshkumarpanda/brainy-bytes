@@ -41,66 +41,85 @@ print("re-plan :", round(R / (1 + d), 3), round(d * R / (1 + d), 3), " same as t
 ''')
 
 K.lesson('discount', 'Why money later is worth less', f'''
-<p>Put 100 rupees in a bank paying interest r. After a year you have 100(1 + r). Now turn the question round. Someone promises you 100 a year from now. What is that promise worth today? It is the amount X that would grow into 100, so X(1 + r) = 100.</p>
+<h3>Now or in a year</h3>
+<p>&ldquo;I&rsquo;ll give you 100 euros. Today, or the same 100 in a year.&rdquo; Nobody has to think about this. Today. But why, actually? It is the same note.</p>
+<p>There are three reasons, and it is good to know them all. If you had it today, you could take it to the bank, and in a year it would be 105. Something could come in between: the person forgets, moves away, loses their money. And then there is something quite human about it. A cake now is nicer than the promise of a cake.</p>
 {fxs(
     fx('Discount factor', 'δ = ' + frac('1', '1 + <i>r</i>') + ', &nbsp; 0 &lt; δ &lt; 1', 'A rupee next period is worth δ rupees today.', key=True),
     fx('n periods ahead', 'value today of <i>A</i> received after <i>n</i> periods = <i>A</i> δ<sup><i>n</i></sup> = ' + frac('<i>A</i>', '(1 + <i>r</i>)<sup><i>n</i></sup>'), 'Two periods: 100 grows to 100(1 + r)², so it is worth 100δ² today.', key=True),
     fx('Present value of a stream', 'PV = ∑<sub><i>t</i></sub> <i>x</i><sub><i>t</i></sub> δ<sup><i>t</i></sup>', 'Discount each payment by its own delay, then add.'))}
-<p>δ is not something you choose. It describes how patient you are. The professor\'s example: if you need money for an operation today, a payment tomorrow is worth very little to you, so your δ is close to 0. Someone with no urgent needs has δ close to 1.</p>
+<p>One puts all this together into a single number, the discount factor δ, spoken &ldquo;delta&rdquo;. It says what a euro is worth today if it comes only in the next period. With δ = 0.9 it is 90 cents. The bank gives us one way of working it out. If it pays the interest r, then an amount X today grows to X times (1 + r). So that 100 come out, X has to be 100 ÷ (1 + r).</p>
+<p>If one waits for two years, one is discounted twice. 90 cents of 90 cents are 81. After three years 73. It is like a jug that loses a tenth of what is still in it every day. It never becomes quite empty, but after 44 days there is only one hundredth left.</p>
 {viz('discount')}
+<p>Each bar is a payment, and the violet part is what is left of it today. With the second tip interest is zero, and everything is violet. With the third it is halved every year, and the later payments shrink to a small foot. The last tip has another shape. It falls quickly at the beginning and slowly later. Remember this picture, it comes up again in the third lesson.</p>
 {steps('Practice problem B: a scholarship pays 200, 150 and 300 at the ends of years 1, 2 and 3, with δ = 0.9', [
     '200 × 0.9 = 180.',
     '150 × 0.81 = 121.5.',
     '300 × 0.729 = 218.7.',
     eq('PV = 180 + 121.5 + 218.7 = 520.2'),
     'The implied interest rate is r = 1/δ − 1 = 1/0.9 − 1 ≈ 11.1% a year.'])}
-<h3>Discounting inside a decision tree</h3>
-<p>In the discounted R&D tree, research costs 1 today and pays 10 next period if it works. The branch value is 10δ − 1, not (10 − 1)δ. The cost is paid now, so it is not discounted. Only the later gain is.</p>
+<p>650 euros of scholarship are promised, but they are only worth 520.20 today. That does not mean that somebody is being cheated. It only means: if somebody offered you 530 in your hand instead, you should take it. And with 510 you should not.</p>
+<h3>How patient somebody is</h3>
+<p>The lecturer had a drastic example. Somebody needs an operation today. You offer them ten times the amount next month. That is of no use to them. Their δ is almost zero. Somebody who has everything they need can wait. Their δ is close to one. So patience is not only a question of character. Often it is a question of how full the fridge is.</p>
 {code('pv')}
+<p>The program calculates what 100 a year for five years are worth. With complete patience 500. With 0.9 there are 368.56. With 0.5 less than one single payment, 96.88. And with 0.1 only 11.11. The very impatient one practically only sees the first payment, and even that only as a small thing, because it does not come until the end of the first year.</p>
+<p>There is a small trap in the tree with the research. If research costs 1 today and brings 10 in the next period, it is worth 10δ − 1. Only the 10 is discounted. The 1 has to be paid now, and now is now. Whoever writes (10 − 1)δ has discounted the bill as well, and no craftsman will accept that.</p>
 ''', kw=['discount factor', 'present value', 'interest rate', 'patience', 'delta', 'time value of money', 'practice problem B'])
 
 K.lesson('consume', 'Spreading consumption over time', f'''
-<p>You have a total income K to spend over several periods. Each period you enjoy u(x) from spending x, with u′ &gt; 0 (more is better) and u″ &lt; 0 (each extra rupee adds a little less). Later enjoyment is discounted by δ. How should you split K?</p>
+<h3>The bag of sweets for the long journey</h3>
+<p>A child gets a bag of sweets for a three-day train journey. There are two extreme children. One has eaten everything by the first evening, feels sick, and is sad for two days. The other does not touch anything and brings the full bag home. Both have got less out of it than would have been possible.</p>
+<p>The first sweet of a day is the best. The tenth hardly counts any more. So it is worth spreading them. If yesterday I took ten and today none, then moving one from yesterday to today would lose almost nothing and win a lot.</p>
 {fxs(
     fx('Two periods, u = ln x', 'max ln <i>x</i>₁ + δ ln(<i>K</i> − <i>x</i>₁) &nbsp; ⟹ &nbsp; <i>x</i>₁* = ' + frac('<i>K</i>', '1 + δ') + ', &nbsp; <i>x</i>₂* = ' + frac('δ<i>K</i>', '1 + δ'), 'From 1/x₁ = δ/(K − x₁).', key=True),
     fx('Three periods, u = ln x', '<i>x</i>₁* = ' + frac('<i>K</i>', '1 + δ + δ²') + ', &nbsp; <i>x</i>₂* = ' + frac('δ<i>K</i>', '1 + δ + δ²') + ', &nbsp; <i>x</i>₃* = ' + frac('δ²<i>K</i>', '1 + δ + δ²'), 'The board solution from lecture 4.', key=True),
     fx('Equal discounted marginal utility', '1/<i>x</i>₁* = δ/<i>x</i>₂* = δ²/<i>x</i>₃*', 'No small move of money between two periods can raise the total.'))}
+<p>And now both ideas come together. One spreads, because the first ones are always worth the most. And one eats a little more at the beginning, because one is not infinitely patient. How much more exactly? The formula for the logarithm is beautifully simple. The portions are in the proportion 1 to δ to δ². With δ = 0.9, for every 100 on the first day there are 90 on the second and 81 on the third.</p>
 {steps('The whiteboard derivation for three periods', [
     'Maximize ln x₁ + δ ln x₂ + δ² ln(K − x₁ − x₂).',
     '∂/∂x₁: 1/x₁ − δ²/(K − x₁ − x₂) = 0. ∂/∂x₂: δ/x₂ − δ²/(K − x₁ − x₂) = 0.',
     'Both equal the same δ²/x₃, so 1/x₁ = δ/x₂, giving x₁ = x₂/δ. Likewise x₃ = δx₂.',
     'ln is increasing, so spend everything: x₂/δ + x₂ + δx₂ = K.',
     eq('x₂*(1 + δ + δ²) = δK, so x₂* = δK/(1 + δ + δ²)')])}
+<p>The derivation looks like a lot of work, but there is only one idea behind it. At the best division it must not be possible to gain anything by moving one euro. What one more euro brings today must be exactly as much as what it would bring tomorrow, discounted. If the two were not equal, one would move it.</p>
 {viz('consume')}
+<p>Take the first tip and look at the three bars, each a little lower than the one before. Then push δ to 1: all equally high. And then to 0.3: almost everything is on the first day. Do not change anything else and look for the δ that fits you.</p>
 {code('consume')}
+<p>The formula gives 36.90, 33.21 and 29.889. Then the program does what one should always do with a formula: it pushes one unit back and forth and looks at whether it gets better. Six attempts, and each time there is a minus in front. The numbers are tiny, −0.0008. That is typical of the top of a hill. Up there it is almost flat, and small mistakes hardly cost anything. So nobody has to divide their money up to the last cent.</p>
 {note('Diminishing marginal utility means u″ &lt; 0, not u′ falling to zero. Going from 10 to 11 rupees adds more than going from 110 to 111, but both add something. The first order condition sets the derivative of the whole objective to zero, never u′ itself.', 'tip')}
 {steps('Practice problem D: u = √x, two periods', [
     'Maximize √x₁ + δ√(K − x₁).',
     'Derivative: 1/(2√x₁) − δ/(2√(K − x₁)) = 0, so √(K − x₁) = δ√x₁.',
     'Square: K − x₁ = δ²x₁, so x₁* = K/(1 + δ²).',
     eq('K = 181, δ = 0.9: x₁* = 181/1.81 = 100 and x₂* = 81')])}
+<p>With the square root instead of the logarithm the portions are different, 100 and 81. The root bends less strongly. So one is less punished for an uneven division, and the impatience shows more: the second portion is not 90 but 81 per cent of the first.</p>
 ''', kw=['consumption smoothing', 'two period', 'three period', 'first order conditions', 'diminishing marginal utility', 'practice problem D', 'Euler equation'])
 
 K.lesson('corners', 'Corners, homework and time consistency', f'''
-<h3>Homework 1: linear utility</h3>
-<p>With u(x) = x the objective is x₁ + δx₂ + δ²x₃ with x₁ + x₂ + x₃ = K. The coefficient on x₁ is the largest because 1 &gt; δ &gt; δ². There is no curvature to reward spreading, so all the money goes to the earliest period.</p>
+<h3>When spreading makes no sense</h3>
+<p>Everything so far depended on the first one being the best. What if that is not so?</p>
 {fxs(fx('Linear utility', '<i>x</i>* = (<i>K</i>, 0, 0)', 'A linear objective over a budget is maximized at a corner.'))}
-<h3>Convex utility: the derivative finds the worst point</h3>
-<p>With u(x) = x² in two periods, v(x) = x² + δ(K − x)² is convex in x. Setting v′ = 0 finds its minimum, the worst split. The best plan is a corner: compare v(K) = K² with v(0) = δK². Since δ &lt; 1, consume everything now. With δ = 1 the two corners tie, but splitting is still worse.</p>
+<p>If each euro is worth the same, whether it is the first or the thousandth, there is no reason to spread. Then only impatience is left, and it says: everything now. This is the first homework. It is as with a voucher that loses a tenth of its value every month. You do not divide it up. You use it.</p>
 {steps('Lecture example: K = 10, δ = 0.8, u = x²', [
     'v(x) = x² + 0.8(10 − x)².',
     'v′(x) = 2x − 1.6(10 − x) = 0 gives x = 16/3.6 = 4.44, where v = 44.4. That is the minimum.',
     'Corners: v(10) = 100 and v(0) = 80.',
     eq('Best: x₁ = 10, x₂ = 0, payoff 100')])}
-<h3>Homework 2: is the plan time consistent?</h3>
+<p>And if later ones are even worth more? There are such things. Half a bicycle is of no use to you, and half a holiday flight neither. If you save 5 today and 5 tomorrow, you have twice nothing. Then one should put everything on one day.</p>
+<p>This is the trap that the example shows. Whoever only learned &ldquo;set the derivative to zero&rdquo; gets 4.44 and is proud of it. But this is the lowest point of a valley. It is the worst of all divisions, 44.4, whereas the end brings 100. So always look: is it a hill or a valley, and what happens at the ends?</p>
+<h3>Do I still want this tomorrow</h3>
+<p>Now to something that everyone knows. On Sunday evening you plan the week. &ldquo;Monday jogging, Tuesday jogging.&rdquo; On Monday evening the sofa is very soft. The plan was good, but the person who is to carry it out is another one.</p>
 {steps('Re-plan in period 2 with what is left', [
     'After x₁* = K/(1 + δ + δ²), the remaining money is R = Kδ(1 + δ)/(1 + δ + δ²).',
     'From period 2 the problem is the two period one with R: x₂ = R/(1 + δ), x₃ = δR/(1 + δ).',
     'Substitute R: x₂ = Kδ/(1 + δ + δ²) and x₃ = Kδ²/(1 + δ + δ²).',
     eq('These are the original x₂* and x₃*, so the plan is time consistent')])}
+<p>With our δ this does not happen. The second homework shows it. In period 2 the person calculates everything anew with what is left, and arrives at exactly the same portions. This is called time consistent. The reason is that tomorrow compared with the day after is always in the same proportion, 1 to 0.9, no matter from where one looks.</p>
 {table(['Discounting', 'Weight on period t', 'Re-planning later'], [
     ['Exponential', 'δ<sup>t</sup>', 'Keeps the original plan (time consistent)'],
     ['Hyperbolic', '1/(1 + kt)', 'Wants to change it (time inconsistent): impatience is strongest about the near future']])}
+<p>But real people often look differently. Ask somebody: &ldquo;100 euros today, or 110 tomorrow?&rdquo; Many take the 100. Then ask: &ldquo;100 in a year, or 110 in a year and a day?&rdquo; Almost everybody takes the 110. But it is the same question, only further away. What is near shines especially brightly. This is the other curve from the first animation, the one that falls quickly at the beginning. It is called hyperbolic.</p>
+<p>With it one makes plans that one overturns oneself. Whoever knows this can help themselves. One puts the running shoes in front of the door. One arranges to meet somebody. One lets the savings be taken off the account on the first of the month, before one has seen them.</p>
 {deep('Why exponential discounting is time consistent', '<p>The trade off between periods t and t + 1 has relative weight δ<sup>t+1</sup>/δ<sup>t</sup> = δ, the same no matter when you look at it. So today\'s view of tomorrow against the day after is the same as tomorrow\'s view. With hyperbolic weights 1/(1 + kt), the ratio between t and t + 1 seen from today is (1 + kt)/(1 + k(t + 1)), close to 1 for large t, but seen from period t it becomes 1/(1 + k), much smaller. Plans made today for the far future look too patient once that future arrives, which is the economics of procrastination.</p>')}
 {ladder(
     '<p>A rupee today is worth more than a rupee next year, because today\'s rupee could earn interest. If more money makes you a little less happy each time, you should spread spending out instead of spending it all at once.</p>',
@@ -111,12 +130,30 @@ K.lesson('corners', 'Corners, homework and time consistency', f'''
 
 
 K.lesson('levels', 'From intuition to research', f'''
-<p>Discounting compares money and happiness at different times. The same factor δ appears in savings decisions and in every reinforcement learning agent.</p>
+<h3>From intuition to research</h3>
 {scene('1000 rupees now or 1100 next year', '<p>If a bank pays 8 percent interest, 1000 rupees today grows to 1080 in a year. An offer of 1100 next year is therefore better than 1000 today. The present value of 1100 is what you would need to deposit today to reach it.</p>')}
 {steps('Work it out: present value at r = 0.08', ['Discount factor δ = 1 ÷ (1 + r) = 1 ÷ 1.08 = 0.9259.', 'Present value of 1100 = 1100 × 0.9259.', eq('= 1018.52 > 1000, so waiting is better'), 'At r = 0.12 the present value is 1100 ÷ 1.12 = 982.14, and taking the money now is better.'])}
+<p>The same offer, once with 8 per cent and once with 12, and the answer turns round. So &ldquo;Is it worth waiting?&rdquo; has no answer as long as one does not know what the money could do in the meantime.</p>
+<h3>A second example: a winter on Gozo</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>Carmen rents out paddle boats on Gozo. At the end of November the last tour group pays its bill, 2,710 euros. After that nothing comes in until March. The boats lie upside down on the beach, and she has three months ahead of her.</p>
+<p>Her brother Pawlu, who fishes and always has something, asks: &ldquo;How much are you going to spend a month?&rdquo; &ldquo;I&rsquo;ll divide it by three,&rdquo; says Carmen. Then she thinks about it. &ldquo;Actually a bit more in December. There&rsquo;s Christmas, and who knows, perhaps I&rsquo;ll find some work in February.&rdquo; For January she would put aside nine tenths of what she spends in December, and for February again nine tenths of that. She tries it out until it fits. 1,000, 900, 810. Added up it is precisely 2,710.</p>
+<p>In December she keeps to it. On the 3rd of January she is sitting at the kitchen table with 1,710 euros. The sensible thing, she thinks, is to calculate again, now that Christmas is over. She does it honestly, as if she had never made a plan. Two months, the second is to get nine tenths of the first. 900 and 810. &ldquo;It&rsquo;s the same,&rdquo; she says to Pawlu. &ldquo;Of course it&rsquo;s the same,&rdquo; he says. &ldquo;Not of course,&rdquo; says Carmen. &ldquo;Last year it wasn&rsquo;t.&rdquo;</p>
+<p>Last year she had also made a plan in November. In December she had said: &ldquo;In January I&rsquo;ll save.&rdquo; In January she had said: &ldquo;From February on.&rdquo; On the 10th of February she had borrowed 200 euros from Pawlu. &ldquo;Each time I meant it,&rdquo; she says. &ldquo;And each time today was more important than I had thought it would be.&rdquo;</p>
+<p>This year she has done something else. Of the 1,710 she carries 810 straight to her aunt Rita, who has a tin box and no understanding at all for exceptions. &ldquo;February,&rdquo; it says on the envelope. On the 20th of January she stands at her aunt&rsquo;s door. There are boots in the shop window, reduced. Rita looks at the envelope. &ldquo;It says February on it,&rdquo; she says and offers her a biscuit.</p>
+<p>In the last week of January a man comes who wants to have a boat repaired. &ldquo;I can give you 300 now,&rdquo; he says, &ldquo;or 330 at the end of March, when I&rsquo;ve been paid myself.&rdquo; Two months. Carmen calculates in her head. Nine tenths of nine tenths of 330, that is about 267. &ldquo;300 now,&rdquo; she says. &ldquo;Though if you&rsquo;d come in August, I&rsquo;d have taken the 330.&rdquo; In August the till is full.</p>
+<p>At the beginning of February she fetches the envelope. The boots have been sold. &ldquo;Do you mind?&rdquo; asks Rita. Carmen looks out at the sea. &ldquo;In January I&rsquo;d have said yes.&rdquo;</p>
+<h3>What this has to do with learning machines</h3>
 {deep('the analysis', '<p>For lifetime utility ∑ δ<sup>t</sup> u(c<sub>t</sub>) with interest rate r, the first order condition is the Euler equation u′(c<sub>t</sub>) = δ(1 + r) u′(c<sub>t+1</sub>). With δ(1 + r) = 1 marginal utilities are equal across periods, so a concave u gives equal consumption: people smooth spending. Exponential discounting is time consistent, a plan made today is still optimal tomorrow.</p>')}
 {deep('the research view', '<p>Reinforcement learning maximises ∑ γ<sup>t</sup> r<sub>t</sub>, and 1 ÷ (1 − γ) is the effective planning horizon: γ = 0.99 looks about 100 steps ahead. People often discount hyperbolically, 1 ÷ (1 + kt), which makes plans time inconsistent (Laibson 1997): the gym plan made on Sunday is dropped on Monday.</p>')}
+<p>In a learning program δ is called γ, gamma, and the person who builds the program sets it. It is one of the most important screws. With 0.5 the program thinks about two steps ahead, with 0.99 about a hundred. A robot with too small a value will not pick up a tool that it only needs in fifty steps, because the reward for that has long since disappeared when it arrives in its calculation. One then gets a machine that is not stupid but impatient.</p>
 {note('The discount rate r and the discount factor δ = 1 ÷ (1 + r) are different numbers. A higher rate means a lower factor.', 'warn')}
+<h3>A wrong belief: it is only about inflation</h3>
+<p>Many people believe money later is worth less because everything becomes more expensive. That comes on top. But even if a loaf of bread costs exactly the same in ten years as today, you would rather have the 100 euros now. You could do something with it in the meantime, and nobody can take it away from you any more. The interest of a bank usually contains both, and that is why one should ask, if one wants to be precise, what is left of it after the prices have risen.</p>
+<p>The other mistake is to consider patience a virtue and impatience a weakness. Carmen takes the 300 in January and would take the 330 in August. She is the same person. Only her till is different. Whoever wants people to plan ahead should first take care that they get through the month.</p>
+<h3>What you should take with you</h3>
+<p>What comes later is worth less today. The discount factor δ says how much is left per period, and with several periods one multiplies it several times. If the first ones are always worth the most, it is best to spread, with slightly smaller portions towards the back. If each one is worth the same or later ones are worth more, spreading makes no sense, and the best lies at an end. With a constant δ one still wants tomorrow what one planned today. People who love the present too much do not, and they help themselves by tying their own hands a little.</p>
+<p>Something for today: ask yourself which amount in a year is just as good for you as 100 euros now. Divide 100 by it, that is your δ. Then ask yourself the same about 100 euros in five years and an amount in six. If the second δ is bigger, you have found the hyperbolic curve in yourself.</p>
 ''', kw=['present value', 'discount factor', 'Euler equation', 'hyperbolic discounting', 'RL horizon'])
 
 # ---------------------------------------------------------------- quiz
