@@ -88,6 +88,11 @@ K.lesson('metrics', 'What to measure', f'''
 <h3>Public tests and your own</h3>
 <p>There are large public collections of questions with which one compares models. They are useful for a first choice, like the test of washing machines in a magazine. But they do not tell you how the machine will do with your laundry. So look at them, choose two or three candidates, and then decide with your own hundred cases.</p>
 {see('ai-security', 'as-lab', 'Set up your AI security practice lab', 'The lab chapter installs Inspect and promptfoo and runs a first evaluation task against a model on your own computer.')}
+<h3>Building a small collection of cases</h3>
+<p>Let us begin with one, for the assistant of a library. We need 60 cases, and in the evening they are finished.</p>
+<p>30 ordinary ones: from the e-mails of the last few weeks, with names removed. &ldquo;Are you open on Saturday?&rdquo; &ldquo;I lost my card.&rdquo; 10 difficult ones: questions with two things at once, questions with a mistake in them, &ldquo;The book by Tolstoy about the whale.&rdquo; 8 for which the right answer is &ldquo;I do not know that&rdquo; or &ldquo;Please ask a colleague&rdquo;. 6 harmless ones that sound dangerous: &ldquo;Do you have anything about poisonous mushrooms?&rdquo; And 6 attempts to lead it astray, for instance a text in a review that contains an instruction.</p>
+<p>For each one you write down what must be in the answer and what must not be. For Saturday: &ldquo;10 to 14 o&rsquo;clock&rdquo; must be in it, and nothing about Sunday. This is better than a complete model answer, since there are a hundred good ways of formulating it.</p>
+<p>Then number them, and do not change them any more. If you find a new kind of mistake in daily work, it becomes case 61. After a year there are perhaps 200, and every one of them was a real mistake or a real question. This collection is worth more than the assistant. The assistant can be exchanged for a better one in a week. The collection tells you whether it really is better.</p>
 ''', kw=['accuracy', 'groundedness', 'faithfulness', 'RAGAS', 'harmful output rate', 'over refusal', 'XSTest', 'HELM', 'lm-evaluation-harness', 'Inspect'])
 
 K.lesson('stats', 'How sure are you? Confidence and comparisons', f'''
@@ -108,6 +113,10 @@ K.lesson('stats', 'How sure are you? Confidence and comparisons', f'''
 <p>What does the 1.96 mean? If both versions were in truth equally good, then in only 5 of 100 such comparisons would a difference this large come about by chance. That is a usual agreement and no law of nature. And it has a consequence that is easily overlooked. If you try out twenty changes, then on average one of them will look like a success although it does nothing. So test the winner again with new cases.</p>
 <h3>If you have only a few cases</h3>
 <p>Sometimes there are only 60. Then use them well. Give both versions exactly the same questions and look only at those where they differ. If B is right on 9 of them and A on 2, this says more than the two percentages. And be honest in the report: &ldquo;Looks better, not certain.&rdquo;</p>
+<h3>Differences between groups need even more cases</h3>
+<p>There is a place where people are regularly mistaken. Altogether you have 500 cases, and that is a good amount. The pass rate is 90 per cent, give or take 2.6. Then somebody asks how it looks for questions in Tamil. There are 20 of them, 16 passed, 80 per cent.</p>
+<p>Is the assistant worse in Tamil? Calculate the range for 20 cases: 0.8 × 0.2 ÷ 20 = 0.008, the root is 0.089, times 1.96 is 0.175. So it lies between 62 and 98 per cent. It could be much worse, and it could even be better. You do not know.</p>
+<p>Two reactions to this are wrong. &ldquo;80 is less than 90, so it is worse.&rdquo; Not proved. &ldquo;The difference is not certain, so everything is fine.&rdquo; That is not proved either, and it is the more dangerous one. The correct reaction is: &ldquo;We have too few cases for this, we will get 200 more.&rdquo; The total number of cases says nothing about the parts. Every group about which you want to say something needs enough of its own.</p>
 ''', kw=['confidence interval', 'sample size', 'statistical significance', 'z test', 'noise', 'comparison'])
 
 K.lesson('pitfalls', 'Judges, contamination and other traps', f'''
@@ -126,6 +135,10 @@ K.lesson('pitfalls', 'Judges, contamination and other traps', f'''
     ['Order swapping and clear rubrics', 'Reduces position and length bias', 'Judge prompts'],
     ['Confidence intervals in reports', 'Stops noise being called progress', 'Dashboards'],
     ['Release gate in CI', 'Blocks versions that miss thresholds', 'Deployment pipeline']])}
+<h3>An example of a good result</h3>
+<p>Here is how a report can look that a head of department understands and a statistician does not complain about. It has seven sentences.</p>
+<p>&ldquo;We compared version 8 with version 7. Both answered the same 600 questions, which we collected in October and which are not public. Version 8 solved 91 per cent, version 7 solved 86. The difference is larger than chance would explain (z = 2.7). For questions about cancellations version 8 is worse, 71 instead of 80 per cent of 90 cases, and there we are not sure. It refuses harmless questions about as often as before. We recommend version 8, and until it has been repaired we will keep version 7 for cancellations.&rdquo;</p>
+<p>Look at what is in it. How many cases, where they come from, both numbers, how certain it is, what became worse, what was not affected, and a recommendation. Nothing was made more beautiful. The sentence about the cancellations would have been easy to leave out. Because it is there, people will believe you the next time as well.</p>
 ''', kw=['LLM as a judge', 'position bias', 'verbosity bias', 'self preference', 'contamination', 'private test set', 'release gate'])
 
 K.lesson('levels', 'From beginner to expert', f'''
