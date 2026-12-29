@@ -448,6 +448,10 @@ K.lesson('shapes', 'Abstract methods and a shape family', f'''
     ['Parent can be made', 'Yes', 'No'],
     ['Import needed', 'No', 'from abc import ABC, abstractmethod']],
     'abc finds the mistake earlier. Advanced 1.3 covers abstract base classes in depth.')}
+<h3>What happens if somebody forgets something</h3>
+<p>Without the contract the mistake would only be noticed when somebody calls the missing method. That can be weeks later, in a rare case, at a customer&rsquo;s. With an abstract class it is noticed when the object is created, so usually in the first minute.</p>
+<p>It is the difference between two kinds of landlord. One gives you the keys, and in winter you notice that there is no heating. The other goes through the flat with a list beforehand and does not hand over the keys until everything on it is there. The second is more of a nuisance on the first day and much more pleasant for the rest of the year.</p>
+<p>But use it sparingly. For two small classes in a program of your own you do not need a contract. It is worthwhile when others are to write classes for you, or when there will be five or more of them and nobody can keep them all in their head.</p>
 ''', kw=['abstract method', 'NotImplementedError', 'abc', 'ABC', 'abstractmethod', 'shape area', 'Heron formula'])
 
 K.lesson('multi', 'Multiple inheritance and mixins', f'''
@@ -494,11 +498,14 @@ K.lesson('compose', 'Composition compared with inheritance', f'''
     'the well known rule is "favour composition over inheritance". Inherit for real "is a" families, compose for everything else.')}
 <h3>Which one to prefer</h3>
 <p>A piece of advice that is found in many books says: prefer having to being. The reason is practical. An engine can be exchanged while the car already exists. A parent can never be exchanged. And whoever inherits takes over everything, including what they never wanted. Take inheritance if the sentence with &ldquo;is a&rdquo; is really true and the child wants everything the parent offers.</p>
+<h3>The warning sign with the deep family tree</h3>
+<p>There is a simple measure of whether inheritance is still helping. Pick any method and find out where it is really written. If you need to open one file for this, everything is fine. If you go from the class to its mother, from there to the grandmother, back again because of a <code>super()</code> and then to an aunt, then the family tree has become a maze.</p>
+<p>Two levels are usual, three are still manageable, and from four onwards nearly everybody gets lost. In such a case it helps to turn relationships into possessions. The car no longer is a &ldquo;vehicle with an engine and a radio&rdquo;. It has an engine and a radio. The engine can then be tested on its own, and one can put a different one in without having to disturb the family.</p>
 ''', kw=['composition', 'has a', 'is a', 'delegation', 'favour composition over inheritance', 'subclass list'])
 
 K.lesson('maths', 'The maths: areas, MROs and lookup cost', f'''
 <h3>The painter&rsquo;s bill</h3>
-<p>A painter paints three signs: a round one, a rectangular one and a triangular one. He needs the total area for the paint. For the triangle with the sides 3, 4 and 5 there is a formula by Heron from ancient times that manages without the height. Half the circumference is 6. 6 times 3 times 2 times 1 is 36, and the root of that is 6.</p>
+<p>A painter paints three signs: a round one, a rectangular one and a triangular one. He needs the total area for the paint. For the triangle with the sides 3, 4 and 5 there is a formula by Heron from ancient times that manages without the height. Half the way around it is 6. 6 times 3 times 2 times 1 is 36, and the root of that is 6.</p>
 {fxs(fx('Circle', 'A = &pi;r<sup>2</sup>', 'Circle(2): 3.14159 &times; 4 = 12.57.', key=True),
      fx('Heron for a triangle', 's = (a + b + c) / 2, A = &radic;(s(s &minus; a)(s &minus; b)(s &minus; c))', 'Triangle(3, 4, 5): s = 6, A = &radic;(6 &times; 3 &times; 2 &times; 1) = 6.', key=True),
      fx('Total area by polymorphism', 'total = sum of shape.area() for every shape', '12.57 + 12 + 6 = 30.57, one loop for every kind of shape.'),
@@ -530,6 +537,9 @@ K.lesson('levels', 'From beginner to expert', f'''
 <p>The rent is calculated by the parent: the value divided by 60. For pianos the transport is added. <code>return super().rent() + 40</code>. When the school raises the rent in autumn, he changes one line, and all three kinds are right.</p>
 <p>Then there is a digital piano. It is a piano, but it also needs electricity and an annual safety check. The coffee machine in the staff room needs this check too. Matteo is tempted to make a class <code>ElectricalDevice</code> as a second parent. His colleague asks him the question with the sentence: &ldquo;Is the piano a safety check?&rdquo; No. It has a date for the next check. It becomes a field.</p>
 <p>At the end of the year he writes a loop that prints a slip for each instrument: <code>for item in stock: print(item.slip())</code>. A pupil brings an old accordion as a gift. Matteo writes a fourth class with eight lines and puts it on the list. He does not have to touch the loop. That is the moment in which inheritance pays for itself.</p>
+<h3>A wrong belief: inheritance is there to save typing</h3>
+<p>It does save typing, and that is what tempts people. Somebody has a class <code>Invoice</code> with a method for printing, and now wants to print a <code>Holiday request</code>. So they let the holiday request inherit from the invoice. It works. But now the holiday request has an amount, a tax rate and a reminder date, and somewhere a function that adds up all the invoices also counts holidays.</p>
+<p>Inheritance is a promise: wherever the mother is wanted, the daughter may come. If this sentence sounds wrong when you say it aloud, &ldquo;wherever an invoice is wanted, a holiday request may come&rdquo;, then do not inherit. If two things only have a method in common, put the method into a function or into a small class of its own, and let both use it.</p>
 <h3>What you should take with you</h3>
 <ul><li>Say the sentence &ldquo;a child is a parent&rdquo; aloud. If it sounds wrong, do not inherit.</li><li>The nearest one answers. If it has nothing, the search goes up.</li><li>Whoever writes their own <code>__init__</code> calls <code>super().__init__()</code> first.</li><li><code>isinstance</code> asks about the family, <code>type() ==</code> only about the surname.</li><li>Write functions like sockets: what counts is whether the plug fits.</li><li><code>super()</code> means the next in the queue and not simply the parent.</li><li>Having is often better than being.</li></ul>
 <p>Something for today: take three things from your kitchen, a kettle, a toaster and a mixer. What do all three have in common? That is the parent. What can only one of them do? And what do they have without being it?</p>
