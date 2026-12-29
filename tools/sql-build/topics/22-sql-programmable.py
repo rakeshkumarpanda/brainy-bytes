@@ -10,10 +10,17 @@ from sqlkit import SKit, pk, value, grid
 K = SKit()
 
 K.lesson('triggers', 'Triggers: code that runs on every change', f'''
-<p>A <b>trigger</b> is a small program stored in the database that runs by itself when rows are inserted, updated or deleted. Inside it, <code>NEW</code> is the row after the change and <code>OLD</code> is the row before.</p>
+<h3>The bell above the shop door</h3>
+<p>In a small shop there hangs a bell above the door. Whoever opens the door makes it ring, whether they want to or not. The shopkeeper does not have to look at the door all the time. And no customer can forget to announce themselves.</p>
+<p>If instead a sign hung there, &ldquo;please ring&rdquo;, then most people would ring. But not the one who has their hands full, not the one who cannot read the sign, and not the one who would rather not be noticed.</p>
+<p>A trigger is a bell in the database. It is attached to a table and rings each time that something is changed there. It does not matter who made the change: the website, the nightly import or a colleague who typed the command by hand. This is the whole reason why triggers exist. What has to happen each time should not depend on somebody thinking of it each time.</p>
 {fxs(fx('Trigger', '<code>CREATE TRIGGER name AFTER UPDATE OF col ON t WHEN condition BEGIN ... ; END;</code>', 'BEFORE or AFTER, INSERT, UPDATE or DELETE. WHEN is optional.', key=True),
      fx('Refuse a change', "<code>SELECT RAISE(ABORT, 'message');</code>", 'Inside a trigger, stops the statement with an error (SQLite).'))}
+<p>Four pieces of information are in the first line. When: before the change or after it. With what: inserting, changing or deleting. Where: at which table. And whether: with <code>WHEN</code> one can add a condition, so that it does not ring each time.</p>
+<p>Inside there are two little helpers. <code>OLD</code> is the row as it was. <code>NEW</code> is the row as it will be. When inserting there is no <code>OLD</code>, since there was nothing before. When deleting there is no <code>NEW</code>, since nothing comes after.</p>
 {pk('sqtrig')}
+<p>Raise the price in the animation and watch how a second table is filled, although you did not mention it. Then try to set the stock to minus 5. Here a second trigger stands in the way. At last rename the notebook. Neither of the two rings, because one looks only at the price and the other only at the stock.</p>
+<h3>The diary that writes itself</h3>
 {K.sql('audit', """CREATE TABLE price_log (product_id INTEGER, old_price INTEGER, new_price INTEGER, changed_at TEXT);
 CREATE TRIGGER log_price AFTER UPDATE OF price ON products
 WHEN NEW.price <> OLD.price
@@ -22,6 +29,9 @@ BEGIN
 END;
 UPDATE products SET price = price + 50 WHERE category = 'Sports';
 SELECT * FROM price_log;""", title='An audit log that fills itself', notes={2: 'Fires after any UPDATE that touches the price column.', 3: 'Skip updates that set the same price.', 7: 'One UPDATE of two rows fires the trigger twice: once per row.'})}
+<p>One <code>UPDATE</code> changes two products, and in the log stand two entries. The trigger rang once for each row. The cricket ball went from 180 to 230, the football from 850 to 900.</p>
+<p>Without this log, the old price would be lost for ever after the change. If a customer calls next week and says &ldquo;last week it was cheaper&rdquo;, the shopkeeper can now look it up. In serious systems the log also contains who made the change. A bank and a hospital have to be able to prove this for years.</p>
+<p>The condition <code>NEW.price &lt;&gt; OLD.price</code> is a small thing with a great effect. If somebody saves the form without changing anything, the price is set to the same value. Without the condition the diary would fill up with entries in which nothing happens.</p>
 {table(['Timing', 'NEW', 'OLD', 'Typical use'], [
     ['BEFORE INSERT', 'the row about to be inserted', 'none', 'check or refuse values'],
     ['AFTER INSERT', 'the inserted row', 'none', 'write a log, update a total'],
@@ -41,7 +51,9 @@ and watch the log fill, then try a negative stock and watch the guard trigger re
 that rings a bell every time it opens.''')
 
 K.lesson('uses', 'Keeping data in step, and writable views', f'''
-<p>Triggers can keep a stored total correct, or let people write through a view.</p>
+<h3>The counter at the car park entrance</h3>
+<p>At the entrance to the car park there is a display: 37 spaces free. Nobody walks through the car park and counts. When a car goes in, one is subtracted. When one goes out, one is added. The display is a copy of a truth that one could also count, and it is right as long as the barrier never misses a car.</p>
+<p>In chapter 5.1 you got to know such copies, together with the warning that somebody has to keep them up to date. A trigger is this somebody.</p>
 {K.sql('total', """ALTER TABLE orders ADD COLUMN item_count INTEGER NOT NULL DEFAULT 0;
 UPDATE orders SET item_count = (SELECT COALESCE(SUM(qty), 0) FROM order_items WHERE order_id = orders.id);
 CREATE TRIGGER add_item AFTER INSERT ON order_items
@@ -50,6 +62,10 @@ BEGIN
 END;
 INSERT INTO order_items VALUES (110, 2, 4);
 SELECT id, item_count FROM orders WHERE id = 110;""", title='A stored total that can never drift', notes={2: 'Fill the column once.', 5: 'Every new order line adds its qty to its order.', 8: 'Order 110 had 1 item, now 5.'})}
+<p>First the column is filled once with the right number. Then the trigger takes over. Order 110 had one item, four more were added, and without anybody changing the order the number is 5.</p>
+<p>But be careful. The title says that this number can never drift, and that is true only if all the doors have a barrier. This trigger rings when inserting. If somebody deletes a line, or changes a quantity from 4 to 2, no bell rings, and the number is wrong. For a real shop three triggers are needed: for <code>INSERT</code>, for <code>UPDATE</code> and for <code>DELETE</code>. If you see only one of them in a program, look for the two others.</p>
+<p>And it is worth counting everything again now and then, just as in the car park somebody walks through at night. A query that compares the stored number with the counted one should come back empty.</p>
+<h3>Writing on the window pane</h3>
 {K.sql('instead', """CREATE VIEW cheap AS SELECT id, name, price FROM products WHERE price < 200;
 CREATE TRIGGER cheap_update INSTEAD OF UPDATE ON cheap
 BEGIN
@@ -57,11 +73,16 @@ BEGIN
 END;
 UPDATE cheap SET price = 99 WHERE name = 'Notebook';
 SELECT name, price FROM products WHERE id = 2;""", title='INSTEAD OF makes a view writable', notes={2: 'SQLite views are read only, so we say what an UPDATE on the view should really do.', 6: 'The change lands in products.'})}
+<p>A view is a window, and one cannot write on what is behind a window. <code>INSTEAD OF</code> tells the database what it should do when somebody tries it all the same: &ldquo;instead of changing the view, change the product with this number&rdquo;.</p>
+<p>This is useful if an old program insists on writing into a table that no longer exists in this form. One puts up a view with the old name and translates each write into the new tables. The old program never finds out.</p>
 {table(['Good use of a trigger', 'Risky use of a trigger'], [
     ['audit logs and history tables', 'business rules that hide surprising side effects'],
     ['keeping a denormalized total in step', 'triggers that fire other triggers several levels deep'],
     ['refusing values a CHECK cannot express', 'slow work inside a trigger on a busy table']])}
 {note('Triggers are invisible from the app code. Document them, keep them short, and remember that bulk loads fire them once per row.', 'warn')}
+<h3>The ghost in the house</h3>
+<p>Triggers have a bad reputation with some teams, and there is a reason for it. A new colleague changes one price and wonders why suddenly an email goes out, a total changes and the import takes four times as long. In their program there is not a word about it. It feels as though the house were haunted.</p>
+<p>So keep to three rules. A trigger should only do things that belong to the same data, such as a log or a total. It should be short. And it should be written down where everybody looks, not just in the head of the person who built it. Sending emails or asking other servers has no place in a trigger. If the other server does not answer, your <code>UPDATE</code> hangs with it.</p>
 {K.lab('l-instead', 'h', 'Delete through a view', 'Create a view <code>sports</code> of <code>id</code> and <code>name</code> of Sports products, and an INSTEAD OF DELETE trigger that sets the product’s stock to 0 instead of deleting it. Delete Football from the view, then show <code>name</code> and <code>stock</code> of the Sports products.',
 """CREATE VIEW sports AS SELECT id, name FROM products WHERE category = 'Sports';
 CREATE TRIGGER sports_del INSTEAD OF DELETE ON sports BEGIN UPDATE products SET stock = 0 WHERE id = OLD.id; END;
@@ -74,7 +95,9 @@ view writable. Use triggers for audit logs, history and stored totals, but keep 
 trigger that fires another trigger becomes hard to follow. Think of an automatic counter at a stadium gate that clicks once for every person.''')
 
 K.lesson('generated', 'Generated columns', f'''
-<p>A <b>generated column</b> is worked out from other columns of the same row. You never write it, and it can never be wrong. SQLite has them since 3.31 (2020), PostgreSQL since 12, MySQL since 5.7.</p>
+<h3>The price tag with the price per kilo</h3>
+<p>In the supermarket the price tag says: 450 grams, 2.70, and below it in small print: 6.00 per kilo. Nobody typed in this third number. The program for the labels works it out from the two others. If the price changes, the third changes too.</p>
+<p>A generated column is this small print. You tell the table the formula once, and from then on the value is always right, because nobody can write it by hand.</p>
 {K.sql('gen', """CREATE TABLE lines (
   product TEXT, qty INTEGER, price INTEGER,
   total INTEGER GENERATED ALWAYS AS (qty * price) VIRTUAL,
@@ -82,12 +105,19 @@ K.lesson('generated', 'Generated columns', f'''
 );
 INSERT INTO lines (product, qty, price) VALUES ('Notebook', 12, 60), ('Lamp', 1, 1250);
 SELECT * FROM lines;""", db='', title='total and is_bulk fill themselves', notes={3: 'VIRTUAL: worked out each time the row is read.', 4: 'STORED: worked out on write and saved on disk, so it can be indexed cheaply.'})}
+<p>Three values were inserted, five come out. Twelve notebooks at 60 make 720. One lamp makes 1250. With <code>is_bulk</code> a comparison stands in the formula, and it gives 1 for the notebooks and 0 for the lamp.</p>
+<h3>Two kinds of working out</h3>
+<p>One of them says <code>VIRTUAL</code>, the other <code>STORED</code>. With <code>VIRTUAL</code> the number does not exist anywhere. It is worked out at the moment when somebody looks. With <code>STORED</code> it is worked out when writing and then lies on the disk.</p>
+<p>It is like the question of whether you calculate the average consumption of your car each time you are asked, or write it down in the logbook when filling up. If you are asked rarely, calculating is less trouble. If you are asked constantly, writing it down is.</p>
 {K.sql('generr', """CREATE TABLE lines (qty INTEGER, price INTEGER,
   total INTEGER GENERATED ALWAYS AS (qty * price));
 INSERT INTO lines (qty, price, total) VALUES (2, 50, 999);""", db='', title='You cannot write a generated column', err=True, notes={3: 'The engine refuses any attempt to set total directly.'})}
+<p>The attempt to write 999 into it is refused. This is exactly what one wants. With an ordinary column called <code>total</code> the database would have accepted the 999, and from then on there would have been an order in which 2 times 50 makes 999.</p>
 {table(['Option', 'Computed', 'Disk', 'Indexable'], [
     ['VIRTUAL (SQLite default)', 'on every read', 'none', 'yes, through an index on the column'],
     ['STORED', 'on every write', 'yes', 'yes']])}
+<h3>Where the limit is</h3>
+<p>The formula may only use columns of the same row. &ldquo;The sum of all lines of this order&rdquo; does not work, since this would need other rows. For this you need a trigger or a view. The formula must also give the same result each time. The age of a person cannot be a generated column, because it depends on today&rsquo;s date, and today is different tomorrow.</p>
 {K.lab('l-gen', 'm', 'A full name that cannot drift', 'Create <code>people (first TEXT, last TEXT, full TEXT GENERATED ALWAYS AS (first || \' \' || last))</code>, insert Asha Rao and Ravi Iyer, and show <code>full</code> for every row.',
 """CREATE TABLE people (first TEXT, last TEXT, full TEXT GENERATED ALWAYS AS (first || ' ' || last));
 INSERT INTO people (first, last) VALUES ('Asha', 'Rao'), ('Ravi', 'Iyer');
@@ -99,36 +129,28 @@ row is written and saved, which makes it cheap to read and index. If you try to 
 PostgreSQL and MySQL all support them. Think of a spreadsheet cell holding a formula, which updates whenever its inputs change.''')
 
 K.lesson('procs', 'Stored procedures and functions', f'''
-<p>Server databases can store whole programs: <b>stored procedures</b> (run with CALL or EXEC) and <b>user defined functions</b> (used inside queries). SQLite has neither in SQL, because it runs inside your app, so the app registers functions in its own language instead.</p>
-<pre class="sq-code">-- PostgreSQL (PL/pgSQL)
-CREATE PROCEDURE transfer(src TEXT, dst TEXT, amt INTEGER)
-LANGUAGE plpgsql AS $$
-BEGIN
-  UPDATE accounts SET balance = balance - amt WHERE name = src;
-  UPDATE accounts SET balance = balance + amt WHERE name = dst;
-END $$;
-CALL transfer('Asha', 'Ravi', 300);
-
--- SQL Server (T-SQL)
-CREATE PROCEDURE transfer @src NVARCHAR(50), @dst NVARCHAR(50), @amt INT AS
-BEGIN
-  UPDATE accounts SET balance = balance - @amt WHERE name = @src;
-  UPDATE accounts SET balance = balance + @amt WHERE name = @dst;
-END;
-EXEC transfer 'Asha', 'Ravi', 300;</pre>
+<h3>The coffee machine with a button</h3>
+<p>You can make a cappuccino by hand: grind, press, brew, froth the milk, pour. Five steps, and with the third everybody makes a different mistake. Or you press the button on the machine, on which &ldquo;cappuccino&rdquo; is written. The same five steps run inside, always in the same order.</p>
+<p>A stored procedure is such a button. Several commands are saved in the database under one name. The program from outside only says <code>CALL transfer('Asha', 'Ravi', 300)</code>, and everything else happens inside.</p>
 {table(['Engine', 'Procedural language', 'Run with'], [
     ['PostgreSQL', 'PL/pgSQL, also PL/Python and others', 'CALL proc(...), SELECT func(...)'],
     ['SQL Server', 'T-SQL', 'EXEC proc ...'],
     ['MySQL', 'SQL/PSM style', 'CALL proc(...)'],
     ['Oracle', 'PL/SQL', 'EXEC proc, or a BEGIN ... END block'],
     ['SQLite', 'none in SQL, functions registered by the host app', 'used inside queries']])}
+<p>Each manufacturer has its own language for this. It contains things that ordinary SQL does not have: variables, <code>IF</code>, loops. And unfortunately they do not understand one another. A procedure for Oracle does not run on MySQL. With queries moving is laborious, with procedures it means rewriting.</p>
+<h3>On which side should the work be done</h3>
 {table(['Logic in the database', 'Logic in the application'], [
     ['one place guards the data for every app', 'easier to test, version and debug'],
     ['fewer round trips for multi step work', 'scales out by adding app servers'],
     ['tied to one engine’s language', 'portable across databases']])}
+<p>People have been arguing about this question for thirty years, and both sides are right. It helps to think of the way between the program and the database as a telephone line. Each question costs a call.</p>
+<p>If a task needs forty small questions, it is quicker inside, because there no calls are needed. If several programs in different languages do the same thing, one place for everybody is an advantage. But if the task is full of special rules that change every month, it is better off in the program. There one can test it, compare versions and go back.</p>
+<p>A mixture that has proved itself: the rules that must never be broken live in the table as constraints. Large amounts are processed inside with ordinary SQL. The decisions about the business are made in the program.</p>
 {K.sql('udf', """SELECT name, price, ROUND(price * 1.18) AS with_gst,
        printf('%,d', price * 100) AS paise
 FROM products LIMIT 3;""", title='SQLite’s built in functions cover a lot', notes={2: 'printf formats numbers. Apps can add their own functions too, for example in Python with create_function.'})}
+<p>SQLite has no procedures, because the program and the database sit in the same room. There is no telephone line that one could save on. Instead of this a program can give the database a function of its own. In Python this is a single line with <code>create_function</code>, and after that you use it in SQL like <code>ROUND</code>.</p>
 ''', kw=['stored procedure', 'user defined function', 'PL/pgSQL', 'T-SQL', 'PL/SQL', 'CALL', 'EXEC', 'business logic'])
 K.talk('procs', '''Server databases can store whole programs. A stored procedure runs a sequence of statements, such as a transfer, when called with CALL or EXEC. A
 user defined function returns a value and can be used inside a query. PostgreSQL uses PL pg SQL, SQL Server uses T SQL, and Oracle uses PL SQL. SQLite
@@ -137,12 +159,26 @@ the data for every app and saves round trips, while keeping it in the app is eas
 the kitchen versus one each cook carries in their pocket.''')
 
 K.lesson('levels', 'From intuition to research', f'''
+<h3>From the doorbell to the time machine</h3>
 {ladder(
     '<p>Triggers are automatic reactions to changes. Generated columns are formulas. Procedures are saved programs.</p>',
     '<p>BEFORE triggers check, AFTER triggers log or update totals, INSTEAD OF triggers make views writable. Generated columns are VIRTUAL or STORED. Procedures and functions live in server engines.</p>',
     '<p>Triggers run inside the same transaction as the statement, so a failing trigger rolls the statement back. Statement level triggers (PostgreSQL, SQL Server) fire once per statement with transition tables, while SQLite only has row level triggers.</p>',
     '<p>Active databases, which react to events with rules, were studied in the 1990s (the HiPAC and Starburst projects). Today change data capture streams every change from the log to other systems, using tools such as Debezium, instead of triggers.</p>')}
 {deep('Temporal tables', '<p>SQL:2011 added system versioned tables, which keep every past version of each row automatically, so you can query the data AS OF a past time. SQL Server and MariaDB support them. In SQLite and PostgreSQL the same effect is built with an AFTER UPDATE trigger that copies the old row to a history table.</p>')}
+<h3>A second example: the pharmacy in Maribor</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>Alenka runs a pharmacy in Maribor. In her table there are 6,200 medicines with their stock. One evening she counts by hand and finds two packets fewer of a strong painkiller than there should be. She wants to know when that happened. The table cannot tell her. It only knows the present.</p>
+<p>Her nephew Žiga builds a trigger. On every change of the stock an entry is written: which medicine, how many before, how many after, when and by whom. At first he puts it only on <code>UPDATE</code>. A week later he notices that new deliveries of new medicines come in by <code>INSERT</code> and are missing in the log. So a second one is added, and to be on the safe side a third one for <code>DELETE</code>.</p>
+<p>After a month there are 19,000 entries. Alenka looks at the painkiller. On a Thursday at 18:52 the stock went from 14 to 12, but only one packet was sold. The next entry says 18:53, and there another customer paid. The sale had been entered twice by the till because the network had failed for a moment and the till had repeated the message.</p>
+<p>It was not theft and nobody&rsquo;s fault. But without the log it would have remained a suspicion, and there are only three people working in the pharmacy.</p>
+<p>Žiga now also wants to order automatically by trigger as soon as the stock drops below 5. Alenka likes the idea, he sleeps on it and does it differently. The trigger writes the medicine onto a list called <code>to_order</code>. Every hour a small program looks at the list and sends the order. If the wholesaler&rsquo;s server does not answer, the order simply waits. The till never notices anything of it. Had the trigger itself called the wholesaler, on such an evening nobody would have been able to pay.</p>
+<h3>A wrong belief: &ldquo;triggers are bad style&rdquo;</h3>
+<p>One hears this often, mostly from people who have once spent a night searching for a ghost. What they found was not a bad tool but a badly used one: a trigger that set off a second one, which set off a third one.</p>
+<p>For a log of changes there is hardly anything better. A program can forget to write the log, a bell cannot. So do not ask &ldquo;trigger, yes or no&rdquo;. Ask: does this really have to happen each time, no matter who makes the change. If yes, it belongs to the table. If it only has to happen when a customer clicks on &ldquo;buy&rdquo;, it belongs in the program.</p>
+<h3>What you should take with you</h3>
+<ul><li>A trigger runs by itself on each change. <code>OLD</code> is before, <code>NEW</code> is after.</li><li>In SQLite and with row triggers it rings once for each row, not once for each command.</li><li>If a trigger looks after a total, you need one each for inserting, changing and deleting.</li><li>Generated columns work out a value from the same row. Nobody can write them wrongly.</li><li>Procedures are buttons with several steps behind them. They save calls but tie you to one manufacturer.</li><li>Nothing that can wait or fail belongs in a trigger. Write it on a list, and let someone else do the work.</li></ul>
+<p>Something for today: look for three bells in your home that ring by themselves, for example the oven timer or the warning light in the car. With each one write down the event, the condition and the action. These are the three parts of a trigger.</p>
 ''', kw=['row level trigger', 'statement level trigger', 'active database', 'change data capture', 'Debezium', 'temporal table'])
 K.talk('levels', '''Up the ladder once more. For a beginner, triggers react to changes, generated columns are formulas, and procedures are saved programs. At college
 level, know when BEFORE, AFTER and INSTEAD OF triggers fire, and the difference between virtual and stored columns. At masters level, triggers run inside
