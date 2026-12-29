@@ -53,6 +53,10 @@
 <div class="note note-tip"><b>Remember</b><div>Response(data) is not JSON yet. The renderer turns it into JSON for programs and into the browsable HTML page for a person with a browser. That page lets you try the API by hand.</div></div>
 <h3>Decide which fields go outside</h3>
 <p>There is one line in every serializer that you should write with a clear head: <code>fields = [...]</code>. It is the list of what leaves the house. One can also write <code>"__all__"</code>, and it is convenient. Then somebody adds a field <code>internal_comment</code> to the model next year, and on the same day it stands in every answer to every app. Always list the fields. An additional line is easier to bear than an apology.</p>
+<h3>Checking across several fields</h3>
+<p>Some rules only concern one field: the year must not lie in the future. For this one writes a method <code>validate_year</code>. Other rules concern two at the same time: the end of a booking has to come after the beginning. For this there is <code>validate</code>, which gets all the values together.</p>
+<p>There is an order to it, and it is useful to know it. First each field is checked by itself. Only if all of them are in order does <code>validate</code> get its turn. So you can rely on both dates being real dates there. At the customs office it is the same. First they look at whether the form has been filled in completely, and only then whether the statements fit together.</p>
+<p>And give each message a place. <code>ValidationError({"end": "must be after the start"})</code> appears in the app next to the right field. A message without a place appears somewhere at the top, and the person has to guess.</p>
 <nav class="cv-lnav"></nav></article><article class="cv-lesson" id="viewsets" data-l="viewsets" hidden><div class="cv-lno">Lesson 3 of 10</div><h2>ViewSets, routers, filters and pages</h2>
 <h3>The standard kitchen</h3>
 <p>A furniture shop sells a finished kitchen: sink, cooker, fridge, worktop. One could buy everything individually, and it would come to the same thing. For most flats the finished one is right, and one only changes the handles.</p>
@@ -67,6 +71,10 @@
 <h3>When the finished kitchen does not fit</h3>
 <p>If you catch yourself overriding four of the six methods in a ViewSet, stop. Then your case is a special one, and a simple function with <code>@api_view</code> is easier to read. Finished things are there to save you work. If you have to fight against them, they are the wrong ones.</p>
 <p>And think about whether everything should really be possible. A <code>ModelViewSet</code> also permits deleting. If nobody is to delete invoices, take <code>ReadOnlyModelViewSet</code> or put together only those parts which you want. What does not exist cannot be misused.</p>
+<h3>What the difference between PUT and PATCH means in practice</h3>
+<p>In a ViewSet there are two actions for changing, <code>update</code> and <code>partial_update</code>. Many people use them as if they were the same, and then one day data disappears.</p>
+<p>PUT says: here is the complete new version. If you leave out a field that has a default value or may be empty, then it is set back. PATCH says: change only this. Imagine that you give a decorator a slip. &ldquo;The living room is to look like this&rdquo; with a description of everything. Or &ldquo;only paint the door&rdquo;. Whoever mixes the two up gets an empty wall.</p>
+<p>For an app in which people change one field at a time, PATCH is nearly always right. It also sends less, and two people who change different fields at the same time do not overwrite one another so easily.</p>
 <nav class="cv-lnav"></nav></article><article class="cv-lesson" id="auth" data-l="auth" hidden><div class="cv-lno">Lesson 4 of 10</div><h2>Authentication, permissions and throttling</h2>
 <h3>The three questions at the club door</h3>
 <p>At the entrance of a club there are three people. The first wants to see your membership card: who are you? The second looks at a list: may you go into this room? The third counts: you were here five times in the last minute, take a break.</p>
@@ -100,6 +108,10 @@
 <h3>Your worst critic is you in a year&rsquo;s time</h3>
 <p>Write an example for each address, with a request and an answer, before you program it. Show it to somebody who is to use it. What strikes them now costs you five minutes. Afterwards it costs a version 2.</p>
 <p>DRF can produce a machine-readable description of all your addresses, in a format called OpenAPI. From this one can generate pages for trying things out and even finished clients. Descriptions that are written by hand are out of date after three months. Those that come from the code are not.</p>
+<h3>When something slow has to happen</h3>
+<p>Somebody asks for an export of all orders of the last three years. That takes four minutes. If the app waits for it, the connection breaks after thirty seconds, and everything begins again from the start.</p>
+<p>Do it as at the photo counter. You hand in the film and get a slip with a number. The server answers at once with <code>202 Accepted</code> and an address: <code>/api/exports/17/</code>. In the background somebody works. The app looks at the address every few seconds. &ldquo;In progress, 40 percent.&rdquo; Then &ldquo;finished&rdquo;, with a link to the file.</p>
+<p>This is a little more work than a simple answer. But it is honest. The person sees that something is happening, can close the app and come back in the evening. And the server is not blocked by four minutes of waiting.</p>
 <nav class="cv-lnav"></nav></article><article class="cv-lesson" id="maths" data-l="maths" hidden><div class="cv-lno">Lesson 7 of 10</div><h2>The maths: pages, limits and payload size</h2>
 <h3>How large should a page be</h3>
 <p>50,000 books, 120 bytes each. In one single answer that is 6 megabytes. On a telephone in the underground that means waiting for half a minute and then perhaps nothing. At 20 per page it is 2,400 bytes, and it is there at once.</p>
