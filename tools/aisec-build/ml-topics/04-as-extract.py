@@ -104,6 +104,11 @@ K.lesson('api', 'Defend the API', f'''
 <h3>Balancing it with the honest ones</h3>
 <p>Every one of these measures also affects ordinary customers. A large hospital asks 40,000 questions a day, quite legitimately. A researcher tests systematically and has announced it. If you throw them out automatically, you lose good customers.</p>
 <p>So proceed in steps. First slow down: the answers come more slowly, which hardly bothers an honest person. Then ask: &ldquo;We see unusual use, could you tell us what for?&rdquo; Only then block. And give different limits to different people. A new free account gets 100 questions a day. A customer with a contract and a name gets as many as were agreed.</p>
+<h3>An example with numbers</h3>
+<p>A company offers a model that estimates the value of used cars. It has 3,000 customers. An ordinary dealer asks about 40 cars a day. These are real cars, so there is a strange mixture: a red one with a scratch, eleven years old, 143,217 kilometres.</p>
+<p>Then there is a new account. It asks about 900 cars a day. All of them have 100,000 kilometres, then 110,000, then 120,000. Always the same model, always the same colour, and only one number changes. Nobody has cars like that. Somebody is feeling their way along the edge of the function, step by step.</p>
+<p>Three measurements would have found this account. The number: 900 instead of 40. The regularity: the distances between the kilometres are always exactly 10,000. The purpose: a dealer sooner or later enters the sale of a car, and this account never does.</p>
+<p>One single measurement can be wrong. There is a large dealer with 1,200 questions a day, and a student who tries things out systematically for an essay. If all three come together, it is worth writing to the person. In this way you do not need any secret knowledge of attackers. You need only to know well what your honest customers look like.</p>
 ''', kw=['output rounding', 'rate limiting', 'PRADA', 'query monitoring', 'account verification', 'terms of service'])
 
 K.lesson('weights', 'Protect the weights', f'''
@@ -122,6 +127,13 @@ K.lesson('weights', 'Protect the weights', f'''
 {note('Encryption at rest is not enough if the serving machine decrypts weights into memory that many people can reach. Limit who can log in to serving hosts.', 'warn')}
 <h3>Models on other people&rsquo;s telephones</h3>
 <p>If your model runs on the telephones of customers, then you have already handed it over. It can be hidden and scrambled, and somebody with patience will get it out. So decide beforehand what may go out. A frequent solution: a small, less valuable model runs on the device, and the valuable one stays on the server and is asked only in difficult cases.</p>
+<h3>Four doors through which the file leaves</h3>
+<p>In most cases nobody comes in through the window at night. The file leaves by quite ordinary ways, and you can close each of them.</p>
+<p>The first is the copy for trying things out. Somebody downloads the weights to their laptop to test something on the train. The laptop stays on the train. Remedy: testing takes place on the server, and the download is not possible at all.</p>
+<p>The second is the backup. The original is well protected, and every night a copy goes to a storage area with a password from 2019. Remedy: the copy gets the same protection as the original.</p>
+<p>The third is the former employee, whose access nobody has deleted. Remedy: access rights end by themselves after 90 days unless somebody renews them.</p>
+<p>The fourth is the partner who &ldquo;only needs it for a week&rdquo;. Remedy: they get access to questions and not to the file, or a contract and a version with a watermark of its own, so that one can see later whose copy has turned up.</p>
+<p>There is a simple alarm for all four. The file is, say, 40 gigabytes. Hardly anything else in your company sends 40 gigabytes to the outside at one go. So measure how much leaves the server and report everything over a certain amount. A limit on the speed is even better: if only 1 gigabyte per hour can leave, a theft takes almost two days, and during that time somebody will notice it.</p>
 ''', kw=['model weights security', 'RAND SL1 to SL5', 'encryption', 'access control', 'insider threat', 'audit logs', 'on device models'])
 
 K.lesson('mark', 'Watermarks and fingerprints', f'''
