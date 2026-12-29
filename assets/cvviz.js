@@ -63,6 +63,9 @@ const CVZ = (() => {
     try { cfg = el.dataset.cfg ? JSON.parse(el.dataset.cfg) : {}; } catch (e) { /* bad config, use defaults */ }
     const p = {};
     (spec.params || []).forEach(q => { p[q.k] = cfg[q.k] !== undefined ? cfg[q.k] : q.v; });
+    /* A list marked num: true hands numbers to the drawing. Its default and the values of the tips are written as text. */
+    const asNum = () => (spec.params || []).forEach(q => { if (q.num && typeof p[q.k] === 'string') p[q.k] = +p[q.k]; });
+    asNum();
     const z = { p, step: 0, n: 0, W: spec.W || 560, H: spec.H || 320, spec, el, state: {} };
     const stepped = !!spec.steps;
     el.innerHTML = `<div class="z-head"><b>${spec.title}</b><span>${spec.sub || ''}</span></div>
@@ -99,6 +102,7 @@ const CVZ = (() => {
     z.redraw = redraw;
     z.set = vals => {
       Object.assign(p, vals);
+      asNum();
       (spec.params || []).forEach(q => {
         if (!(q.k in vals)) return;
         const c = el.querySelector(`.z-panel [data-k="${q.k}"]`);
