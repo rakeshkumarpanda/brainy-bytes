@@ -8,7 +8,7 @@ window.LH_SEARCH_MANIFEST = {
  "code-playground": "81cdcd0d61",
  "computer-vision": "b596a8bb36",
  "cuda": "0a3e8f0400",
- "cyber-security": "31f334cccb",
+ "cyber-security": "685f314593",
  "deep-learning": "68832c6ce2",
  "dsa": "781feeb2be",
  "edge-ai": "07b2a992e5",
