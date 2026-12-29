@@ -386,6 +386,7 @@ PARTS = [
 <p><code>user</code> is a fixture of a special kind, an <b>option</b>. It has a default, Asha, but it can be set differently from outside.</p>
 <div class="tip"><code>user</code> is an <b>option fixture</b>. A project in <code>playwright.config.ts</code> can set <code>use: { user: adminUser }</code> and every test in that project logs in as the admin. TypeScript checks that the value has the right shape.</div>
 <p>This is a tidy solution for a task that comes up everywhere: the same tests once as a customer and once as an administrator. Two projects in the configuration, two users, not one line twice.</p>
+<p>Take care not to overdo it, though. If the names of the products come from a database and change every week, a fixed list in the code would be a nuisance. Buttons are for what stays the same: roles, languages, the few sample products that your test environment always contains.</p>
 <p class="key">Limit inputs to the values that really exist, and tell extend which fixtures there are. Then the editor knows more about your application than a new colleague.</p>
 ''', qa=['Playwright'], qa_why='Typed page objects and typed fixtures are the standard way to write Playwright suites in teams.',
         kw=['Playwright TypeScript', 'typed page object', 'test.extend', 'typed fixtures', 'option fixture', 'Locator type', 'Page type', 'playwright.config.ts']),
@@ -399,6 +400,7 @@ PARTS = [
 <p>In <code>list()</code> whatever the server sends goes through the thermometer with <code>parse</code>. After that it is certain. The remainder of the program does not have to be mistrustful any more.</p>
 <p>The second test has a server that supplies a different version. The price is a text there. The message says exactly where: at item 0, in the field <code>price</code>. A number was expected, a text came.</p>
 <p>Without this check, a sum would have become <code>"20" + 199</code>, which is &ldquo;20199&rdquo;. The mistake would have shown itself three functions later, in a comparison that has nothing to do with it.</p>
+<p>A word about how strict the thermometer should be. By default zod ignores additional fields. If the server supplies one more, the tests stay green. That is usually what you want in a client. In a test of the interface itself you may want to know about it, for example because an internal price has suddenly become visible. For that there is a strict version of the object. Decide for each place what its job is: to work with the data, or to supervise them.</p>
 <p class="key">Types do not check any data while running. A schema does both, it checks real answers and provides the type. Put it at the entrance where data come in.</p>
 ''', qa=True, qa_why='API tests that parse every response with a schema catch contract changes on the first call.',
         kw=['zod', 'z.infer', 'schema validation', 'runtime validation', 'API client', 'contract testing', 'ZodError', 'unknown JSON']),
@@ -413,6 +415,7 @@ PARTS = [
 [[lint]]
 <p>The rule <code>no-floating-promises</code> finds precisely this. A <b>linter</b> reads code as well, but looks for bad habits and not for wrong types. This rule needs both together: it has to know that something is a promise and see that nobody is waiting for it.</p>
 <p>If you take only one thing away from this chapter, then take this rule. In a grown suite you will usually find a few places on the first day that have been checking nothing for months.</p>
+<p>If you introduce the rule in an older project, there will be many findings at once. Do not switch it off again because of that. Set it to &ldquo;warning&rdquo; for a week, clear away the places one by one, and then turn it into an error. From this moment on no new forgotten <code>await</code> can get in, and that is worth more than any single repair.</p>
 <p class="key">What is quick and strict comes first, so put types and lint before the browsers. The rule about floating promises finds checks that nobody waits for.</p>
 ''', qa=True, qa_why='A fast type gate keeps broken test code out of the expensive browser jobs.',
         kw=['CI', 'GitHub Actions', 'tsc --noEmit', 'typescript-eslint', 'no-floating-promises', 'await-thenable', 'projectService', 'quality gate']),
