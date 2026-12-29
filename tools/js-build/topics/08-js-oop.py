@@ -426,65 +426,122 @@ LANES = {
 
 PARTS = [
     part('prototypes', '🧬', 'Objects and prototypes', '''
-<p>Every object in JavaScript has a hidden link to another object called its <b>prototype</b>. When you read a property the object does not have, JavaScript follows that link and looks there, then on that object's prototype, and so on. This list of links is the <b>prototype chain</b>. It ends at <code>Object.prototype</code>, whose prototype is <code>null</code>.</p>
+<h3>Ask your mother</h3>
+<p>A girl in Röros wants to know how to bake flatbread. She does not know it herself. She asks her mother. The mother does not know either, but she asks the grandmother, and the grandmother knows. The girl bakes the bread with her own hands and her own flour. Only the knowledge came from further up. If the grandmother does not know either, there is nobody left to ask, and the answer is: we do not know.</p>
+<p>Objects in JavaScript do the same. Every object has a hidden link to another object, its <b>prototype</b>. If you ask an object for something it does not have, it passes the question on to its prototype, and that one passes it on in turn. This row is called the <b>prototype chain</b>. At the end stands <code>Object.prototype</code>, and behind it there is only <code>null</code>.</p>
 <div class="viz" data-viz="flow" data-k="chain"></div>
+<p>Follow the question for <code>breathe</code> in the picture. The dog itself does not have it. One step further, at the animal, it is found. A question for something that nobody has walks through to the end and comes back as <code>undefined</code>.</p>
 [[proto]]
-<p>Before the <code>class</code> keyword existed, shared methods were put on a constructor function's <code>prototype</code> object and objects were made with <code>new</code>. Classes still work exactly this way underneath.</p>
+<p><code>dog.bark()</code> is found on the dog itself. <code>dog.breathe()</code> comes from the animal, and yet the answer is &ldquo;Rex breathes&rdquo;. This is the flatbread: the knowledge comes from above, but <code>this</code> is still the dog, with the dog&rsquo;s name. In the fourth line you see the difference between two questions. <code>Object.hasOwn</code> asks whether the dog has it himself, and that is <code>false</code>. <code>"breathe" in dog</code> asks whether anyone in the family knows it, and that is <code>true</code>.</p>
+<p>The last lines show that you have been using this for a long time. A list knows <code>map</code> and <code>filter</code> because <code>Array.prototype</code> knows them.</p>
+<p class="key">An object that does not have a property asks its prototype, and that one asks its own. The method comes from further up, while this remains the object that was asked.</p>
+<h3>How families used to be founded</h3>
 [[ctor-fn]]
+<p>Before 2015 people wrote it like this. A function sets up the new object, and the shared methods are placed on <code>User.prototype</code>. In the third line of the output <code>a.greet === b.greet</code> is <code>true</code>. There is only one <code>greet</code> for all users. With a thousand users that saves a thousand copies. You will see this form in old libraries, and now you can read it.</p>
 <div class="tip"><code>new User("Asha")</code> does four things: it creates an empty object, links it to <code>User.prototype</code>, runs <code>User</code> with <code>this</code> set to the new object, and returns it.</div>
 ''', kw=['prototype', 'prototype chain', '__proto__', 'Object.create', 'Object.getPrototypeOf', 'hasOwn', 'constructor function', 'new', 'Object.prototype']),
     part('classes', '🏛️', 'Classes', '''
-<p>A <b>class</b> is a template for objects that share the same shape and methods. It has a <code>constructor</code> that sets up each new object, <b>methods</b> shared through the prototype, <b>fields</b> that every object gets, <b>getters and setters</b> that look like properties, and <b>static</b> members that belong to the class itself.</p>
+<h3>The baking tin</h3>
+<p>With a baking tin you make one cake after the other. All have the same shape. But each one is a cake of its own. If you put cherries on one, the others remain without. The tin itself you cannot eat.</p>
+<p>A <b>class</b> is such a tin. With <code>new</code> you make an object from it, which is called an <b>instance</b>. The class says what each instance will look like and what it can do.</p>
 [[class]]
-<p>The keyword <code>new</code> does four things every time. Watching them explains why methods are shared but fields are not, and why a method called through the object sees that object as <code>this</code>.</p>
+<p>Let us go through the parts. <code>items = []</code> is a <b>field</b>. Every cart gets a list of its own. The <code>constructor</code> runs at the moment of making and receives what stands in the brackets after <code>new</code>. <code>add</code> is a method. It returns <code>this</code> at the end, so that several calls can be hung one behind the other: Pen, then Book.</p>
+<p><code>get total()</code> is a <b>getter</b>. You read it like a property, without brackets, and behind it a sum is worked out each time. Three pens at 20 and a book at 250 make 310.</p>
+<p>Two things belong to the tin and not to the cake: <code>static currency</code> and <code>static fromJSON</code>. You call them on the class itself, <code>Cart.fromJSON(...)</code>. This makes sense for things that exist before there is any cart, such as the instructions for building one from a text.</p>
 <div class="viz" data-viz="lanes" data-k="new"></div>
+<p>In the animation you see the four steps behind the word <code>new</code>. An empty object is created. It is linked to <code>Cart.prototype</code>. The fields are filled and the constructor runs. The finished object is handed back. Note that <code>add</code> stands in the right-hand column the entire time and is never copied.</p>
 <div class="tw"><table class="jt"><tr><th>Member</th><th>Lives on</th><th>Example</th></tr>
 <tr><td>field</td><td>each object</td><td><code>items = []</code></td></tr>
 <tr><td>method</td><td>the prototype, shared</td><td><code>add(name, price)</code></td></tr>
 <tr><td>getter or setter</td><td>the prototype, used like a property</td><td><code>get total()</code></td></tr>
 <tr><td>static</td><td>the class itself</td><td><code>Cart.fromJSON(json)</code></td></tr>
 </table></div>
-<h3>Two traps</h3>
-<p>Class bodies are always in strict mode. A method pulled off its object and called on its own gets <code>this</code> as <code>undefined</code>. An arrow function stored in a field keeps its object. Classes are also not usable before the line that declares them.</p>
+<p class="key">A class is a template. Fields belong to each object, methods are shared through the prototype, and static members belong to the class itself.</p>
+<h3>Two places where people stumble</h3>
 [[class-traps]]
+<p>In the first half two methods are taken out of their object. <code>incrementArrow</code> still works, because an arrow function took its <code>this</code> along. <code>increment</code> fails. It was a normal method, and nobody stands before the dot any more. This happens every time you hand a method to a button, for example <code>button.onclick = cart.add</code>. Write <code>() =&gt; cart.add("Pen", 20)</code> instead, and the dot is back.</p>
+<p>The second half shows that a class cannot be used above its own line. Functions can, classes cannot.</p>
 ''', qa=True, qa_why='Page objects, API clients, fixtures and custom reporters in every automation framework are classes.',
         kw=['class', 'constructor', 'method', 'field', 'getter', 'setter', 'get', 'static', 'this', 'chaining', 'strict mode', 'hoisting']),
     part('private', '🔒', 'Private fields and encapsulation', '''
-<p>A field or method whose name starts with <code>#</code> is <b>private</b>. Only code inside the class body can read or change it. It does not show up in <code>Object.keys</code>, in JSON or in the console of other code, and any attempt to read it from outside is a syntax error. This is real privacy, not a naming habit like the old <code>_balance</code>.</p>
+<h3>The locked drawer at the bank counter</h3>
+<p>At the bank you can ask the clerk for your balance, and you can pay in money. What you cannot do is reach over the counter, open the drawer and write a different number. That is not a matter of politeness. There is a lock on it.</p>
+<p>For a long time JavaScript had no lock. People wrote <code>_balance</code> with a line in front, which meant: please do not touch. Most people kept to it. With the hash sign, <code>#balance</code>, there is now a real lock. Only code inside the class can see such a field.</p>
 [[private]]
-<p>A <b>static block</b> runs once when the class is defined. It is useful for set up that needs a few statements, such as picking a base URL from an environment variable.</p>
+<p>500 is paid in, and the balance says 500. Then the program looks from outside. <code>Object.keys</code> shows only the owner. In the JSON text the balance does not appear either. The attempt to set <code>acc.balance</code> to a million fails, because there is only a getter and no slot to put something in. The attempt to pay in minus 5 fails at the clerk, that is, at the private method <code>#check</code>. At the end there are still 500 in the account.</p>
+<p>This is called <b>encapsulation</b>. The object looks after its own order. Every change passes through a door at which somebody checks. If the balance is ever wrong, you need to look in only one place, namely inside this class.</p>
+<p class="key">A name with a hash sign is visible only inside the class. All changes then go through methods that can check them.</p>
+<p>Do not lock everything away on principle, though. If a value may be read and changed by everybody without harm, a simple field is fine.</p>
+<h3>What happens once at the beginning</h3>
 [[static-block]]
+<p>A <code>static</code> block runs a single time, when the class is read. It is like the moment in the morning when the shop is opened and somebody sets the price list for the day. Here it looks at which environment is meant and picks the right address.</p>
 <div class="modern">Public and private fields, private methods, <code>#x in obj</code> and static blocks arrived in ES2022. Every current browser and Node.js support them.</div>
 ''', kw=['private', '#', 'private field', 'private method', 'encapsulation', 'static block', 'ergonomic brand check', 'in', 'ES2022']),
     part('inheritance', '🌳', 'Inheritance with extends and super', '''
-<p><code>class Dog extends Animal</code> makes <code>Animal.prototype</code> the prototype of <code>Dog.prototype</code>. A <code>Dog</code> gets every <code>Animal</code> method and can <b>override</b> any of them. Inside the subclass, <code>super(...)</code> calls the parent constructor, and <code>super.method()</code> calls the parent version of a method.</p>
+<h3>The apprentice and the master</h3>
+<p>An apprentice takes over his master&rsquo;s workshop. He does nearly everything as she did. For some jobs he has a way of his own. And sometimes he does it her way first and then adds something. If you ask who he is, he is a carpenter like her, and also himself.</p>
+<p>With <code>extends</code> a class takes over another one. The new one is called the <b>subclass</b>, the old one the <b>parent class</b>. Every method of the parent is there without your writing it again. If the subclass writes one with the same name, its own counts. That is called <b>overriding</b>. And with <code>super</code> you reach the version of the parent.</p>
 [[extends]]
+<p><code>Dog</code> has its own <code>speak</code>. In it stands <code>super.speak()</code>, so first comes the sentence of the parent, &ldquo;Rex makes a sound&rdquo;, and then the addition, &ldquo;then barks&rdquo;. The dog did not write <code>toString</code> itself. It comes from the parent, and still it says <code>[Dog Rex]</code>, because <code>this</code> is the dog.</p>
+<p>The last line lifts the curtain. Behind <code>extends</code> is nothing new. The prototype of one class is linked to that of the other. It is the grandmother with the flatbread again.</p>
 <div class="warn">In a subclass constructor, <code>super()</code> must run before the first use of <code>this</code>. Forgetting it throws a <code>ReferenceError</code> as soon as the class is used.</div>
-<h3>Custom errors</h3>
-<p>Extending <code>Error</code> gives errors a clear type you can check with <code>instanceof</code>, extra data such as a status code, and a <code>cause</code> that keeps the original error. Test frameworks print the cause too, which makes failures much easier to read.</p>
+<p>First the master has to set up the workshop, only then can the apprentice put his own tools in it.</p>
+<p class="key">extends takes over everything from the parent class. A method with the same name replaces the parent&rsquo;s, and super reaches the original.</p>
+<h3>Errors with a family name</h3>
+<p>The place where inheritance is of most use in daily life is with errors.</p>
 [[errors]]
+<p><code>HttpError</code> is an error that also knows a number and an address. <code>NotFoundError</code> is a special case of it. Whoever catches can now ask in a targeted way: is this an <code>HttpError</code>. The answer is <code>true</code> for both, since a <code>NotFoundError</code> is one too. The getter <code>retryable</code> says whether it makes sense to try again. With 404 it does not, because the thing is not there and will not be there in a second either. With 503 it does.</p>
+<p>And in the second case the original cause has been kept, &ldquo;network down&rdquo;. That is the note that is passed on instead of being thrown away.</p>
 ''', qa=True, qa_why='A BasePage that every page object extends, and custom errors with a status and a cause, are standard in test frameworks.',
         kw=['extends', 'super', 'inheritance', 'override', 'instanceof', 'subclass', 'custom error', 'Error cause', 'HttpError', 'BasePage']),
     part('composition', '🧩', 'Composition over inheritance', '''
-<p>Deep class trees get hard to change: a fix in a parent class affects every child. Many teams prefer <b>composition</b>, where an object is built from small parts it holds or mixes in. A <b>mixin</b> is a function that takes a class and returns a new class with extra abilities. Passing a helper into the constructor, called <b>dependency injection</b>, lets tests replace it with a fake.</p>
+<h3>The kitchen that is built from single parts</h3>
+<p>You can buy a fitted kitchen in which stove, sink and cupboards are made of one piece. If the stove breaks, everything has to go. Or you put it together from separate parts. If the stove breaks, a new stove comes, and the sink stays where it is.</p>
+<p>Inheritance is the fitted kitchen. With one level it is comfortable. With five levels nobody knows any more in which one the light switch is, and a change at the top is felt by everybody below. <b>Composition</b> means building an object from parts that it <b>has</b>, instead of from parents that it <b>is</b>.</p>
 [[composition]]
+<p>In the upper part there are two abilities, logging and repeating. Each is a function that takes a class and gives back an extended one. This is called a <b>mixin</b>. <code>ApiClient</code> puts on both, like two jackets. After two failed attempts the third one works, and the two failures stand in the log.</p>
+<p>The lower part is even simpler. An <code>Uploader</code> gets a logger handed in. It does not know what kind it is. In real operation it is the console. In the example it is a small object that writes into a list. This handing in is called <b>dependency injection</b>, and it is the reason why you can test something without really printing, sending or paying.</p>
 <div class="vs"><div><b>Inheritance: "is a"</b>A <code>CheckoutPage</code> is a <code>BasePage</code>. Good for one shallow level of shared behaviour.</div><div><b>Composition: "has a"</b>A <code>CheckoutPage</code> has a <code>Header</code> and a <code>CartSummary</code> component. Good for parts that appear on many pages.</div></div>
+<p class="key">Say &ldquo;is a&rdquo; for inheritance and &ldquo;has a&rdquo; for composition. When you hesitate, take composition, because parts can be exchanged one at a time.</p>
+<p>A test for the right choice is to say the sentence aloud. &ldquo;A login page is a page.&rdquo; Good. &ldquo;A login page is a menu bar.&rdquo; That does not sound right. It has one.</p>
 ''', kw=['composition', 'mixin', 'dependency injection', 'has a', 'is a', 'component', 'logger', 'retry']),
     part('pom', '📄', 'The Page Object Model', '''
-<p>The <b>Page Object Model</b> (POM) is the most common design pattern in UI automation. Each page or component of the app gets a class. The class holds the locators and offers methods with business names such as <code>loginAs</code> or <code>addToCart</code>. Tests then call those methods and never touch selectors directly.</p>
+<h3>The receptionist who knows every room</h3>
+<p>In a large office building you say at the reception: &ldquo;I have an appointment with Mrs Rao.&rdquo; You do not say: &ldquo;Third floor, second corridor, fourth door on the left.&rdquo; When Mrs Rao moves to another office, only the receptionist needs a new note. The visitors go on saying the same sentence as before.</p>
+<p>A test of a web page also has to find rooms, namely fields and buttons. If the path to the login button stands in 60 tests and the button moves, there are 60 places to repair. The <b>Page Object Model</b> puts a receptionist in front. For each page there is a class. It knows where everything is, and outwards it offers sentences such as <code>loginAs</code>.</p>
 [[pom]]
-<p>The idea is identical in every tool. Only the way you find and click elements changes.</p>
+<p>At the top of the class stand five getters, one for each element. This is the only place in which selectors occur. <code>loginAs</code> fills in the two fields and clicks. The two lines at the bottom are then the actual test, and they read like something a person would do. Log in with a wrong password: the error appears. Log in with the right one: the error is gone, and the greeting is there.</p>
+<p class="key">A page object keeps all selectors of a page in one class and offers methods in the language of the user. When the page changes, only this class changes.</p>
+<h3>The same idea with other tools</h3>
 [[pom-pw]]
 [[pom-selenium]]
+<p>Lay the two next to each other. The words for finding and clicking are different, the structure is the same. If a team changes its tool one day, the tests themselves can stay almost as they are.</p>
 <div class="qa-box">Rules that keep page objects healthy: one class per page or component, no assertions inside page objects (they belong in tests), methods return useful values or other page objects, and locators prefer roles, labels and <code>data-test</code> attributes over long CSS paths.</div>
+<p>The second rule in the box is often discussed. Why should a page object not check anything. Because a receptionist shows you the way and does not decide whether your appointment was a success. What is right is known only by the test.</p>
 ''', qa=['Playwright', 'Selenium', 'Cypress', 'WebdriverIO'], qa_why='Almost every UI automation framework you join will be organised as page objects.',
         kw=['Page Object Model', 'POM', 'page object', 'locator', 'loginAs', 'BasePage', 'component', 'Playwright', 'Selenium', 'maintainable tests']),
     part('scenario', '🎬', 'Real world scenario: test data and an API client', '''
+<h3>The sandwich bar and the messenger</h3>
+<p>At a sandwich bar you say: &ldquo;The usual one, but without onions.&rdquo; You do not recite the whole list. There is a sensible standard, and you name only the difference. And when several customers want to have something delivered, not everybody runs through the town. There is one messenger, and he knows the streets.</p>
 <div class="scenario"><b>The situation</b>Your API tests create many users with small differences, and every test repeats the same HTTP code. You want readable test data and one place that knows how to call the API.</div>
-<p>A <b>builder</b> class starts from sensible defaults, and each test changes only what matters to it. Every built user gets a fresh email, so tests never clash.</p>
+<p>The first part is the sandwich bar, a <b>builder</b>.</p>
 [[builder]]
-<p>An <b>API client</b> base class owns the HTTP details and logging. Small subclasses add one method per endpoint. Because the transport is passed in, the same client works against a fake in unit tests and the real server in integration tests.</p>
+<p><code>new UserBuilder().withName("Asha").withRole("admin").build()</code> reads like an order. Each method changes one thing and returns the builder. <code>build</code> makes the finished user, with a new number and therefore a new address. The second order names only two differences, not confirmed and in Bhubaneswar. The rest is standard.</p>
+<p><code>structuredClone</code> in <code>build</code> makes sure that nobody gets hold of the inner object of the builder. The sandwich goes over the counter, the ingredients stay behind it.</p>
 [[api-client]]
+<p>The second part is the messenger. <code>ApiClient</code> knows how to send, keeps a log and turns every number from 400 upwards into an error. <code>UsersApi</code> inherits this and adds two short methods. The way of transport is handed in from outside. In the example it is a <code>Map</code> that pretends to be a server. User 42 does not exist there, so a 404 comes back, and the client makes a readable error of it.</p>
+<h3>A second example: the ferry tickets in Kirkwall</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>Isla and Fergus write tests for the booking page of a ferry line in Kirkwall. Each of them has about 30 tests. In every single one there is the line that looks for the field &ldquo;Date&rdquo;, because every booking begins with it.</p>
+<p>One Monday the page gets a new calendar. The field is called differently now. 57 tests are red. Fergus sighs and begins to replace the name. By noon he has done 40, and in two of them he has made a typing mistake. Isla says: &ldquo;Stop. We are doing this one time, and then never again.&rdquo;</p>
+<p>They write a class <code>BookingPage</code> with the methods <code>chooseDate</code>, <code>choosePassengers</code> and <code>pay</code>. At first they are both unsure, because the tests become longer to begin with. Then Isla deletes the old lines, and most tests shrink to four sentences. Two months later the calendar changes once more. Isla changes one line, runs everything, and 60 tests are green. Fergus has not even noticed that there was a new calendar.</p>
+<p>What they did not do was put everything into one class. The passenger list also appears on the page for freight. So it became a small class of its own, and both pages have one.</p>
+<h3>A wrong belief: good programs consist of many classes</h3>
+<p>Whoever has just learned classes sees them everywhere. A class with one single method and no fields is a function that has been dressed up. JavaScript does not force you to use classes. Take one when data and behaviour belong together and when you need several of the same kind. Otherwise a function or a simple object is enough, and the reader has less to unpack.</p>
+<p class="key">Builders give every test its own valid data, and one client class owns everything about the network. Both hide repetition, so that the test shows only what it is about.</p>
+<h3>What you should take with you</h3>
+<p>Behind everything stands one simple idea: an object that does not know something asks further up. Classes are a comfortable way of writing this. Fields belong to each object, methods are shared, and what has a hash sign stays inside. Inherit if one thing really is the other, and hand in parts if it only has them. And if you test pages, write down each path once.</p>
+<p>Something for today: write a class <code>Kettle</code> with a private field for the water. <code>fill(cups)</code> refuses more than 8, and <code>pour()</code> gives one cup and refuses when it is empty. Then try to change the water from outside, and read the message you get.</p>
 ''', qa=True, kw=['builder pattern', 'test data builder', 'API client', 'base class', 'dependency injection', 'fake transport', 'fluent interface']),
 ]
 
