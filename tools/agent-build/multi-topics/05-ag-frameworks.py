@@ -163,6 +163,12 @@ K.lesson('map', 'The main frameworks at the end of 2026', f'''
 <h3>Two wishes, two lists</h3>
 <p>The program gets two sets of wishes. With the first the plain loop and LangGraph are level at the front, with 3 points each. With the second the OpenAI Agents SDK and Mastra are. The winner of the first list is right at the back in the second. If somebody tells you, &ldquo;We use X, it is the best,&rdquo; the right question is, &ldquo;Best for what?&rdquo;</p>
 <p>And do not take the version numbers in the table too seriously. By the time you read this, some of them will have changed. Look at the current documentation. In particular look at when the last change was made and whether questions are being answered. A framework whose last message is eight months old is a house without lights.</p>
+<h3>An evening for a trial</h3>
+<p>You have two names on your list. How do you find out in one evening which of the two suits you? Not by reading. By building the same small thing twice.</p>
+<p>Choose something that contains everything that you need later on, but tiny. For example: an agent that looks up a customer, suggests a refund, asks for approval, and carries it out. Two tools, one pause, ten lines of test data. Write down beforehand what you want to find out:</p>
+<ul><li>How long until the first run without an error?</li><li>Where can I see what was sent to the model?</li><li>How do I stop at the approval and continue on the next day?</li><li>What does the error message look like if a tool fails?</li><li>How many tokens did it use, compared with my own loop?</li></ul>
+<p>Give each of them the same two hours. After that you will know. It is like with a pair of walking boots. In the shop you can read what the sole is made of. But only after an hour on a gravel path do you know where it hurts.</p>
+<p>Often the result is a surprise. The one with the most beautiful website has an error message of 90 lines in which your own file does not occur once. The plain one says, &ldquo;Tool issue_refund, line 14: amount is missing.&rdquo; With which of the two do you want to spend the next year?</p>
 ''', kw=['LangGraph', 'OpenAI Agents SDK', 'Microsoft Agent Framework', 'Google ADK', 'Claude Agent SDK', 'CrewAI', 'Pydantic AI', 'Mastra', 'Vercel AI SDK', 'AutoGen'])
 
 K.lesson('graph', 'A team as a graph with LangGraph', f'''
@@ -181,6 +187,12 @@ K.lesson('graph', 'A team as a graph with LangGraph', f'''
 <h3>What you get for it</h3>
 <p>Why should one draw a map when a loop would do? Since every station is known, the suitcase can be saved after each one. With this you get for free what you learned about in the chapters on approval and on crashes: stopping, going away, coming back tomorrow, carrying on at the same station. And if something goes wrong, you do not only see that it went wrong but also where.</p>
 <p>The price is that you have to know the stations beforehand. If your agent really is supposed to find its own way, the map has only one station with a line that leads back to itself, and then you have a loop with extra steps.</p>
+<h3>A map for a refund</h3>
+<p>Let us draw a map for something that you know: the refund from the chapter on approval. It has five stations.</p>
+<ul><li>Read: look up the order.</li><li>Check: is it within the rules?</li><li>Ask: wait for a person.</li><li>Pay: carry out the refund.</li><li>Write: send a message to the customer.</li></ul>
+<p>Now the lines. From Read it always goes to Check. Check has points with three ways: under the limit straight to Pay, over it to Ask, against the rules straight to Write, with a friendly refusal. Ask has two ways: yes to Pay, no to Write. From Pay it always goes to Write, and after that it is the end of the line.</p>
+<p>Draw it on a piece of paper. Five circles and seven arrows. In five minutes you have a drawing that you can show to somebody from the accounts department, and they will say at once, &ldquo;And what if the payment fails?&rdquo; An eighth arrow, from Pay back to Ask or to a person. You had forgotten it. In a loop nobody would have seen that it was missing.</p>
+<p>This is the true advantage of a graph. It is not that the computer understands it better. It is that people can talk about it.</p>
 ''', kw=['LangGraph', 'StateGraph', 'node', 'edge', 'conditional edges', 'state', 'supervisor'])
 
 K.lesson('hidden', 'Know what the framework hides', f'''
@@ -219,6 +231,11 @@ K.lesson('lockin', 'Avoiding lock in', f'''
     '<ul><li>The agent is a simple loop with a few tools</li><li>You need full control of every prompt</li><li>You are still learning how agents work</li></ul>')}
 <h3>An honest rule of thumb</h3>
 <p>If you are learning: no framework. If your agent is a loop with five tools: no framework. If you need saved states, approvals over days and several agents, and if you have tried it out once and seen its prompts: take one. And if your team already knows one and is happy with it, then this is a good reason too. It is not a beauty contest.</p>
+<h3>Counting the threads</h3>
+<p>How closely are you sewn to your framework? You can measure this in two minutes. Search in your project for the name of the framework and count in how many files it occurs.</p>
+<p>If it occurs in 2 of 40 files, there is a wall. You could move out in a week. If it occurs in 35 of 40, then it is no longer a tool that you use. You are living in it.</p>
+<p>It creeps in slowly. Somebody needs a small thing, a function for reading in text, and takes it from the framework because it is there anyway. Then an object of the framework travels through the whole program since it is convenient. After half a year there is no longer any function that could be tested without it.</p>
+<p>So agree on a rule in the team that is easy to check: only the files in one particular folder may know the framework. There is a small test for this that looks for its name everywhere else and fails if it finds it. You write it once, in ten lines, and it watches over the wall from then on, even when everybody is in a hurry.</p>
 ''', kw=['lock in', 'adapter', 'interface', 'portability', 'MCP', 'A2A'])
 
 K.lesson('levels', 'From beginner to expert', f'''
