@@ -63,8 +63,19 @@ USERS = """
 """
 
 K.lesson('why', 'From one script to a test suite', f'''
-{talk('Your first k6 test is one file. A year later a team may have fifty tests, three environments and a pipeline that runs them every night. If every file copies the same login code and the same URLs, one small API change means fifty edits. A good layout keeps each idea in one place: what the user does, how much load, which goals, and which data. Then a new test is mostly a new combination of parts you already trust.')}
+<h3>The kitchen drawer</h3>
+<p>When you move into your first flat, you have one drawer. In it are the knife, the spoon, the tape, two batteries and a receipt. You find everything at once, since there are only ten things. After five years there are 200 in it. You are looking for the corkscrew. You find three pairs of scissors.</p>
+<p>At some point somebody buys boxes. Cutlery here, tools there, batteries in the small one. It takes an afternoon. From then on you find everything blindly, and, what is more important, everybody else does too. A guest who is looking for a spoon opens one drawer and not seven.</p>
+<p>With tests it is the same. The first is one file, and it is wonderful. After a year there are fifty. In each of them the login is written out, copied from the last one. Then the developers change the address of the login. Now somebody has to change fifty files. They manage 47. The other three go wrong at night, and nobody knows why.</p>
+<h3>Four questions, four boxes</h3>
+<p>If you look at a load test, there are always the same four things in it. What does a visitor do? How many of them come, and how quickly? What is good enough? And with which names and products?</p>
+<p>These four change for different reasons and at different times. The address of the login changes when the developers rebuild something. The number of visitors changes when the shop grows. The goal changes when the boss promises something. The names change when somebody clears out the test database. If all four are in the same file, you have to open the same file for each of these reasons, and each time you may break one of the other three.</p>
+<p>So put them in four boxes. This is the whole idea.</p>
 {viz('k6proj')}
+<h3>Putting together a test like a meal</h3>
+<p>The animation shows how the parts come together. The first step shows the four boxes. The second takes the visit: log in, look at the menu, ask who I am. Notice what it says there: this part does not know how many users are coming. It only knows how one visits.</p>
+<p>The third step takes the crowd. With smoke that is one user with three rounds. Now choose stress. Only this step changes. The visit remains the same, the goal remains the same. And the fourth shows why the goal has a place of its own: every kind of crowd is judged by the same rule. Otherwise at some point somebody would write a softer one for the stress test, and nobody would notice.</p>
+<p>It is like at a buffet. There are three main dishes and four side dishes, and that makes twelve different meals. Nobody has cooked twelve. If tomorrow a fifth side dish is added, there are fifteen, with the work of one.</p>
 {conf('A project layout that grows well', """
 perf/
   lib/
@@ -79,10 +90,16 @@ perf/
   .github/workflows/k6.yml
   README.md            how to run, which environment, who to tell
 """, 'text')}
+<h3>A walk through the folders</h3>
+<p>lib is the tool box. In cafe.js is one function for each thing that a visitor can do. If the address of the login changes, you change it here, in one line, and all fifty tests are right again. In workloads.js are the crowds and the goals.</p>
+<p>data holds the names. tests holds the actual tests, and they are tiny. Each one says only, &ldquo;Take this visit and this crowd.&rdquo; Look at the names: smoke-order, load-order, stress-order. You understand them without opening them.</p>
+<p>And README.md. Nobody likes writing it. In it are three things: how do I start it, where am I allowed to run it, whom do I have to tell beforehand? The third saves you a telephone call from the operations team at eleven at night.</p>
 ''', kw=['project layout', 'test suite', 'modules', 'reuse'])
 
 K.lesson('run', 'The layout in action', f'''
-{talk('Here is a real, small version of that layout. The test file only chooses a journey and a workload. The workload comes from an environment variable, so the same file runs as a smoke test in CI and as a load test at night. The password comes from a secret source, so it never appears in the code or the logs.')}
+<h3>A theatre group with one play</h3>
+<p>A small theatre group has a single play, and it performs it everywhere. In the school hall for 30 children. In the town theatre for 400 guests. In the open air for 2,000. The play is the same, the text, the costumes. What changes is the stage and the number of chairs. Nobody would write a separate play for each hall.</p>
+<p>The test in this lesson is such a play.</p>
 {k6('proj-run', 'tests/order.js: a journey plus a workload chosen at run time', """
 import { SharedArray } from 'k6/data';
 import exec from 'k6/execution';
@@ -106,20 +123,37 @@ export default async function () {
   whoAmI(token);
 }
 """, name='tests/order.js', files={'lib/cafe.js': LIB, 'lib/workloads.js': WORK, 'data/users.json': USERS}, env={'PROFILE': 'smoke'}, args='--secret-source=mock=password=pass123', cut='summary', lab=False, expect='checks', why='Three iterations ran with three different users. All checks and all three SLO thresholds pass. Run the same file with -e PROFILE=average and only the load changes.')}
+<h3>Reading the few lines</h3>
+<p>At the top the names are fetched, once for everybody, with SharedArray. You know this from the chapter on test data.</p>
+<p><code>const profile = __ENV.PROFILE || 'smoke'</code> asks from outside, &ldquo;Which hall today?&rdquo; If nobody says anything, it is the small one. This is on purpose. If somebody starts the file out of curiosity without knowing what it does, one single visitor comes and not two hundred. The harmless setting always has to be the default.</p>
+<p><code>scenarios: {{ order: workloads[profile] }}</code> fetches the right number of chairs. <code>thresholds: slo</code> fetches the goals. And tags sticks a label on each measurement, so that afterwards in Grafana you can tell which hall it was.</p>
+<p>The actual function only has four lines. Choose a user, log in, look at the menu, ask who I am. It reads like a sentence. Somebody who has never seen k6 can tell you what happens here. This is the best test of whether a script is well written.</p>
+<h3>The password does not lie in the drawer</h3>
+<p><code>await secrets.get('password')</code> fetches the password from a secret source. It is not in the script and not in the start command, and if it appears in an output by mistake, k6 puts a black bar over it.</p>
+<p>You should imagine what happens without it. The password is in the script. The script is in the repository. The repository was once private and then it was opened, or 60 people have access to it, or somebody copied it onto their laptop. Even if you delete the line tomorrow, it is still there in the history. A password that has once been in a repository is no longer a secret. You have to change it.</p>
+<h3>The report</h3>
+<p>Three rounds with three different names. In each there are three requests, so nine altogether. 9 checks, all right. p(95) is 25.85 milliseconds, 300 were allowed. The middle value is 8.43. Why is there such a gap between the two? Because of the login. Checking a password deliberately takes a while, about 25 milliseconds, and the menu only 8. So in this small number you can recognise the character of the individual addresses, if you know what you are looking at.</p>
 {ostabs([
     ('lib/cafe.js', conf('lib/cafe.js', LIB, 'javascript')),
     ('lib/workloads.js', conf('lib/workloads.js', WORK, 'javascript')),
     ('data/users.json', conf('data/users.json', USERS, 'json')),
 ])}
+<h3>The three parts at a glance</h3>
+<p>Open the tabs one after another. In cafe.js there is one function per request, and in each one the check is built in. So whoever uses the function gets the check along with it and cannot forget it. In workloads.js the three crowds stand below each other, and underneath them the goals. If you want to add a fourth crowd, for example a sudden rush, you write two lines here, and from this moment on every test can do it. And users.json is only a list.</p>
 {ostabs([
     ('Smoke in CI', term('Terminal', """k6 run -e PROFILE=smoke --secret-source=file=secrets.txt tests/order.js""")),
     ('Average at night', term('Terminal', """k6 run -e PROFILE=average -e BASE_URL=https://staging.example.com --secret-source=file=secrets.txt tests/order.js""")),
     ('Stress before release', term('Terminal', """k6 run -e PROFILE=stress --secret-source=file=secrets.txt tests/order.js""")),
 ])}
+<h3>The same file, three purposes</h3>
+<p>Look at the three commands. They only differ in one word, and the second in the address as well. In the pipeline, with every change, smoke. At night, average, against the staging environment. Before a release, stress.</p>
+<p>This is also a protection. If you had three files, then after half a year the login would have a small correction in the first, and not in the third. Then the stress test would test something different from the smoke test, and nobody would know.</p>
 {note('The mock secret source is only for trying things out. In real projects use the file or url source, or the cloud source with Grafana Cloud k6, and keep the secrets file out of git.', 'warn')}
 ''', kw=['SharedArray', 'k6/secrets', '--secret-source', 'PROFILE', 'modules', 'workloads', 'SLO thresholds'])
 
 K.lesson('rules', 'Best practices that save you later', f'''
+<h3>What the experienced ones do differently</h3>
+<p>An experienced cook does not cook so well because she knows secret recipes. She has habits. She sharpens the knife before she begins. She puts everything ready. She tastes several times. None of it is difficult, and nearly all beginners leave it out, because it does not look like cooking.</p>
 {table(['Area', 'Do', 'Why'], [
     ['Goals', 'write SLOs as thresholds before you write the test', 'a test without a goal cannot pass or fail'],
     ['Start small', 'run a smoke test before every bigger test', 'catches script errors in seconds, not after 30 minutes'],
@@ -131,22 +165,36 @@ K.lesson('rules', 'Best practices that save you later', f'''
     ['Generator', 'watch k6 CPU and memory, keep CPU under about 80 percent', 'an overloaded generator gives false results'],
     ['Baselines', 'save results of every run with a test id and compare', 'a number alone means little, a trend tells a story'],
     ['People', 'agree a test window, tell the owners, never load test systems you have no permission for', 'a load test looks exactly like an attack to the people on call']])}
+<h3>The stories behind the rules</h3>
+<p>Each line in this table exists because somebody once had to learn it the hard way. Here are a few.</p>
+<p>Goals first. A team tested for two weeks and then presented the result: &ldquo;p(95) is 640 milliseconds.&rdquo; &ldquo;Is this good?&rdquo;, asked the boss. Silence. If you only agree on the goal afterwards, everybody agrees on what was measured.</p>
+<p>Smoke first. A test for the weekend, eight hours, was started on Friday evening. On Monday there were 14 million errors. In the second line there was a typing error in the address. One minute with one user would have found it.</p>
+<p>Checks. A system became faster and faster during a stress test. People were enthusiastic. From minute six on it had only been sending the page &ldquo;We are currently carrying out maintenance&rdquo;, and that one is very quick.</p>
+<p>The generator. A report said that the new version was twice as slow. It was tested from a laptop on which a video conference was running at the same time.</p>
+<p>And the last line, the people. A tester started a large test on a Tuesday morning without telling anybody. The operations team saw 20,000 requests per second from an unknown address, thought it was an attack, and shut off the whole office network. For three hours nobody could work. It was a good test. It was only that nobody knew about it.</p>
+<p>This last point also has a serious side. A load test against a system that does not belong to you, and for which you have no permission, is an attack in the eyes of the law in many countries, even if you only wanted to try something out. Practise against your own systems, or against pages that expressly invite you to do so.</p>
 {versus('Habits that hurt and habits that help', ['Topic', 'Weak habit', 'Strong habit'], [
     ['Data', 'every VU logs in as the same user', 'a pool of test users in SharedArray'],
     ['Results', 'reading only the average', 'p(95), p(99), errors and throughput together'],
     ['Reports', 'one big test the day before launch', 'small tests every day, big tests on a plan'],
     ['Environment', 'testing a tiny QA box and promising production numbers', 'a production like environment, or scaled goals']],
     'Most performance surprises come from habits, not from the tool.')}
+<h3>If you only keep three of them</h3>
+<p>Ten rules are too many to remember. Take three. First, write down the goal before you begin. Second, one user before a thousand. Third, look at the wrong answers before you look at the quick ones. Whoever does these three is ahead of most of the teams.</p>
 {see('playwright', 'pw-locators', 'Browser automation in depth', 'If your k6 browser tests grow, the Playwright subject explains locators and waiting in more depth.')}
 ''', kw=['best practices', 'SLO', 'think time', 'baseline', 'permission', 'test data'])
 
 K.lesson('career', 'Careers in performance engineering', f'''
-{talk('Performance testing is a skill many teams need and few people have in depth. It sits between testing, development and operations. People start from many directions: a manual tester who learns scripting, a developer who gets curious about why things are slow, or an SRE who wants to test before incidents happen.')}
+<h3>A profession between the chairs</h3>
+<p>In a hospital there is somebody who is neither a doctor nor a nurse nor a technician. They look at how patients move through the building. Why do they wait for two hours in front of the X-ray room? Is a device missing, or do all of them come at nine because the letters all say nine? This person needs a bit of everything: they have to understand what the doctors are doing, they have to be able to calculate, and they have to be able to tell somebody that their favourite plan is the problem, without offending them.</p>
+<p>Performance engineering is such a profession. It lies between testing, developing and operations. This is why there are few people who do it well, and why they are sought after.</p>
 {table(['Role', 'Day to day', 'Where k6 fits'], [
     ['QA or SDET', 'automated tests for features and releases', 'smoke and load gates in CI next to functional tests'],
     ['Performance engineer', 'plans load models, runs tests, finds bottlenecks', 'the main tool, plus Grafana and APM for analysis'],
     ['SRE', 'reliability, SLOs, incidents and capacity', 'capacity tests and checks that SLOs hold before peak days'],
     ['Backend developer', 'builds services and APIs', 'quick tests on a branch before code review']])}
+<h3>Four doors into the same room</h3>
+<p>You do not have to begin with this title. If you test, add a small load test to your next feature, and you will be the one who found out before the release that the search breaks down with 50 users. If you are a developer, test your own branch before somebody else does. If you work in operations, you will ask before each festival, &ldquo;How much can we take?&rdquo;, and have a number instead of a feeling. And at some point you notice that people are coming to you when something is slow. Then you have the profession, whatever is written on your card.</p>
 {steps('A learning plan from here', [
     '<b>Foundations.</b> Test types, percentiles, Little&#39;s Law, open and closed models.',
     '<b>Tool depth.</b> k6 scripting, scenarios, thresholds, outputs and the browser module.',
@@ -154,10 +202,17 @@ K.lesson('career', 'Careers in performance engineering', f'''
     '<b>Observability.</b> Grafana, Prometheus, traces and logs, and how to read them together.',
     '<b>Automation.</b> CI pipelines, test environments, containers and Kubernetes.',
     '<b>Communication.</b> Turn numbers into a clear story for developers and business owners.'])}
+<h3>The sixth step is the hardest</h3>
+<p>The first five can be learned from books and pages like this one. The sixth is what makes the difference.</p>
+<p>Imagine that you have found out that the shop breaks down with 1,200 visitors, and that 3,000 are expected for the festival. You could write to the boss: &ldquo;At a rate of 1,200 per second the connection pool is saturated, p(99) degrades to 8 seconds.&rdquo; It is completely right. He reads it, nods, and does nothing, since he has not understood that he should do something.</p>
+<p>Or you write: &ldquo;On the evening of the festival, around eight, the shop will stop working. We expect 3,000 visitors, and it can take 1,200. The repair takes two days. If we begin by the 14th, we will manage it.&rdquo; It is the same finding. This time he picks up the telephone.</p>
+<p>Three sentences: what will happen, how you know this, what is to be done by when. Practise this with each test, even with the small ones. The curves are your proof. They are not your message.</p>
 {note('A small public project helps a lot in interviews: a repository with a k6 suite like the one above, a GitHub Actions workflow and a short write up of one bottleneck you found and fixed.', 'tip')}
 ''', kw=['career', 'performance engineer', 'SDET', 'SRE', 'learning plan', 'portfolio'])
 
 K.lesson('ch', 'Hands on: split workload from journey', f'''
+<h3>The last exercise</h3>
+<p>In the lab you separate the crowd from the visit, in one single small file.</p>
 {challenge('proj-ch', 'Choose the load at run time', 'Write one test with an object named workloads that holds smoke (shared-iterations, 1 VU, 2 iterations) and average (constant-vus, 3 VUs, 2s). Choose the scenario from __ENV.PROFILE, defaulting to smoke. Add a threshold on http_req_failed. Each iteration gets the menu.', """
 import http from 'k6/http';
 
@@ -182,15 +237,24 @@ export const options = {
   scenarios: { menu: workloads[__ENV.PROFILE || 'smoke'] },
   thresholds: { http_req_failed: ['rate<0.01'] },
 };""")}
+<h3>A hint for the exercise</h3>
+<p>Begin with the object workloads and write in two entries, smoke and average, each with its executor. Then in options: scenarios: {{ menu: workloads[__ENV.PROFILE || &rsquo;smoke&rsquo;] }}. The two vertical lines mean &ldquo;or, if there is nothing there&rdquo;. Do not forget the rule for the errors. If the check says that the default is wrong, look at whether you have written &rsquo;smoke&rsquo; in quotation marks.</p>
+<p>Once it is green, add a third entry of your own, for example spike. Notice that you do not have to touch any other line. This is the feeling that a good layout gives you.</p>
+<h3>Where you stand</h3>
 {ladder(
     '<p>Keep tests in git with clear names such as smoke-order.js and load-order.js.</p>',
     '<p>Split journeys, workloads, data and thresholds into modules, and read settings from environment variables.</p>',
     '<p>Run a suite from CI with secrets, baselines and tagged results.</p>',
     '<p>Own the performance strategy of a product: goals, environments, schedules, reviews and training.</p>')}
 {grow('One good script.', 'A tidy suite.', 'A performance practice.')}
+<h3>A wrong belief</h3>
+<p>&ldquo;First we need a proper framework, and then we begin to test.&rdquo; There are teams that have been building on their framework for five months. It has layers, factories and a logo. It has not yet sent a single request. In the same time the team next door wrote one ugly file, found the bridge in the database in the second week, and repaired it.</p>
+<p>Begin with one file. When you copy something for the third time, make a function out of it. When you have three functions, make a folder. The order in this chapter is not the beginning. It is what remains when somebody has tidied up again and again. A house also gets its boxes after people have moved in and not before.</p>
 ''', kw=['challenge', 'workloads', '__ENV.PROFILE', 'beginner to expert'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<p>You have reached the end of the path. Think back to the first chapter, to the small cafe that opened its doors and wanted to know how many guests it could take. By now you can answer this question. You know which questions to ask before you begin. You can write a visitor who pauses, chooses and sometimes gives up. You can send a crowd in the shape that you need. You can read what comes back, and find the place at which it gets stuck.</p>
+<p>Now do it once from the beginning to the end, with something that belongs to you: a small page, a practice project, or the Bytes Cafe. One goal in a single sentence. One visit. One minute with one user. Then a staircase. Find the bend, explain it with a calculation, and write three sentences about it that somebody who knows nothing about computers would understand. If you succeed in this, you are no longer somebody who has read about load tests. You are somebody who carries them out.</p>
 {recap([
     '<b>Layout</b>: lib for journeys and workloads, data for test data, tests that combine them.',
     '<b>One file, many loads</b>: choose the workload with -e PROFILE, keep the same SLO thresholds.',
