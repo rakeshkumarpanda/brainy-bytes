@@ -2424,23 +2424,24 @@ const RSZ = (() => {
     93: ['2026-01-22', 'C style variadic functions for the system ABI, asm cfg'], 94: ['2026-03-05', 'array_windows, LazyLock::get, Unicode 17'],
     95: ['2026-04-16', 'if let guards in match arms, Cargo config include'], 96: ['2026-05-28', 'assert_matches! and debug_assert_matches!'],
     97: ['2026-07-09', 'Integer bit methods like bit_width and highest_one'], 98: ['2026-08-20', 'bool::ok_or, Option::map_or_default'],
-    99: ['2026-10-01', 'Defining C variadic functions, a built in debug profile in Cargo'], 100: ['2026-11-12', 'The never type ! and custom allocators are stable']
+    99: ['2026-10-01', 'Defining C variadic functions, a built in debug profile in Cargo'], 100: ['2026-11-12', 'The never type ! and custom allocators are stable'],
+    101: ['2026-12-24', '#[optimize] hints, SyncView, and trim-paths in Cargo']
   };
   const DAY = 86400000;
   const d = s => Date.parse(s + 'T00:00:00Z');
   const fmt = t => new Date(t).toUTCString().slice(5, 16);
   trace('rsrelease', {
     title: 'The six week release train',
-    sub: 'Pick a Rust version from 1.85 to 1.100. Every change rides the same train: it lands on nightly, spends six weeks on beta, and then ships as stable. The dates are the real release dates.',
+    sub: 'Pick a Rust version from 1.85 to 1.101. Every change rides the same train: it lands on nightly, spends six weeks on beta, and then ships as stable. The dates are the real release dates.',
     W: 660, H: 380,
-    params: [{ k: 'v', label: 'Rust version 1.', type: 'range', v: 100, min: 85, max: 100 }],
+    params: [{ k: 'v', label: 'Rust version 1.', type: 'range', v: 101, min: 85, max: 101 }],
     tips: [
       { t: 'Edition 2024 arrives.', set: { v: 85 }, play: true },
       { t: 'let chains land.', set: { v: 88 }, play: true },
-      { t: 'The newest release.', set: { v: 100 }, play: true }
+      { t: 'The newest release.', set: { v: 101 }, play: true }
     ],
     frames(p) {
-      const v = Math.max(85, Math.min(100, Math.round(+p.v))), [date, what] = REL[v], st = d(date);
+      const v = Math.max(85, Math.min(101, Math.round(+p.v))), [date, what] = REL[v], st = d(date);
       const beta = st - 42 * DAY, night = st - 84 * DAY, next = st + 42 * DAY;
       const years = ((st - d('2015-05-15')) / (365.25 * DAY)).toFixed(1);
       const base = { v, st, beta, night, next, what };
