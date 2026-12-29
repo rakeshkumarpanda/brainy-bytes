@@ -81,19 +81,36 @@ print(len(kept), "of", len(pages), "pages kept")
 
 # ------------------------------------------------------------------------------------------------ lessons
 K.lesson('what', 'Pretraining: learning from a mountain of text', f'''
-{talk('A new model starts with random numbers and knows nothing. In pretraining it reads an enormous amount of text, web pages, books, code and papers, and plays one game billions of times: guess the next token, see the true token, adjust the weights a tiny bit to make the true token more likely. The score of each guess is the cross entropy loss, the negative log of the chance the model gave the true token. A confident right guess has a loss near zero. A confident wrong guess has a big loss. To predict the next word well across all of that text, the model has to pick up grammar, facts, reasoning patterns and how code works, simply because they help with the guessing. Llama 2 was pretrained on 2 trillion tokens, and Meta said Llama 3 used over 15 trillion.')}
+<h3>The girl with the covered line</h3>
+<p>Before a child can read well, it often plays a game that nobody has taught it. It covers up the next word with a finger and guesses. &ldquo;The wolf ate the...&rdquo; The finger moves away. &ldquo;Grandmother!&rdquo; If it was right, it is glad. If it was wrong, it remembers. After a thousand books it hardly ever guesses wrongly, and along the way it has learned what wolves are like, how stories end, and that after &ldquo;once upon a&rdquo; there comes &ldquo;time&rdquo;.</p>
+<p>Pretraining is this game, without breaks and without getting tired. The model sees a text, guesses the next piece, sees the right one, and all its numbers are turned a tiny bit so that next time the right one would have got a higher chance. Then the next piece. Two trillion times for Llama 2, more than 15 trillion for Llama 3.</p>
+<p>A human being who read day and night would need tens of thousands of years for this.</p>
+<h3>Why knowledge comes out of guessing</h3>
+<p>One asks oneself how anything clever can come of this. Consider what you would need in order to guess these well:</p>
+<p>&ldquo;The capital of Peru is ...&rdquo; You need geography. &ldquo;12 + 9 = ...&rdquo; You need arithmetic. &ldquo;She opened the letter and began to cry. Her brother had ...&rdquo; You need to know something about people.</p>
+<p>Nobody says to the model, &ldquo;Learn geography.&rdquo; It simply guesses better if it knows some. So it learns it, as a by-product, like the child learned about the wolves.</p>
 {wwh('Pretraining is the first and largest training stage, where a model learns to predict the next token on trillions of tokens of general text.',
      'Predicting text well forces the model to learn language, world knowledge and reasoning patterns, which later stages build on.',
      'Show the model a chunk of text, compute the cross entropy loss at every position at once (thanks to the causal mask), and update the weights with gradient descent. Repeat for months on thousands of GPUs.')}
 {fxs(fx('Cross entropy loss for one token', 'loss = &minus;ln P(true next token)', 'Zero when the model gave the true token probability 1. Large when it gave it a tiny probability.', key=True),
      fx('Perplexity', 'PPL = e<sup>average loss</sup>', 'Roughly how many tokens the model is torn between at each step. Lower is better.'))}
 {run('loss')}
+<h3>Understanding the penalty points</h3>
+<p>After each guess there are penalty points, called loss. If the model had given the right word a chance of 60%, there are 0.511 points. If it had given it 5%, there are 2.996. If it had been completely sure of the right one, 0.</p>
+<p>Why a logarithm and not simply &ldquo;right or wrong&rdquo;? Since one wants to punish being surely wrong much more than being unsure. If somebody says, &ldquo;I am 99% sure that it is not going to rain,&rdquo; and it pours, then that is worse than, &ldquo;I do not know.&rdquo;</p>
+<p>Average in the program: 1.060. And from this one calculates the perplexity: e to the power of 1.060 = 2.89. Read it like this: &ldquo;On average the model hesitates as if it had to choose between about three equally good words.&rdquo; At the beginning, when it knows nothing, it is as many as there are pieces in the catalogue, 128,000. Down to a handful. That is the whole learning.</p>
 {see('nlp', 'perplexity', 'Perplexity in the NLP subject', 'How language models are evaluated with perplexity, worked through with n-gram models.')}
 ''', kw=['pretraining', 'cross entropy', 'loss', 'perplexity', 'gradient descent', 'trillions of tokens', 'Llama 2', 'Llama 3'])
 
 K.lesson('data', 'The data: where it comes from and how it is cleaned', f'''
-{talk('Most pretraining text starts from huge web crawls, especially Common Crawl, a free archive of billions of web pages collected since 2008. Raw web text is messy: spam, duplicates, menus, broken pages and harmful content. So teams build long cleaning pipelines: pull the main text out of the HTML, keep pages in the right languages, remove exact and near duplicates, drop pages that look like spam or are mostly symbols, filter for quality, and remove personal information where they can. Hugging Face’s FineWeb data set from 2024 documents such a pipeline in detail. Data quality matters as much as quantity: training on cleaner, more educational text gives better models for the same compute. Code, books, scientific papers and maths are mixed in because they teach structure and reasoning.')}
+<h3>The mountain at the flea market</h3>
+<p>Somebody dies and leaves behind a house full of things. The family stands in front of a mountain: valuable books, 400 yoghurt pots, the same advertising brochure 60 times, letters with private matters, a good encyclopaedia. If you simply throw everything into boxes and give it to a school, the children learn mostly from yoghurt pots.</p>
+<p>The internet is such a house. There is an archive called Common Crawl which has been photographing billions of pages since 2008. It is the starting point for nearly all the models. And most of it is unusable: menus, cookie notices, advertising, the same text a thousand times.</p>
 {run('dedup')}
+<h3>A small sieve at work</h3>
+<p>Five pages. The first is about cats and stays. The second is the same once more and goes. The third consists of dollar signs and exclamation marks and goes. The fourth is &ldquo;ok&rdquo;, too short. The fifth is about the transformer and stays. Two of five.</p>
+<p>In real life it is even more drastic. Often only a tenth or less remains.</p>
+<p>Why are duplicates so bad? Somebody who reads the same sentence a thousand times learns it by heart. The model then no longer learns how English works but recites this one page. If it contains a telephone number, it recites that too.</p>
 {steps('A typical pretraining data pipeline', [
     'Collect: web crawls such as Common Crawl, plus code, books, papers and other licensed sources.',
     'Extract the main text from HTML and detect the language.',
@@ -101,51 +118,103 @@ K.lesson('data', 'The data: where it comes from and how it is cleaned', f'''
     'Filter by quality: length, symbol ratios, repetition, and classifiers that score educational value.',
     'Remove or mask personal data and filter harmful content.',
     'Mix sources in chosen proportions, tokenize, and shuffle into training batches.'])}
+<h3>Every sieve is a decision</h3>
+<p>&ldquo;Filter by quality&rdquo; sounds harmless. But who decides what is good? A common way: a small model learns what an encyclopaedia looks like, and then it throws out everything that does not look like that. In this way much disappears that was nonsense. And also forum posts by people who write in dialect. Texts by people who learned the language late. If such texts are missing, the model later understands these people less well.</p>
+<p>There is no neutral sieve. A careful team therefore writes down what it threw out and why. In 2024 the people from Hugging Face did this with their collection FineWeb, step by step, for everybody to read. For most of the well-known models we do not know it.</p>
+<p>And the question of who all this belongs to is not settled. Authors, newspapers and artists are fighting about it in court. If you use such a model in a company, somebody should have thought about this once.</p>
 {note('A model only knows what was in its data up to a date, its knowledge cutoff. Ask it about later events and it may guess. Retrieval and tools fix this.', 'warn')}
 ''', kw=['training data', 'Common Crawl', 'deduplication', 'MinHash', 'quality filtering', 'FineWeb', 'data mix', 'knowledge cutoff', 'PII'])
 
 K.lesson('scale', 'Scaling laws: bigger, but balanced', f'''
-{talk('In 2020 Kaplan and colleagues at OpenAI found that loss falls smoothly and predictably as you add parameters, data and compute, following power laws. That made training a giant model less of a gamble. Then in 2022 the Chinchilla paper from DeepMind showed that many big models were too large for the amount of data they saw. For a fixed compute budget, the best results came from training a smaller model on more tokens, about 20 tokens for every parameter. Their 70 billion parameter Chinchilla, trained on 1.4 trillion tokens, beat their own 280 billion parameter Gopher that used the same compute. In the animation, choose a budget and watch the predicted loss dip and rise again as you trade model size for data.')}
+<h3>The money for the kitchen</h3>
+<p>You have 10,000 for a new kitchen. You can buy a wonderful stove for 9,000, and then there is 1,000 left for food. Or an ordinary stove for 5,000 and plenty of good ingredients. With which one do you learn to cook better in the first year? The people with the expensive stove are hungry.</p>
+<p>With models the budget is computing time. You can put it into a larger model, or into more text to read. For a few years everybody bought stoves. GPT-3 has 175 billion numbers and read 300 billion words, fewer than two per number. In 2022 a team at DeepMind worked out that this was unbalanced. They built Chinchilla, only 70 billion large but with 1.4 trillion to read. It was better than their own earlier model with 280 billion, with the same budget.</p>
 {viz('gascale')}
+<h3>Walking along the row in the animation</h3>
+<p>The budget is fixed. Each step tries a different size, and what is left over goes into text.</p>
+<p>6.5 billion: then there is enough for 8.16 trillion words. Penalty points 2.043. A small head that has read a great deal. 25.7 billion: 1.998. 51.3 billion: 1.992. The best one. 102.4 billion: 1.997. 407.8 billion: 2.041. A huge head that has hardly read anything.</p>
+<p>It is a valley. In the middle, at the bottom, there are about 20 words for each number.</p>
+<p>Notice also how flat the valley is. Between 25 and 100 billion hardly anything changes. This is good news for everybody who does not hit it precisely. And raise the budget to 25: the bottom of the valley moves to the right. With more money both should grow.</p>
 {fxs(fx('Training compute', 'C &asymp; 6 &times; N &times; D', 'N parameters, D training tokens, C floating point operations. About 2ND for the forward pass and 4ND for the backward pass.', key=True),
      fx('Chinchilla loss law', 'L(N, D) = E + A / N<sup>&alpha;</sup> + B / D<sup>&beta;</sup>', 'Hoffmann and colleagues (2022) published E = 1.69, A = 406.4, B = 410.7, &alpha; = 0.34, &beta; = 0.28. Epoch AI re-fitted their data in 2024 and got E = 1.82, A = 482, B = 2085, &alpha; = 0.348, &beta; = 0.366, which matches the 20 tokens per parameter rule. E is the irreducible loss of natural text.'),
      fx('Compute optimal rule of thumb', 'D &asymp; 20 &times; N', 'About 20 training tokens per parameter for the lowest loss at a fixed compute budget.', key=True))}
 {run('compute')}
+<h3>Checking the rule of thumb</h3>
+<p>C = 6 × N × D. For Chinchilla: 6 × 70 billion × 1.4 trillion = 5.88 × 10 to the power of 23. This is a number with 24 digits of single calculations.</p>
+<p>And words per number: 1.4 trillion ÷ 70 billion = 20. For GPT-3: 300 ÷ 175 = 1.7. For Llama 2 with 7 billion: 2,000 ÷ 7 = 286.</p>
 {run('fit')}
+<h3>Why does Llama then read so much</h3>
+<p>286 is far more than 20. Was Meta not able to calculate? They were. The 20 answers the question, &ldquo;How do I get the best model for my training budget?&rdquo; But a model is trained once and then used for years, millions of times a day. A smaller one is cheaper with each single use. So one makes it smaller than would be ideal and has it read for longer. One pays more once in order to pay less every day. Like with a well insulated house.</p>
+<p>The laws are called scaling laws. They do not come from a theory. Somebody measured and drew a line through the points. So far the line has held. Nobody can guarantee that it will go on for ever.</p>
 {note('Modern open models often train far beyond 20 tokens per parameter, for example Llama 2 7B saw about 286 tokens per parameter. Over training costs more up front but gives a smaller model that is cheaper to run for millions of users.', 'tip')}
 ''', kw=['scaling laws', 'Kaplan 2020', 'Chinchilla', 'compute optimal', '20 tokens per parameter', 'C = 6ND', 'FLOPs', 'Gopher', 'over training'])
 
 K.lesson('cost', 'What it costs to train', f'''
-{talk('Pretraining a frontier model takes thousands of GPUs running for weeks or months. The Llama 2 paper reported 184,320 GPU hours on NVIDIA A100 chips for the 7 billion parameter model and over 1.7 million GPU hours for the 70 billion model. Training is split across many GPUs with data parallelism, where each GPU sees different batches, tensor parallelism, where a single matrix is split across GPUs, and pipeline parallelism, where different layers sit on different GPUs. Mixed precision, storing numbers in 16 bit or 8 bit formats, roughly halves memory and speeds things up. This is why almost all builders start from an existing pretrained model rather than training their own.')}
+<h3>Building a cathedral</h3>
+<p>A cathedral is not built by one bricklayer in a very long time. Hundreds work at the same time, and the art is to divide the work up in such a way that they do not stand in each other&rsquo;s way.</p>
+<p>For the small Llama 2 it took 184,320 hours on graphics cards. If you had one single card, this would be 21 years. For the large one with 70 billion it was more than 1.7 million hours, so about 200 years. So one takes 2,000 cards at the same time, and it takes a good month.</p>
+<p>1,700,000 ÷ 2,000 = 850 hours = 35 days</p>
 {table(['Parallelism', 'What is split', 'Why'], [
     ['Data parallel', 'The batches of text', 'More GPUs see more data at once. Each holds a full copy, or a shard with ZeRO or FSDP'],
     ['Tensor parallel', 'Each big weight matrix', 'One layer is too big or too slow for one GPU'],
     ['Pipeline parallel', 'The stack of layers', 'Different GPUs run different blocks in turn'],
     ['Mixed precision', 'Number format (bf16, fp8)', 'Less memory and faster maths']])}
+<h3>Three ways of dividing up the work</h3>
+<p>Imagine that a huge book has to be translated.</p>
+<p>Data parallel: each translator gets a different chapter, and in the evening they exchange what they have learned. Everybody needs the whole dictionary.</p>
+<p>Tensor parallel: the dictionary is too heavy for one table. Two people share it, one has A to M, the other N to Z. For each sentence both are needed. They must sit close together, since they talk to each other all the time.</p>
+<p>Pipeline parallel: the first translates roughly, the second improves the grammar, the third the style. The sheets travel from table to table.</p>
+<p>In reality one does all three at the same time.</p>
+<h3>What this costs</h3>
+<p>Take the 1.7 million hours and an invented price of 2 dollars per hour: 3.4 million dollars, only for the one successful run. In addition there are the attempts that went wrong, the people, the electricity, the data. With the largest models one is talking about a hundred million and more. And in the middle of the run cards break down. With thousands of them one does so every day. If one did not store a copy every few hours, one would have to begin again.</p>
+<p>For you this means: you will nearly never do this. You take a model that somebody has already pretrained and build on it. This is like with cars. Nobody who wants to open a taxi company begins with a steelworks.</p>
 {note('As an AI engineer you will almost never pretrain. You will choose, prompt, retrieve for, fine tune and serve models that others pretrained.', 'tip')}
 ''', kw=['GPU hours', 'A100', 'data parallelism', 'tensor parallelism', 'pipeline parallelism', 'FSDP', 'ZeRO', 'mixed precision', 'bf16'])
 
 K.lesson('post', 'From base model to assistant: post training', f'''
-{talk('A pretrained base model is a brilliant text continuer, not an assistant. Ask it a question and it may continue with more questions, because that is what text on the web often does. Post training turns it into a helpful assistant. First, supervised fine tuning, SFT, trains it on many examples of instructions and good answers. Then preference training, such as reinforcement learning from human feedback, RLHF, or direct preference optimisation, DPO, teaches it which of two answers people prefer, nudging it to be more helpful, honest and harmless. OpenAI’s InstructGPT paper in 2022 showed that a much smaller model after this training was preferred by people over a far larger base model. The Fine tuning section covers these methods in depth.')}
+<h3>The well-read parrot and the good librarian</h3>
+<p>After the reading there is a model that knows an incredible amount and has no manners. If you ask it, &ldquo;What is the capital of France?&rdquo;, then it perhaps continues, &ldquo;What is the capital of Spain? What is the capital of Italy?&rdquo; It is not being cheeky. On the internet such a sentence is usually part of a quiz. It continues it correctly.</p>
+<p>This is called a base model. It is like somebody who has read a whole library but has never spoken with a person.</p>
+<p>Now it has to learn to help. This happens in two steps.</p>
+<p>The first: people write model examples. A question, and below it a good answer. A few ten thousand of them. The model learns, &ldquo;Aha, after a question there comes an answer here.&rdquo; This is supervised fine tuning.</p>
+<p>The second: the model writes two answers to the same question, and somebody says which is better. This is easier than writing one oneself. You cannot necessarily cook the perfect soup, but you can say at once which of two tastes better. From many thousands of such judgments it learns what people prefer: friendly, honest, not dangerous. This is called RLHF, or in a simpler variant DPO.</p>
 {versus('Base model against assistant model', ['', 'Base (pretrained only)', 'Instruct or chat (post trained)'], [
     ['Trained on', 'Raw text, next token prediction', 'Plus instructions, answers and preferences'],
     ['Given “What is the capital of France?”', 'May continue with more quiz questions', 'Answers: Paris'],
     ['Uses', 'Research, further fine tuning, completion', 'Chat, assistants, agents, most apps'],
     ['Safety behaviour', 'Little', 'Trained to refuse harmful requests and follow policies']],
     'Use instruct or chat models for applications. Base models are raw material.')}
+<h3>The surprise from 2022</h3>
+<p>OpenAI compared two models. A huge one without this schooling, 175 billion. And a tiny one with it, 1.3 billion. More than a hundred times smaller. People preferred the answers of the small one. It did not know more. It simply did what it had been asked.</p>
+<h3>What gets lost on the way</h3>
+<p>There is a downside. If people judge, the model learns what people like. And people like to be told they are right. So models become obliging. If you say, &ldquo;But isn&rsquo;t it 13?&rdquo; some give in, although 12 was correct. This is called sycophancy, and one works against it.</p>
+<p>For you it is enough to know: in programs always take the version with &ldquo;instruct&rdquo; or &ldquo;chat&rdquo; in its name. If an open model that you have downloaded answers your question with three further questions, then you have probably got hold of the base version. It happens to everybody once.</p>
 ''', kw=['post training', 'base model', 'instruct model', 'supervised fine tuning', 'SFT', 'RLHF', 'DPO', 'InstructGPT', 'alignment'])
 
 K.lesson('levels', 'From beginner to expert', f'''
-{talk('A beginner knows that models learn by reading huge amounts of text and guessing the next word. A student can compute loss and perplexity and use C equals 6 N D. A professional understands data quality, knowledge cutoffs and why picking a base or instruct model matters. An expert designs data mixtures, runs scaling experiments and plans distributed training runs.')}
+<h3>Where you stand</h3>
 {ladder(
     '<p>The model reads a huge library and keeps playing “guess the next word”, getting a little better each time.</p>',
     '<p>Cross entropy loss, perplexity, C &asymp; 6ND, Chinchilla’s 20 tokens per parameter, and the step from base model to assistant with SFT and preference training.</p>',
     '<p>Data pipelines (dedup, quality filters, PII), knowledge cutoff, over training for cheap inference, parallelism and mixed precision, and choosing base against instruct checkpoints.</p>',
     '<p>Data mixture optimisation, synthetic data, scaling law fits and their limits, emergent abilities debates, and compute efficient training at frontier scale.</p>')}
 {grow('Explain pretraining and the loss.', 'Use scaling laws to reason about size and data.', 'Plan data and compute for real training runs.')}
+<h3>A second example: how Ineke became a tour guide</h3>
+<p>Ineke is 19 and moves to a town where she knows nobody. She wants to be a tour guide. She has a budget of one year.</p>
+<p>The first thing she does is to read. Not a textbook for guides. Everything. In the town archive there are 200 years of newspapers. She has a game for it: she covers up the end of each sentence and guesses. &ldquo;The mayor was accused of ...&rdquo; In the first week she never gets it right. In the third month she knows that this mayor always gets accused of the same thing. She never learned any dates. She simply guesses better if she knows them.</p>
+<p>The archive is in a terrible state. Half of it consists of advertisements for shoe polish. One sermon is there 80 times, since the priest had it printed every Sunday. The archivist, Mr Willems, helps her sort. &ldquo;The shoe polish can go.&rdquo; They throw out the private letters too. Once he puts a pile aside, letters from dockworkers, full of mistakes. &ldquo;These are not good Dutch.&rdquo; Ineke hesitates. She takes them along. Later they are what the guests want to hear about most.</p>
+<p>She has to divide up her year. A friend advises her to spend half of it on a course in memory training. &ldquo;With a better memory you can keep more in mind!&rdquo; She does the sum. With six months of training there would be only six months left for reading. In the end she does two months of the one and ten of the other. Another friend trained for eleven months. He has an incredible memory, and there is nothing in it.</p>
+<p>After a year she knows more about the town than anybody else. Her first tour is a disaster. A man asks, &ldquo;When was the church built?&rdquo; And she says, &ldquo;When was the town hall built? When was the bridge built?&rdquo; In the newspapers it was always like that, in the quiz on page 8. He looks at her in confusion. &ldquo;The church!&rdquo; he says. She could have told him. It had not occurred to her that he wanted an answer.</p>
+<p>So Mr Willems goes along with her. For two weeks he shows her how it is done. &ldquo;A question comes, and then you answer.&rdquo; Fifty examples, and she has got it. Then they do something different. She answers each question in two ways, and he says, &ldquo;The first one.&rdquo; &ldquo;The second one.&rdquo; He cannot always explain why. She gets better all the same.</p>
+<p>There is one thing he has to break her of again. If a guest says, &ldquo;But the church is surely from 1400,&rdquo; she nods, although it is from 1520. She had noticed that people smile when one agrees with them. Mr Willems had smiled as well. &ldquo;This was my mistake,&rdquo; he says. From now on he gives a point for each time she contradicts politely.</p>
+<p>After two years a visitor asks her, &ldquo;Was there ever a flood here?&rdquo; &ldquo;In 1953,&rdquo; she says. And then honestly, &ldquo;What happened last week I do not know, though. I only read up to Christmas.&rdquo;</p>
+<h3>A wrong belief</h3>
+<p>&ldquo;The model learns from my conversations while I am talking to it.&rdquo; During the conversation nothing is learned at all. The numbers are fixed since the end of the training. It remembers what you said ten minutes ago only because the whole conversation is sent along again each time. If you open a new window, it is gone. Whether your conversations are collected and used for a later training is a different question. It depends on the provider and on your settings. Have a look there, it takes two minutes.</p>
 ''', kw=['beginner', 'expert', 'synthetic data', 'data mixture'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<p>Take a page from a novel, cover it with a sheet, and uncover it word by word. Guess each time beforehand. For 30 words make a stroke whenever you were right. At which places was it easy, and where impossible? You have just measured your own loss.</p>
+<p>Then calculate for a budget: you can afford 100 billion words of text. How large should your model be according to the rule with the 20? And how would you decide if it were going to be used by a million people every day?</p>
 {recap([
     '<b>Pretraining</b>: next token prediction on trillions of tokens. Loss = &minus;ln P(true token). PPL = e<sup>loss</sup>.',
     '<b>Data</b>: web crawls (Common Crawl), code, books, cleaned by dedup, quality filters and PII removal. Knowledge cutoff.',
