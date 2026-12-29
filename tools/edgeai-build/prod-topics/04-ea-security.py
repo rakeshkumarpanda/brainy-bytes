@@ -74,6 +74,9 @@ K.lesson('threats', 'What can go wrong when the model sits on the device', f'''
 <p>You do not have to do the same against all five. A plant recogniser needs hashes and otherwise hardly anything. A model that opens doors needs nearly everything. The right amount of protection depends on what happens if it goes wrong.</p>
 <p>In this chapter we look at everything from the side of the defender. How attacks are carried out in detail is not taught here. In order to protect a house you need to know that windows can be broken. You need not learn how to do it.</p>
 {see('ai-security', 'as-extract', 'Model extraction and theft', 'The AI Security subject covers these threats and their defences in depth.')}
+<h3>How to find out what is worth protecting</h3>
+<p>Take a sheet of paper and draw three columns. On the left, what do I have? The model file, the training data, the keys, the answers. In the middle, who could want it, and why? A rival, somebody who is bored, somebody who wants to get into the house. On the right, what would be the damage?</p>
+<p>With a plant recogniser this sheet is finished after five minutes, and there is hardly anything on the right. With a door lock you will sit over it for an hour. This is called a threat model, and it is the cheapest piece of security that there is. Without it people protect what is easy to protect. They encrypt the model and forget that the door also opens if somebody holds up a photo.</p>
 ''', kw=['model theft', 'tampering', 'adversarial input', 'adversarial patch', 'privacy leak', 'supply chain', 'threat model', 'OWASP ML Top 10'])
 
 K.lesson('protect', 'Protecting the model file', f'''
@@ -108,6 +111,9 @@ K.lesson('device', 'Trusting the device and the runtime', f'''
 <p>Look at the six steps. None of them is perfect. A signature does not help against a changed telephone. The identity check does not help against a sticker in front of the camera. But somebody who wants to do harm would have to overcome all of them, and one after another. This is called layered defence. Think of winter clothing: a vest, a shirt, a pullover, a jacket. None of these alone keeps you warm.</p>
 <p>The first step is the cheapest and the one that is most often left out. Where did you get the model from which you started? From the official page of the maker, or from a copy that somebody uploaded with a similar name? Write down the source and the hash. Some old file formats can even contain program code that is executed when loading. So prefer formats that can only contain numbers, such as ONNX or safetensors.</p>
 <p>And the last step. A runtime is a program like any other, and mistakes are found in it from time to time. If you have been delivering the same version for two years, then you are also delivering all the mistakes that have become known since then. So put it on your calendar: update every three months.</p>
+<h3>If something has happened all the same</h3>
+<p>One day you will learn that something is wrong with a version that has been delivered. Perhaps a library contained a mistake. What do you do in the first hour? If you only begin to think about this then, it will be a long hour.</p>
+<p>So prepare three things. A switch on the server with which you can tell the app, &ldquo;Do not use the local model, take the simple rule instead.&rdquo; The old version, which is still on the device. And a list of who has which version, so that you know whether it concerns 200 people or 2 million. With these three things a bad evening does not turn into a bad month.</p>
 ''', kw=['trusted execution environment', 'TrustZone', 'Secure Enclave', 'attestation', 'Play Integrity', 'runtime updates', 'defence in depth'])
 
 K.lesson('robust', 'Robust behaviour in the real world', f'''
