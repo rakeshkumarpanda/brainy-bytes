@@ -137,6 +137,13 @@ K.lesson('effort', 'Scaling the effort to the question', f'''
 <p>In the same report there is something on speed. The leader started its helpers three to five at a time and not one after another. And each helper used several tools at the same time. Together, the time for difficult questions was shortened by up to 90 per cent. What took half an hour before took three minutes.</p>
 <p>There is one disadvantage, and it is openly mentioned there. The leader waits until the whole group is back. If four are finished after one minute and the fifth takes ten, then everybody waits for ten. While they are out, it cannot tell them anything new either. This could be solved, but then it becomes considerably more complicated. If you are building your first team, wait.</p>
 {note('Models are bad at guessing how much effort a task needs. Write the effort rules into the orchestrator’s prompt in plain numbers.', 'tip')}
+<h3>Counting how much is enough</h3>
+<p>How does Mr Okonkwo know whether he needs three reporters or twelve? He counts the constituencies. He does not ask himself, &ldquo;How important is the evening?&rdquo; but, &ldquo;How many separate things are there to find out?&rdquo;</p>
+<p>A leader can count in the same way. Take the question, &ldquo;Which of these two laptops has the better battery?&rdquo; There are two things to find out, and they belong together. One worker, or none at all.</p>
+<p>&ldquo;Compare the three largest providers of home internet in our city.&rdquo; Three things, each one separate. Three workers.</p>
+<p>&ldquo;Which companies in the wind power industry have changed their boss this year?&rdquo; This one is different. You do not know how many there are. So first a single worker makes a list, and only then does one know how many there are to be. The first step is always to find out how large the task is.</p>
+<p>Give the leader these three examples as part of its instructions, with the numbers. A model that has seen three cases with the right size will also guess the fourth correctly. A model that has only read, &ldquo;Use an appropriate number,&rdquo; takes five each time, because five sounds appropriate.</p>
+<p>And put a hard upper limit in the program itself, for example at most eight, no matter what the leader wants. The sentences are there so that it usually chooses well. The limit is there for the one day on which it does not, so that the 50 helpers from the beginning of this lesson can never happen to you.</p>
 ''', kw=['effort', 'scale', 'tool calls', 'parallel tool calls', '90 percent'])
 
 K.lesson('shapes', 'Supervisor, hierarchy and network', f'''
@@ -158,6 +165,12 @@ K.lesson('shapes', 'Supervisor, hierarchy and network', f'''
 <h3>The trick with the shelf</h3>
 <p>One of the tips in the box above deserves an example. A worker has made a table with 400 rows. If it writes these into its report, the leader has to read them, and when it passes them on, copy them. In doing so mistakes happen, and it is expensive. Instead it puts the table on a shelf, into a file, and only writes, &ldquo;The table is at results/prices.csv, 400 rows, the cheapest is 71,000.&rdquo; Whoever needs it goes and gets it. No reporter reads out his whole notepad to Mr Okonkwo either.</p>
 {see('agents', 'ag-durable', 'Agent design: durable execution', 'Resuming from saved steps is how long running teams survive failures.')}
+<h3>Passing on without loss</h3>
+<p>With each of these shapes there is the same weak point: something goes from one head into another. Look at how that happened with Mr Okonkwo. Adaeze was at the polling station. She saw crying helpers, heard three speeches, and noted down 40 numbers. What arrives at the office is 80 words. That is what it is supposed to be. But if at eleven he asks, &ldquo;How many invalid votes were there?&rdquo; it is not in the 80 words.</p>
+<p>So the good reporters do two things. They send the 80 words, and they put their full notes in a folder to which he has access. The short text says where they are. Nearly always the short text is enough. In the one case in which it is not, nobody has to go out again.</p>
+<p>This is the shelf from above, seen from the side of the person who writes the report. Three habits make it work:</p>
+<ul><li>Keep the report short enough that five of them can be read in one go.</li><li>Always state where the complete version is, with the exact path.</li><li>Say what was not found. &ldquo;No figure for turnout in the north, the office did not answer.&rdquo; Otherwise the leader thinks that everything is there.</li></ul>
+<p>The third point is the one with the greatest effect. A gap that has been mentioned can be filled. A gap that nobody mentions ends up in the newspaper.</p>
 ''', kw=['supervisor', 'hierarchical', 'network', 'topology', 'rainbow deployment', 'resume'])
 
 K.lesson('levels', 'From beginner to expert', f'''
