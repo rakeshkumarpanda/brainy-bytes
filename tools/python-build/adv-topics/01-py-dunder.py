@@ -294,6 +294,9 @@ K.lesson('idea', 'Special methods: make your class feel built in', f'''
 <p>Choose an expression at the top and follow what Python does step by step. Begin with the vector plus the vector. Then take &ldquo;2 times vector&rdquo;. The number 2 is asked first, and it has no idea what a vector is. So Python turns the question round and asks the vector. Afterwards look at the basket in the <code>if</code>. It has no <code>__bool__</code>, and Python makes do with <code>__len__</code>.</p>
 {run('vector')}
 <p>Compare the last line with the first. <code>a.__add__(b)</code> gives the same as <code>a + b</code>. There is no magic involved. The plus sign is a polite short form for a perfectly ordinary call of a method.</p>
+<h3>What happens without them</h3>
+<p>It is worth looking at the other side for a moment. Suppose the class for vectors had none of these methods. <code>a + b</code> would end with &ldquo;unsupported operand type(s) for +: &rsquo;Vector&rsquo; and &rsquo;Vector&rsquo;&rdquo;. <code>print(a)</code> would show an address in memory. <code>a == Vector(3, 4)</code> would say False, although both contain the same numbers. The class would do its work and yet feel like a stranger who has to have everything spelled out.</p>
+<p>All the comfortable things of the last ten chapters rest on these methods. A text can be joined with a plus because the class <code>str</code> has an <code>__add__</code>. A list can say how long it is because it has a <code>__len__</code>. When you loop over a dictionary, Python calls its <code>__iter__</code>. The people who built Python did not give their own types any secret privileges. They used the same doors that are open to you.</p>
 ''', kw=['special methods', 'magic methods', 'dunder', 'operator overloading', '__add__', 'data model'])
 
 K.lesson('table', 'The main special methods', f'''
@@ -335,6 +338,10 @@ K.lesson('arith', 'Arithmetic, reflected and unary operators', f'''
 <p>Two names that sound almost the same get mixed up constantly. <code>NotImplemented</code> without Error is a value that one returns, the &ldquo;ask my colleague&rdquo;. <code>NotImplementedError</code> is an exception that one raises when a parent leaves a gap. Whoever raises instead of returning takes away the colleague&rsquo;s chance to answer.</p>
 <h3>Do what everybody expects</h3>
 <p>You are allowed to do what you like in <code>__add__</code>. You could make it delete a file. But whoever reads <code>a + b</code> expects something like a sum, and that neither a nor b is changed by it. A sign is a promise. If the meaning is not obvious, take an ordinary method with a proper name. Nobody can guess what <code>customer * invoice</code> is supposed to be.</p>
+<h3>Following one line right to the end</h3>
+<p>Take <code>2 * a</code> with a as the vector (3, 4), and go through it with your finger.</p>
+<ul><li>Python sees a star. On the left is the whole number 2, so it calls <code>int.__mul__(2, a)</code>.</li><li>The number looks at a, does not recognise it and returns <code>NotImplemented</code>.</li><li>Python does not give up. It goes to the right side and calls <code>a.__rmul__(2)</code>.</li><li>In there it says <code>return self * k</code>. So now it is <code>a * 2</code>, and on the left there is a vector.</li><li><code>a.__mul__(2)</code> calculates 3 times 2 and 4 times 2 and gives back a new <code>Vector(6, 8)</code>.</li></ul>
+<p>Five steps for one star, and you notice nothing of it. And note the word &ldquo;new&rdquo; in the last line. a is still (3, 4). An addition that changed its own ingredients would be as strange as a till that alters the price tag when adding up.</p>
 ''', kw=['__radd__', 'reflected operands', 'NotImplemented', '__neg__', '__abs__', 'operator overloading'])
 
 K.lesson('compare', 'Comparisons and total_ordering', f'''
@@ -367,6 +374,9 @@ K.lesson('hashing', 'The hash contract', f'''
     'Build the hash from the same fields that __eq__ compares, for example hash((self.x, self.y)).',
     'Only hash fields that never change. Changing a field after the object is in a set or dict hides it, as the last line shows.'])}
 <p>The rule for daily life: only things that never change make good keys. That is why Python refuses to take lists.</p>
+<h3>Which fields belong in the comparison</h3>
+<p>If you write <code>__eq__</code>, you must decide what makes two things the same. For a point it is easy: both coordinates. For a person it is harder. Two people called Asha Rao, both thirty years old, are not the same person. There the number of the passport decides, and the name does not matter.</p>
+<p>Choose the fields that **identify** the thing and that never change. Use precisely these in <code>__eq__</code> and the same ones in <code>__hash__</code>. If you calculate the hash with a field that does not occur in the comparison, then two equal things get different numbers, and the set quietly contains duplicates. This mistake produces no error message at all. It only makes your results wrong.</p>
 ''', kw=['__hash__', 'hash contract', 'hashable', 'set of objects', 'dict key object', 'immutable'])
 
 K.lesson('container', 'Emulating containers', f'''
@@ -381,13 +391,13 @@ K.lesson('container', 'Emulating containers', f'''
 
 K.lesson('call', 'Callable objects, text formats and in place operators', f'''
 <h3>Three small extras</h3>
-<p>An object that can be called.** Think of a hand counter as used by an attendant at the entrance to a zoo. He presses, and it clicks. It is a thing with a memory, and at the same time it can be operated with a single gesture.</p>
+<p>An object that can be called. Think of a hand counter as used by an attendant at the entrance to a zoo. He presses, and it clicks. It is a thing with a memory, and at the same time it can be operated with a single gesture.</p>
 {run('call')}
 <p><code>clicks()</code> calls <code>__call__</code>. Two times plus 1, one time plus 5, that makes 7. Such objects are useful wherever a function is expected and a memory is needed at the same time.</p>
-<p>An object that knows how it wants to be written.** With an amount of money one sometimes wants two decimal places, sometimes none, sometimes the word rupees behind it.</p>
+<p>An object that knows how it wants to be written. With an amount of money one sometimes wants two decimal places, sometimes none, sometimes the word rupees behind it.</p>
 {run('format')}
 <p>What stands behind the colon in the f-string is handed over to <code>__format__</code> unread. Your class may invent its own abbreviations there, here &ldquo;words&rdquo;. Everything it does not know it passes on to the number.</p>
-<p>The sign +=.** A shopping bag gets another thing put in. It remains the same bag.</p>
+<p>The sign +=. A shopping bag gets another thing put in. It remains the same bag.</p>
 {run('inplace')}
 <p><code>bag += "pen"</code> puts something in the bag, and <code>same</code> sees it too, because it is the same one. Below that is the old story with the list and the tuple. Now you know the reason behind it: the list has an <code>__iadd__</code>, the tuple has none.</p>
 {note('x += y first tries x.__iadd__(y) and then ASSIGNS the result to x. That is why __iadd__ must return self. A tuple has no __iadd__, so += makes a new tuple and other names still see the old one.', 'exam')}
@@ -410,6 +420,8 @@ K.lesson('attrs', 'Attribute hooks: __getattr__ and __setattr__', f'''
 ''', kw=['__getattr__', '__setattr__', '__getattribute__', 'proxy', 'validation', 'recursion'])
 
 K.lesson('maths', 'The maths: fractions and vectors with operators', f'''
+<h3>Why a class for fractions is a good exercise</h3>
+<p>Many people write a class for fractions as their first larger exercise, and there is a good reason for it. You know from school exactly what should come out. If your class says that a half plus a third is two fifths, you notice at once that something is wrong. A class for insurance contracts would not do you this favour.</p>
 <h3>Half a cake and a third of a cake</h3>
 <p>Half a cake plus a third of a cake. Nobody can put that together directly, because the pieces have different sizes. One cuts everything into sixths: three sixths plus two sixths, that makes five sixths.</p>
 {run('fraction')}
