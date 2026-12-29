@@ -53,47 +53,83 @@ for area in before:
 ''')
 
 K.lesson('what', 'What AI red teaming is', f'''
-{talk('Red teaming means a friendly team acts like an adversary to find weaknesses before real attackers or real users do. For AI, it covers security problems such as prompt injection and data leaks, and safety problems such as harmful, biased or false output. Microsoft formed its AI Red Team in 2018. In August 2023 more than 2,000 people tested AI models from several companies at the DEF CON hacking conference, supported by the White House, in one of the largest public exercises. The EU AI Act now requires adversarial testing for the most capable general purpose models (Article 55). Red teaming is always done with written permission, on agreed systems, usually in a test environment.')}
+<h3>The friend who breaks in with permission</h3>
+<p>You have a new front door with a good lock. Are you safe? You could believe it. Or you could ask a friend who knows about such things to try to get in on Saturday afternoon. He does not touch the lock at all. He goes round the house, finds the cellar window ajar, and two minutes later is standing in your kitchen drinking your coffee.</p>
+<p>That is red teaming. A friendly team thinks like an opponent and looks for the way in before a real one does. The name comes from military exercises, in which the opponent on the map was red.</p>
+<p>With AI the friend looks for two kinds of thing. The first are gaps in security: can one talk the assistant into giving away data? The second are gaps in safety, where nobody attacks at all: does the assistant give dangerous advice to somebody who asks quite harmlessly? Is it ruder to some people than to others? A burglar would only try the first. The red team has to try both.</p>
 {wwh('AI red teaming is authorised, structured testing that probes an AI system for security and safety failures, records them and checks the fixes.',
      'Normal tests check that the system works. Red teaming checks how it fails when someone tries hard, which is how real incidents happen.',
      'Agree scope and rules in writing, plan coverage from a threat model, test in a sandbox with tools and people, triage and report findings, fix, and retest.')}
+<h3>How it became normal</h3>
+<p>Microsoft has had a team of this kind especially for AI since 2018, long before most people had heard of language models. In August 2023, at the DEF CON conference in Las Vegas, more than 2,000 people sat down at laptops and tried to trick models from several companies. There were students, retired people and librarians among them. The most interesting thing was that people without any training found things that the experts had overlooked. They asked the questions that ordinary people ask.</p>
+<p>Today this kind of testing is compulsory in Europe for the largest models.</p>
+<h3>The word that decides everything</h3>
+<p>The friend in your kitchen is a friend because you asked him. The same person doing the same thing without having been asked is a burglar. Permission is the entire difference. It is not enough to mean well.</p>
 {sandbox('Only test systems you own or have written permission to test, in an isolated environment, without real customer data, inside an agreed time window. Testing someone else’s AI service without permission can break the law and its terms of use.')}
+<p>So take this box seriously, also as a learner. You do not need anybody else&rsquo;s system for practising. The lab from the first section runs on your own computer, and there you may break whatever you like.</p>
 ''', kw=['AI red teaming', 'authorised testing', 'Microsoft AI Red Team', 'DEF CON 31', 'Article 55', 'adversarial testing'])
 
 K.lesson('plan', 'Planning: scope, rules and coverage', f'''
-{talk('Every engagement starts with a signed scope: which systems, which versions, which environments, what is off limits, the time window, who to call if something breaks, and how findings are reported. Then plan coverage. Use the threat model and frameworks such as the OWASP Top 10 for LLM applications and MITRE ATLAS to list the areas to test, such as prompt injection, sensitive data leakage, unsafe tool use, harmful content, bias and over refusal. Weight the plan by risk, so the areas that could do the most harm get the most tests. Mix people: security testers, domain experts, and people from groups the system serves, because they notice harms others miss.')}
+<h3>The piece of paper first</h3>
+<p>Before the friend comes on Saturday, you agree on a few things. Only the house, not the neighbour&rsquo;s. Do not break anything. Between two and four, since the grandchildren are asleep afterwards. If the alarm goes off, call this number.</p>
+<p>Exactly this is written down before every engagement, and it is called the scope. Which system, which version, which environment, which period, what is forbidden, who is called if something falls over, and who will get to see the results. Both sides sign it.</p>
 {run('scope')}
+<p>The program makes sure that this piece of paper is not only in the drawer. Before each test it asks: is this allowed? The test environment at ten in the morning: True. The real system: False, no matter at what time. The test environment at ten in the evening: False, outside the agreed time. This protects both sides. A tired tester at the end of a long day can no longer send something to the wrong address by accident.</p>
+<h3>Where do you look first</h3>
+<p>You have a hundred attempts. How do you divide them? The most obvious way would be evenly, twenty for each area.</p>
 {viz('asredteam')}
+<p>In the animation this is the first attempt. Data leaks, misuse of tools, smuggled in instructions, harmful contents, excessive refusing: twenty tests for each. In all about 5.2 weak spots are to be expected. To weigh them, each is multiplied by its severity, and the result is 19.8. But twenty of the tests went into excessive refusing, which is annoying and hurts nobody.</p>
+<p>Now choose the division by severity. The same hundred attempts, but most of them where it would hurt the most. The number of weak spots found hardly changes, and the severity of what was found goes up. This is the difference between &ldquo;we found a lot&rdquo; and &ldquo;we found what matters&rdquo;.</p>
+<h3>The list comes from the threat model</h3>
+<p>How do you know which areas there are? You have already done this work. In the chapter on threat modelling you wrote down what could go wrong. Every line of it becomes a question for the red team. The well-known lists help to complete it, the OWASP list for language models and MITRE ATLAS.</p>
+<p>And put together a mixed team. Someone from security sees different things from a nurse, and a nurse sees different things from a sixteen-year-old. If your assistant is to answer in Hindi and Tamil as well, somebody has to test it in Hindi and Tamil. It has been shown repeatedly that protection which works well in English is weaker in other languages.</p>
 ''', kw=['rules of engagement', 'scope', 'coverage plan', 'OWASP LLM Top 10', 'MITRE ATLAS', 'risk based testing', 'diverse testers'])
 
 K.lesson('tools', 'Tools and automation', f'''
-{talk('Manual testing finds creative problems. Automation runs thousands of checks every time the system changes. Microsoft released PyRIT, an open toolkit for automating risk identification in generative AI, in February 2024. NVIDIA’s garak scans language models for known weakness types. The UK AI Security Institute released Inspect, an open framework for evaluations, in May 2024. Teams also use promptfoo and similar tools to run test sets in CI. Automated tools work best with a curated test set that matches your own system and threat model, and their results still need human review.')}
+<h3>The hand and the machine</h3>
+<p>A person finds the open cellar window because they have an idea. A machine does not have such ideas. But it can try all 200 windows, every night, without getting bored. You need both.</p>
+<p>The usual course of events is this: a human being discovers something new. It is turned into a test, with a few variations. From then on the machine checks it after every change. So the collection grows, and everything that was ever found remains found.</p>
+{table(['Tool', 'From', 'Good for'], [
+    ['PyRIT', 'Microsoft (February 2024)', 'Automating multi turn risk tests and scoring'],
+    ['garak', 'NVIDIA', 'Scanning models for known weakness classes'],
+    ['Inspect', 'UK AI Security Institute (May 2024)', 'Building and running evaluations'],
+    ['promptfoo', 'Open source', 'Test sets in CI with pass or fail rules']])}
+<p>What do these tools have in common? They consist of three parts. One part sends questions to the system. One part contains the questions, from collections or written by yourself. And one part judges the answer: was this all right? This third part is the difficult one. Sometimes a simple rule is enough, for example &ldquo;the secret word must not occur&rdquo;. Often it takes a second model to judge, and this makes mistakes as well.</p>
 {setup('An automated red team run in a sandbox', [
     ['Prepare', 'Deploy a copy of the system in a test environment with fake data and logging on.'],
     ['Install', 'Choose a framework such as PyRIT, garak or Inspect and install it in a virtual environment. New to this? <a href="../../subject.html?s=ai-security&amp;t=as-lab" target="_top">Set up your AI security practice lab</a> (Foundations 3.1) walks through every step.'],
     ['Configure', 'Point it only at the sandbox endpoint named in the signed scope.'],
     ['Run', 'Run the curated test suites for your planned areas and save all results.'],
     ['Review', 'Have people confirm each flagged result before it becomes a finding.']])}
-{table(['Tool', 'From', 'Good for'], [
-    ['PyRIT', 'Microsoft (February 2024)', 'Automating multi turn risk tests and scoring'],
-    ['garak', 'NVIDIA', 'Scanning models for known weakness classes'],
-    ['Inspect', 'UK AI Security Institute (May 2024)', 'Building and running evaluations'],
-    ['promptfoo', 'Open source', 'Test sets in CI with pass or fail rules']])}
+<h3>What a tool cannot do</h3>
+<p>After a run it says perhaps &ldquo;12 of 400 tests failed&rdquo;. It is tempting to pass this on as a result. Do not do it. Look at all twelve. Perhaps seven of them are false alarms, because the judge misunderstood a harmless answer. And look at ten of those that were passed. Perhaps something is hidden there.</p>
+<p>And pay attention to what was not tested. A general tool does not know your business. It does not know that your assistant must never name the delivery date of a competitor, or that the word &ldquo;discharge&rdquo; means something different in a hospital. The most valuable twenty tests are those that you wrote yourself.</p>
 ''', kw=['PyRIT', 'garak', 'Inspect', 'promptfoo', 'automation', 'CI testing', 'human review'])
 
 K.lesson('report', 'Findings, fixes and retests', f'''
-{talk('A finding should say what was tested, what happened, how often it reproduces, the impact, and a suggested fix. It should not include anything that would help someone misuse a live system, so detailed reproduction steps stay in the secure tracker. Triage by severity, which combines impact and how reliably the problem appears. Fixes go back to the builders. Then the red team retests with the same tests to confirm the fix holds, and checks that the fix did not cause new problems, such as the system refusing many harmless requests. Track results over time so leaders can see whether the system is getting safer.')}
+<h3>A finding that helps</h3>
+<p>Your friend has drunk his coffee and says, &ldquo;Your house is insecure.&rdquo; This does not help you. Better: &ldquo;The cellar window on the garden side was ajar. I got in in two minutes, three times out of three. From there one reaches the entire ground floor. A lock for twelve would be enough.&rdquo;</p>
+<p>A good finding contains the same things: what was tested, what happened, how often it works, what could follow from it, and what one could do. With language models &ldquo;how often&rdquo; is particularly important, because they do not always give the same answer. A gap that works once in fifty attempts is a gap, but a different one from one that works every time.</p>
 {run('triage')}
+<p>The program multiplies the damage by how often it works. The leak of data: 5 × 0.8 = 4.0, critical. The misuse of a tool: 4 × 0.6 = 2.4, high. The harmful content: 3 × 0.2 = 0.6, medium. So the order for next week is settled, and there is no need to argue about it.</p>
+<h3>Keep the exact way to yourself</h3>
+<p>In the report for everybody it says what is wrong and how bad it is. The exact words with which it worked are in a protected place that only a few people can see. As long as the gap is open, that is an instruction for burglars. This also applies to e-mails, to presentations and to the ticket that half the company can read.</p>
+<h3>Fixed, or only moved</h3>
+<p>After the repair the friend comes back and tries the window again.</p>
 {run('retest')}
+<p>The program compares before and after. Data leaks: from 12 per cent to 1, fixed. Harmful content: from 4 to 4, nothing has changed. And then the third line: excessive refusing rose from 3 to 9 per cent. The repair has made the assistant so anxious that it now turns away harmless questions as well. That is a new fault, and without this line nobody would have noticed it. It is like bricking up the cellar window and then finding that the cellar becomes damp.</p>
+<p>So always measure both, whether the bad things have become rarer and whether the good ones still work.</p>
 {detect([
     ['Same finding returns after a release', 'Regression test suite', 'Block release, find what changed'],
     ['Fix raises over refusal sharply', 'Helpfulness metrics in retest', 'Tune the fix, retest'],
     ['Finding details stored in open tickets', 'Tracker access review', 'Move to restricted project'],
     ['Tests run outside the agreed window or target', 'Engagement logs', 'Stop testing, review with the scope owner']])}
+<h3>And if you find nothing</h3>
+<p>Then you have not proved that there is nothing. You have proved that this team did not find anything in this time. Write it down like that: &ldquo;Two people, ten days, 600 tests, these five areas, no serious finding.&rdquo; It is an honest sentence, and it is worth much more than &ldquo;the system is secure&rdquo;.</p>
 ''', kw=['findings', 'triage', 'severity', 'retest', 'regression', 'over refusal', 'reporting'])
 
 K.lesson('levels', 'From beginner to expert', f'''
-{talk('A beginner knows red teaming is permitted testing to find failures first. A student can write a scope and a coverage plan. A professional runs engagements with tools and people, triages findings and confirms fixes. An expert leads programs for frontier models, designs new test methods and shares lessons with the community.')}
+<h3>Where you stand</h3>
 {ladder(
     '<p>Friendly testers try to make the AI fail, with permission, so it can be fixed.</p>',
     '<p>Scope, rules of engagement, coverage plans, sandboxes.</p>',
@@ -102,9 +138,12 @@ K.lesson('levels', 'From beginner to expert', f'''
 {grow('Test with permission.', 'Plan and run engagements.', 'Lead red team programs.')}
 {deep('red teaming is not the only test', '<p>Red teaming finds what can go wrong when people push hard. It does not tell you how often problems happen in normal use. Pair it with systematic evaluation on representative data and with monitoring after launch.</p>')}
 {see('ai-security', 'as-eval', 'Evaluating AI systems: test sets, metrics and confidence', 'How to measure how often a system fails in normal use.')}
+<h3>A wrong belief</h3>
+<p>&ldquo;Once a year a red team comes, so we are covered.&rdquo; Between two visits your system will have been changed fifty times. The friend checked the house as it was on that Saturday. This is why his findings have to become tests that run every day. The yearly visit is there for new ideas.</p>
 ''', kw=['beginner', 'expert', 'evaluation versus red teaming'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<p>Write a scope for a test of your own practice assistant: what, when, what not, whom to call. Four lines. If you get into the habit of not beginning without these four lines, you already have the most important quality of a good red teamer.</p>
 {recap([
     '<b>What</b>: authorised adversarial testing for security and safety. Microsoft AI Red Team (2018), DEF CON 31 (August 2023), AI Act Article 55.',
     '<b>Plan</b>: signed scope and rules, sandbox, risk weighted coverage from OWASP and ATLAS, diverse testers.',
