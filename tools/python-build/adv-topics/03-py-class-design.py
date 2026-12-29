@@ -314,6 +314,10 @@ K.lesson('idea', 'Designing classes well', f'''
 {run('kinds')}
 <p><code>asha.age(today)</code> needs Asha, because without her there is no year of birth. <code>Person.from_text("Ravi, 2010")</code> makes a new person out of a line of text. There is no person beforehand, so the class itself is handed over. <code>Person.is_adult(16)</code> only compares a number with 18.</p>
 <p>The best detail is in <code>Student.from_text(...)</code>. Out of it comes a Student and not a Person, although the method was written in Person. The reason is the small word <code>cls</code>. It means &ldquo;the class through which I was called&rdquo;, and this time that was Student.</p>
+<h3>How to recognise the right kind without thinking long</h3>
+<p>Look into the body of the method and search for the word <code>self</code>. If it occurs, everything is clear, it is an ordinary method. If it does not occur, ask what is needed instead. If the method makes a new object of the class, it needs <code>cls</code>. If it needs neither of the two, it gets no first parameter at all.</p>
+<p>Good editors do this thinking for you and underline a method in which <code>self</code> is never used. The hint is not an error, but it is worth a moment. Perhaps the function lives in the wrong place. Perhaps something has been forgotten in it.</p>
+<p>What goes wrong if you choose the wrong kind is easy to try out. If <code>from_text</code> were an ordinary method, you would need a person in order to make a person. If <code>age</code> were a static method, it would not know whose age is meant. And if <code>is_adult</code> were an ordinary method, one could no longer simply ask <code>Person.is_adult(16)</code>, without first inventing somebody.</p>
 ''', kw=['class design', 'classmethod', 'staticmethod', 'property', 'abstract class', 'dataclass'])
 
 K.lesson('kinds', 'Instance, class and static methods', f'''
@@ -343,6 +347,9 @@ K.lesson('property', 'Properties: attributes with rules', f'''
 <p>Note where the real value is kept: <code>self._celsius</code> with an underscore. If the setter wrote <code>self.celsius = value</code>, it would press its own knob, and that one would press its own knob again. The program would go round in circles until Python stops it.</p>
 <h3>Why one does not simply write get and set</h3>
 <p>In other languages people learn to hide every field from the beginning and to write <code>get_celsius()</code> and <code>set_celsius()</code>, for the case that a check is needed some day. In Python you start with a plain field. If one day a check is needed, you make a property out of it, and not a single line of the programs that use the class has to be changed, because <code>t.celsius</code> continues to look the same. So you may begin simply without paying for it later.</p>
+<h3>What does not belong behind a knob</h3>
+<p>A knob should react at once. Whoever writes <code>t.celsius</code> expects an answer in a millionth of a second, and that nothing happens apart from that. If behind it a file is read from the internet, the reader is deceived. The line looks harmless and takes three seconds, perhaps in a loop with a thousand rounds.</p>
+<p>So for anything that takes a long time, that can fail or that changes something in the world, write a method with a verb: <code>load_weather()</code>, <code>send()</code>, <code>delete()</code>. The brackets are a signal. They say: something is happening here.</p>
 <h3>A knob with a memory</h3>
 {run('cached')}
 <p>Some values are expensive to work out. <code>cached_property</code> calculates at the first question and puts the answer on the object. The second time the sentence &ldquo;adding up 100 numbers&rdquo; does not appear. Only after <code>del</code> is it worked out again. But take care: if the numbers change, the property does not notice. The old total stays there.</p>
@@ -365,6 +372,8 @@ K.lesson('abc', 'Abstract base classes', f'''
 <p>The last line has a different, looser kind of requirement. <code>Sized</code> asks only one thing: do you have a <code>__len__</code>? The box has one, and so it counts as belonging without having said a word about it.</p>
 {note('An abstract base class is a contract: "every Payment can pay and has a name". Python refuses to create an object until every abstract method is filled in, so a forgotten method fails at once instead of in front of a customer. collections.abc gives ready made contracts like Sized, Iterable, Sequence and Mapping.', 'tip')}
 {deep('Virtual subclasses', '<p>Payment.register(SomeClass) makes isinstance(SomeClass(), Payment) True without inheritance and without any checks. collections.abc uses __subclasshook__ instead, which is why Box counts as Sized just because it has __len__.</p>')}
+<h3>Contract or habit</h3>
+<p>You do not always need an abstract class. If you alone write two classes for payments, you will not forget <code>pay</code>. It becomes worthwhile as soon as other people write children: colleagues, or users of your package whom you will never meet. For them the abstract class is the shortest possible instruction. They look at which methods are marked and know what there is to do. If they forget one, Python tells them in the first second and in plain words. No letter to you is necessary.</p>
 ''', kw=['abc', 'ABC', 'abstractmethod', 'abstract property', 'contract', 'collections.abc', 'register', 'virtual subclass'])
 
 K.lesson('dataclass', 'Dataclasses: classes for data', f'''
@@ -403,6 +412,8 @@ K.lesson('slots', '__slots__ and descriptors', f'''
 {run('slots')}
 <p>With ten thousand objects each one needs 87 instead of 128 bytes. With ten objects that does not matter. With ten million it is about 400 megabytes. And the attempt to add a <code>z</code> is refused. This is a nice side effect, because a typing mistake such as <code>s.xx = 3</code> is noticed at once.</p>
 {note('__slots__ removes the per object __dict__, so objects are smaller and adding a misspelt attribute fails at once. In Python 3.14 a normal object already keeps its attributes compactly until you touch __dict__, so the saving is smaller than older guides say: about a third in this run. Use slots for classes with very many objects.', 'tip')}
+<h3>Measuring first</h3>
+<p>Before you use <code>__slots__</code>, count. How many objects of this class are there at the same time? If the answer is &ldquo;a few hundred&rdquo;, the saving is a few kilobytes, and nobody will ever notice it. If the answer is &ldquo;one for each pixel of a photo&rdquo;, the saving can decide whether the program fits into memory at all. The program above has shown you how to measure it: <code>tracemalloc.start()</code>, make objects, ask, stop. Two numbers on the screen are worth more than ten opinions from the internet, especially since Python itself has become more economical from version to version and old advice is often no longer right.</p>
 <h3>A rule that can be stuck on</h3>
 <p>Imagine a sticker &ldquo;Must be positive&rdquo;. You stick it on the price. You stick it on the stock. The rule is printed on the sticker once, and you may use as many stickers as you need.</p>
 {run('descriptor')}
