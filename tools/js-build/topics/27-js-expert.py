@@ -399,45 +399,89 @@ DG = {
 
 PARTS = [
     part('performance', '⚡', 'Performance: count first, then measure', '''
-<p>Most slow JavaScript is slow because of the algorithm, not the engine. A loop inside a loop over the same list does about <span class="eq">n²</span> ÷ 2 steps, while a <code>Set</code> lookup does about <span class="eq">n</span>. Count steps to compare ideas, and measure time only to confirm.</p>
+<h3>Shaking hands at a party</h3>
+<p>At a party ten guests all shake hands with one another. That makes 45 handshakes. If a hundred come, it is 4,950. The number of guests has grown tenfold, that of the handshakes a hundredfold. The guests have not become slower. There are simply too many handshakes.</p>
+<p>If each guest instead writes their name in a book at the entrance, there are ten entries for ten guests and a hundred for a hundred.</p>
+<p>Most programs that are too slow are shaking hands. Somewhere there is a loop within a loop, each compared with each. With the ten test records of the developer nobody notices it. With the 10,000 of a real customer everything stands still. Experts therefore first ask not &ldquo;how fast&rdquo; but &ldquo;how many steps&rdquo;, and how this number grows if the input grows.</p>
 [[bigo]]
-<p>When you do measure, warm the code up first so the JIT compiler can optimise it, run it several times and take the median. One run on a laptop with a browser open is noise.</p>
+<p>Both functions look for something that occurs twice. The first compares everyone with everyone. The second keeps a <code>Set</code>, the book at the entrance, and looks only whether the name is already in it. With 10,000 entries it is 49,995,000 steps against 10,000. For this there is a short notation: O(n²) for the handshakes and O(n) for the book.</p>
+<p>It is counted here and not timed. This number is the same on every computer. A time is not.</p>
+<h3>Timing properly</h3>
+<p>A runner who starts cold and stops the time himself with one hand does not get a reliable result. And from a single run you can conclude nothing.</p>
 [[measure]]
+<p>The function <code>bench</code> makes three things right. First it runs once without timing, for JavaScript improves code only after it has run a few times, as you know from {{ch:js-engine}}. Then it measures five times. And it takes the value in the middle and not the average, since a single slow run would spoil the average.</p>
+<p>The times on this page are shown as <code>x.xx</code>, as they would be different for you. What holds everywhere is the last line: the <code>Set</code> is at least ten times as fast.</p>
 <div class="tip">In the browser, the Performance panel of DevTools shows long tasks, layout work and memory over time. Lighthouse and the Core Web Vitals (LCP, INP and CLS) are what users actually feel, and Playwright can read them with <code>page.evaluate</code> during a test.</div>
+<p class="key">Count the steps first and ask how they grow. Measure only afterwards, warmed up, several times, and take the middle value.</p>
+<p>The order saves a lot of time. Whoever makes the handshake ten per cent faster still has 4,950 of them.</p>
 ''', qa=['Playwright', 'Lighthouse'], qa_why='Performance checks in CI catch slow pages and slow APIs before users do.',
         kw=['performance', 'Big O', 'O(n)', 'O(n²)', 'performance.now', 'benchmark', 'median', 'warm up', 'JIT', 'Core Web Vitals', 'LCP', 'INP', 'CLS', 'Lighthouse']),
     part('memory', '🧠', 'Memory: leaks and weak references', '''
-<p>JavaScript frees memory that nothing can reach any more. A leak happens when something you forgot still points at old data: a listener that was never removed, a cache that only grows, or a timer that keeps running. In a long test run or a single page app that stays open all day, small leaks add up.</p>
+<h3>The cellar in which nothing is thrown away</h3>
+<p>In a cellar stand boxes. Nobody has opened them for ten years. But on each there is a name, and somebody might still need it. So they stay. Every year a few are added. Nobody ever decides that the cellar is full. One day the door simply no longer opens.</p>
+<p>JavaScript clears up its memory by itself. Whatever nobody can reach any more is taken away. The important word is &ldquo;reach&rdquo;. As long as some place in the program still points to an object, it stays, even if nobody will ever use it again. A <b>memory leak</b> is not a hole through which something runs out. It is a box that is kept because of a forgotten note.</p>
+<p>The usual notes are: a listener that nobody has removed, a store that only ever grows, a timer that goes on running.</p>
 [[leak]]
-<p><code>WeakMap</code>, <code>WeakSet</code> and <code>WeakRef</code> hold objects without keeping them alive. Use them to attach extra data to objects you do not own, such as DOM nodes.</p>
+<p>Every new banner registers with <code>bus</code> and never signs off. After three banners a single event wakes three listeners, although perhaps only one banner can still be seen. In an app that stays open all day, that makes hundreds.</p>
+<p>The remedy is one signal for all. The banner creates an <code>AbortController</code> and gives its signal along with every registration. In <code>destroy</code> it is triggered once, and all registrations are gone. You do not have to remember each one.</p>
+<h3>A label that does not hold on</h3>
 [[weak]]
+<p>Sometimes you want to note something about an object that belongs to somebody else, for instance how often an element of the page was clicked. If you put it in an ordinary <code>Map</code>, the map holds the object fast. Even if it has long vanished from the page, it stays in the cellar.</p>
+<p>A <code>WeakMap</code> is a label that does not hold on. If nobody else needs the object, it is taken away, and the label with it. The output shows the difference: with the weak one there is nothing left after clearing up, with the ordinary one the page is still there.</p>
 <div class="qa-box">To test for a leak, repeat an action many times (open and close a dialog 50 times), force garbage collection and compare heap snapshots. Playwright can open a CDP session in Chromium and call <code>HeapProfiler.collectGarbage</code> and <code>Performance.getMetrics</code>.</div>
+<p class="key">What can still be reached is kept. Sign off listeners, limit stores, and for notes about foreign objects take a WeakMap.</p>
+<p>The method in the box works without special knowledge. Open and close something fifty times and look at the memory. If it goes up like a staircase and never down again, you have found a box with a forgotten note.</p>
 ''', qa=['Playwright'], qa_why='Leaks show up in long test runs and soak tests, and testers are often the first to see them.',
         kw=['memory leak', 'garbage collection', 'event listener leak', 'AbortController', 'AbortSignal', 'WeakMap', 'WeakRef', 'WeakSet', 'FinalizationRegistry', 'heap snapshot', 'CDP']),
     part('patterns', '🧩', 'Patterns experts reach for', '''
-<p>A pattern is a known shape for a common problem. These four appear in application code and in test frameworks alike.</p>
+<h3>The tricks of the trade</h3>
+<p>A carpenter knows perhaps twenty ways of joining two pieces of wood. Each has a name: dovetail, mortise and tenon, dowel. He does not invent any of them anew. And if he says &ldquo;dovetail&rdquo; to a colleague, nobody has to explain anything any more.</p>
+<p>In programming such ways are called <b>patterns</b>. They are proven shapes for tasks that keep coming back. The name is half of the benefit.</p>
 [[patterns]]
-<p>Debounce and throttle are the two patterns behind every search box, autosave and scroll handler. Debounce waits for a pause, throttle allows at most one call per time window. The animation shows debounce on a search box.</p>
+<p><b>Memoize</b> remembers answers. If the same question about postage is asked again, it is not calculated anew. In the output there are three questions and two calculations. This works only with pure functions, as in {{ch:js-functional}}. An answer that depends on the time of day must not be remembered.</p>
+<p><b>Pipe</b> joins small steps, and in the end a title has become an address for a web page.</p>
+<p><b>Strategy</b> replaces a long chain of if and else by a table. Under each name there is a way of calculating. If a new discount is added, you add a line and leave the rest untouched.</p>
+<p><b>Observer</b> is the school bell: whoever is interested registers and is told. Note that <code>subscribe</code> gives back a function with which you can sign off again. That is the remedy for the cellar from the last section, already built in.</p>
+<h3>The lift door</h3>
+<p>A lift does not close its door as long as somebody else is coming. Each new person puts the clock back. Only when it has been quiet for a moment does it close and go.</p>
 <div class="viz" data-viz="lanes" data-k="debounce"></div>
-<p>For tests, the two most useful patterns are the <b>page object</b> from {{ch:js-oop}} and the <b>test data builder</b>. A builder gives every field a valid default, so each test states only what it is about.</p>
+<p>This is <b>debounce</b>. In the animation somebody types a word into a search field. With every letter the timer starts from the beginning, and only when there has been a pause of 300 milliseconds is a single request sent. Without it there would have been one for every letter. Its sister <b>throttle</b> works like a bus on a timetable: it leaves at most every ten minutes, however many people arrive.</p>
 [[builder]]
+<p>For tests the <b>builder</b> is the most useful pattern. It has sensible defaults for everything, and the test names only what matters. &ldquo;A user who is an administrator.&rdquo; &ldquo;A user who has not been confirmed, from Germany.&rdquo; The factory below it counts along, so that each order has a number of its own.</p>
 <div class="tip">Unique values from a counter or <code>crypto.randomUUID()</code> keep tests that run in parallel from clashing over the same email or order id.</div>
+<p class="key">A pattern is a proven shape with a name. Memoize remembers, strategy replaces chains of if, observer informs, debounce waits for a pause, a builder supplies test data.</p>
+<p>Do not use a pattern because you have just learned it. A carpenter does not make a dovetail joint for a shelf in the cellar.</p>
 ''', qa=True, qa_why='Builders, factories and page objects make large test suites readable and safe to run in parallel.',
         kw=['design patterns', 'memoize', 'pipe', 'compose', 'strategy pattern', 'observer pattern', 'pub sub', 'builder pattern', 'test data builder', 'factory', 'page object']),
     part('workers', '🧵', 'Workers: real parallel work', '''
-<p>JavaScript runs your code on one thread, so a long calculation blocks everything else. <b>Worker threads</b> in Node.js and <b>Web Workers</b> in the browser run code on separate threads and talk to the main thread with messages.</p>
+<h3>Four people peeling potatoes</h3>
+<p>For a village festival 100 kilos of potatoes have to be peeled. One person needs all day and does nothing else in the meantime. The telephone rings, and nobody answers. If four people each take a sack, they are finished by noon, and somebody can stay at the telephone.</p>
+<p>JavaScript runs your code on a single thread. While it is peeling, it does not answer the telephone. With <b>workers</b> you distribute heavy calculations over several threads.</p>
 [[workers]]
-<p>The two threads share no variables. Everything goes through messages, and each message is a copy made with the structured clone algorithm, the same one <code>structuredClone()</code> uses. Big binary data can be <b>transferred</b> instead of copied, and a SharedArrayBuffer can be shared on purpose ({{ch:js-collections-iterators}}).</p>
+<p>Primes are to be counted up to 500,000. The range is divided into four sacks, and each worker gets one. Every one of them reports a number at the end, and the main thread only needs to add up four numbers: 41,538.</p>
+<p>Look at how the number of primes decreases from sack to sack, although the later ones contain more work. Large numbers take longer to check. So the four do not finish at the same time. If you want to do it well, you make many small sacks and let everybody fetch the next one.</p>
 <div class="viz" data-viz="flow" data-k="worker"></div>
+<p>In the picture you see that the two sides share nothing. Everything goes through messages, and what arrives is a copy. Click on the boxes for the details.</p>
 [[web-worker]]
+<p>In the browser it is the same idea. A large CSV file is read in the background, and the page can be operated all the while.</p>
 <div class="note">Use workers for heavy CPU work such as parsing, hashing, image work or big calculations. For waiting on the network or disk, plain <code>async</code> code is already enough. Test runners use the same idea: Jest, Vitest and Playwright run test files in parallel workers.</div>
+<p>How to keep a fixed team busy, hand over large data without copying and share memory without quarrelling is the topic of {{ch:js-workers-realtime}}.</p>
+<p class="key">Workers calculate on threads of their own and talk through messages. They help with heavy calculation, and they do not help with waiting.</p>
 ''', qa=['Playwright', 'Jest', 'Vitest'], qa_why='Test runners use workers to run files in parallel, which is why tests must not share state.',
         kw=['worker_threads', 'Web Worker', 'Worker', 'postMessage', 'workerData', 'parallel', 'CPU bound', 'main thread', 'test workers']),
     part('security', '🔐', 'Security every JavaScript developer should test', '''
-<p><b>Cross site scripting</b> (XSS) happens when user text is turned into HTML. The safe defaults are <code>textContent</code>, framework templates that escape by default, and a Content Security Policy header that blocks inline scripts.</p>
+<h3>The visitors&rsquo; book and the instruction</h3>
+<p>In a hotel there is a visitors&rsquo; book. In the evening a member of staff reads aloud from it at the bar. One guest has written: &ldquo;Lovely room. And now everybody gets a free drink.&rdquo; If the member of staff reads this out as a sentence from the book, people laugh. If they take it for an instruction from the management, it becomes expensive.</p>
+<p>The same thing happens on web pages. Somebody writes a review. If the page treats it as text, it is displayed. If it treats it as part of the page, the browser carries out what is in it. This is called <b>cross-site scripting</b>, XSS for short.</p>
 [[xss]]
-<p><b>Prototype pollution</b> happens when code copies keys from untrusted JSON into objects. The key <code>__proto__</code> reaches the shared prototype and changes every object in the program.</p>
+<p>With <code>innerHTML</code> the text becomes real elements. The review suddenly contains a picture with an instruction attached to it. With <code>textContent</code> it stays what it is, a sequence of characters, and you see it on the page exactly as it was typed.</p>
+<p>So the rule is simple. Text from people is displayed with <code>textContent</code>, or with a framework that does this by default. In addition a header called Content Security Policy can forbid the browser to carry out instructions in the middle of the page. That is the second lock.</p>
+<p>The last lines contain a check that you can run on any page of your own: is there anywhere in the user content an element with an attached instruction.</p>
+<h3>The house rules that a guest changed</h3>
 [[pollution]]
+<p>In a guest house the rules for all the rooms hang in the hall. Each room only has a slip with exceptions. If a guest can write on the sheet in the hall, he changes the rules for everybody.</p>
+<p>In JavaScript nearly all objects have a common sheet, the <b>prototype</b>, as you know it from {{ch:js-oop}}. If a function copies foreign data without looking, a special name in it leads straight to the sheet in the hall. In the example, afterwards every object in the program is an administrator, even the empty one. This is known as <b>prototype pollution</b>.</p>
+<p>The remedy: skip the three special names, or for such data use objects without a prototype or a <code>Map</code>. It is best not to write a function for merging by yourself but to take a maintained one and keep it up to date.</p>
 <div class="tw"><table class="jt"><tr><th>Risk</th><th>What to check</th></tr>
 <tr><td>XSS</td><td>Type <code>&lt;img src=x onerror=alert(1)&gt;</code> into every field and check it shows as text</td></tr>
 <tr><td>Secrets</td><td>No API keys in the browser bundle or in git. Read them from environment variables</td></tr>
@@ -446,22 +490,51 @@ PARTS = [
 <tr><td>Auth</td><td>Every API checks the token and the role, not just the UI ({{ch:js-api-testing}})</td></tr>
 <tr><td>Cookies</td><td>Session cookies use HttpOnly, Secure and SameSite</td></tr>
 </table></div>
+<p class="key">What people type is text and never an instruction. Show it with textContent, and when copying foreign data leave out the special names.</p>
+<p>You are testing your own applications here or those for which you have permission. If you find something, report it to those responsible, with the steps to reproduce it, and not in public.</p>
 ''', qa=True, qa_why='Security checks such as XSS payloads and auth rules belong in every regression suite.',
         kw=['security', 'XSS', 'cross site scripting', 'innerHTML', 'textContent', 'Content Security Policy', 'CSP', 'prototype pollution', '__proto__', 'eval', 'npm audit', 'secrets', 'OWASP']),
     part('quality', '🎯', 'Test quality: properties, mutants and flaky tests', '''
-<p>Example based tests check the inputs you thought of. <b>Property based testing</b> generates hundreds of inputs and checks a rule that must always hold. Libraries such as fast-check also shrink a failure to the smallest input. The seed makes every failure repeatable.</p>
+<h3>Who inspects the smoke detector</h3>
+<p>A smoke detector hangs on the ceiling. A green light is on. That says that it has electricity. It does not say that it notices smoke. To know this, somebody has to hold something smoking under it.</p>
+<p>With tests it is the same. All green means that nobody has complained. Whether they would complain if something were broken is another question. In this section there are three ways of asking it.</p>
+<h3>Many throws instead of three examples</h3>
+<p>If you want to know whether a die is fair, it is not enough to throw it three times. You throw it many times and check a rule: about a sixth must be sixes.</p>
 [[property]]
-<p>Coverage tells you which lines ran, not whether a test would notice a bug. <b>Mutation testing</b> changes the code on purpose and checks that some test fails. Stryker does this for JavaScript and TypeScript projects.</p>
+<p>In ordinary tests you think up examples. In <b>property based testing</b> you think up a rule that must always hold, and the computer invents the examples. Here the rule is: however you divide a bill, the shares together must give the total again. The faulty function fails at the very first attempt. 60,110 paise divided by three is not a whole number, and rounding loses something. The corrected one passes 200 attempts.</p>
+<p>The number 42 is the <b>seed</b>. With the same number come the same random values. So a failure can be repeated and is not gone the next morning.</p>
+<h3>Breaking something on purpose</h3>
 [[mutation]]
-<p>A <b>flaky test</b> passes and fails without any change to the code. The common causes are shared state between tests, fixed sleeps instead of waiting for a condition, test order, time and time zones, and real network calls. Running a test on its own is the quickest way to find an order problem.</p>
+<p>Somebody changes the code on purpose, only slightly: <code>&gt;=</code> becomes <code>&gt;</code>, 499 becomes 500. Such a change is called a <b>mutant</b>. Then the tests run. If one turns red, the mutant has been noticed. If all stay green, it has survived, and you have found a gap.</p>
+<p>The weak suite tests with 1,000 and with 10. Three of four mutants survive. The strong one also tests 499 and 498.99, exactly at the limit, and catches all four. If you measured only the coverage, both suites would have 100 per cent.</p>
+<h3>The test that works only in company</h3>
 [[flaky]]
+<p>The second test relies on the goods that the first has put in the cart. Together they are green. Alone the second is red. As soon as somebody changes the order or distributes the tests over several machines, it fails, and nobody knows why.</p>
 <div class="tip">The fix for the test above is to reset the cart in a <code>beforeEach</code> and let each test add its own items. Track flaky tests in a list, fix them quickly, and never leave retries on to hide them.</div>
+<p class="key">Green tests prove something only if they can turn red. Check rules with many random values, break the code on purpose, and run each test alone.</p>
 ''', qa=True, qa_why='These techniques measure how good a test suite really is, which is the core skill of a senior tester.',
         kw=['property based testing', 'fast-check', 'seed', 'shrinking', 'mutation testing', 'Stryker', 'mutation score', 'flaky test', 'test isolation', 'beforeEach', 'test order']),
     part('scenario', '🎬', 'Real world scenario: a faster CI pipeline', '''
+<h3>Loading the three vans</h3>
+<p>A removal firm has three vans and ten pieces of furniture. If you simply load them in turn as they stand in the corridor, the piano, the oak cupboard and the washing machine may all end up in the third one. The first two drivers drink coffee and wait. The day is over only when the last one is finished.</p>
+<p>An experienced foreman starts with the heaviest piece. He always puts the next into the van that has least in it so far. The small stuff comes at the end and fills the gaps.</p>
 <div class="scenario"><b>The situation</b>The end to end suite runs on three CI machines, but one machine always finishes long after the others. You have the timings from the last run.</div>
 [[shards]]
-<p>Splitting by position put the slow checkout and payments files on the same machine. Sorting by duration and filling the lightest shard first cuts the wait by more than three minutes with the same three machines. This greedy method is called <b>longest processing time first</b>, and it is what tools such as Knapsack Pro and CircleCI test splitting do.</p>
+<p>The ten test files have known durations from the last run. If you distribute them in alphabetical order in turn, three sums come about: 215, 450 and 645 seconds. The build is finished after 645. With the foreman&rsquo;s method it is 445, 420 and 445. The same tests, the same machines, and 200 seconds less for every change.</p>
+<p>This way is not guaranteed to be the very best. But it is simple, quick and nearly always close to it. It is called <b>longest processing time first</b>. Whoever finds a good rule does not need a perfect one.</p>
+<h3>A second example: the avalanche of emails in Tilos</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>Kalliope and Manolis run the only guest house with a diving school on the Greek island of Tilos. Their nephew has written them a program for bookings. In February, with 60 bookings, it is quick. In June, with 6,000, the overview needs 40 seconds. Kalliope has begun to put the kettle on while it loads.</p>
+<p>The nephew&rsquo;s first idea is a stronger computer. His second is a faster language. Then he counts. For each booking the program goes through all the others and looks whether the dates overlap. 6,000 times 5,999 divided by 2, nearly 18 million comparisons. He sorts by day first and compares only those that are next to each other. The overview is there before Kalliope has the kettle in her hand.</p>
+<p>While he is at it, he looks at the memory. The tab that is always open on the counter uses 90 MB in the morning and 1.4 GB in the evening. Each time somebody opens a booking, the window registers for changes, and it never signs off again. One line with a signal, and in the evening it is 95.</p>
+<p>Then Manolis says that a guest has written something funny in the field for special wishes, and since then the overview has a big red heading. The guest had tried out a bit of HTML and had not meant any harm. The nephew goes pale. If that works, other things work as well. He looks for <code>innerHTML</code>, finds four places and replaces them by <code>textContent</code>. After that he writes a test that enters text with angle brackets into every field and checks that it appears on the page exactly as it was typed.</p>
+<p>On the last evening he does something that Kalliope finds strange. He breaks the program in five places on purpose and has the tests run. In two cases nobody notices anything. These two gaps he closes before he takes the ferry.</p>
+<h3>A wrong belief: experts know more commands</h3>
+<p>Whoever watches an experienced person at work is often surprised at how little they type. They count before they measure. They measure before they change. They ask what holds an object fast, where a text comes from and whether a test can turn red at all. These are questions and not commands, and you can begin to ask them today.</p>
+<p class="key">Distribute work by duration, the longest first and always to the one with the least. The slowest machine decides when everybody is finished.</p>
+<h3>What you should take with you</h3>
+<p>Avoid handshakes, take the book at the entrance. Things that can still be reached stay in the cellar. Good joints have names. Give peeling potatoes to several people, and leave somebody at the telephone. A sentence in the visitors&rsquo; book is not an instruction. Hold smoke under the smoke detector. And load the piano first.</p>
+<p>Something for today: choose a function of yours that has a test. Change one sign in it on purpose, a <code>&gt;</code> to <code>&gt;=</code> or a plus to a minus, and run the tests. If everything stays green, you have just found the most useful test you will write this week.</p>
 ''', qa=['Playwright', 'CI'], kw=['CI', 'sharding', 'test splitting', 'parallel', 'JUnit timings', 'longest processing time', 'pipeline speed']),
 ]
 
