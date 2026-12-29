@@ -124,6 +124,10 @@ K.lesson('inputs', 'input() always returns text', f'''
     ['A decimal number', 'x = float(input("X: "))', '3.5', '3.5'],
     ['Several numbers on one line', 'a, b = map(int, input().split())', '4 9', '4 and 9'],
     ['Yes or no', 'ok = input("y/n? ").strip().lower() == "y"', ' Y ', 'True']])}
+<h3>Why input always gives you text</h3>
+<p>A keyboard sends characters and nothing else. When you press 4 and then 2, two characters arrive, not the number forty-two. Python cannot know what you mean by them. It could be an age, a house number, a postcode or the beginning of a telephone number. With a telephone number it would even be harmful to turn it into a number, because the zero at the front would disappear.</p>
+<p>So Python hands you exactly what was typed and leaves the decision to you. Think of a post office. The person at the counter gives you the closed envelope. Whether there is a bill or a birthday card in it you find out when you open it. <code>int(...)</code> is the opening. It is your statement: &ldquo;I expect a number here.&rdquo; If something else is in the envelope, Python complains immediately and at the right place, not ten lines later in a calculation.</p>
+<p>A good habit follows from this. Convert at once, in the same line in which you ask, and from then on carry only the finished number around with you. Whoever lets the text travel through the program sooner or later calculates <code>"5" * 3</code> and gets <code>555</code> without any error at all.</p>
 <h3>Several values in one line</h3>
 <p>Sometimes people type everything at once: <code>78 91 64</code>. That is one text with two gaps in it. <code>split()</code> cuts it at the gaps, like a chain of sausages, and gives a list with three short texts. Texts, still. Each one has to go through <code>int()</code>.</p>
 {run('many')}
@@ -169,6 +173,10 @@ K.lesson('spec', 'The format spec: width, alignment, decimals and more', f'''
 {run('table')}
 <p>In the heading and in the rows there are the same numbers: 10, 5, 10, 10. Together that is 35, and that is also the length of the dashed line. Texts are aligned to the left, amounts to the right, so that the decimal points stand below each other. Then the eye can compare them without reading them.</p>
 {note('.2f rounds the stored binary value, and exact halves go to the even digit: f"{2.5:.0f}" gives 2 and f"{2.675:.2f}" gives 2.67.', 'exam')}
+<h3>Money, percentages and large numbers</h3>
+<p>Three patterns come up so often that it is worth knowing them by heart.</p>
+<ul><li><code>f"{{price:.2f}}"</code> always shows two places after the point. Nobody wants to read a price of 4.5.</li><li><code>f"{{share:.1%}}"</code> turns 0.256 into 25.6%. Python multiplies by a hundred itself. If you have done it already, 2560% stands there, and one is surprised.</li><li><code>f"{{people:,}}"</code> writes 1,417,000 instead of 1417000. The eye counts groups of three and not seven digits in a row.</li></ul>
+<p>Remember that the format only changes the picture of the number. The number itself remains exactly as it was. It is like a passport photo cut to size: the person has not become any smaller. If you want to go on calculating with a rounded value, you need <code>round</code>, and with money it is better to use <code>Decimal</code> from the very beginning.</p>
 ''', kw=['format spec', 'mini language', 'width', 'align', 'fill', 'precision', 'thousands separator', 'percent', 'scientific notation', 'table output'])
 
 K.lesson('older', 'Older ways: % formatting and str.format()', f'''
@@ -248,6 +256,9 @@ K.lesson('levels', 'From beginner to expert', f'''
 <p>Then a man types &ldquo;2,5&rdquo; with a comma, as is usual in Norway. <code>float()</code> does not accept that, and the program crashes in front of the queue. Sigrid adds a line that turns the comma into a point, and she builds in the patient lady: if it still cannot be read, a friendly sentence appears and the question is asked again. The next day her son types minus 4 for fun. So the second check is added: more than zero and not more than 35.</p>
 <p>Last comes the slip. At first the amounts stand one after the other, a different number of decimals each time. Sigrid gives the description 18 characters on the left and the amount 9 characters on the right with <code>.2f</code>. Now 60.00 and 1,250.00 stand neatly below each other, and in the evening she adds up the column at a glance.</p>
 <p>It is still the same calculation as in the first version, weight times 30. Everything she has added has to do with people: how they type, how they make mistakes and how they read.</p>
+<h3>A wrong belief: print is only for beginners</h3>
+<p>Some people think that real programs do not print anything any more, only small exercises do. The opposite is true. Many of the most useful tools in the world do nothing but read text and write text. That is precisely why they can be put together like pipes. One looks for lines, the next sorts them, the third counts.</p>
+<p>What is true is something else. Messages about how the program is doing do not belong in the same pipe as the result. If your program writes a table that somebody else goes on working with, a line &ldquo;Now beginning with file 3&rdquo; in the middle of it disturbs. Such messages go to <code>stderr</code>, or into a log. Keep the two apart from the first day, and your small script will fit into every larger thing without having to be rebuilt.</p>
 <h3>What you should take with you</h3>
 <ul><li><code>input()</code> always gives a text. Convert it first, then calculate.</li><li>An f-string is a form letter: what stands in curly brackets is worked out and put in.</li><li>After the colon stands how it is shown. <code>.2f</code> for two decimals, <code>&lt;</code> and <code>&gt;</code> for left and right, a number for the width.</li><li>Check twice: can it be read, and does it make sense.</li><li>Results and error messages go out through different pipes.</li></ul>
 <p>Something for today: take a till receipt and count the characters in one line. Then write down the format for each column: how wide, left or right, how many decimal places.</p>
