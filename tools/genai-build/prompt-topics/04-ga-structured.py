@@ -96,8 +96,8 @@ class Review(BaseModel):
 
 client = anthropic.Anthropic()
 response = client.messages.parse(
-    model="claude-sonnet-5-5",
-    max_tokens=1024,
+    model="claude-sonnet-5-6",
+    max_tokens=4000,
     messages=[{"role": "user", "content": "Analyse this review: 'Fast delivery but the shirt tore in a week.'"}],
     output_format=Review,
 )
@@ -138,7 +138,7 @@ const Invoice = z.object({
 
 const client = new Anthropic();
 const response = await client.messages.parse({
-  model: "claude-sonnet-5-5",
+  model: "claude-sonnet-5-6",
   max_tokens: 2048,
   messages: [{ role: "user", content: "Extract the invoice: Chai Point, 2 masala chai at 60, 1 samosa at 40. Total 160 INR." }],
   output_config: { format: zodOutputFormat(Invoice) },
@@ -147,7 +147,10 @@ console.log(response.parsed_output);   // typed as the Invoice shape'''
 
 # ------------------------------------------------------------------------------------------------ lessons
 K.lesson('why', 'Why apps need structured output', f'''
-{talk('People read sentences, but programs need data. If your app asks a model to sort support emails, the next line of code wants a field called label with one of three exact values, not a friendly paragraph. Structured output means the model replies in a fixed shape, usually JSON, that matches a schema you define: which fields exist, what type each one has, and which values are allowed. Then your code can save it to a database, show it in a table or pass it to another step without guessing. This is how LLMs turn messy text such as invoices, forms, chats and resumes into clean rows of data.')}
+<h3>The accident report form</h3>
+<p>Anybody who has had a bump with a car knows the European accident form. Two columns, vehicle A and vehicle B. Date, time, place. Then 17 little boxes to tick: &ldquo;was parking&rdquo;, &ldquo;was changing lanes&rdquo;, &ldquo;drove backwards&rdquo;. The two drivers are upset, both of them would like to tell a long story. The form does not let them. And precisely for this reason an insurance company in another country, where nobody can speak the language, can process it in ten minutes.</p>
+<p>People like stories. Programs need boxes. If your program asks a model, &ldquo;Is this letter a complaint?&rdquo;, and gets back, &ldquo;That is a good question! The tone suggests on the whole that the customer is rather dissatisfied, although...&rdquo;, then the next line of code can do nothing with it. It wants one word out of a list of three.</p>
+<p>Structured output means: the model answers in a fixed form. Which boxes there are, what belongs in each and what is permitted are settled beforehand. This description of the form is called a schema.</p>
 {wwh('Structured output is a model reply in a fixed, machine readable shape, usually JSON that matches a schema.',
      'Code cannot reliably read free text. A schema makes replies predictable, so they can feed databases, APIs and the next step of a pipeline.',
      'Define a schema (JSON Schema, Pydantic or Zod), turn on the provider’s structured output mode, then validate the result before you use it.')}
@@ -157,10 +160,16 @@ K.lesson('why', 'Why apps need structured output', f'''
     ['Read an invoice', 'vendor, date, total, currency, items with name and price'],
     ['Screen a resume', 'name, years of experience, skills list, location'],
     ['Moderate a comment', 'allowed (true or false), categories list, reason']])}
+<h3>What this makes possible</h3>
+<p>Look at the list once more. Invoices, applications, comments, letters. All these are heaps of text that somebody types into a table by hand today. This is probably the most useful thing that language models do in companies, and it is quite unspectacular. No chat, no conversation. Text in at the front, a row for the table out at the back, 10,000 times a night.</p>
+<p>So do not only think of assistants when you look for an idea. Ask yourself where somebody is sitting and typing something from one window into another.</p>
 ''', kw=['structured output', 'JSON', 'schema', 'extraction', 'data', 'pipeline'])
 
 K.lesson('schema', 'JSON and JSON Schema in five minutes', f'''
-{talk('JSON is a simple text format for data: objects in curly braces with names and values, lists in square brackets, plus strings, numbers, true, false and null. JSON Schema is a standard way to describe what a valid JSON object looks like. It says the type of each property, which ones are required, which exact values are allowed with enum, and whether extra fields are allowed with additionalProperties. Python teams usually write schemas as Pydantic classes, and TypeScript teams use Zod. Both turn into JSON Schema for the model and also check the reply for you. The program below is a tiny checker that shows what a validator actually does.')}
+<h3>The shape sorter</h3>
+<p>Toddlers have a wooden cube with holes in it, a round one, a square one, a star. The round piece fits only into the round hole. Nobody has to stand next to it and explain it. The cube itself says no.</p>
+<p>JSON is the form in which the pieces are written down. It looks like this: curly brackets round an object, inside names and values, for example &ldquo;name&rdquo;: &ldquo;Asha&rdquo;. Square brackets round a list. Besides this there are numbers, true, false and null for &ldquo;nothing&rdquo;. That is all of it. A person can read it, and so can every programming language.</p>
+<p>JSON Schema is the cube with the holes. It is itself written in JSON and describes what the pieces have to look like.</p>
 {table(['JSON Schema keyword', 'Meaning', 'Example'], [
     ['type', 'Kind of value', '"string", "number", "integer", "boolean", "array", "object"'],
     ['properties', 'The fields of an object', '{{"name": {{"type": "string"}}}}'],
@@ -168,22 +177,60 @@ K.lesson('schema', 'JSON and JSON Schema in five minutes', f'''
     ['enum', 'Only these exact values', '["positive", "negative", "mixed"]'],
     ['items', 'The type of each list element', '{{"type": "string"}}'],
     ['additionalProperties', 'Allow fields not listed', 'false for strict data']])}
+<h3>Going through the six words</h3>
+<p>type: which hole. Text, number, whole number, yes or no, list, object.</p>
+<p>properties: which boxes there are at all.</p>
+<p>required: which of them must not be empty.</p>
+<p>enum: only these words and no others. This is the most useful one of them all. If a label may be &ldquo;positive&rdquo;, &ldquo;negative&rdquo; or &ldquo;mixed&rdquo;, then &ldquo;rather good&rdquo; can never come out.</p>
+<p>items: what is in a list.</p>
+<p>additionalProperties: whether boxes may be added that are not on the form. Mostly no.</p>
 {run('validate')}
+<h3>The little checker</h3>
+<p>The program checks three pieces. Asha, 12: fits. Ravi, &ldquo;twelve&rdquo;: &ldquo;age should be int, got str&rdquo;, so a number was wanted and a word came. The third has no name and a nickname that nobody asked for. Two complaints.</p>
+<p>Notice that it gives all the complaints and does not stop at the first. This will be useful in a moment, when the model is to repair its own mistakes.</p>
 {viz('gaschema')}
+<h3>The animation</h3>
+<p>The text is first read as JSON. If a bracket is missing, it is already over here. Then each box is checked in turn. The name: not empty. The age: a whole number between 0 and 120. The e-mail: is missing, but it is voluntary. The tags: a list of text.</p>
+<p>Try out the other suggestions, and then type something mean yourself. Age minus 5. Age 12.5. A name of nothing but a space. The last one is interesting. For the form it is right. For a person it is not. A schema checks the shape and never whether something is true.</p>
+<h3>Nobody writes this by hand</h3>
+<p>In Python one writes a small class with Pydantic, in TypeScript a few lines with Zod. Both make the JSON Schema out of it by themselves, and both check the answer. So you describe your form once and get three things for it.</p>
 ''', kw=['JSON', 'JSON Schema', 'type', 'properties', 'required', 'enum', 'additionalProperties', 'Pydantic', 'Zod', 'validation'])
 
 K.lesson('native', 'Structured output modes in the APIs', f'''
-{talk('Asking nicely for JSON works most of the time, but most of the time is not good enough for a program that runs a million times. Modern APIs offer a structured output mode. You pass the schema, and the provider guarantees the reply is valid JSON that matches it. On the Claude API you can pass a Pydantic class to messages.parse and get back a ready, checked Python object, pass a raw JSON Schema in output_config, or use Zod in TypeScript. OpenAI added a similar strict mode in August 2024. Inside, this uses constrained decoding: at every step, tokens that would break the schema are blocked, so the model can only write valid output.')}
-{api('review_pydantic.py', PYDANTIC, {5: 'The schema is a normal Pydantic class.', 6: 'Literal limits label to three exact values.', 11: 'parse sends the schema and checks the reply.', 17: 'parsed_output is already a Review object.'})}
-{api('extract_raw.py', RAW, {8: 'A raw JSON Schema in output_config.', 13: 'enum keeps the plan to known values.', 16: 'Strict schemas set additionalProperties to false.', 19: 'The first text block is guaranteed valid JSON.'})}
-{api('invoice.ts', ZOD, {5: 'Zod describes the shape and gives TypeScript types.', 14: 'messages.parse with zodOutputFormat.', 19: 'parsed_output matches the Invoice type.'}, lang='typescript')}
+<h3>A stencil instead of a request</h3>
+<p>Somebody is to write letters into a form. You can ask them, &ldquo;Please stay inside the lines.&rdquo; Mostly they will. Or you lay a metal stencil on top, with holes only where writing is allowed. Now it is not possible any other way.</p>
+<p>If you write &ldquo;Please answer only in JSON&rdquo; in the prompt, it is a request. It is followed in perhaps 98 out of 100 cases. With 10,000 letters a night that means 200 that break something. The structured mode is the stencil.</p>
 {deep('How constrained decoding works', '<p>The schema is turned into a grammar, a set of rules for which characters may come next. At each step the model computes probabilities for every token as usual. Before sampling, every token that would break the grammar is given zero probability. For example, right after <code>{{"label": "</code> only tokens that start one of the enum values survive. Willard and Louf (2023) showed how to do this efficiently with a finite state machine, the idea behind the Outlines library. llama.cpp offers the same idea with GBNF grammars for local models.</p>')}
+<h3>How the stencil works</h3>
+<p>You remember: at each step the model has a list with a number for each possible next piece. With the stencil the program looks at the list before anything is drawn. What would break the form gets the number zero. After &ldquo;label&rdquo;: only the pieces are left with which one of the permitted words begins. The model still chooses, but only between what is allowed.</p>
+<p>This is why it cannot forget a bracket. It does not have to pay attention. There simply is no other hole there.</p>
+{api('review_pydantic.py', PYDANTIC, {5: 'The schema is a normal Pydantic class.', 6: 'Literal limits label to three exact values.', 11: 'parse sends the schema and checks the reply.', 17: 'parsed_output is already a Review object.'})}
+<h3>The first way: a class in Python</h3>
+<p>Review is an ordinary class with three boxes. The label may be one of three words, the score is a number, and the reasons are a list. This class is handed to messages.parse, and what comes back in parsed_output is not text but already a finished Review object. You write review.label and have it.</p>
+{api('extract_raw.py', RAW, {8: 'A raw JSON Schema in output_config.', 13: 'enum keeps the plan to known values.', 16: 'Strict schemas set additionalProperties to false.', 19: 'The first text block is guaranteed valid JSON.'})}
+<h3>The second way: the bare schema</h3>
+<p>Here the form is written out by hand. It is longer, but it works in every language and shows what is really sent. The plan may only be Free, Pro or Team. At the end the text is found and read with json.loads.</p>
+{api('invoice.ts', ZOD, {5: 'Zod describes the shape and gives TypeScript types.', 14: 'messages.parse with zodOutputFormat.', 19: 'parsed_output matches the Invoice type.'}, lang='typescript')}
+<h3>The third way: TypeScript</h3>
+<p>Zod describes an invoice, with a list of items in it. The advantage: the editor afterwards knows that there is an items and what is in it, and it underlines you if you make a typing mistake.</p>
+<h3>Two things that can still happen</h3>
+<p>If max_tokens is too small, the scissors cut the form in the middle. Half a form is no form. So look at stop_reason here as well before you use anything. With the newest models there is also a reason of its own, &ldquo;schema_enforcement_failed&rdquo;, for the rare case that it did not work out. Then throw it away and ask again.</p>
+<p>And the stencil does not make anything true. If the letter contains no telephone number and your form demands one, then a number will be there. A very neat one. An invented one.</p>
 ''', kw=['structured outputs', 'output_config', 'json_schema', 'messages.parse', 'parsed_output', 'Pydantic', 'Zod', 'constrained decoding', 'grammar', 'Outlines', 'strict mode'])
 
 K.lesson('fallback', 'When there is no structured mode: extract, validate, retry', f'''
-{talk('Some models and local setups have no strict mode. Then you protect yourself in three layers. First, prompt clearly: show the exact JSON shape and one example, and ask for JSON only. Second, extract and parse carefully, because models like to add a friendly sentence or code fences around the JSON. Third, validate against the schema, and if it fails, send the list of errors back and ask once more. If the second try fails too, fall back: log it, mark the item for a human, or use a default. Never let unchecked model output reach your database.')}
+<h3>The parcel from abroad</h3>
+<p>A parcel comes from an aunt overseas. You wanted only the key that she has found. Around it there is a letter, wrapping paper, a bag of biscuits and a photograph. The key is in there. You just have to find it, look whether it is the right one, and if she has sent the wrong one, write to her what is wrong with it.</p>
+<p>Some models, above all small ones on your own computer, have no stencil. Then you do precisely this. Three steps: take it out, check it, and ask again if necessary.</p>
 {run('extract')}
+<h3>Taking it out</h3>
+<p>The first answer begins with &ldquo;Sure! Here is the data:&rdquo; and has little fences round it. The program looks for the first curly bracket and the last one and takes what lies between. Asha, 12. Fine.</p>
+<p>The second one looks good, but there is a comma too many before the last bracket. To a person this does not matter. The computer says: error at position 26. Nothing usable.</p>
+<p>The third one says that it could not find a person. There is no bracket. Nothing usable either, but for a different reason. This one is honest and right! If you asked it again now, you would push it into inventing something. So give the form a permitted way for &ldquo;there is none&rdquo;.</p>
 {run('retry')}
+<h3>Asking again with the complaints</h3>
+<p>First attempt: the label &ldquo;angry&rdquo; is not on the list, and 7 is not a number between 0 and 1. Both complaints are attached to the question: &ldquo;Your last answer had these problems.&rdquo; Second attempt: &ldquo;negative&rdquo;, 0.9. Valid.</p>
+<p>It is much better than simply asking the same thing again. Whoever only hears, &ldquo;Wrong, once more,&rdquo; guesses. Whoever hears what is wrong can put it right.</p>
 {steps('A safe extraction pipeline', [
     'Prompt with the schema and one example of a valid reply.',
     'Use the API’s structured output mode if it exists.',
@@ -191,30 +238,55 @@ K.lesson('fallback', 'When there is no structured mode: extract, validate, retry
     'On failure, send the errors back and retry once or twice.',
     'Still failing: log it and send the item to a human queue.'])}
 {note('Libraries such as Instructor wrap this validate and retry loop around many providers for Pydantic models.', 'tip')}
+<h3>When to stop</h3>
+<p>After two attempts, at most three. If it has not worked by then, it is not due to chance. Perhaps the letter is in a language that the model hardly knows. Perhaps your form does not fit what is in the letter. Such cases go to a pile for a person. Look at this pile once a week. It tells you more about your form than all those that worked.</p>
 ''', kw=['JSON extraction', 'parse error', 'validate and retry', 'fallback', 'Instructor', 'human review'])
 
 K.lesson('design', 'Designing good schemas', f'''
-{talk('The schema is also a prompt. Field names and descriptions tell the model what you mean, so name fields clearly, such as delivery_date rather than d. Use enums for anything with a fixed set of values, because free text labels drift: positive, Positive and good all mean the same to a person but not to code. Make a field optional, or allow null, when the information might not be in the text, or the model may invent a value just to fill the box. If you want a short reason with a label, put the reason field first, since the model writes fields in order and can then base the label on its reason. Keep nesting shallow and schemas small. Very large schemas are harder to fill and cost more tokens.')}
+<h3>The form at the registry office</h3>
+<p>There are forms on which you despair. &ldquo;Name (if different, see 4b)&rdquo;. A box that is too small for your street. &ldquo;Married / single&rdquo;, and you are a widower. You tick something so that it goes on. Now something false is in the file, and it was not you who lied. It was the form.</p>
+<p>Models tick something too, so that it goes on. Most of the wrong values in such tables come from a bad form and not from a bad model.</p>
 {versus('Weak and strong schemas', ['', 'Weak', 'Strong'], [
     ['Names', 'd, amt, t', 'delivery_date, total_amount, ticket_type'],
     ['Labels', 'label: string', 'label: enum of positive, negative, mixed'],
     ['Missing data', 'every field required', 'optional or null when the text may not say'],
     ['Order', 'label then reason', 'reason then label']],
     'Clear names, enums, honest optional fields and a sensible order.')}
+<h3>Four rules with the reasons for them</h3>
+<p>Clear names. d could be date, distance or discount. delivery_date can only be one thing. The names are part of the prompt! The model reads them and orients itself by them. You may also write a sentence to it as a description: &ldquo;Date on which the goods arrived, not the date of the invoice.&rdquo;</p>
+<p>Fixed words. If the label is free text, then you get &ldquo;positive&rdquo;, &ldquo;Positive&rdquo;, &ldquo;good&rdquo;, &ldquo;very positive&rdquo; and &ldquo;👍&rdquo;. For counting, this is five different things.</p>
+<p>An honest way out. If something may be missing, allow null. &ldquo;Phone number, or null if none is mentioned.&rdquo; Without this it invents one.</p>
+<p>The right order. The model fills the form in from top to bottom, piece by piece. If the label comes first and the reason after it, then it decides and afterwards looks for a reason. If the reason comes first, it has thought before it decides. It costs nothing to swap two lines.</p>
+<h3>How big a form may be</h3>
+<p>Ten boxes are fine. With 60 mistakes creep in, as with a person who is supposed to fill in six pages. Then rather take two forms one after the other. And do not nest too deeply. A list of items with name and price is fine. A list of orders with a list of deliveries with a list of parcels is asking for trouble.</p>
+<h3>Checking what the form cannot check</h3>
+<p>At the end calculate. If there are three items and a total on the invoice, add them up. 60 + 60 + 40 = 160. Does it fit? Then it is very probably right. If not, then onto the pile. The form says that a number is there. Only your calculation says that it is the right one.</p>
 {lab('Turn receipts into rows', 'Take five shopping receipts or screenshots of bills. Write a Pydantic or Zod schema with vendor, date, items and total. Ask any model with structured output to fill it for each receipt, save the rows to a CSV file and check every total by hand. Note which fields were wrong most often and improve their names and descriptions.')}
 ''', kw=['schema design', 'enums', 'optional fields', 'null', 'field order', 'descriptions'])
 
 K.lesson('levels', 'From beginner to expert', f'''
-{talk('A beginner asks for JSON and reads it. A student writes Pydantic or Zod schemas and turns on structured output. A professional builds extraction pipelines with validation, retries, human review queues and accuracy measured per field. An expert understands constrained decoding, uses grammars with local models, and tunes schemas and prompts on large labelled sets.')}
+<h3>Where you stand</h3>
 {ladder(
     '<p>Ask for JSON with named fields and check it by eye.</p>',
     '<p>JSON Schema, Pydantic and Zod, enums and optional fields, and the API’s structured output mode.</p>',
     '<p>Validate and retry loops, human review for failures, per field accuracy on a labelled set, and strict tool schemas.</p>',
     '<p>Constrained decoding with grammars (Outlines, llama.cpp GBNF), schema size against quality and cost, and nested extraction at scale.</p>')}
 {grow('Get clean JSON back.', 'Define schemas and validate every reply.', 'Run reliable extraction pipelines at scale.')}
+<h3>A second example: the lost property office at Leiden station</h3>
+<p>At the lost property office in Leiden Mrs Dekker has been working for 19 years. People write to her. &ldquo;I have lost my umbrella, it is a very special one, my late husband gave it to me in Paris, it was raining.&rdquo; In this letter there is an umbrella, and everything else is a life. Mrs Dekker reads each one to the end. But on the shelf the umbrella has the number 4471, and to find it she needs three things: what, what colour, when.</p>
+<p>Her young colleague Joris wants to help. He has a model read the letters. &ldquo;Please write what it is about.&rdquo; The answers are beautiful. &ldquo;The lady is missing an umbrella of great sentimental value.&rdquo; The colour? Not in there. Joris searches in the list for &ldquo;umbrella&rdquo;. There are 212.</p>
+<p>So they make a form. Mrs Dekker draws it, she knows it by heart. Object. Colour. Date. Line. Special marks. Joris types it in. The first evening: the object is &ldquo;umbrella&rdquo;, &ldquo;an umbrella&rdquo;, &ldquo;brolly&rdquo;, &ldquo;Umbrella (black)&rdquo;. &ldquo;You have to give it the list,&rdquo; says Mrs Dekker and takes the old wooden box with the 40 index cards down from the cupboard. Umbrella, bag, glove, telephone, child&rsquo;s shoe, false teeth. &ldquo;False teeth?&rdquo; &ldquo;Every month.&rdquo;</p>
+<p>Now it fits. Nearly. After a week a man comes to collect a blue suitcase that he never owned. In his letter there had been nothing about the colour. The form had demanded one. The model had taken blue. Joris is horrified. Mrs Dekker is not. &ldquo;In the past we had an apprentice who did the same. He did not dare to leave a box empty.&rdquo; They write next to it: &ldquo;or: not mentioned&rdquo;. Suddenly a third of the colours are &ldquo;not mentioned&rdquo;. It had been a third all along.</p>
+<p>The date gives trouble as well. &ldquo;Last Friday&rdquo;, people write. Joris now sends the date of the letter along, and next to the box it says, &ldquo;As a calendar date. If only a day of the week is mentioned, work it out from the date of the letter.&rdquo;</p>
+<p>Mrs Dekker has an idea for the line. The train to The Hague does not run at night. If the form says &ldquo;The Hague, 3 a.m.&rdquo;, then something is wrong. Joris builds in a check with the timetable. Nine letters a week land on the pile with the red clip. She reads these herself, with a cup of tea.</p>
+<p>In the autumn they find the owner in 71 out of 100 cases. Before that it was 48. And one afternoon the lady with the umbrella from Paris stands there. In the field &ldquo;special marks&rdquo; it says: &ldquo;gift from her late husband&rdquo;. There had been no box for it. The model had put it there because Mrs Dekker had said that a form needs one place in which there is room for a person.</p>
+<h3>A wrong belief</h3>
+<p>&ldquo;If the output is valid, it is correct.&rdquo; Valid only means that the shape fits. {{&ldquo;name&rdquo;: &ldquo;Asha&rdquo;, &ldquo;age&rdquo;: 12}} is valid even if Asha is 47. This mistake is dangerous because neat data looks so trustworthy. A messy sentence one reads critically. A tidy table one believes. So take a sample of 20 rows every week and compare them with the original, by hand.</p>
 ''', kw=['beginner', 'expert', 'GBNF', 'grammar', 'extraction accuracy'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<p>Take three receipts from your wallet. Write down on paper a form with at most six boxes into which all three fit. Give the form and one receipt to somebody at home and have them fill it in without asking you anything. Where they hesitate, your form is bad. Improve it until nobody asks any more. Only then is it the model&rsquo;s turn.</p>
+<p>Then look at each box and ask: what happens if this is not on the receipt?</p>
 {recap([
     '<b>Structured output</b>: replies in a fixed JSON shape so code can use them.',
     '<b>JSON Schema</b>: type, properties, required, enum, items, additionalProperties. Pydantic and Zod produce it.',
