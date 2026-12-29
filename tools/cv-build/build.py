@@ -173,7 +173,7 @@ def content_errors(T, known_viz):
         bad.append(f'code block {k} is used but not written')
     for k in set(T['codes']) - used:
         bad.append(f'code block {k} is written but never shown')
-    for v in set(re.findall(r'data-viz="([^"]+)"', allhtml)) - known_viz:
+    for v in set(re.findall(r'data-viz="([^"]+)"', allhtml)) - known_viz - {'pk'}:
         bad.append(f'animation {v} is not defined in assets/' + CFG['widgets'][-1])
     ids = [p['id'] for p in T['lessons']]
     reserved = {'formulas', 'problems', 'quiz', 'assign', 'summary', 'learn'}
@@ -311,6 +311,8 @@ def page(T, chs, steps_by_id):
         data['lang'] = CFG['lang']   # 'rs' for Rust pages (assets/cv.js then runs code with assets/rsplay.js)
     css = '\n'.join(f'<link rel="stylesheet" href="../../assets/{c}">' for c in CFG['css'])
     scripts = '\n'.join(f'<script src="../../assets/{w}"></script>' for w in CFG['widgets'])
+    # the flowchart animations of if, switch and loops (cvkit.flow) live in assets/flowkit.js
+    flowtag = '\n<script src="../../assets/flowkit.js" defer></script>' if any('data-pk="cf-' in p['html'] for p in T['lessons']) else ''
     out = f'''<!doctype html>
 <html lang="en">
 <head>
@@ -349,7 +351,7 @@ def page(T, chs, steps_by_id):
 <script src="../../assets/pyplay.js"></script>
 {scripts}
 <script src="../../assets/voiceteach.js"></script>
-<script src="../../assets/cv.js"></script>
+<script src="../../assets/cv.js"></script>{flowtag}
 </body>
 </html>
 '''
