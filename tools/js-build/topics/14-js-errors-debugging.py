@@ -224,52 +224,117 @@ LANES = {
 
 PARTS = [
     part('types', '🧯', 'The error types and building your own', '''
-<p>Every error has a <code>name</code>, a <code>message</code> and a <code>stack</code>. The built in types tell you what kind of mistake happened, which narrows the search before you read a single line of code.</p>
+<h3>What the mechanic hears</h3>
+<p>You bring your car to the garage and say: &ldquo;It makes a noise.&rdquo; The mechanic asks: &ldquo;A squeak, a knock or a hum?&rdquo; A squeak means the belt, a knock means the chassis, a hum means the bearing. Before he has opened the bonnet, he already knows where to look first.</p>
+<p>Errors in JavaScript have such sounds too. Each has a name, a message and a stack, the list of places it came through. The name is the sound. If you know it, you save half the search.</p>
 [[builtin]]
-<p>For your own code, a small hierarchy of error classes lets callers catch a whole family or one exact kind. Give each error a stable <code>code</code> for programs to check, a human <code>message</code>, and a <code>cause</code> when you wrap a lower level error.</p>
+<p>Six small mistakes, six names. <code>TypeError</code>: you did something with a value that it cannot do. <code>ReferenceError</code>: this name does not exist. <code>RangeError</code>: a number is outside what is allowed. <code>SyntaxError</code>: something is wrongly written, here a text that is supposed to be JSON. <code>URIError</code> is rare and concerns addresses. <code>AggregateError</code> is a bag with several errors in it.</p>
+<p>Notice the wording of the first message as well: &ldquo;Cannot read properties of null (reading &rsquo;length&rsquo;)&rdquo;. It names two things, the thing that was missing and what you wanted from it. So you do not ask &ldquo;What is wrong with length?&rdquo; You ask &ldquo;Why is there nothing here?&rdquo; The mistake nearly always lies earlier, at the place where the value should have been filled.</p>
+<p>Notice the wording of the first message as well: &ldquo;Cannot read properties of null (reading &rsquo;length&rsquo;)&rdquo;. It names two things, the thing that was missing and what you wanted from it. So you do not ask &ldquo;What is wrong with length?&rdquo; You ask &ldquo;Why is there nothing here?&rdquo; The mistake nearly always lies earlier, at the place where the value should have been filled.</p>
+<p class="key">The name of an error narrows down the search. TypeError means a wrong kind of value, ReferenceError an unknown name, SyntaxError wrong writing and RangeError a number outside the limits.</p>
+<h3>Sounds of your own</h3>
+<p>For your own program the six are not enough. &ldquo;The coupon has expired&rdquo; is no type error. So you create your own classes.</p>
 [[custom]]
-<p>When an error is thrown, the engine stops the current function and looks for a <code>catch</code> in it. If there is none, it removes that function from the call stack and looks in the caller, and so on. This is called <b>unwinding</b> the stack. Every <code>finally</code> on the way still runs, which is why clean up code belongs there.</p>
+<p>At the top stands a family, <code>AppError</code>. It can carry three additional things. A code is a fixed short word for programs. The message is for people. The cause is the original error, if you have wrapped one. Below it are two relatives, one for wrong input and one for the network.</p>
+<p>In the output you see what this is good for. For the quantity 0 the program says: repair the input. For the quantity 2 it says: the server has a problem, and yes, trying again could help. The family membership remains visible in both cases.</p>
+<p>At the bottom somebody tries to read a web page as JSON, a mistake that happens every day. The server had sent an error page. &ldquo;Unexpected token &rsquo;<&rsquo;&rdquo; on its own says little. Together with &ldquo;Could not read the orders response&rdquo; everybody understands it.</p>
 <div class="viz" data-viz="lanes" data-k="unwind"></div>
+<p>This animation shows the way of an error through the pile of calls. <code>readConfig</code> throws it, and there is no <code>catch</code> there. So its sheet is taken off the pile. The next one, <code>startSuite</code>, has no <code>catch</code> either, but it has a <code>finally</code>, and that is carried out. Only at the very bottom does somebody catch it. This process is called unwinding the stack.</p>
 <div class="tip">Check the <code>code</code> or the class, never the message text. Messages change with translations and wording fixes, codes do not.</div>
 ''', qa=True, qa_why='Test frameworks, HTTP clients and drivers all throw typed errors, and good helpers in a test framework do the same.',
         kw=['Error', 'TypeError', 'ReferenceError', 'RangeError', 'SyntaxError', 'URIError', 'AggregateError', 'custom error', 'extends Error', 'error code', 'cause', 'instanceof', 'new.target']),
     part('async', '⏳', 'Errors in async code', '''
-<p>A <code>try</code> block only sees errors thrown while it is on the call stack. A callback that runs later has left it already. With <code>await</code>, a rejected promise turns into an ordinary throw at that line, which is the main reason async and await made error handling simple.</p>
+<h3>The boomerang that comes back when you have gone home</h3>
+<p>Somebody stands on a meadow with a net and wants to catch a boomerang. Another one throws it. It takes a long time. The one with the net packs up and goes home. Then it comes flying back, and nobody is there.</p>
+<p>A <code>try</code> block is a net that hangs only as long as the program is standing on this meadow. If a timer throws an error later, the net has long been put away.</p>
 [[async-errors]]
-<p>A rejected promise that nobody handles is an <b>unhandled rejection</b>. Since Node.js 15 it stops the process with exit code 1, which is good: the bug cannot hide.</p>
+<p>Look at the order of the output, for it is not that of the code. The first case comes last: the timer throws later, and only a net inside the timer itself can catch the error. The outer <code>catch</code> never runs. In the second case there is an <code>await</code>. It means: I stay here until it comes back. So the net catches it. In the third case the <code>await</code> is missing. Without the <code>.catch</code> behind it, nobody would have caught it.</p>
+<p>The fourth case shows <code>finally</code> again. The assertion failed, and the browser was closed all the same.</p>
+<p class="key">try and catch only catch what happens while the block is waiting. Put await in front of an asynchronous call, or the error flies past the net.</p>
+<h3>What happens if nobody catches it</h3>
 [[unhandled]]
+<p>Node.js ends the program. That sounds harsh and is a blessing. In the past there was only a small warning, and then the program went on with half its data. An error that nobody has caught is one that nobody has thought about.</p>
 [[handlers]]
+<p>You can set up a last net right at the bottom. It is there to write down what happened and to end the program with a number other than 0, so that the pipeline turns red. It is not there to carry on as if nothing had happened. After a fall into the last net you do not know what state everything is in.</p>
 <div class="qa-box">The most common cause of an unhandled rejection in tests is a missing <code>await</code> before a Playwright action or an API call. The test may even pass, then a later test fails with a strange error. Turn on the <code>no-floating-promises</code> lint rule.</div>
+<p>The box describes one of the nastiest cases. Test A forgets an <code>await</code> and is green. A second later the error arrives. By now test B is running, and it turns red. Somebody spends the afternoon on test B, and it is entirely innocent.</p>
 ''', qa=['Playwright', 'Node.js'], qa_why='Missing awaits and unhandled rejections cause failures that appear in the wrong test, the hardest kind to debug.',
         kw=['async error', 'try catch', 'await', 'rejected promise', 'unhandledRejection', 'uncaughtException', 'finally', 'exit code', 'floating promise', 'process.on']),
     part('values', '📬', 'Throw or return: errors as values', '''
-<p>Throwing is right for things that should never happen. For failures you expect, such as a user typing a bad coupon, returning a result object keeps the flow simple and forces the caller to look at both cases.</p>
+<h3>Sold out is no emergency</h3>
+<p>You ask in a shop for a loaf with walnuts. &ldquo;Sold out today.&rdquo; Nobody presses the alarm button because of that. It is an ordinary answer, and the assistant says it in the same tone as the price. If the ceiling came down, on the other hand, that would be something different.</p>
+<p>Programs know these two cases as well. Some failures are part of everyday life: a mistyped coupon, a wrong postcode. Others must never happen: a customer without a number in the database. For the second kind you throw an error. For the first you simply give an answer that contains both possibilities.</p>
 [[result]]
+<p><code>parseCoupon</code> always returns an object. Either it says <code>ok: true</code> and the value, or <code>ok: false</code> with a code and a sentence. Whoever calls it has to look at <code>ok</code> before they get to the value. That is the advantage. A thrown error can be forgotten. An answer that you are holding in your hand cannot.</p>
+<p>In the output there is one valid coupon and two with a reason. &ldquo;save10&rdquo; fails because of the small letters, &ldquo;MEGA90&rdquo; because 90 percent is too much. With these two sentences you can go straight to the customer.</p>
+<p>You can tell the two cases apart with a simple question: will the caller know what to do now. With a mistyped coupon they do. They show a sentence, and the customer tries again. With a customer record that has suddenly vanished, they do not, and nobody would believe a friendly sentence anyway. So the first is an answer and the second is an alarm.</p>
+<p>You can tell the two cases apart with a simple question: will the caller know what to do now. With a mistyped coupon they do. They show a sentence, and the customer tries again. With a customer record that has suddenly vanished, they do not, and nobody would believe a friendly sentence anyway. So the first is an answer and the second is an alarm.</p>
+<p class="key">Return a result for failures you expect and throw for those that should never happen. The caller then sees the everyday case and cannot overlook the serious one.</p>
 <div class="note">A good rule: validation and parsing of outside input return results, while broken assumptions inside your own code throw. Never use an empty <code>catch {}</code>, which hides the very information you will need later.</div>
+<p>The empty <code>catch {}</code> in the note is worth a second thought. It is as if somebody took the battery out of the smoke alarm because the beeping was a nuisance. There is peace in the house now. Whether there is also a fire you no longer know.</p>
 ''', kw=['result object', 'errors as values', 'throw vs return', 'validation', 'expected failure', 'empty catch']),
     part('debugging', '🔎', 'Debugging tools', '''
-<p><code>console.log</code> is fine for a quick look, but it hides deep objects and its output is easy to misread. Node.js gives you precise tools for inspecting values.</p>
+<h3>Looking in with a lamp</h3>
+<p>A plumber hears water running behind the wall. He could tear the wall open. Instead he puts a tiny camera on a cable through a hole and has a look. He sees exactly what is going on, at exactly this place, without breaking everything else.</p>
+<p>With programs you begin with the simple means and take a stronger one if it is not enough.</p>
 [[inspect]]
-<p>For anything harder, use a real debugger. You can pause on any line, look at every variable, step into functions and set <b>conditional breakpoints</b> that stop only when, for example, <code>order.total &lt; 0</code>. <b>Logpoints</b> print a message without changing the code.</p>
+<p>The first line shows the problem with <code>console.log</code>. The order is nested deeply, and at some point it just says <code>[Array]</code>. The very thing you are looking for is cut off. With <code>util.inspect</code> and <code>depth: null</code> you see everything. The other tools you know from {{ch:js-getting-started}}: tables, groups, counters.</p>
+<h3>Stopping the film</h3>
 [[debugger]]
+<p>A debugger stops the program on a line you choose, called a breakpoint. The film stands still. Now you can look at every variable, go one line further, step into a function or carry on. For many people this is a small revelation, because they had been scattering <code>console.log</code> lines for years, a new one after each run, and removing them all again in the end.</p>
+<p>Especially useful is the conditional breakpoint. The program handles 5,000 orders, and in one of them the total is negative. You say: stop only when <code>order.total &lt; 0</code>. The program runs past 4,999 and stops at the right one.</p>
+<p>There is an order that has proved itself, and it costs nothing. First make the error happen again, as often as you like. An error that you cannot repeat you cannot repair either, because you will never know whether it is gone. Then halve the search area. If the value is still right in the middle of the way, the mistake is in the second half. After six or seven halvings you are standing in front of the line, even in a large program. And only then do you change something, one single thing, and look at whether it helps.</p>
+<p>Most people do it the other way round. They change something straight away, then something else, and at some point it works, and nobody knows why. This feeling is a warning sign. If you cannot explain why the error is gone, it is probably still there and only hiding.</p>
+<p>There is an order that has proved itself, and it costs nothing. First make the error happen again, as often as you like. An error that you cannot repeat you cannot repair either, because you will never know whether it is gone. Then halve the search area. If the value is still right in the middle of the way, the mistake is in the second half. After six or seven halvings you are standing in front of the line, even in a large program. And only then do you change something, one single thing, and look at whether it helps.</p>
+<p>Most people do it the other way round. They change something straight away, then something else, and at some point it works, and nobody knows why. This feeling is a warning sign. If you cannot explain why the error is gone, it is probably still there and only hiding.</p>
+<p class="key">Print values with full depth for a quick look, and use a debugger with breakpoints when you need to see how a value came about.</p>
 <div class="qa-box">The Playwright <b>trace viewer</b> is the best debugger for a failed UI test: it shows every action, a DOM snapshot before and after, the network calls and the console, all from a CI run you cannot reproduce on your laptop.</div>
+<p>A recording is worth so much because the hardest errors are those that do not happen on your own machine. With a trace you can sit down in the evening and watch what happened at three in the morning on a computer you have never seen.</p>
 ''', qa=['Playwright', 'Vitest'], qa_why='The Inspector and trace viewer turn a red CI run into a step by step replay of what the browser saw.',
         kw=['debugging', 'console.table', 'console.dir', 'util.inspect', 'console.count', 'console.assert', '--inspect', '--inspect-brk', 'breakpoint', 'conditional breakpoint', 'logpoint', 'debugger statement', 'PWDEBUG', 'trace viewer', 'VS Code debugger']),
     part('logging', '🪵', 'Structured logging', '''
-<p>Plain text logs are hard to search across many servers or parallel tests. <b>Structured logs</b> write one JSON object per line with a level, a message and fields. Tools such as pino in Node.js, and log platforms such as Grafana Loki, Datadog or ELK, filter them by any field.</p>
+<h3>The logbook of the ship</h3>
+<p>In a ship&rsquo;s logbook it does not say: &ldquo;Everything a bit windy today.&rdquo; It says: time, position, wind force, speed, and always in the same columns. If somebody wants to know a year later on which days the wind was stronger than 8, they run a finger down a single column.</p>
+<p>Many programs write diaries instead of logbooks. &ldquo;Order arrived for Asha, all good.&rdquo; For one reader that is nice. For a machine that has to search a million lines it is useless. Structured logging means that every line is a small object with fixed fields.</p>
 [[als]]
-<p><code>AsyncLocalStorage</code> keeps a value, such as a request id or the current test name, attached to all async work started inside <code>context.run</code>. That is how a log line deep in a helper still knows which request or test it belongs to.</p>
+<p>Each line in the output has a level, a message and a <code>requestId</code>. Two orders are handled at the same time, and their lines are mixed up. Read only those with req-1: received, stock checked, placed. A complete story. Without the number nobody could tell which &ldquo;stock checked&rdquo; belongs to which order.</p>
+<p>The interesting thing is how the number gets there. <code>fetchStock</code> was never given it. <code>AsyncLocalStorage</code> is like a wristband that somebody gets at the entrance and that is still on their arm at every later station, even after waiting. In that way it does not have to be passed on by hand through ten functions.</p>
+<p>Think about the levels too. <code>debug</code> is for details that you need only while searching. <code>info</code> says that something ordinary has happened. <code>warn</code> means that something is odd, but it goes on. <code>error</code> means that somebody has to look at it. If everything is marked as an error, nobody looks any more. In an office where every envelope is stamped &ldquo;urgent&rdquo;, none of them is.</p>
+<p>Think about the <b>levels</b> too. <code>debug</code> is for details that you need only while searching. <code>info</code> says that something ordinary has happened. <code>warn</code> means that something is odd, but it goes on. <code>error</code> means that somebody has to look at it. If everything is marked as an error, nobody looks any more. In an office where every envelope is stamped &ldquo;urgent&rdquo;, none of them is.</p>
+<p class="key">Write one JSON object per line with fixed fields. A request id on each line joins together what belongs to one order, even when many run at once.</p>
+<p>And one thing does not belong in the logbook. No passwords, no tokens, no card numbers. A log is read by many people and kept for a long time.</p>
 ''', qa=True, qa_why='Attaching a test id or request id to every log line is how you find the server logs that match one failed test.',
         kw=['structured logging', 'JSON logs', 'log levels', 'pino', 'request id', 'correlation id', 'AsyncLocalStorage', 'context', 'observability']),
     part('sourcemaps', '🗺️', 'Source maps', '''
-<p>TypeScript, bundlers and minifiers change your code before it runs, so stack traces point at generated files. A <b>source map</b> is a file that maps each generated position back to the original line. Browsers use them automatically in DevTools. Node.js uses them with <code>--enable-source-maps</code>.</p>
+<h3>The page number in the other edition</h3>
+<p>A friend writes: &ldquo;Look at page 212, there is a mistake.&rdquo; You turn to page 212 and find nothing. She has the paperback, you have the hardback. The text is the same, the pages have shifted.</p>
+<p>What runs is often no longer what you wrote. TypeScript removes the types, other tools shorten names and squeeze everything into one line. An error in line 1, column 48,211 helps nobody. A source map is the table that translates the page numbers of one edition into those of the other.</p>
 [[sourcemaps]]
+<p>The same program is started twice. The first time the trace shows <code>dist/price.js:3</code>, the generated file. The second time, with one additional option, it shows <code>src/price.ts:3</code>, the file you wrote. In this tiny example the two lines are close to each other. In a real project there are worlds in between.</p>
+<p class="key">A source map translates positions in the generated file back to your own code. Switch it on, so that stack traces point at lines you can open and repair.</p>
 <div class="tip">Upload source maps to your error tracker, such as Sentry, so production errors show the real file and line. Keep them off the public web server if your source code is private.</div>
+<p>The tip mentions a weighing up. With the map everybody can read your original code. For open projects that does not matter. If it does matter to you, hand the map only to the service that collects your errors.</p>
 ''', kw=['source map', 'sourceMap', '--enable-source-maps', 'minified code', 'stack trace', 'TypeScript', 'Sentry']),
     part('scenario', '🎬', 'Real world scenario: triage a red pipeline', '''
+<h3>Sorting the post before opening it</h3>
+<p>On Monday morning a basket of post lies on the desk of an office. An experienced person does not open the first envelope at once. She makes piles: bills, applications, advertising, urgent. In three minutes the basket is empty, and everybody knows which pile is theirs.</p>
 <div class="scenario"><b>The situation</b>The nightly run has five failures. Before anyone opens a debugger, the team wants to know which failures are the product, which are the tests and which are the environment.</div>
 [[scenario]]
-<p>Error names and messages carry enough signal to sort most failures automatically. Connection errors and 5xx responses point at the environment, timeouts at timing or locators, assertion errors at the product, and TypeErrors in test code at the tests themselves. Posting this summary to the team chat saves the first half hour of every morning.</p>
+<p>There are four rules, and each looks at the name or the message. A refused connection or a 503 belongs to the pile &ldquo;environment&rdquo;. A timeout belongs to &ldquo;timing or locator&rdquo;. A failed comparison could be a real bug in the product. And a <code>TypeError</code> in the test code belongs to those who write the tests.</p>
+<p>In the output two of the five failures are the environment. Nobody needs to look at them until the server is running again. One is a serious candidate: the total should be 405 and is 450. That is where the day begins.</p>
+<p>The order of the rules is important, as with every chain of questions. And there is an honest remainder, &ldquo;unknown&rdquo;. It is better to say &ldquo;I do not know&rdquo; than to put something on the wrong pile.</p>
+<h3>A second example: the greenhouse in Tartu</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>Marta and Juhan look after a greenhouse near Tartu. A small program reads the temperature every ten minutes and opens the windows when it gets above 28 degrees. One day in June the windows stay shut. In the evening half of the seedlings are limp.</p>
+<p>Juhan looks at the log. There it says, over and over: &ldquo;error&rdquo;. Forty times, the single word. He had written it himself in winter: <code>catch (e) { console.log("error") }</code>. Nothing about which error it was, nothing about where.</p>
+<p>They need two days to find it. The sensor had sent &ldquo;28,4&rdquo; with a comma. <code>Number("28,4")</code> is <code>NaN</code>, and <code>NaN &gt; 28</code> is always false. So there was nothing to open. And the &ldquo;error&rdquo; lines had come from something quite different, a display that had been taken down in April.</p>
+<p>Juhan rewrites it. Every reading gets a line with time, sensor, raw value and converted value. If the value is not a number, the function returns a result with the code <code>BAD_READING</code> and the raw text. After three of these in a row the telephone rings. In July it rings once. &ldquo;Sensor 2, raw value empty, 14:20.&rdquo; Marta walks over. A mouse had bitten through the cable. The windows were opened by hand four minutes later.</p>
+<h3>A wrong belief: good programmers make no mistakes</h3>
+<p>They make them too. The difference is that they make sure mistakes are loud, say their name and leave a trail. The time you put into a good message is given back to you the first time somebody rings at night. A program is not good because nothing ever goes wrong in it. It is good when you quickly find out what went wrong.</p>
+<p class="key">Sort failures by name and message before you start to debug. Environment, timing, product and test code need different people, and an honest &ldquo;unknown&rdquo; is allowed.</p>
+<h3>What you should take with you</h3>
+<p>The name of the error is the sound, and it leads you to the right part of the car. Wrap errors, but keep the cause. Whatever takes time needs an <code>await</code> in the net. Everyday failures are answers, and only broken assumptions are alarms. Stop the film when printing is no longer enough, and write logs that a machine can read. And if you ever write an empty <code>catch</code>, think of the seedlings.</p>
+<p>Something for today: take a program of your own and look for all the places where an error is caught. For each one ask: if this happens tonight, will tomorrow&rsquo;s log tell me what, where and with which value. Improve the one with the worst answer.</p>
 ''', qa=True, kw=['triage', 'test failure analysis', 'AssertionError', 'TimeoutError', 'ECONNREFUSED', 'environment issue', 'product bug', 'test bug', 'nightly run']),
 ]
 
