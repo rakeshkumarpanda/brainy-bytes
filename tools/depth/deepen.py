@@ -35,7 +35,9 @@ def lessons(src):
     for m in START.finditer(src):
         end = src.index("\n''', kw=", m.end() - 1)
         tail = src.index('\n', end + 2)
-        while src[end:tail].count('[') != src[end:tail].count(']'):      # the keyword list may run over several lines
+        # the keyword list may run over several lines, and a keyword such as '[ ' may itself hold a bracket
+        bare = lambda t: re.sub(r"'(?:[^'\\\n]|\\.)*'|\"(?:[^\"\\\n]|\\.)*\"", '', t[t.find('kw='):])
+        while bare(src[end:tail]).count('[') != bare(src[end:tail]).count(']'):
             tail = src.index('\n', tail + 1)
         out.append({'id': m[1], 'title': m[2], 'a': m.start(), 'b': tail, 'body': src[m.end():end], 'kw': src[end + 6:tail]})
     return out
