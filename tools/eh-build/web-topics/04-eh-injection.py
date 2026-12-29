@@ -97,11 +97,17 @@ const { rows } = await pool.query(
 
 # ------------------------------------------------------------------------------------------------ lessons
 K.lesson('why', 'A05: when input turns into code', f'''
-{talk('Injection is one of the oldest web weaknesses, and it is still in the OWASP Top 10 for 2025, at number five. The idea is simple. Programs often build commands for other systems, such as a database query, a shell command or a page template, by joining their own fixed text with text that came from a user. If that user text is glued straight in, a careful choice of characters can make the other system read part of it as instructions instead of plain data. The defence is equally simple in principle: keep code and data apart, so user input is always treated as data. Real cases show the cost of forgetting. In 2008 Heartland Payment Systems lost about 130 million card numbers after a SQL injection. In 2015 the UK telecom company TalkTalk was breached through SQL injection, and the regulator fined it 400,000 pounds. In 2023 a SQL injection flaw in the MOVEit Transfer file sharing product, CVE-2023-34362, was used to steal data from a very large number of organisations around the world.')}
+<h3>The dictation</h3>
+<p>A boss dictates a letter to his new secretary on the telephone. &ldquo;Dear Mrs Weber, the delivery will arrive on Friday. New paragraph.&rdquo; She types, &ldquo;The delivery will arrive on Friday. New paragraph.&rdquo; He had meant that she should begin a new paragraph. She wrote down the words. From the voice alone she could not tell which words belonged in the letter and which ones were an instruction to her.</p>
+<p>In this story the mistake goes the harmless way round. An instruction was taken for text. In computers the dangerous one happens. Text is taken for an instruction.</p>
+<p>A program writes a sentence for the database: &ldquo;Find all the customers whose name is ...&rdquo; and in the gap it puts what somebody has typed into a field. The database gets one long sentence. It does not know that the first part was written by the programmer and the last by a stranger. It reads it from left to right, and whatever looks like an instruction is carried out. This is called injection.</p>
 {risk('If user input is glued into a database query, a command or a template, it can change what that query or command does, which can expose, change or delete data, or run programs on the server.')}
 {wwh('Injection happens when untrusted input is mixed into code for another interpreter, such as SQL, a shell or a template, and changes its meaning.',
      'It can expose or change entire databases or run commands on the server, and it is easy to introduce with a single line of string joining.',
      'Use parameterised queries and safe APIs that keep data separate, validate input against allow lists, run with least privilege, and watch for error bursts.')}
+<h3>Three companies that did not separate the two</h3>
+<p>In 2008 a payment company in America, Heartland, lost about 130 million card numbers. In 2015 the British telephone company TalkTalk was hit, and the authority imposed a fine of 400,000 pounds. In 2023 it was MOVEit, a program with which companies send each other large files. This last case was particularly bad, because a single hole in a single product opened the door to a great many organisations at the same time.</p>
+<p>All three were injections into a database, and the remedy for it had already been known for decades. It is not a difficult remedy. It only has to be applied at every single place.</p>
 {table(['Kind of injection', 'Where input is glued', 'The safe way'], [
     ['SQL injection', 'Database queries', 'Parameterised queries or a safe ORM'],
     ['OS command injection', 'Shell command lines', 'Library calls, or argument lists with no shell'],
@@ -109,67 +115,120 @@ K.lesson('why', 'A05: when input turns into code', f'''
     ['NoSQL injection', 'Query objects in document databases', 'Validate types, reject operators in user data'],
     ['LDAP injection', 'Directory search filters', 'Escape with the library’s filter encoder'],
     ['Log injection', 'Log lines', 'Encode newlines and control characters before logging']])}
+<h3>The same mistake in six places</h3>
+<p>Read the table as six times the same telephone call. The database, the command line, the page template, the search in a staff directory, the logbook. In each case there is somebody at the other end who obeys. And in each case somebody has mixed up &ldquo;please write this down&rdquo; with &ldquo;please do this&rdquo;.</p>
+<p>The right column always says the same thing in different words. Do not dictate everything in one breath. Hand over the instruction and the text separately, so that nobody has to guess.</p>
 ''', kw=['injection', 'A05:2025', 'SQL injection', 'command injection', 'template injection', 'NoSQL injection', 'LDAP injection', 'log injection', 'Heartland', 'TalkTalk', 'MOVEit', 'CVE-2023-34362'])
 
 K.lesson('param', 'The fix that works: parameterised queries', f'''
-{talk('A parameterised query, also called a prepared statement, sends the database two things separately: the fixed query with placeholders, and the values. The database prepares the query’s structure first, so whatever the values contain, they can only ever be values. You do not need to escape anything yourself. The animation shows the difference with a perfectly ordinary name, O’Brien. Glued into the query, the apostrophe ends the text early and the query breaks, which proves that input reached the code. As a parameter, the same name simply works. Every mainstream language and database library supports parameters, and most ORMs, such as Django’s or SQLAlchemy, use them automatically unless you write raw SQL by hand.')}
+<h3>The form with a box</h3>
+<p>At the bank there is a form for a transfer. &ldquo;Pay to&rdquo;, and then an empty box. You may write into the box what you like. If you write, &ldquo;Mrs Weber and please also close my account&rdquo;, then nobody closes your account. The clerk looks for a person with a very odd name and does not find one. The box is for a name, and whatever is in it is a name.</p>
+<p>This is the parameterised query. The sentence is fixed beforehand, with an empty box in it. The content of the box is sent separately. The database has already understood the sentence before it sees what somebody has written in. After that nothing can change the meaning.</p>
 {viz('ehparam')}
+<h3>O&rsquo;Brien wants to be a customer</h3>
+<p>In the animation there is a name in the search field, O&rsquo;Brien. A perfectly ordinary Irish name, thousands of people are called this. In the language of databases, however, the little stroke is a sign for &ldquo;here the text ends&rdquo;. So for the database the name is O, and then comes <code>Brien'</code>, with which it cannot do anything. It breaks off with an error.</p>
+<p>Nobody has attacked anything here. And precisely this is what makes the example so good. If an honest name can break the sentence, then what somebody types in has reached the place where instructions are read. More does not have to be shown.</p>
+<p>Now switch to the parameterised query and play it again. The same name, the same stroke, and Mr O&rsquo;Brien from Dublin is found. Then try Asha with the glued version. It works. This is the treacherous thing. In the test there were an Asha, a Ravi and a Meena, and everything was green.</p>
 {run('param_sqlite')}
+<h3>Four lines to read</h3>
+<p>Glued, Asha: found, from Pune. Safe, Asha: found. No difference. Glued, O&rsquo;Brien: <code>syntax error near "Brien"</code>. Safe, O&rsquo;Brien: found.</p>
+<p>If you see an error message such as the third line in the logbook of an app, then do not think, &ldquo;Ah, a strange customer.&rdquo; Think, &ldquo;Here somebody is gluing.&rdquo; It is a free hint, and it is lying in many logbooks unread.</p>
 {show('the same fix in Java', FIX_JAVA, {2: 'The question mark is a placeholder, not text.', 4: 'setString sends the value separately as data.'}, 'java')}
 {show('the same fix in JavaScript (Node.js)', FIX_JS, {2: 'PostgreSQL numbers its placeholders: $1, $2 and so on.', 3: 'The values travel in their own array.'}, 'javascript')}
+<h3>In every language the same</h3>
+<p>In Java the box is a question mark, in the Node example <code>$1</code>. The value stands apart from it, in its own line or in its own list. The spelling is different, the idea is the same.</p>
+<p>People often ask whether one could not simply remove the dangerous characters. Then Mr O&rsquo;Brien would no longer be allowed to be called O&rsquo;Brien. And for each character that one thinks of there is another spelling of which one has not thought. With the box one does not have to know any character at all. This is the better kind of safety: not the one in which somebody has to be clever each day.</p>
 {note('Escaping quotes by hand is fragile and differs per database. Treat it only as a last resort for old code you cannot change yet.', 'warn')}
 ''', kw=['parameterised query', 'prepared statement', 'placeholder', 'sqlite3', 'JDBC', 'PreparedStatement', 'node-postgres', 'ORM', 'SQLAlchemy', 'Django ORM', 'escaping'])
 
 K.lesson('allow', 'Allow lists, least privilege and raw SQL traps', f'''
-{talk('Placeholders hold values, but they cannot hold names of tables or columns, or keywords such as ASC and DESC. When a user chooses how to sort a list, map their choice to a fixed set of known column names, an allow list, and refuse anything else. Input validation in general is a strong second layer: a postcode should look like a postcode, a quantity should be a small positive number. The third layer is least privilege. The database account used by the web app should be able to read and write only the tables it needs, never drop tables or read system tables, so even a mistake does limited damage. Finally, watch for raw SQL inside ORM code, which is where most modern SQL injection bugs hide.')}
+<h3>The jukebox</h3>
+<p>In an old café there is a jukebox. You press B7 and it plays a particular song. You cannot call out a song to it, and you certainly cannot tell it to turn itself off. There are 120 buttons, and behind each one is something that the owner has put in.</p>
+<p>There are places where the box from the last lesson does not help. A list is to be sorted, by town or by newest. The name of a column is not a value but part of the sentence itself, and no box is possible there. So one builds a jukebox. The user presses &ldquo;newest&rdquo;. The program looks it up in its own little table, and there it says what is to go into the sentence. What the user has typed never gets in.</p>
 {run('order_by')}
+<h3>Three buttons pressed</h3>
+<p><code>city</code> and <code>newest</code> are both on the machine. Look at the second line: the user said &ldquo;newest&rdquo;, and in the sentence there is <code>id DESC</code>. The two words have nothing to do with each other. Only the table connects them.</p>
+<p><code>price</code> is not a button. Refused, with a clear message. Perhaps this was a customer with an old bookmark, or a colleague who had forgotten to add the button. In both cases a refusal is better than guessing.</p>
 {steps('Layers against SQL injection', ['Parameterised queries for every value, everywhere.',
        'Allow lists for any table names, column names or sort directions chosen by users.',
        'Validate input type, length and format at the edge.',
        'A database account with only the rights the app needs.',
        'Code review and automated scanning (SAST) that flag string building near query calls.',
        'Generic error pages, so database messages never reach users.'])}
+<h3>If it goes wrong all the same</h3>
+<p>The fourth point is worth a second look. Imagine that in one of 400 places somebody glued after all. What can happen then depends on what the app is allowed to do in the database. If it logs in as the owner of everything, then everything is open. If its account may only read three tables and write one, then the damage ends there.</p>
+<p>This is like the cleaning company in the office building. They have a key for the offices, not for the safe. Not because one mistrusts them. But if the key gets lost one day, then the safe is still closed.</p>
 {table(['Trap', 'Looks like', 'Safe version'], [
     ['Raw SQL in an ORM', 'db.raw("... WHERE id = " + id)', 'db.raw("... WHERE id = ?", [id])'],
     ['Formatted strings', 'f"... WHERE name = &#39;{name}&#39;"', 'Placeholder plus a values tuple'],
     ['Sort column from the user', '"ORDER BY " + request_sort', 'Map through an allow list'],
     ['LIKE searches', '"LIKE &#39;%" + term + "%&#39;"', 'Placeholder, with the % added to the value']])}
+<h3>Four traps with a friendly face</h3>
+<p>In the first line there is a helper that writes the database sentences for you, a so-called ORM. As long as you use it normally, it does everything correctly. But each of them has a back door called <code>raw</code> for difficult cases. Whoever goes through it is on their own again. If you want to find mistakes in an existing program quickly, then search for this word first.</p>
+<p>The last trap gets many people. In a search with &ldquo;contains&rdquo;, the percent sign belongs to the value, not to the sentence. So one adds it before the value goes into the box.</p>
 ''', kw=['allow list', 'input validation', 'least privilege', 'database account', 'ORDER BY', 'raw SQL', 'ORM', 'SAST', 'code review', 'LIKE'])
 
 K.lesson('cmd', 'Command injection defence', f'''
-{talk('Sometimes apps run other programs, for example to resize an image or check a network address. If the app builds one command line by gluing in user text and hands it to a shell, the shell reads special characters in that text as instructions. Even an innocent file name with spaces gets split into several words, as the program below shows. The best defence is not to call a shell at all: use a library that does the job directly, such as an image library instead of an image command. If you must run a program, pass an argument list, which every language supports, so each piece of user text stays exactly one argument, and turn shell mode off. Add an allow list for what the input may look like, and run the app as an account with as few rights as possible. Detection is strong here, because a web server process starting a shell is rare in normal operation, and Sysmon event ID 1 records exactly that.')}
+<h3>The note for the errand boy</h3>
+<p>A shopkeeper writes a note for his errand boy, &ldquo;Fetch parcel for Mr&rdquo; and then the name that the customer has given. The boy reads the note and does what it says. He is very obedient. If the name consists of several words, then he is already confused: is this one parcel or three?</p>
+<p>Sometimes a program calls another one, for instance to make a picture smaller. If it does this through the command line, then it writes such a note. The command line reads the note word by word, and it knows a whole lot of special characters with a meaning.</p>
 {run('shell_split')}
+<h3>A file name with spaces</h3>
+<p>Somebody uploads a file called <code>my report 2026.pdf</code>. Everybody has files with names like this. On the note this becomes three words, and the program looks for three files, <code>my</code>, <code>report</code> and <code>2026.pdf</code>. None of them exists.</p>
+<p>Again there is no bad intention. Again an ordinary input has changed the meaning, and this is proof enough. In the last line but one the name is handed over as one single thing, in a list. There nothing is separated, and nothing has a special meaning. <code>my report 2026.pdf</code> stays one file.</p>
 {versus('Running another program', ['', 'Glued command line', 'Argument list, no shell', 'Library call'], [
     ['Example', 'shell runs "convert " + name', 'run(["convert", name, "out.png"])', 'Image.open(name).save("out.png")'],
     ['Shell reads special characters', 'Yes', 'No', 'No shell at all'],
     ['Spaces in names', 'Break it', 'Work', 'Work'],
     ['Risk', 'High', 'Low', 'Lowest']],
     'Prefer a library. If you must run a program, use an argument list with the shell turned off.')}
+<h3>Do not write the note at all</h3>
+<p>The last column is the best one. For almost everything there is a ready made library that does the job directly. Then no other program is started, there is no note and no errand boy. Only if there really is no library does one take the list. The left column has no place in a new program.</p>
 {detect('Signals of command injection attempts', [
     ['Web server process starts a shell or a system tool', 'Sysmon event ID 1, EDR process trees', 'High priority alert, isolate the server, investigate'],
     ['Unusual outbound connection from the web server', 'Firewall and proxy logs, Sysmon event ID 3', 'Block, check what ran'],
     ['Bursts of validation errors on fields that feed commands', 'Application logs', 'Alert and review the client'],
     ['New files in the web folder', 'File integrity monitoring', 'Compare with the release, remove and investigate']])}
+<h3>What a web server never does</h3>
+<p>The first line of the table is one of the most reliable signs that there are in this subject. A web server hands out pages. It does this ten thousand times a day, and in between it never opens a command line in order to look around. It is like a cash register that suddenly rings up somebody on the telephone. If this happens, then one does not wait until tomorrow.</p>
+<p>There are exceptions. Some old apps really do call a program in this way. So before switching on the alert, look at what is normal for one week, write these two or three cases on a list, and report everything else.</p>
 ''', kw=['command injection', 'shell', 'argument list', 'shlex', 'subprocess', 'shell=False', 'library call', 'Sysmon event ID 1', 'process tree', 'EDR', 'least privilege'])
 
 K.lesson('other', 'Templates, NoSQL, logs and other interpreters', f'''
-{talk('The same rule applies to every interpreter. Server side template engines such as Jinja2, Twig or FreeMarker are powerful mini languages. If an app builds a template from user text, the user text can become template code. Always pass user input into templates as variables, never as part of the template itself. Document databases such as MongoDB use query objects, and if an app copies a whole request object into a query, a user can send query operators where a plain value was expected, so check that each value has the expected type. Log files are an interpreter of a kind too: if input contains a new line, it can create a fake log entry, so encode control characters before logging. Even the Log4Shell flaw of 2021 was a kind of injection, because a logging library interpreted special text inside the messages it was asked to log.')}
+<h3>Five more obedient listeners</h3>
+<p>Whoever has understood the principle finds it again in places that have nothing to do with databases.</p>
 {table(['Interpreter', 'Unsafe habit', 'Safe habit'], [
     ['Template engine', 'Building the template text from input', 'Fixed templates, input passed as variables, auto escaping on'],
     ['MongoDB and other document stores', 'Passing request objects straight into queries', 'Check that values are strings or numbers, not objects'],
     ['Logs', 'Writing raw input with new lines', 'Encode CR and LF, use structured JSON logging'],
     ['XML parsers', 'Allowing external entities', 'Turn off DTDs and external entities'],
     ['Expression languages (OGNL, SpEL)', 'Evaluating user text', 'Never evaluate input. Patch frameworks quickly (Struts CVE-2017-5638, Equifax 2017)']])}
+<h3>The template</h3>
+<p>A shop writes emails, &ldquo;Dear {{name}}, your parcel is on its way.&rdquo; The template is fixed, the name is put in. So far everything is fine. Now the shop wants to offer its customers something nice. They may write the greeting themselves. And somebody builds this in such a way that the customer&rsquo;s text becomes part of the template. From then on the customer is no longer filling in the form but writing it.</p>
+<p>The difference is one single line in the program. It is right if the text from outside is only ever the content of a gap, and never the paper on which the gaps are printed.</p>
+<h3>The logbook</h3>
+<p>In a ship&rsquo;s log each entry is one line, with a time in front. Suppose somebody is called &ldquo;Meier&rdquo;, then a line break, and then &ldquo;14:30 Captain has ordered the course to be changed&rdquo;. If the officer copies this out faithfully, then afterwards there are two entries. The second one never happened.</p>
+<p>This is why line breaks are made visible before something is written into a log. It costs nothing. If one uses a structured format, in which each entry is a small table, then it happens by itself.</p>
+<h3>Log4Shell seen from this side</h3>
+<p>In the chapter on suppliers there was Log4Shell, as an example of a mistake in a small part. Now you see what kind of mistake it was. The part was meant to write text into a logbook. But it had a helpful extra: if there was something in curly brackets in the text, then it looked it up. So a listener that was supposed only to write things down also obeyed. Everything that is in this chapter was in this one line.</p>
 ''', kw=['template injection', 'SSTI', 'Jinja2', 'NoSQL injection', 'MongoDB', 'log injection', 'CRLF', 'structured logging', 'XXE', 'OGNL', 'Struts', 'Equifax', 'Log4Shell'])
 
 K.lesson('detect', 'Detecting and blocking injection attempts', f'''
-{talk('Good code is the real fix, but defenders also want to see attempts. Probing for injection usually produces errors: database syntax errors, validation failures and server errors, often in bursts from one client. Normal users almost never trigger database syntax errors, so counting them per client is a strong signal with few false alarms. A web application firewall, WAF, such as ModSecurity with the OWASP Core Rule Set, can block many well known injection patterns and log the rest, which buys time when a flaw is found before the code can be fixed. Treat the WAF as a seat belt, not the brakes.')}
+<h3>Knocking on the wall</h3>
+<p>Somebody who wants to hang up a heavy picture knocks on the wall, once here, once there. They are listening for where it sounds hollow. One can hear this from the next room. An ordinary visitor does not knock on walls.</p>
+<p>Whoever is looking for an injection knocks too. They type odd characters into a field and see whether something creaks. What one hears in the next room are the error messages of the database.</p>
 {run('waf_log')}
+<h3>Five in three minutes</h3>
+<p><code>10.1.1.9: 5 database syntax errors in 3 minutes</code>. An ordinary customer does not manage this in their whole life. Mr O&rsquo;Brien might cause one, or two if he tries again. After that he telephones.</p>
+<p>So this alert is well suited as the first one that a small team sets up. It needs no expensive tool, just the logbook and a count per address. And even if nobody is knocking, it finds the places at which somebody has been gluing.</p>
 {detect('Where injection shows up', [
     ['Bursts of database syntax errors from one client', 'Application and database error logs', 'Alert, check that client’s successful requests too'],
     ['WAF rule matches for SQL or shell patterns', 'WAF logs (ModSecurity with the OWASP Core Rule Set)', 'Review, block repeat sources, find and fix the endpoint'],
     ['Unusually large query results or slow queries', 'Database monitoring', 'Check for data being pulled out'],
     ['Web server starting shells or tools', 'Sysmon, EDR', 'Treat as a likely compromise']])}
+<h3>The seat belt</h3>
+<p>In front of many apps there is a firewall that recognises typical patterns. The last chapter of this part is about it. It holds back a lot and gains you time when a hole has become known. But it works with patterns, and patterns can be written differently. Whoever says, &ldquo;We have a firewall, so we do not have to repair this,&rdquo; is taking off the brakes because there is a seat belt.</p>
+<p>And the third line, large answers. A customer page delivers 20 lines. If the database suddenly delivers 200,000 for one single request, then this is worth a look no matter what the reason is. Sometimes it is simply a badly written report. That should be looked at as well.</p>
 {attck([
     ['Initial Access: exploit public facing application (T1190)', 'Harden: parameters and allow lists. Detect: error bursts, WAF.'],
     ['Execution: command and scripting interpreter (T1059)', 'Detect: web server process spawning a shell. Isolate: least privilege service account.'],
@@ -177,24 +236,43 @@ K.lesson('detect', 'Detecting and blocking injection attempts', f'''
 ''', kw=['detection', 'WAF', 'ModSecurity', 'OWASP Core Rule Set', 'error bursts', 'database monitoring', 'T1190', 'T1059', 'virtual patching'])
 
 K.lesson('teams', 'Red, Blue and Purple on injection', f'''
+<h3>One finding, three repairs</h3>
 {teams('With written permission and on a test copy, checks every input that reaches a query, command or template, and reports each finding with the code line that builds the string.',
        'Uses parameters everywhere, adds SAST rules that flag string building near query and command calls, keeps WAF and error burst alerts tuned, and watches for web servers starting shells.',
        'Agrees a harmless probe, such as a name with an apostrophe on a test endpoint, and checks that it is handled correctly, logged and, where expected, alerted.')}
-{talk('Injection is a good example of how the three teams turn one finding into a lasting fix. A Red team finding names the exact line that glues input. The Blue team fixes that line, then adds a scanning rule so the same pattern is flagged in every future pull request, and an alert so attempts are seen. The Purple team proves both work with an agreed, harmless test.')}
+<p>Here is how a good week looks. On Monday Red reports, "In the customer search, file <code>search.py</code>, line 212, a name is glued into the sentence. With O&rsquo;Brien there is an error." They have not taken any data out in order to impress somebody. The apostrophe was enough.</p>
+<p>On Tuesday the line has been repaired. Many teams stop here. Blue goes on asking, &ldquo;Where else do we do this?&rdquo; They write a rule for the scanner that looks at each change to the program and stops when a sentence for the database is glued together. It finds 11 old places on its first run. On Thursday these are clean as well.</p>
+<p>On Friday Purple types O&rsquo;Brien into 20 different fields. No error. And they look at whether the alert comes when they intentionally cause five errors in the test system. It comes. From one finding came one repair, one rule that will find all the next ones, and one alert that has been tested.</p>
 {lab('In your own DVWA, set the security level to low and then to impossible, and read the source code that DVWA shows for its SQL injection page at each level. Find the exact line where the impossible level uses a prepared statement. Then switch on your Suricata sensor from the home lab and watch which of DVWA’s own guided exercises raise alerts.')}
 ''', kw=['red team', 'blue team', 'purple team', 'SAST rule', 'DVWA', 'impossible level', 'prepared statement', 'Suricata'])
 
 K.lesson('levels', 'From beginner to expert', f'''
-{talk('A beginner understands that input must never become code, and can spot string joining near a query. A student writes parameterised queries in several languages and uses allow lists. A professional sets up scanning rules, least privilege databases and detection. An expert designs frameworks and languages that make injection impossible by default.')}
+<h3>Where you stand</h3>
 {ladder(
     '<p>Keep code and data apart. Never glue user text into queries or commands. An apostrophe in a name should never break anything.</p>',
     '<p>Parameterised queries in Python, Java and JavaScript, allow lists for column names, argument lists without a shell, template variables, type checks for NoSQL.</p>',
     '<p>SAST rules, least privilege database accounts, WAF tuning, error burst alerts, Sysmon process alerts on web servers.</p>',
     '<p>Design safe by construction APIs and query builders, typed query languages, and research automatic detection of injection paths in large codebases.</p>')}
 {grow('Spot glued input near queries and commands.', 'Write parameterised queries and safe command calls.', 'Build scanning and detection for a whole codebase.')}
+<h3>What does it cost to repair 400 places</h3>
+<p>An older app has 400 places at which something is asked of the database. A search for the usual suspects, <code>raw</code>, <code>+</code> next to <code>SELECT</code>, <code>f"SELECT</code>, takes a morning and produces 60 hits. In 45 of them there is nothing from outside, only fixed values. 15 are real. Repairing one takes about 20 minutes, with a test 40. This is 10 hours. One person, two days, including the search.</p>
+<p>Against this put the 400,000 pounds of TalkTalk. Or, for a smaller company, simply the week in which nobody does anything else but answer worried letters. There is hardly any other mistake in security with such a clear balance.</p>
+<p>And afterwards the rule in the scanner prevents number 16. It costs a few seconds per change. Without it you will be back at 15 in three years, since every new colleague has learned somewhere how to glue sentences together.</p>
+<h3>A second example: the harbour radio of Nuuk</h3>
+<p>In the harbour of Nuuk in Greenland Pipaluk Olsen sits at the radio. Boats report, she writes down what they say and passes on instructions to the crane, the pilots and the ice service. For many years all of this ran over one channel and one notepad.</p>
+<p>One foggy morning a trawler reported. The captain was dictating a message for his shipping company, and Pipaluk was to pass it on. &ldquo;Cargo complete. Crane to berth four. Regards to Malik.&rdquo; The man at the crane was listening on the same channel. He heard, &ldquo;Crane to berth four,&rdquo; and started to move. At berth four there were people who were just tying up a small boat. Nobody was hurt. The captain had only wanted to tell his company where the crane had been standing.</p>
+<p>&ldquo;Nobody did anything wrong,&rdquo; says Pipaluk. &ldquo;He was reading out a letter. The crane driver was listening for orders. Both of them were doing their job.&rdquo;</p>
+<p>The first idea was that captains should no longer be allowed to say the word crane. That lasted for two days. Then someone said &ldquo;hoist&rdquo;, and someone else said it in Danish, and a third had a boat that was called Crane. &ldquo;One cannot forbid people words,&rdquo; she says. &ldquo;There are too many of them.&rdquo;</p>
+<p>The second idea has lasted until today. There are two channels. On channel 12 there are messages. Whatever is said there is written down and passed on, and nobody moves because of it, no matter what it says. On channel 8 there are orders, and only four people may speak there. At the crane there is a radio that can only receive channel 8. The driver could not hear a message even if he wanted to.</p>
+<p>For the orders themselves there is a card with 16 sentences. &ldquo;Crane to berth&rdquo;, and then a number from 1 to 9. If somebody says, &ldquo;Crane to where it was yesterday,&rdquo; then the driver answers, &ldquo;Not on the card.&rdquo; In the beginning the pilots were annoyed. Then came the winter in which one of the four had a cold and no voice and somebody stood in for him who had never done it before. With the card it went without a hitch.</p>
+<p>In the evening Pipaluk reads through the notepad. Not the messages, but the things that did not fit. &ldquo;Three times somebody on channel 8 who does not belong there,&rdquo; she once noted. It was a holidaymaker with a new radio set. She called him up and explained it to him. But if it had been ten times in one hour, then she would have called the harbour police first.</p>
+<h3>A wrong belief</h3>
+<p>&ldquo;We check the input, so nothing can happen.&rdquo; Checking input is good and useful. A postcode should look like a postcode. But a name may be called O&rsquo;Brien, and a comment may contain anything at all. If the check were the only protection, then it would have to forbid honest people things. It is the second layer. The first is that text and instruction never travel in the same sentence. If this is the case, then a strange input is merely a strange input.</p>
 ''', kw=['beginner', 'expert', 'secure coding career'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<p>Listen to a conversation in which somebody dictates something to somebody else, or read a message aloud to a voice assistant. How does the other side recognise where the text ends and the instruction begins? Often through a pause, a change of tone, a word such as &ldquo;full stop&rdquo;. All of these are guesses.</p>
+<p>Then take a form on paper and see how much better it solves this. The printed words are the instruction, the boxes are for the content. Whatever you write into a box, the form remains the same form. You have just seen the most important repair in this chapter, and it has been lying in every post office for a hundred years.</p>
 {recap([
     '<b>A05:2025</b>: injection. Input glued into code for another interpreter changes its meaning. Heartland 2008, TalkTalk 2015, MOVEit 2023.',
     '<b>SQL</b>: parameterised queries (?, $1, setString). ORMs are safe unless you write raw SQL with glued text.',
