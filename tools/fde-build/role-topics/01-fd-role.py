@@ -149,16 +149,32 @@ console.log("This post describes:", classify(post));'''
 # ------------------------------------------------------------------------------------------------ lessons
 # ------------------------------------------------------------------------------------------------ lessons
 K.lesson('what', 'What a forward deployed engineer does', f'''
-{talk('Picture a plumber who does not just sell you a tap, but comes to your house, looks at your old pipes, fixes the leak behind the wall and stays until the water runs clean. A forward deployed engineer, FDE for short, is that kind of software engineer. A product engineer builds one feature that thousands of customers will use. An FDE goes to one customer, sits with their team, learns how their work really happens, and writes real code on their own systems and data until a real problem is solved. Then the FDE carries what they learned back to the product team, so the next customer gets it for free. OpenAI\u2019s FDE lead Colin Jarvis put it simply: we write the code on the customer\u2019s infrastructure and use their tooling to deliver a working solution.')}
+<h3>The boiler in the old school</h3>
+<p>An old school buys a new heating boiler. It is a good one, with a five star label. It is delivered on a pallet and left in the yard with a thick manual. Three weeks later the classrooms are still cold. The pipes in the cellar are from 1962 and have a size nobody makes any more, the caretaker does not know which valve belongs to which wing, and the electricity in the boiler room is not strong enough.</p>
+<p>Nothing is wrong with the boiler. What is missing is somebody who goes down into the cellar with a torch, looks at what is really there, makes the adapters, finds the right valve together with the caretaker, and stays until the last classroom is warm.</p>
+<p>Software has the same problem. A company buys a clever product, and between the product and the daily work there is a cellar full of old pipes. The engineer who goes down there is called a forward deployed engineer, FDE for short.</p>
 {wwh('An FDE is a software engineer embedded with one customer, who writes production code inside that customer\u2019s systems, owns an outcome there, and feeds what they learn back into the product.',
      'Great software often fails inside real companies. The data is messy, the systems are old, the rules are strict, and nobody has time to wire things together. Someone has to close that last mile, and that someone must be able to code.',
      'Go to the customer, find the real problem, get access to the data, build a small working version fast, prove it works with tests the customer agrees to, put it into production safely, hand it over, and report what the product should learn.')}
+<h3>Taking the name apart</h3>
+<p>&ldquo;Deployed&rdquo; comes from the army and means sent out to where things happen. &ldquo;Forward&rdquo; means right at the front, and not at headquarters. And &ldquo;engineer&rdquo; is meant seriously. An FDE does not write a report about what should be done. They write the code themselves, and they write it on the customer&rsquo;s machines.</p>
+<p>Three things have to be there at the same time, and this is the best way to remember the job. Real code that runs in daily use. One single customer whose work you get to know well. And responsibility for a result there, so not &ldquo;I have delivered the interface&rdquo; but &ldquo;the claims are now read on the same day&rdquo;.</p>
+<p>If one of these is missing, it is a different job. Without the code it is advice. Without the one customer it is ordinary product development. Without the result it is support.</p>
 {scene('the school canteen app', '<p>A company sells a canteen ordering app to 500 schools. One big school says it is useless to them, because their fees come from an old accounts program and half the parents pay in cash. A product engineer would add this to a long list. An FDE travels to that school, sits with the accountant for two days, writes a small bridge from the old program to the app, and adds a cash option for the front desk. Lunch orders double. Then the FDE tells the product team: twenty other schools have the same old program, please build this bridge into the product.</p>')}
+<h3>What the canteen story shows</h3>
+<p>Look at what happened in this story, one step after another. The engineer did not begin with the app. They sat beside the accountant for two days. Only there did they see that the fees came out of an old program and that half of the parents paid in cash. In the wish list the school had sent, it only said &ldquo;app does not fit&rdquo;.</p>
+<p>Then they built something small, a bridge and a button for cash. And at the end they told their own company that twenty other schools have the same old program. This last step is easily forgotten, and it is worth the most. The first school paid for finding out. The twenty others get it as part of the product.</p>
 {viz('fdcompass')}
+<h3>Placing a task on the map</h3>
+<p>The animation asks two questions about a task and puts it on a map. How deep is the code, from 0 to 10. And how much of the work takes place with the customer, also from 0 to 10.</p>
+<p>A mistake in the login of a bank that locks out 4,000 employees gets 8 and 8. It lands at the top right, in the field of the FDE: deep code inside the world of a single customer. Now choose the reusable export function. The code is just as deep, 9, but the customer only gets 2. That is a task for the product team. With the presentation before the contract it is the other way round: a lot of customer and hardly any code, so it belongs to a sales engineer.</p>
+<p>Choose &ldquo;My own task&rdquo; and use the sliders for something from your own week. Many people find that a good part of their work lies in a different field than the title on their contract.</p>
 ''', kw=['forward deployed engineer', 'FDE', 'embedded engineer', 'customer infrastructure', 'last mile', 'outcome'])
 
 K.lesson('delta', 'Where the role came from, and why it is everywhere now', f'''
-{talk('The role was born at Palantir in the early 2010s. Inside the company the engineers who went to customers were called Deltas, and the engineers who built the core product were called Devs. Palantir described the difference in one line. A Dev builds one capability for many customers. A Delta builds many capabilities for one customer. Years later, AI companies hit the same wall Palantir had hit. Buying AI is easy, but making it work inside a real company is hard, because the model must be wired into old systems, private documents and strict rules. So they copied the Delta idea, and FDE became one of the fastest growing job titles in tech.')}
+<h3>Two kinds of cook</h3>
+<p>There is a cook who develops a recipe for a chain of 300 restaurants. It has to work everywhere, with every stove and every helper. And there is one who is hired by a family for a wedding. They ask who is coming, who cannot eat nuts, what the kitchen is like, and cook for these 80 people.</p>
+<p>Both are good cooks. The first cooks one dish for many. The second cooks many dishes for one.</p>
 {versus('Two kinds of engineer at Palantir', ['', 'Dev (product engineer)', 'Delta (forward deployed engineer)'], [
     ['Works for', 'Many customers at once', 'One customer at a time'],
     ['Builds', 'One capability, made general', 'Many capabilities, made to fit'],
@@ -166,28 +182,44 @@ K.lesson('delta', 'Where the role came from, and why it is everywhere now', f'''
     ['Code quality bar', 'Long lived product code', 'Fast, working code, hardened if it lasts'],
     ['Learns from', 'Usage data and requests', 'Sitting next to real users']],
     'Both are engineers. The difference is who they serve and what counts as done.')}
+<h3>How the names came about</h3>
+<p>Palantir made precisely this distinction in its early years. Whoever built the product was called Dev, whoever went to the customers was called Delta. The company sold to authorities and factories in which each place was different, and a program from the box would never have worked there. So the Deltas flew out, built on the spot what was missing, and brought back what was needed more than once.</p>
+<p>For years this was considered a peculiarity of this one company. Investors even counted it as a weakness, because people who fly out are expensive and do not grow by themselves as software does.</p>
 {story('Palantir names the role', 'early 2010s', '<p>Palantir split its engineers into Devs and Deltas. The Pragmatic Engineer quotes the company\u2019s framing: a Dev works on one capability for many customers, a Delta on one customer for many capabilities. Former Palantir staff later founded many companies, and AI companies copied the model from 2024 onward.</p>', 'https://newsletter.pragmaticengineer.com/p/forward-deployed-engineers')}
+<h3>Then came the language models</h3>
+<p>From 2023 onwards every company could rent a model that writes, reads and reasons. The first demonstration took an afternoon and impressed everybody. After that nothing happened for a long time. The model did not know the company&rsquo;s documents. It was not allowed into the systems. Nobody could say how often it was wrong. And the employees went on working as before.</p>
 {story('Most AI pilots stall', 'August 2025', '<p>MIT\u2019s NANDA project studied 150 interviews, 350 surveys and 300 public deployments. About 5 percent of pilots reached fast revenue gains. The main problem was a learning and integration gap, not model quality. Solutions bought from or built with an outside partner succeeded about two thirds of the time, internal builds about a third as often. That gap between a clever model and a working system is exactly the job of an FDE. Critics have questioned how the 5 percent was counted, so read it as a warning sign.</p>', 'https://fortune.com/2025/08/18/mit-report-95-percent-generative-ai-pilots-at-companies-failing-cfo/')}
+<p>Read the numbers from this report with some care, as the box says. But the direction is confirmed by nearly everyone who works in this field: it hardly ever fails because of the model. It fails in the cellar, with the pipes.</p>
 {deep('Why the idea spread to AI companies', '<p>Large language models are powerful but general. A bank, a hospital or a law firm only gets value when the model is connected to its own documents, tools and rules, and when someone proves the answers are good enough. That work does not fit in a product release. So OpenAI, Anthropic, Databricks, Cohere, Salesforce and many startups now hire FDEs to sit with their biggest customers and make AI work there. Salesforce describes pods of one deployment strategist and two FDEs working with one client for about three months.</p>')}
+<h3>What it pays</h3>
+<p>That the job is in demand can be seen from the salaries in the job posts. They are on the level of experienced product engineers, and at some AI companies above it.</p>
 {table(['Company', 'Posted pay range for FDEs (base, US dollars)', 'Source'], [
     ['OpenAI', '185,000 to 300,000 plus equity', 'OpenAI careers page, December 2026'],
     ['Anthropic', 'about 200,000 to 320,000', 'Anthropic job posts, December 2026'],
     ['Databricks', '152,900 to 210,200', 'Databricks careers page'],
     ['Harvey', '165,000 to 200,000', 'Job post, removed February 2026']])}
+<p>These are ranges from the United States for the basic salary. In other countries they are clearly different, and a higher salary usually comes with travel, so with evenings that you do not spend at home.</p>
 {note('Job post counts for FDE roles grew by more than 800 percent between January and September 2025 according to Indeed figures quoted by Salesforce. Counts like this are noisy, because many companies relabel other roles as FDE.', 'tip')}
 {see('genai', 'ga-careers', 'Careers in generative AI', 'Where the FDE sits among AI engineer, ML engineer and applied scientist roles.')}
 ''', kw=['Palantir', 'Delta', 'Dev', 'one customer many capabilities', 'MIT NANDA', 'pilot failure', 'salary', 'demand'])
 
 K.lesson('compare', 'FDE, software engineer, sales engineer, architect or consultant', f'''
-{talk('Many jobs touch customers, so the names get mixed up. The easiest test has two questions. How deep is the code you write? And how much of your time is spent inside one customer\u2019s world? A product software engineer writes deep code but rarely meets customers. A sales engineer meets customers a lot but mostly builds demos to win a deal. A consultant gives paid advice and usually leaves the building of software to others. A solutions architect designs and advises, with some code. The FDE is the one who scores high on both questions at the same time. Even inside one company there are several kinds of FDE, and there is a clear line between the work before a contract is signed and the work after it.')}
+<h3>Four people at a kitchen</h3>
+<p>Somebody wants a new kitchen. In the showroom a friendly person opens drawers and shows how quietly they close. An architect draws a plan. An adviser says for a fee which of three offers is the best. And then somebody comes with tools, finds out that the wall is crooked, saws the worktop to fit and leaves only when the tap runs.</p>
+<p>All of them &ldquo;do kitchens&rdquo;. If you want to know who is who, watch who has sawdust on their trousers, and who is still there on the last day.</p>
 {table(['Role', 'Main goal', 'Code depth', 'Customer time', 'Feeds the product'], [
     ['Product software engineer', 'Features that scale to every customer', 'Deep', 'About 10 to 20 percent', 'Builds it'],
     ['Forward deployed engineer', 'An outcome at one customer', 'Deep, production code', 'About 60 to 80 percent', 'Yes, by design'],
     ['Sales or solutions engineer', 'Win the deal', 'Demos and prototypes', 'High, before the sale', 'Sometimes'],
     ['Solutions architect', 'A sound design', 'Some, mostly advice', 'Medium to high', 'Sometimes'],
     ['Consultant', 'A delivered project, billed by time', 'Little', 'High', 'Rarely']])}
+<h3>The two questions</h3>
+<p>With job titles the same two questions help as on the map. How deep is the code this person writes, and how much of their time do they spend in the world of one customer.</p>
 {note('The customer time figures are the ranges PostHog publishes for its own FDE and engineering roles. Other companies differ, so treat them as a rough guide.', 'tip')}
 {run('hours')}
+<p>The little program turns the percentages into hours. With a week of 40 hours a product engineer spends 4 to 8 with customers, an FDE 24 to 32. So of five days, three to four belong to the customer. This is not a small difference in emphasis. It is a different life.</p>
+<h3>Not all FDEs do the same</h3>
+<p>At larger companies the job has split up. One brings new customers from the contract to the first use. One searches for mistakes and has to be quick. One builds the tools that all the others use.</p>
 {table(['FDE variant', 'What it focuses on', 'Seen as a job title at'], [
     ['Onboarding', 'Get a new customer from contract to first production use', 'AssemblyAI'],
     ['Triage', 'Debug customer issues fast and route the hard ones to engineering', 'AssemblyAI'],
@@ -195,6 +227,8 @@ K.lesson('compare', 'FDE, software engineer, sales engineer, architect or consul
     ['Platform', 'Build the shared tools and templates other FDEs deploy with', 'OpenAI'],
     ['Vertical, for example healthcare', 'Deep work in one industry and its rules', 'OpenAI']])}
 {note('These titles were seen on job boards in December 2026. Titles change often, so read what the post asks you to own.', 'tip')}
+<h3>The line at the signature</h3>
+<p>Between the time before the contract and the time after it there is a line, and much trouble comes from the fact that nobody draws it.</p>
 {versus('Before the signature and after it', ['', 'Pre-sales (before the contract)', 'Post-sales (after the contract)'], [
     ['Who leads', 'Account executive and sales or solutions engineer', 'FDE, with the account team in support'],
     ['FDE role', 'Sometimes joins late for a technical check on real data', 'Owns delivery of the outcome'],
@@ -202,12 +236,18 @@ K.lesson('compare', 'FDE, software engineer, sales engineer, architect or consul
     ['Measured by', 'Deal signed', 'Time to first value, real usage, renewal'],
     ['Hand off', 'Account team writes what was promised, to whom, and the success measure', 'FDE reads it on day one and flags any promise it cannot keep']],
     'Ask for the hand off note before you start. A promise made in the sale becomes your scope.')}
+<p>Before the signature everybody wants to hear yes. Things are promised in a friendly conversation that later turn out to be three weeks of work. Afterwards you stand there, and the customer says: &ldquo;But we were told.&rdquo; So ask for a page on which it says what was promised, to whom, and how success will be measured. Do it on the first day, when a correction is still a friendly talk.</p>
 {run('classify')}
+<h3>Reading a job post</h3>
+<p>The program goes through a job post and counts words that give the role away. &ldquo;Production code&rdquo;, &ldquo;embedded&rdquo;, &ldquo;deploy&rdquo;, &ldquo;own the outcome&rdquo; speak for an FDE, &ldquo;quota&rdquo; and &ldquo;win the deal&rdquo; for sales, &ldquo;billable&rdquo; and &ldquo;workshop&rdquo; for a consultant. In the example there are six words for the FDE, one for sales, since &ldquo;demo&rdquo; occurs, and none for the consultant.</p>
+<p>You can use this by hand with each post. Do not read the title. Underline the verbs. What will you be doing on a Tuesday at eleven o&rsquo;clock. If all the verbs are &ldquo;present&rdquo;, &ldquo;support&rdquo; and &ldquo;accompany&rdquo;, then hardly any code will come of it, no matter what it says at the top.</p>
 {see('agents', 'ag-careers', 'Agent engineering careers', 'The careers chapter of the AI Agents subject compares AI engineer, agent engineer and FDE roles side by side.')}
 ''', kw=['software engineer', 'sales engineer', 'solutions architect', 'consultant', 'FDE variants', 'onboarding', 'triage', 'pre-sales', 'post-sales'])
 
 K.lesson('money', 'How the vendor earns and how your impact is counted', f'''
-{talk('A lemonade stand can earn in two ways. It can sell a weekly pass for a fixed price, or it can charge for every cup poured. AI vendors do both. Some customers pay a fixed yearly subscription. Others pay for what they use, such as the number of words, called tokens, that the model reads and writes. An FDE is not a salesperson, but you need to read this money map. It explains why your company sends FDEs to some customers and not others, and why the thing that counts is not a demo but real daily use that keeps growing.')}
+<h3>Season ticket and single trip</h3>
+<p>A swimming pool sells two things. The season ticket costs the same whether you come every day or never. The single ticket is paid each time. For the pool the season ticket is pleasant, because the money is safe. But whoever has bought one and never comes will not buy one next year.</p>
+<p>AI companies earn in both ways. A fixed amount per year, or a price for what is used, mostly by the number of tokens. A token is a piece of a word, and in English three quarters of a word on average.</p>
 {table(['Term', 'Plain meaning', 'Why an FDE cares'], [
     ['ARR, annual recurring revenue', 'What the customer pays per year on repeat contracts', 'The size of the account, often the reason you are there'],
     ['Consumption or usage revenue', 'Money that grows with use, for example price per million tokens', 'Revenue only arrives when your system is used in production'],
@@ -215,48 +255,81 @@ K.lesson('money', 'How the vendor earns and how your impact is counted', f'''
     ['Renewal', 'The customer signs again at the end of the term', 'The value you proved is what gets them to sign'],
     ['Expansion', 'The customer buys more: new teams, new use cases', 'A second use case often starts from your first win'],
     ['Net revenue retention, NRR', 'This year\u2019s revenue from last year\u2019s customers, divided by last year\u2019s', 'Above 100 percent means existing customers grow']])}
+<h3>Why this concerns an engineer</h3>
+<p>With payment by use, a contract that has been signed is worth nothing yet. Only when people work with your system every day does money flow. This explains many things that otherwise seem strange: why your company is not satisfied with a successful demonstration, why it asks about daily users, and why it sends you to one customer for three months and answers another with a link to the documentation.</p>
 {run('revenue')}
+<h3>Reading the table</h3>
+<p>There are three invented customers. The bank pays 100,000 a year as a fixed amount and used 3,000 million tokens last month. At 10 dollars per million that is 30,000 a month, times 12 is 360,000. Together 460,000, after 300,000 a year ago.</p>
+<p>The hospital grew from 80,000 to 110,000. The shop has no fixed part, and its use has gone down, from 200,000 to 144,000.</p>
+<p>At the bottom is the number that investors look at first. All existing customers together now bring in 714,000, and a year ago it was 580,000. 714 divided by 580 is 1.231, so 123.1 percent. Even without a single new customer the company would have grown by almost a quarter. And if you look more closely, you see that this comes from the bank alone, and that somebody should call the shop.</p>
 {table(['How an FDE\u2019s impact is measured', 'What it looks like'], [
     ['Time to first value', 'Days from contract to the first real user getting a real result'],
     ['Production usage', 'Daily active users, tasks done, tokens used in production rather than in tests'],
     ['Business outcome', 'The customer\u2019s own number moved: hours saved, errors cut, claims paid faster'],
     ['Expansion', 'New use cases and teams that follow the first one'],
     ['Product learning', 'Field notes that became product features']])}
+<h3>What your own work is measured by</h3>
+<p>The first line is the time until the first real benefit. Not until the first demonstration, but until a real person gets a real result out of it. Whoever is asked after half a year what they have done should be able to answer with a number that belongs to the customer: &ldquo;Reading a claim used to take nine days and now takes one.&rdquo;</p>
+<p>So write down on the first day how things are now. Without a number from before there is no improvement afterwards, only a feeling. This is forgotten surprisingly often, and later it cannot be made up for.</p>
 {deep('Why FDEs go to some accounts and not others', '<p>An FDE is expensive, so vendors place them where the work can pay back: accounts with large possible usage, a strategic name other buyers will follow, or a problem that will teach the product something new. a16z suggests a vendor focus on 3 to 5 customers at a time. Small accounts are usually served with self serve docs and templates instead. When you understand this, a request to spend two weeks on a tiny custom report reads differently.</p>')}
 {note('All prices and accounts in the program are made up. Real token prices change often and differ by model, so never quote them from memory to a customer.', 'warn')}
 ''', kw=['ARR', 'consumption revenue', 'usage based pricing', 'run rate', 'renewal', 'expansion', 'net revenue retention', 'time to first value'])
 
 K.lesson('day', 'A week in the life', f'''
-{talk('No two weeks look the same, and that is the point of the job. On Monday you might fly to a customer\u2019s office and sit with the people who will use your tool. On Tuesday you are stuck because the security team has not opened a firewall port, so you write a status note, chase the right person and build against sample data meanwhile. On Wednesday a first version runs on real data and you show it to three users, who tell you the screen is wrong. On Thursday you fix it, write tests and plan the release with the customer\u2019s IT team. On Friday you write a short note to your own product team about what kept breaking, so they can fix it for everyone.')}
+<h3>The vet in the country</h3>
+<p>A vet in the country has a plan in the morning with six farms on it. At the second one a calf is coming the wrong way round, and the plan is worth nothing. In the evening they have been to four farms, everything important was done, and one farmer has been phoned. Whoever judges the day by the plan would call it a bad one.</p>
+<p>This is what the week of an FDE looks like. There is a plan, it is useful, and by Tuesday it is wrong.</p>
 {steps('The shape of a typical engagement week', [
     '<b>Listen</b>: sit with users, watch the real work, write down the pain in their words.',
     '<b>Unblock</b>: chase data access, accounts, network rules and approvals.',
     '<b>Build</b>: write code on the customer\u2019s systems, small and working first.',
     '<b>Prove</b>: show it to users, run tests the customer agrees with, measure.',
     '<b>Report</b>: a short written update to the customer and a field note to your own product team.'])}
+<h3>A week in detail</h3>
+<p>On Monday you sit beside three people while they work, and you say little. In the afternoon you know that the most annoying step is not in any document: for each case they type a number from one program into another.</p>
+<p>On Tuesday it turns out that the access you were promised does not exist. Instead of waiting you write a short message to the person who can approve it, with everything they need to say yes. And in the meantime you build with invented data that has the same form.</p>
+<p>On Wednesday the first version runs. Three users try it. One of them does not find the button, and you do not explain to them where it is, but write down that it is in the wrong place.</p>
+<p>On Thursday you move it, write tests, and plan with the IT department when it may go live. On Friday you write two short texts. One to the customer: this was done, this is open, this I need from you. And one home to the product team: this broke for the third time, and it was with the third customer.</p>
 {field('the first week', [
     ['The data you were promised is not ready', 'Build against a small sample, write down the exact access you need and who can approve it'],
     ['Two managers want different things', 'Write both asks down, ask who owns the decision, and agree one success measure'],
     ['Your laptop cannot reach their systems', 'Ask for a customer laptop or a jump host early, it can take weeks'],
     ['Users are polite but not using the tool', 'Sit with them during real work and watch where they give up']])}
+<h3>How much of it is code</h3>
+<p>People who come from product development are surprised at how little of the week is typing. On a good week it is half. The other half is listening, writing, waiting in a clever way, and convincing.</p>
+<p>This other half is not a disturbance of the real work. If the approval arrives two weeks earlier because you wrote a clear message, this has brought the project further than any code you could have written in those two weeks.</p>
 {see('fde', 'fd-onsite', 'Onsite, travel and ambiguity', 'The rest of this part covers the first week, travel and acting when nobody has the answer.')}
 ''', kw=['day in the life', 'onsite', 'unblock', 'status update', 'field note', 'travel'])
 
 K.lesson('mindset', 'The FDE mindset', f'''
-{talk('A few habits make good FDEs. First, outcome over output. Nobody at the customer cares how many lines you wrote. They care that claims get paid faster or that nurses spend less time on forms. Second, decide fast when you safely can. Amazon talks about two way doors, decisions you can walk back, and one way doors, decisions you cannot. Most choices in a prototype are two way doors, so make them quickly. Deleting data, changing a shared database or promising a feature to every user are one way doors, so slow down, write it down and ask the owner. Third, own the problem even when it is not your fault, such as a slow firewall ticket. Fourth, write things down, because you will not be in the room forever.')}
+<h3>Shoes and tattoos</h3>
+<p>You can take shoes back to the shop. If they pinch, you exchange them, and that costs you half an hour. A tattoo stays. Nobody thinks about buying shoes for three weeks, and nobody should decide on a tattoo at the cash desk.</p>
+<p>A great deal of time is lost in companies because shoes are discussed like tattoos. And now and then something terrible happens because somebody got a tattoo as if it were shoes.</p>
 {viz('fddoor')}
+<h3>Counting points for a decision</h3>
+<p>The animation makes a small calculation out of this. How hard is it to undo: easy gives 0, hard 2, never 4. How many hours would it take, divided by ten. And whom does it affect: only me 0, the team 1, the company 2, everybody 3.</p>
+<p>Renaming columns in the customer&rsquo;s shared database is hard to undo, that is 2. It would take 30 hours to turn it back, 3 more. And it affects the whole company, 2 more. That makes 7. From 4 on it counts as a door through which you only go in one direction. So write it down, ask the one it belongs to, take your time.</p>
+<p>Now choose the charting library. Easy to undo, two hours, only you: 0.2 points. Choose one and go on. If it was the wrong one, you will have lost two hours. A meeting about it with four people for an hour would have cost four.</p>
 {run('doors')}
+<p>The program does the same for three decisions and writes them down in a form that can be opened in a spreadsheet. Deleting last year&rsquo;s logs gets 14 points, by far the most. The &ldquo;free disk space&rdquo; that is given as a reason sounds harmless. This is precisely why the list is useful. It asks about the consequences and not about how harmless something sounds.</p>
 {table(['Habit', 'What it looks like', 'What it is not'], [
     ['Outcome over output', 'Measure the business result the customer cares about', 'Counting features or commits'],
     ['Bias for action', 'Ship a small working thing this week', 'Rushing one way door decisions'],
     ['Extreme ownership', 'Chase the blocker yourself', 'Blaming the customer\u2019s IT team'],
     ['Humility', 'Users know their work better than you do', 'Telling users they are wrong'],
     ['Write it down', 'Notes, decisions and runbooks others can follow', 'Knowledge that lives only in your head']])}
+<h3>The five habits in daily life</h3>
+<p>&ldquo;Outcome over output&rdquo; means that you ask yourself in the evening what is different for the customer now, and not how many lines you have written. Sometimes the best day is the one on which you deleted a function because a changed form made it unnecessary.</p>
+<p>&ldquo;Extreme ownership&rdquo; is easily misunderstood. It does not mean that you do everything yourself. It means that no problem ends at you with the sentence &ldquo;that is not my area&rdquo;. If the network department is slow, it is not your fault, but it is your problem.</p>
+<p>And &ldquo;write it down&rdquo; is what makes you replaceable, in the good sense. You will leave at some point. What is only in your head leaves with you.</p>
 {note('The FDE role is also copied badly. In March 2026 The Pragmatic Engineer reported engineers hired as FDEs who were really doing sales work, and one quit after four weeks. Before you join, ask three things: how much production code FDEs shipped last quarter, who owns the outcome at the customer, and whether the role carries a sales quota.', 'warn')}
 ''', kw=['outcome over output', 'two way door', 'one way door', 'ownership', 'bias for action', 'relabelled roles'])
 
 K.lesson('ethics', 'Acceptable use, ethics and honest limits', f'''
-{talk('Sometimes a customer asks for something that should not be built. Imagine a shop asking you to fit a camera that reads how happy each cashier looks and docks their pay when they frown. It would be easy to build, and the customer is paying. But your company has rules about how its AI may be used, called an acceptable use policy or usage policy, and some uses are also against the law. A good FDE knows those rules before the meeting, says clearly what they can and cannot do, takes hard cases to the right people inside their own company, and writes the decision down. The same honesty applies to what the model can do. Saying this will not work well enough yet is part of the job.')}
+<h3>The locksmith and the wrong door</h3>
+<p>A locksmith is asked to open a door. The customer is friendly, pays well, and the lock is simple. But it is not their flat. It is the flat of somebody who has moved out and does not want to be found.</p>
+<p>The locksmith can do it. This is not the question. The question is whether they ask beforehand whose door it is.</p>
+<p>You will be asked for things that can be built and should not be built. Mostly without bad intentions. A manager is worried about their people and wants to &ldquo;see who is not doing well&rdquo;. This turns into a camera that judges faces.</p>
 {wwh('An acceptable use policy is the vendor\u2019s written list of uses its AI may not be put to, and uses that need extra care. Laws such as the EU AI Act add banned practices and high risk areas with strict duties.',
      'The FDE is often the first person to hear what a customer really wants to do. A harmful use caught in a scoping call costs nothing. The same use found after launch can hurt people and end the account.',
      'Check every new use case against the policy and the law, sort it as allowed, needs review or out of bounds, escalate the middle group inside your company, and record the decision with the reasons.')}
@@ -265,24 +338,56 @@ K.lesson('ethics', 'Acceptable use, ethics and honest limits', f'''
     ['Needs review: a high risk area', 'Rank job applicants, decide on loans, triage patients', 'Escalate to your legal and trust team, plan human review, logging and evals before any build'],
     ['Out of bounds: banned by policy or law', 'Read staff emotions from webcams at work, score citizens\u2019 social behaviour', 'Decline in writing, explain the rule, offer a lawful alternative if one exists'],
     ['Grey: lawful but you are unsure', 'A use that could harm a vulnerable group', 'Do not decide alone. Ask your manager and policy team, and write down what was decided']])}
+<h3>Three drawers</h3>
+<p>Most requests belong in the first drawer, and there is nothing to talk about. Summarising support tickets harms nobody.</p>
+<p>In the second are the things that decide about people: who gets a job, a loan, a place in a course. These can be built, but with care. A person has the last word, it is recorded why, and it is checked whether certain groups come off worse. This is not something you decide at the customer&rsquo;s table. You take it with you to the people in your company who are responsible for it.</p>
+<p>In the third are things that are not done. In the European Union reading the feelings of employees at work is forbidden, apart from medical and safety reasons, and so is judging people with points for their social behaviour.</p>
 {note('Under the EU AI Act, Article 5 bans some practices outright, such as social scoring and emotion recognition in the workplace or in schools. Annex III lists high risk areas such as employment, access to credit and essential services, education, and law enforcement, which carry duties like risk management, human oversight and logging. This is a summary for orientation, not legal advice. Your company\u2019s legal team decides.', 'warn')}
 {run('usecheck')}
+<h3>What the program can do and what it cannot</h3>
+<p>It goes through three requests, looks for words, and puts each into a drawer with a date, the person responsible and the reason. The last column is the important one. If someone asks in a year why this was turned down, it says so there.</p>
+<p>The searching for words itself is far too simple for real life. &ldquo;Find out who is about to resign&rdquo; contains none of the words and still belongs in the second drawer at least. So the program does not replace thinking. It makes sure that the thinking gets written down.</p>
 {story('Grey areas at Palantir', 'about 2013 to 2021', '<p>Nabeel Qureshi writes that Palantir\u2019s customers fell into three groups: morally neutral, clearly good, and grey areas such as the military, police, immigration enforcement and health insurers. He argues such institutions need to exist, but warns that this can become an argument for doing whatever those in power want, so each case has to be judged on its own. He also notes that Palantir stopped working with one part of US immigration enforcement while it kept working with another.</p>', 'https://nabeelqu.substack.com/p/reflections-on-palantir')}
+<h3>When your own company has an interest</h3>
+<p>The more difficult cases are the quiet ones. Nobody wants to do anything forbidden, but what is good for the customer is less good for your company.</p>
 {versus('When the customer\u2019s interest and your company\u2019s differ', ['', 'Short term pull', 'What a trusted FDE does'], [
     ['A cheaper or smaller model would do the job', 'Keep the bigger model, it earns more usage', 'Recommend what fits, with the eval numbers'],
     ['The model is not good enough for the task yet', 'Ship it and hope', 'Say so, show the failing cases, propose a safer rung or a narrower task'],
     ['The customer does not need AI for this step', 'Add AI anyway', 'Use plain code or a rule, and put AI where it adds value'],
     ['Sales promised a feature that does not exist', 'Stay quiet in the meeting', 'Correct it with your account team first, then reset the plan with the customer']],
     'Honesty about limits costs a little this quarter and earns trust for years. Customers renew with engineers they believe.')}
+<p>A cheaper model would do. Your company earns less from it. Say it anyway, with the test results beside it. The customer will find out sooner or later, and then they will either remember that you told them or that you did not. An FDE lives on being believed when they say &ldquo;this will work&rdquo;. You can only spend this belief once.</p>
 {script('Saying no in a scoping call', [
     ['Customer', 'We want the assistant to flag which staff seem unhappy on video calls, so managers can act.'],
     ['FDE', 'I cannot build that one. Reading staff emotions at work is outside our usage policy, and in the EU it is a banned practice. I will note it in our call summary.'],
     ['Customer', 'Then what can we do about burnout?'],
     ['FDE', 'We could summarise anonymous survey comments by theme, with your HR team reviewing every report. Shall I write that up as an option?']])}
+<h3>How to say no</h3>
+<p>Look at how the conversation in the box is built. First a clear no without &ldquo;actually&rdquo; or &ldquo;it would be difficult&rdquo;. Then the reason, in one sentence. Then that it will be recorded. And then the question that lies behind the request is taken seriously: what can we do about exhaustion.</p>
+<p>Behind nearly each request that you have to turn down there is a real worry. Whoever only says no leaves the customer alone with it, and next week they will ask somebody else. Whoever offers a different way remains the one they talk to.</p>
 {see('ai-security', 'as-euact', 'The EU AI Act', 'The AI Security subject explains the risk tiers, the banned practices and the duties for high risk systems in depth.')}
+<h3>What an FDE costs and brings</h3>
+<p>A calculation for the size of it. An FDE with salary, additional costs, travel and equipment costs a company in the United States around 350,000 dollars a year. If they look after three customers a year, that is about 117,000 per customer.</p>
+<p>For this to be worth it, a customer has to bring in clearly more over the years. The bank from the program above went from 300,000 to 460,000 within a year, so 160,000 more. There it has paid for itself. The hospital with 30,000 more would not have.</p>
+<p>This also explains why the last step, reporting back, is not a favour. If out of three customers one finding becomes a part of the product that helps 200 others, the calculation looks quite different. The FDEs who understand this are the ones who are listened to in their own company.</p>
+<h3>A second example: the fish auction in Vigo</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>Uxía Lorenzo works as an FDE for a company that makes software for predicting prices. Her customer is a cooperative in Vigo in the north-west of Spain, where fish is auctioned from five in the morning. The software was to suggest to the fishermen which harbour they should head for in order to get a good price. It had been bought in spring. In September three of 90 boats were using it.</p>
+<p>Uxía flew there. On the first morning she stood in the hall at half past four and asked nothing. She saw that the fishermen decide at about two in the morning, out at sea, with wet gloves and a bad connection. The software sent an email with a table at six.</p>
+<p>In the company they had thought that the predictions were not good enough. They were quite good. They came four hours too late and on the wrong device.</p>
+<p>She built a small bridge. At half past one the system calculated with the catches that had been reported by then and sent one line by radio text to the ship&rsquo;s system: &ldquo;Vigo 6.10, Marín 5.80, hake&rdquo;. For this she had to get into the auction hall&rsquo;s program from 2004. The access took eleven days. In the meantime she worked with an invented day.</p>
+<p>Then the chairman asked for something else. He wanted a list of which boats sell elsewhere. &ldquo;So that we can talk to them.&rdquo; Uxía asked what would happen to those on the list. It turned out that they were to get worse places in the hall. She said that she would not build this, that the data had been given for the prices, and wrote it down. He was annoyed for two days. Then they agreed on a number without names: how many tonnes go elsewhere and why. The most common reason was the waiting time when unloading, and something could be done about that.</p>
+<p>In December 61 boats were using it. Uxía wrote home: the time of the message is more important than its accuracy, and the third customer in a row has people without email at work. In the following year the product had a function &ldquo;deliver by text message at a chosen hour&rdquo;. It was used by 40 customers, and most of them have nothing to do with fish.</p>
+<h3>A wrong belief: an FDE is a developer who also has to talk</h3>
+<p>Many developers think of the job like this: the real work is the code, and in addition there are, unfortunately, the meetings. Whoever goes into it with this attitude will be unhappy, and the customer will notice.</p>
+<p>In Vigo the code was a few hundred lines. Any good developer could have written it in three days. What nobody else had found out was that it had to arrive at half past one and by radio. This finding was the work. The code was its result.</p>
+<p>The reverse is just as wrong, though. Somebody who only talks would have written a report in which it says that the time of delivery should be optimised. And in December there would still have been three boats.</p>
 ''', kw=['acceptable use policy', 'usage policy', 'ethics', 'EU AI Act', 'high risk', 'banned practices', 'divided loyalty', 'honesty', 'escalate'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<h3>What you should take with you</h3>
+<p>An FDE writes real code inside the world of one customer and answers for a result there. They bring back what others need too. They decide quickly about things that can be undone and slowly about the others. They know what the money depends on, and they know what they will not build, before somebody asks them.</p>
+<p>Something for today: take a task from your own work and give it the two numbers from the map, code depth and customer time. Then find the last decision that was discussed for longer than an hour in your team, and count its points. See whether it was shoes or a tattoo.</p>
 {recap([
     '<b>FDE</b>: a software engineer embedded with one customer, writing production code on their systems and owning an outcome.',
     '<b>Origin</b>: Palantir\u2019s Deltas, one customer and many capabilities, against Devs, one capability and many customers.',
