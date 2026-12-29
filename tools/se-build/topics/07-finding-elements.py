@@ -239,43 +239,86 @@ const { Builder, Browser, By, Key } = require('selenium-webdriver');
 ''', expect='after click: my-text')
 
 K.lesson('oneormany', 'Find one or find many', f'''
-<p>Every Selenium binding has two find methods, and their only difference is how many results they return and what they do when nothing matches.</p>
+<h3>&ldquo;Bring me the red cup&rdquo; and &ldquo;bring me all the red cups&rdquo;</h3>
+<p>A grandmother says to her grandchild: &ldquo;Bring me the red cup from the cupboard.&rdquo; The child comes back with a red cup. If there is none, it calls out: &ldquo;There isn&rsquo;t one!&rdquo; The next day she says: &ldquo;Bring me all the red cups.&rdquo; The child comes with a tray. There are three cups on it, or one, or none. An empty tray is not a reason to shout. It is an answer.</p>
+<p>In Selenium there are two commands that differ in precisely this. One brings one element, the other brings a tray.</p>
 {table(['', 'find element (singular)', 'find elements (plural)'], [
     ['Returns', 'One element: the first match in page order', 'A list of every match, in page order'],
     ['No match', 'Raises no such element', 'Returns an empty list'],
     ['W3C command', 'Find Element', 'Find Elements'],
     ['Use it for', 'An element that must be there', 'Counting, looping, or checking that something is absent']])}
+<p>The important row is the second. If nothing is found, the first command raises an alarm, an exception. The program jumps out if nobody catches it. The second one returns an empty list and says nothing. Both are right, but for different questions.</p>
+<p>If you want to press the button &ldquo;Pay&rdquo;, it has to be there. If it is missing, the test should fail at once, and at this spot. Take the first. If you want to know how many products are listed, or whether an error message has disappeared, an alarm is no use to you. Take the second and look at the length of the list.</p>
 {MANY}
+<p>First the program asks for all the fields on the contact page and gets six. They come in the order in which they stand on the page, and that is dependable. Then it asks for a field for an email address, which does not exist here. The list is empty, &ldquo;email boxes: 0&rdquo;, and the program calmly goes on. Then it asks for the same thing with the other command, and there is the alarm.</p>
+<p>In the languages the alarm has slightly different names: <code>NoSuchElementException</code> in Java and Python, <code>NoSuchElementError</code> in JavaScript. The error on the postcard is the same.</p>
 {scene('checking the search results', '<p>A test types "laptop" into a shop search and must check that exactly 20 results appear and that none says "Out of stock". It uses find elements on the result cards, checks the list has 20 entries, then loops over them reading each status. To check that an error banner is gone, it asks find elements for the banner and expects an empty list, which never raises.</p>')}
+<p>In this example both kinds of questions come up. Twenty cards, that is a tray with something to count. No error banner, that is a tray that should be empty. Notice how the wish &ldquo;it should not be there&rdquo; is expressed. You do not write &ldquo;look for the banner and be glad if there is an alarm&rdquo;. You ask for the tray and check that it is empty.</p>
 {note('find elements never waits for the first element to appear unless an implicit wait is set, and then it returns as soon as at least one matches. An empty list can mean the page is not ready yet. Chapter 4.1 shows how to wait properly.', 'warn')}
+<p>And here the empty tray becomes treacherous. Imagine the child looks into the cupboard while somebody is still putting the cups away. It finds none and brings back an empty tray. That is honest, but it says something about the moment and not about the cupboard. If a page is still loading, all the lists are empty at first. A test that checks &ldquo;there is no error message&rdquo; straight after a click is always green, including on days when the message appears half a second later. So first wait for something that proves that the page is ready, and only then ask about what should be missing.</p>
 ''', kw=['find element', 'find elements', 'first match', 'empty list', 'NoSuchElementException', 'list', 'loop', 'count elements'])
 
 K.lesson('scope', 'Search inside an element', f'''
-<p>Instead of searching the whole page, you can first find a container and then search inside it. The documentation calls this evaluating a subset of the DOM. In Java and C# the driver, an element and a shadow root all implement the same <code>SearchContext</code> interface, which is why they share the find methods.</p>
+<h3>First the drawer, then the scissors</h3>
+<p>&ldquo;Where are the scissors?&rdquo; &ldquo;In the kitchen, second drawer from the top.&rdquo; Whoever hears this does not search the entire flat. They go to the drawer and look only there. This is quicker, and besides, there is another pair of scissors in the bathroom that is not meant.</p>
+<p>In Selenium you can also open a drawer first. You find a larger element, a form, a table row, a card, and then start the search from there. The commands are the same, only in front of the dot there is no longer <code>driver</code> but the element you have found.</p>
 {SCOPE}
+<p>First the form is found. In it six fields are looked for and found. So far it is as expected. Then come two lines that differ by a single dot, and the results are 1 and 0.</p>
+<h3>The trap with the two strokes</h3>
+<p>On this page there is one link, and it is outside the form. The question is: &ldquo;How many links are there in the form?&rdquo; The right answer is zero. With <code>//a</code> one is reported.</p>
+<p>In XPath two strokes at the beginning mean &ldquo;from the garden gate&rdquo;. It does not matter that you are standing in the kitchen and have opened the drawer. Whoever hears &ldquo;from the garden gate&rdquo; goes out and starts from the front. With a dot before it, <code>.//a</code>, it means &ldquo;from here&rdquo;. Then the search stays in the drawer.</p>
+<p>This is one of the most widespread mistakes there are, since it is quiet. There is no alarm. You simply get an element from somewhere else on the page. If in a list of ten products you search each card with <code>//span[@class="price"]</code>, you get the price of the first product ten times. The test compares ten times, everything is correct, and nine prices have never been looked at.</p>
+<p>With CSS there is no such trap. A CSS selector on an element always looks inside.</p>
 {viz('se-scope')}
-<p>The second line of output is the most common XPath mistake in Selenium. An XPath that begins with <code>//</code> always starts at the top of the document, even when you call it on an element. Start with <code>.//</code> to search below the element. CSS selectors called on an element never have this problem.</p>
-<p>The documentation also points out that a nested search costs two commands. When a single CSS selector such as <code>form #lname</code> can say the same thing, it is one command and slightly faster.</p>
+<p>Set the search in the animation to &ldquo;the form element&rdquo; and choose <code>xpath //a</code>. Watch which elements are looked at. The search leaves the form. Then change to <code>xpath .//input</code> and see how it stays inside. The third choice for the starting place, &ldquo;the shadow root&rdquo;, belongs to the next lesson. Come back here afterwards.</p>
+<p>In the last lines of the program the same field is looked for in two ways. Once in two steps, first the form and then the field. And once in one, <code>form #lname</code>. The result is the same element. The second needs one postcard instead of two. If you can say it in one breath, do so.</p>
 {note('Searching inside a container is still very useful when the page repeats a pattern: the Delete button inside the third row of a table, or the price inside one product card. Find the row or card first, then the button inside it.', 'tip')}
+<p>When something is repeated, on the other hand, the drawer is unbeatable. &ldquo;In the row in which Mr Okafor stands, the button Delete.&rdquo; First the row by the name, then the button in the row. Nobody has to know whether it is the third or the thirtieth.</p>
 ''', kw=['search context', 'find from element', 'scope', 'subset of the DOM', 'xpath dot', 'relative xpath', 'optimized locator', 'nested find'])
 
 K.lesson('shadow', 'The shadow DOM', f'''
-<p>Modern components often hide their insides in a <b>shadow DOM</b>: a separate tree attached to an element, called the shadow host. The page can see the host but a normal search does not go inside it. That keeps the component styles and ids apart from the rest of the page, and it also hides them from Selenium.</p>
+<h3>The jewellery box with a false bottom</h3>
+<p>In a jewellery box there are rings. You take them all out, and the box is empty. A friend presses on one corner, and the bottom rises. Underneath there are two more. They had been in the box all the time. You had just not looked in the place where they are, and nobody had told you that there is a second place.</p>
+<p>Many modern pages are put together from finished components: a calendar, a slider, a tick box in the company&rsquo;s colours. Such components often hide their insides in a **shadow DOM**. That is a small page of its own attached to an element. The element that you can see is called the host. The hidden part begins at the shadow root.</p>
+<p>This is not meant to annoy testers. It protects the component. If somebody writes &ldquo;all buttons should be red&rdquo; on the page, the button in the component stays as it is. And ids inside do not collide with ids outside. But an ordinary search does not look under the false bottom either.</p>
 {flow(('Find the host', 'A normal locator finds the element the shadow tree hangs from.'), ('Get its shadow root', 'Get Element Shadow Root. Selenium 4 and Chromium 96 or later.'), ('Search inside', 'Find Element From Shadow Root with a CSS selector.'))}
 {SHADOW}
-<p>Three facts show in this run. A search from the page cannot see the checkbox. A search from the shadow root can. And Chrome refused an XPath inside the shadow root with <code>invalid argument</code>. When this page was built, tag name was refused too, while id, name and class name worked because the binding sends them as CSS. Use CSS selectors inside shadow roots.</p>
+<p>Read the three lines of the output. Searched from the page: zero tick boxes. And yet you can see one on the screen. Then the host is found, its shadow root is asked for, and in there the search is successful.</p>
+<p>The third line shows a boundary. In a shadow root Chrome does not accept an XPath and says &ldquo;invalid locator&rdquo;. For that reason get used to CSS in there from the outset.</p>
+<p>How do you notice that you are dealing with such a component. In the developer tools of the browser there is a line saying <code>#shadow-root</code> in the middle of the page. If you can see an element, if your selector is right, and if you find it neither with nor without waiting, look for this line.</p>
 {note('A shadow root can contain another shadow host. Then you repeat the two steps: get that host, get its shadow root, search again. Each level is one more pair of commands.', 'tip')}
+<p>If one component contains another, there are several false bottoms on top of each other. You go down step by step. Write a small helper function for this that takes a list of hosts, otherwise the same four lines will soon be standing everywhere.</p>
+<p>If in the developer tools it says &ldquo;closed&rdquo; beside the shadow root, then somebody has locked it on purpose. Then you should talk to the people who have built the component and not look for tricks.</p>
 ''', kw=['shadow dom', 'shadow root', 'shadow host', 'getShadowRoot', 'shadow_root', 'web components', 'custom element', 'invalid locator'])
 
 K.lesson('activeel', 'The active element', f'''
-<p>The <b>active element</b> is the element that has the keyboard focus right now: what would receive your typing. The W3C command Get Active Element returns it, and the bindings put it under <code>switchTo()</code>.</p>
+<h3>Who has the microphone</h3>
+<p>At a meeting there is only one microphone. Whoever is holding it is heard. If somebody wants to say something, the microphone has to be passed on. And if you come into the room and want to know who is speaking, you look at who has it in their hand.</p>
+<p>In a page the focus is the microphone. The element that has it receives what is typed on the keyboard. In a text field you recognise it by the blinking line, with a button by a frame. The question &ldquo;who has it&rdquo; is answered by the command for the active element.</p>
 {ACTIVE}
-<p>This is how you test keyboard behaviour: that Tab moves through a form in a sensible order, that a dialog puts the focus on its first button, or that pressing Enter in a search box submits it. Keyboard users and screen reader users depend on that order.</p>
+<p>At the beginning nobody has it, and then the page itself counts as active, the <code>body</code>. After a click on the text field, the field has it. Then the Tab key is pressed, and it moves to the next one, the field for the password.</p>
+<p>Notice that the key was not sent to a certain element but to whoever has the microphone. That is precisely what somebody at the keyboard does.</p>
+<h3>Whom this is important for</h3>
+<p>Not everyone uses a mouse. Some people cannot, others do not want to. They move through a page with the Tab key. If it jumps from the name to the footer and then back to the address, it is a labyrinth. If a window opens and the microphone stays behind on the page, they type into a field that they cannot see.</p>
+<p>Such faults never show up in tests that click. But they are easy to check. Press Tab ten times and write down each time who has the microphone. The list has to be in the order in which somebody would read the page. It is one of the cheapest tests there are and one of the kindest.</p>
 {ladder(
     '<p>Ask for one element or for all of them. Look inside a part of the page, inside a hidden component, or at the element that has the focus.</p>',
     '<p>find element raises when nothing matches, find elements returns an empty list. Searches from an element stay inside it, except XPath that starts with //. Shadow roots need host, shadow root, then CSS.</p>',
     '<p>Each search is a W3C command with its own endpoint: Find Element, Find Elements, Find Element From Element, Find Elements From Element, Get Element Shadow Root, Find Element From Shadow Root and Get Active Element. Fewer, more precise commands make suites faster.</p>',
     '<p>The shadow root reference is its own web object with the key shadow-6066-11e4-a52e-4f735466cecf, like the element key in chapter 1.2. The W3C spec allows any strategy inside a shadow root, but browsers do not have to support XPath there, which is why portable tests use CSS.</p>')}
+<h3>A second example: the boat register of Hvar</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>Zorana and Frane look after the register of berths in a small harbour on the Croatian island of Hvar. The page shows a table: number of the berth, name of the boat, owner, paid or not, and in every row a button &ldquo;Remind&rdquo;. Zorana has written a test: for all the boats that have not paid, the button has to be there, and for the others not.</p>
+<p>The test goes through the 58 rows. In each it reads the word &ldquo;paid&rdquo; or &ldquo;open&rdquo; with <code>//td[@class="status"]</code> and compares. Green. It has been green since the winter.</p>
+<p>In June an old man comes to the office, very annoyed. He has been reminded, although he paid in March. Zorana looks. In his row it says &ldquo;paid&rdquo;, and beside it is the button. &ldquo;But I have a test for that,&rdquo; she says.</p>
+<p>She has the program print what it reads for each row. Paid, paid, paid, 58 times. Although eleven are open. She looks at it for a while. Then she sees the two strokes. From the garden gate. In every row the program had walked out and looked at the first row of the entire table. The first boat belongs to Frane, and he always pays on time.</p>
+<p>She adds a dot in front. Now the test is red, and in four rows at once. The mistake in the page itself is found quickly: whoever pays by bank transfer is entered as &ldquo;paid&rdquo;, but the button is only taken away for those who pay in cash.</p>
+<p>She writes a letter to the four. To the old man she takes it herself, with a bottle of wine. And on the wall above the desk hangs a slip since then with nothing on it but a dot. Visitors think it is art.</p>
+<h3>A wrong belief: if something was found, it is the right thing</h3>
+<p>The command that brings one element is satisfied with the first. The search from the garden gate is satisfied with something from elsewhere. In neither case is there an alarm. So with every new locator, have it printed once what was found, the text or the whole tag. And with loops, print the first three values. If they are all the same, although they should be different, you have found your mistake before it found you.</p>
+<h3>What you should take with you</h3>
+<p>One cup or a tray, that is the difference, and an empty tray is an answer. Before you trust it, make sure that nobody is still putting the cups away. Open the drawer first if there are several pairs of scissors, and put a dot in front of the two strokes. Some boxes have a false bottom. And ask now and then who has the microphone.</p>
+<p>Something for today: take a page with a list, a shop or a timetable, and write a program that prints the name and the price from each card. First do it with <code>//</code> in the card and then with <code>.//</code>. Lay the two outputs side by side. After that press Tab ten times on the same page and print the active element each time.</p>
 ''', kw=['active element', 'focus', 'switchTo activeElement', 'keyboard', 'tab order', 'accessibility', 'Keys.TAB'])
 
 # ---------------------------------------------------------------- quiz
