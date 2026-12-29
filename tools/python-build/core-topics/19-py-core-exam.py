@@ -281,6 +281,9 @@ K.lesson('map', 'The exams and how to use this chapter', f'''
 <p>Take a sheet of paper. Write down, for each line, what you believe will be printed, and do it before you open the answers. If you only think it, your memory will afterwards claim that it had known it all along. Everybody&rsquo;s memory does that. Ink does not.</p>
 <p>Then compare. With each wrong answer there is the number of the chapter in brackets. Go there, read only the one section, and do the question again the next day.</p>
 {note('Cover the answers, write down what you think each line prints, then open the answers. A wrong guess tells you exactly which chapter to reread.', 'tip')}
+<h3>What to do with a question you do not understand</h3>
+<p>Do not leave it out, and do not guess either. Make the question smaller. If you do not know what <code>sorted(d, key=d.get)[-1]</code> gives, ask first: what is <code>d</code>? What does a loop over <code>d</code> give, keys or values? What does <code>d.get</code> do with a key? What does <code>[-1]</code> pick out? Four small questions, and each of them you can answer. A long line in Python is almost always a row of short ones.</p>
+<p>This is also what somebody in an interview wants to see. If you stay silent for a minute and then say a number, they learn little about you. If you say aloud &ldquo;first this gives the keys, then they are sorted by their values, then the last one&rdquo;, they see how you think. Even if the result is wrong, that is worth more.</p>
 ''', kw=['PCEP', 'PCAP', 'exam', 'certification', 'Python Institute', 'pass mark', 'syllabus', 'revision'])
 
 K.lesson('paper_a', 'Paper A: fundamentals and control flow', f'''
@@ -303,6 +306,9 @@ K.lesson('paper_a', 'Paper A: fundamentals and control flow', f'''
 <p>Question 2. <code>7 // -2</code> is -4 and not -3. Think of the lift that always stops at the next floor below. Minus 3.5 lies between minus 3 and minus 4, and below is minus 4. The remainder follows from this: with <code>%</code> the result always has the sign of the number on the right.</p>
 <p>Question 6. The loop breaks off when <code>i</code> is 1. &ldquo;no break&rdquo; therefore does not appear. And now comes the real question: does <code>i</code> still exist after the loop? Yes. In Python the loop variable lives on after the loop and keeps the last value. So: 1.</p>
 <p>Question 8 is worth a second look too. <code>bool("False")</code> is True. The word means no, but Python does not read it. It only looks whether the text is empty.</p>
+<h3>Do not learn the answer, learn the reason</h3>
+<p>After paper A many know that <code>-7 // 2</code> gives <code>-4</code>. In the exam there will then be <code>-9 // 4</code>, and the memorised answer is of no help. The reason would have been of help: whole division always goes down, towards the smaller number, and for negative numbers down is further away from zero.</p>
+<p>So with each question ask yourself how it would have to be changed for a different answer to come out. Make a second question from each one. Whoever can invent a good exam question has understood the subject. Whoever can only answer them has perhaps only seen them before.</p>
 ''', kw=['predict output', 'operator precedence', 'floor division', 'modulo sign', 'round half even', 'while else', 'for else', 'truthiness'])
 
 K.lesson('paper_b', 'Paper B: data collections', f'''
@@ -388,6 +394,10 @@ K.lesson('bugs', 'Find the bug', f'''
     '<b>Bug 5.</b> input() returns text, and "7" * 2 is "77". Convert with int() first (1.4).',
     '<b>Bug 6.</b> list = [...] hides the built in list, so list("abc") calls a list object and fails. Never use built in names as variables (4.2).'])}
 <p>The first one deserves an extra word. In <code>[2, 4, 5, 6]</code> all even numbers are to go, and the 4 survives. When the 2 has been taken out, everybody moves up one place. The 4 now stands where the 2 was. But the loop goes on to the second place, and there stands the 5. Nobody ever looked at the 4. If you test such a program with <code>[1, 2, 3]</code>, by the way, everything seems to be right, because no two even numbers stand next to each other. Good test data contain exactly the awkward case.</p>
+<h3>How to look for a bug that you cannot see</h3>
+<p>In the listing with the six programs you knew that something was wrong. In real life nobody tells you. There you have only a strange number at the end.</p>
+<p>Go about it as with a leaking pipe. You do not look at the entire house. You look at a point in the middle: is it still dry here? Then you know in which half the leak is. With a program this means: print the value in the middle. If it is still right there, the mistake comes later. If it is already wrong, it comes earlier. With ten steps you need at most four attempts and not ten.</p>
+<p>And when you have found it, do not only repair it. Write down in one sentence how it came about, and add a test that would have found it. The same mistake likes to come back, usually in summer when nobody remembers it.</p>
 ''', kw=['find the bug', 'modify list while iterating', 'string immutable', 'missing return', 'except order', 'input is str', 'shadowing built ins'])
 
 K.lesson('traps', 'The traps in one table', f'''
@@ -442,6 +452,9 @@ K.lesson('plan', 'Exam technique and a study plan', f'''
 <p>Goce reads. He reads each chapter twice, with a yellow pen, and at the end almost everything is yellow. He nods a great deal. Three days before the date he does the first practice paper and gets 14 out of 30 right. He is shocked, because he had recognised everything.</p>
 <p>Biljana began with a practice paper on the second evening, long before she was ready, and had 9 right. She stuck a sheet of paper on the fridge with the chapters behind the 21 mistakes. Each evening she took one, read the section and wrote five lines of her own with it. On Sundays she did a paper again. 9, 15, 19, 22, 26.</p>
 <p>They compare notes. Goce has understood something that has nothing to do with Python: recognising is not the same as knowing. Whoever hears a song recognises it. Whoever is to sing it needs something else. He moves his date by three weeks and does what Biljana does. His first paper after that has 20 right, and he keeps the sheet with the ten mistakes, because it tells him what to do tomorrow.</p>
+<h3>A wrong belief: fast answers show talent</h3>
+<p>Under pressure of time some people read the first half of a question and already write. This is exactly what the questions are built for. The traps are always in the second half: a comma, a <code>return</code> that is missing, a list that two names share.</p>
+<p>Slow reading is faster. Thirty seconds of careful reading per question are five minutes for a paper of ten. A wrong answer because of a comma that was overlooked costs you a whole point, and you would have known it. Allow yourself to read every program twice, once for what it is supposed to do and once for what is really there.</p>
 <h3>What you should take with you</h3>
 <ul><li>First write it down, then open the answers. Otherwise you deceive yourself.</li><li>Each wrong answer is a signpost to one single section.</li><li>The same <code>+=</code> changes a list and rebuilds a tuple.</li><li>Texts are compared like words, numbers like quantities.</li><li>Draw a table with the variables and follow line by line.</li><li>In the exam: do not get stuck, always answer, come back later.</li></ul>
 <p>Something for today: do paper A with a pen and paper and a clock beside it. Write the number of right answers with the date on a sheet and hang it up. In a week you do it again.</p>
