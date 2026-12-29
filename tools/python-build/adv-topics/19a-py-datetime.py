@@ -283,6 +283,10 @@ K.lesson('clocks', 'Clocks and timers: time, monotonic and perf_counter', f'''
 {note('Never measure durations with datetime.now() or time.time(). The computer clock can be corrected by the network time service, or changed by hand, and then your "duration" goes negative. monotonic and perf_counter cannot go backwards.', 'warn')}
 <h3>A date in the calendar of programmers</h3>
 <p>The last line prints 19 January 2038, 03:14:07. Many old systems store the seconds in 32 bits, and at this second the number is full. A second later it jumps to 1901. In Python you do not have to worry about this, because its numbers have no upper limit. But in washing machines, lifts and old databases there are such counters, and you may still experience people having to look for them. The same thing had happened before, with two-digit years, when 1999 ended.</p>
+<h3>Storing times so that nobody suffers later</h3>
+<p>Whoever stores a point in time should decide beforehand what it is. There are three kinds, and they want different treatment.</p>
+<ul><li>Something that happened. A payment, a login, a measurement. Store it in UTC. It is a point on the world&rsquo;s time axis, and it never changes.</li><li>An appointment in the future at one place. The dentist on 12 May at 9 o&rsquo;clock in Lisbon. Store the local time and the name of the time zone. If the government abolishes the change of the clocks before then, the appointment remains at 9 o&rsquo;clock.</li><li>A day without a time. A birthday, a public holiday. Store a <code>date</code> and nothing else. If you make midnight UTC out of a birthday, the person in New York is a day younger.</li></ul>
+<p>Most of the terrible stories about dates come from treating one kind like another.</p>
 ''', kw=['time.time', 'epoch', 'Unix time', 'timestamp', 'monotonic', 'perf_counter', 'sleep', 'year 2038', 'clock'])
 
 K.lesson('calendar', 'Calendars, leap years and month maths', f'''
