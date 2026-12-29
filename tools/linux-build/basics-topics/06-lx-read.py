@@ -7,7 +7,9 @@ from lxkit import run, sample, lab, play, talk, cmdtable
 K = Kit()
 
 K.lesson('cat', 'Printing a whole file: cat and friends', f'''
-<p><code>cat</code> prints files to the screen. Its name comes from con<b>cat</b>enate, which means joining things end to end. Give it two files and it prints the first one followed by the second one, with nothing in between.</p>
+<h3>Emptying the letter box</h3>
+<p>You come home, open the letter box, and take everything out at once. With three letters that is just right. You see at a glance what there is. If somebody has thrown in the complete advertising of the whole street, you are standing there with an armful of paper and see only the top sheet.</p>
+<p><code>cat</code> empties the letter box. It pours out a file onto the screen, from the first line to the last, without a pause. For short files there is nothing better. For long ones you need something else, and that comes in the next lesson.</p>
 {cmdtable([
     ('cat FILE', 'Print the whole file', 'cat notes.txt'),
     ('cat A B', 'Print A, then B, joined', 'cat notes.txt poem.txt'),
@@ -15,19 +17,26 @@ K.lesson('cat', 'Printing a whole file: cat and friends', f'''
     ('cat -A FILE', 'Show hidden characters: $ marks a line end, ^I marks a tab', 'cat -A notes.txt'),
     ('tac FILE', 'Print the lines in reverse order, last line first', 'tac poem.txt'),
     ('nl FILE', 'Number the lines that are not empty', 'nl poem.txt')])}
+<p>The name has nothing to do with the animal. It comes from concatenate, which means joining things end to end. That was its original job: put two files one behind the other and make one out of them. That you can also use it to look at a single one was the simplest case of this. Ken Thompson wrote it for the very first Unix in 1971, and it has hardly changed since.</p>
 {run('Reading the starting files', """cat notes.txt
 cat -n poem.txt
 tac poem.txt
 cat notes.txt poem.txt""")}
+<p>The first command shows the notes. The second numbers the lines of the poem. This is useful when somebody says on the telephone: &ldquo;The mistake is in line 3.&rdquo; The third reads the file from the back to the front. And its name is a little joke: <code>tac</code> is <code>cat</code> written backwards. The last one shows what it was built for. Two files, one behind the other, without a gap. Nothing in the output tells you where the one ends and the other begins. So <code>cat</code> does not add anything of its own.</p>
+<h3>Ink that you cannot see</h3>
+<p>Now to something that costs beginners entire evenings. There are characters in a file that nobody can see. A space at the end of a line. A tab instead of eight spaces. On the screen they look like nothing. To a program they are as real as a letter.</p>
 {run('Seeing the invisible', """printf 'one\\ttwo\\nthree  \\n' > odd.txt
 cat odd.txt
 cat -A odd.txt""", note='The file holds a tab and two spaces at the end of a line. On screen they look the same as ordinary spaces, but cat -A shows the tab as ^I and puts a $ where each line ends, so the two trailing spaces become visible.')}
+<p>Compare the two outputs. In the first everything looks tidy. In the second <code>cat -A</code> shows what is really there. <code>^I</code> is a tab. <code>$</code> marks the end of every line. In the last line there are two spaces before the <code>$</code>, and you had no chance of noticing them.</p>
+<p>This is important in settings files. Some of them distinguish between a tab and spaces, and one wrong character is enough for a program not to start. If a line looks right and is nevertheless refused, look at it with <code>cat -A</code> before you begin to doubt yourself.</p>
 {note('cat is fine for short files. For a file with thousands of lines the text flies past and only the end stays on screen. Use less for that, as the next lesson shows.', 'tip')}
-{talk('The first command most people learn for reading a file is cat. It sounds like the animal, but it is short for concatenate, which simply means joining things together. Ken Thompson wrote it for the very first version of Unix in 1971, and it has barely changed since. If you give cat one file, it prints that file. If you give it two, it prints them one after the other, which is handy for joining parts of a document. Two small options are worth remembering. Dash n puts a number in front of every line, which helps when someone says the problem is on line forty. Dash capital A shows characters you normally cannot see, such as tabs and spaces at the end of a line. Those invisible characters cause real bugs, for example in configuration files where a tab and a space mean different things.')}
 ''', kw=['cat', 'concatenate', 'cat -n', 'cat -A', 'tac', 'nl', 'print file', 'hidden characters'])
 
 K.lesson('less', 'Reading long files page by page: less', f'''
-<p><code>less</code> opens a file one screen at a time and lets you move around and search. It reads only what it needs, so it opens a huge log instantly. It never changes the file. The name is a joke on the older pager <code>more</code>, which could only move forwards: less can do more than more.</p>
+<h3>Turning pages instead of pouring out</h3>
+<p>With a thick novel you do not tear out all the pages and lay them on the floor. You open it, read a page, and turn over. You can turn back. You can look at the end. And if you want to find a place, you leaf through until a certain name appears.</p>
+<p><code>less</code> is reading like this. It shows one screen full and then waits. It never changes the file, so nothing can happen. And it opens a file with five gigabytes as quickly as one with five lines, because it fetches only the page that you are looking at.</p>
 {cmdtable([
     ('Space or f', 'Next page', 'Space'),
     ('b', 'Back one page', 'b'),
@@ -39,38 +48,52 @@ K.lesson('less', 'Reading long files page by page: less', f'''
     ('F', 'Follow the end of a growing file, like tail -f (Ctrl+C stops following)', 'F'),
     ('h', 'Help screen with every key', 'h'),
     ('q', 'Quit and go back to the prompt', 'q')], head=('Key inside less', 'What it does', 'Example'))}
+<p>You already know these keys. The manual from the last but one chapter is shown by <code>less</code>. So everything you have practised there works here too. Space for the next page, <code>/</code> for searching, <code>n</code> for the next match, <code>q</code> for the end.</p>
+<p>Two keys are particularly useful with logs. <code>G</code> jumps to the end, and in a log the newest is at the end. From there you search backwards with <code>?</code>. &ldquo;What was the last error?&rdquo; is therefore three steps: open, <code>G</code>, <code>?ERROR</code>. If you want to stay at the end and wait for something new to arrive, press <code>F</code>. Ctrl C stops the waiting.</p>
 {cmdtable([
     ('less FILE', 'Open a file', 'less logs/app.log'),
     ('less -N FILE', 'Show line numbers', 'less -N poem.txt'),
     ('less -S FILE', 'Chop long lines instead of wrapping them, scroll sideways with the arrow keys', 'less -S marks.csv'),
     ('less +G FILE', 'Open the file at its end', 'less +G logs/app.log'),
     ('less -i FILE', 'Searches ignore upper and lower case, unless the search has capitals', 'less -i logs/app.log')])}
+<p>The option <code>-S</code> helps with wide tables. Normally a line that is too long is continued on the next one, and then nothing stands under anything any more. With <code>-S</code> it is cut off at the edge, and with the arrow keys you push the window to the side.</p>
 {sample('A screen of less', 'less /var/log/syslog', """Nov 23 09:00:00 brainy systemd[1]: Started Daily apt download activities.
 Nov 23 09:00:02 brainy CRON[812]: (root) CMD (run-parts /etc/cron.hourly)
 Nov 23 09:00:05 brainy kernel: [  412.118230] usb 1-1: new high-speed USB device
 ...
 /var/log/syslog lines 1-40/1832 2%""", note='The last line shows the file name, which lines are on screen and how far through the file you are. Press q to leave.')}
+<p>Look at the last line in the picture. It tells you which file you are in, which lines you are seeing, and how far you have got. 2 per cent of 1,832 lines. With this you decide whether reading makes sense or whether you had better search.</p>
+<p>The strange name has a story. There was an older program called <code>more</code>, which showed a page and then asked &ldquo;more?&rdquo;. It could only go forwards. In 1983 Mark Nudelman began to write one that could also go backwards. He called it less, after the saying that less is more.</p>
 {note('When the output of less goes to a pipe or a file instead of a screen, less behaves like cat and copies everything. The man command uses less to show manual pages, so the same keys work there.', 'tip')}
-{talk('Imagine a log file with two million lines. cat would pour all of it across your screen in a few seconds, and you would only see the very end. less solves this. It shows one screen, then waits for you. Space goes forward, b goes back, and slash followed by a word searches, which is what you will use most. Press n to jump to the next match and q to quit. The program was written by Mark Nudelman, starting in 1983, because the older pager called more could only move forwards. So less can do more than more, and the joke name stuck. You have already used less without knowing it, because the man command shows manual pages inside it. One more useful key is capital F. It keeps the end of the file on screen and shows new lines as they arrive, which is perfect for watching a server log while you test a web page.')}
 ''', kw=['less', 'pager', 'more', 'search in file', '/pattern', 'less -N', 'less -S', 'less F follow'])
 
 K.lesson('headtail', 'The start and the end: head and tail', f'''
-<p>Often you only need a few lines. <code>head</code> prints the start of a file and <code>tail</code> prints the end. Both show 10 lines unless you say otherwise.</p>
+<h3>The first and the last page</h3>
+<p>If you want to know whether a letter is important, you read the first lines. If you want to know how a long discussion ended, you read the last ones. Hardly ever do you need the middle.</p>
+<p><code>head</code> shows the beginning of a file, <code>tail</code> the end. Without any further information it is ten lines. With <code>-n</code> you say how many.</p>
 {fxs(fx('head -n N', 'first N lines', 'head -n 3 logs/app.log shows the oldest three log lines.', key=True),
      fx('tail -n N', 'last N lines', 'tail -n 2 logs/app.log shows the two newest entries.', key=True),
      fx('tail -n +N', 'from line N to the end', 'tail -n +2 marks.csv skips the header line of a CSV file.'),
      fx('tail -f', 'keep watching', 'Prints new lines as they are added, until you press Ctrl+C.'))}
+<p>At the third line in this box it is worth taking a pencil. <code>tail -n 2</code> means: the last two lines. <code>tail -n +2</code> means: from line 2 onwards to the end. One plus sign, and out of &ldquo;two from the back&rdquo; comes &ldquo;everything except the first&rdquo;. This is needed all the time, because tables nearly always begin with a line of headings, and for calculating you do not want it.</p>
 {play('lx-headtail')}
+<p>Work with the animation until this difference is clear. Set a number and a file with a few lines and look at which ones light up. Then the same number with the plus sign. If you can say beforehand which lines will light up, you have it.</p>
 {run('head and tail, run for real', """head -n 3 logs/app.log
 tail -n 2 logs/app.log
 tail -n +2 marks.csv
 head -c 8 notes.txt; echo
 head -n 2 notes.txt poem.txt""", note='With more than one file, head prints a ==> name <== line before each one. head -c counts bytes instead of lines, and the echo only adds the missing line end.')}
+<p>Compare the third command with the file as you know it. <code>marks.csv</code> begins with a line that says name, subject, mark. In the output it is missing. Asha is the first. This is <code>+2</code>.</p>
+<p>In the last command <code>head</code> has two files, and it writes a small sign between them, <code>==&gt; notes.txt &lt;==</code>, so that you know which is which. <code>cat</code> had not done that. Each of these tools has its own idea of its job.</p>
+<h3>Watching while it happens</h3>
+<p>The most popular use of <code>tail</code> is a different one. With <code>-f</code>, for &ldquo;follow&rdquo;, it does not stop at the end. It stays there and waits. As soon as somebody writes a new line, it appears.</p>
 {sample('Watching a live log', 'tail -f /var/log/nginx/access.log', """203.0.113.7 - - [23/Nov/2026:09:31:02 +0000] "GET / HTTP/1.1" 200 612 "-" "Mozilla/5.0"
 203.0.113.7 - - [23/Nov/2026:09:31:02 +0000] "GET /style.css HTTP/1.1" 200 1048 "-" "Mozilla/5.0"
 198.51.100.23 - - [23/Nov/2026:09:31:09 +0000] "GET /login HTTP/1.1" 200 2210 "-" "curl/8.5.0"
 ^C""", note='Each time someone opens a page, a new line appears. Ctrl+C stops watching. The addresses come from the ranges reserved for examples.')}
+<p>That is as if you were sitting at a window and looking at the street. Somebody opens a page on the website, and a line appears. If you have changed something in a program, you leave this window open beside it, click once, and see at once whether an error message comes.</p>
 {note('Logs are often rotated: app.log is renamed to app.log.1 and a new app.log starts. tail -f keeps reading the old renamed file and goes quiet. tail -F follows the name, notices the new file and continues with it.', 'warn')}
+<p>The difference between <code>-f</code> and <code>-F</code> in this note sounds pedantic until you have experienced it once. At night the full log is put aside under a new name, and an empty one is begun. With <code>-f</code> you go on staring at the old one, in which nothing happens any more. It is as if the shop had moved and you were still watching the empty window. With <code>-F</code> you follow the name, and so you move along with it.</p>
 {lab('Read the server log', [
     ('Print the whole of <code>notes.txt</code>.', 'cat notes.txt', [{'cmd': r'^\s*cat\s+notes\.txt\s*$'}]),
     ('Show the first 3 lines of <code>logs/app.log</code>.', 'head -n 3 logs/app.log', [{'cmd': r'^\s*head\s+(-n\s*3|-3)\s+logs/app\.log'}, {'out': 'server started'}]),
@@ -79,10 +102,12 @@ head -n 2 notes.txt poem.txt""", note='With more than one file, head prints a ==
     ('Count the lines of <code>fruits.txt</code>.', 'wc -l fruits.txt', [{'cmd': r'^\s*wc\s+-l\s+fruits\.txt'}, {'out': '8 fruits.txt'}]),
     ('Print <code>poem.txt</code> with line numbers.', 'cat -n poem.txt', [{'cmd': r'^\s*(cat\s+-n|nl)\s+poem\.txt'}, {'out': '4\tLike a diamond'}]),
     ('Print <code>poem.txt</code> upside down, last line first.', 'tac poem.txt', [{'cmd': r'^\s*tac\s+poem\.txt'}])])}
-{talk('head and tail are two of the most used commands on any server. head shows the beginning of a file, tail shows the end, and both default to ten lines. The dash n option chooses another number. A trick worth remembering is tail with a plus sign. tail dash n plus two means start at line two and print everything after it, which is the standard way to drop the header row of a spreadsheet file. The most loved option is dash f, for follow. An engineer who is testing a website runs tail dash f on the web server log and watches each visit appear the moment it happens. If something breaks, the error appears right there in the terminal. Use capital F on servers whose logs are rotated each night, because it notices when a fresh log file replaces the old one.')}
 ''', kw=['head', 'tail', 'head -n', 'tail -n', 'tail -n +2', 'tail -f', 'tail -F', 'log rotation', 'first lines', 'last lines'])
 
 K.lesson('inspect', 'Measuring and comparing files: wc, file, stat, diff', f'''
+<h3>Four people look at a parcel</h3>
+<p>A parcel is lying on the table. The first person counts what is in it. The second shakes it, sniffs at it and says what it is. The third looks at the label: weight, sender, date. The fourth has a second parcel beside it and says how the two differ.</p>
+<p>These are the four tools of this lesson: <code>wc</code> counts, <code>file</code> guesses the contents, <code>stat</code> reads the label, <code>diff</code> compares.</p>
 {cmdtable([
     ('wc FILE', 'Count lines, words and bytes', 'wc logs/app.log'),
     ('wc -l FILE', 'Count lines only', 'wc -l fruits.txt'),
@@ -94,25 +119,43 @@ K.lesson('inspect', 'Measuring and comparing files: wc, file, stat, diff', f'''
 {run('Counting', """wc logs/app.log
 wc -l fruits.txt poem.txt
 wc -w poem.txt""", note='wc prints lines, then words, then bytes. A word is anything between spaces, tabs or line ends. With several files you also get a total line.')}
+<p>Three numbers: 7 lines, 48 words, 332 characters in bytes. The name <code>wc</code> stands for &ldquo;word count&rdquo;. In practice you will nearly always use only the first number, with <code>-l</code>. How many users are there, how many errors were there today, how many files are lying here: everything that is a list with one thing per line can be counted with it.</p>
 {run('What is inside, and its details', """file notes.txt logs scripts/hello.sh latest.log
 stat notes.txt""", note='file never trusts the name. It reads the first bytes and compares them with a list of known signatures called magic numbers, for example every PNG image starts with the bytes 89 50 4E 47. stat shows the inode number and three times: Access (last read), Modify (content changed) and Change (details such as permissions changed). The Birth line appears only on file systems that record creation time.')}
+<p><code>file</code> does not trust the name. On Windows the ending <code>.jpg</code> decides what a thing is. On Linux the ending is only decoration for human beings. <code>file</code> opens the thing and looks at the first few bytes, because most formats begin with a fixed identifying mark. If you rename a picture to <code>report.txt</code>, <code>file</code> will still say that it is a picture. It smells the parcel instead of reading what somebody has written on it.</p>
+<p>With <code>stat</code> look at the three times. They have similar names, and hardly anybody can keep them apart. Modify is the time at which the content was changed. That is the one <code>ls -l</code> shows. Change is the time at which something on the label was changed, for example the owner. Access is the last time somebody read it. If somebody asks &ldquo;Who changed this file yesterday evening?&rdquo;, look at Modify first.</p>
 {run('Spotting the difference', """printf 'milk\\neggs\\nbread\\n' > monday.txt
 printf 'milk\\nbutter\\nbread\\njam\\n' > tuesday.txt
 diff monday.txt tuesday.txt
 diff -u monday.txt tuesday.txt
 cmp monday.txt tuesday.txt""", note='In the normal format, 2c2 means line 2 changed into line 2, and 3a4 means a line was added after line 3. Lines starting with &lt; come from the first file and lines with &gt; from the second. The -u unified format with - and + is what Git and code review tools show.')}
+<p>Two shopping lists, from Monday and from Tuesday. <code>diff</code> tells you only what is different. <code>2c2</code> means: line 2 was changed. <code>&lt;</code> shows the old one, <code>&gt;</code> the new one. <code>3a4</code> means: after line 3 something was added, and it became line 4. Between them there is nothing about milk and bread, because nothing has changed there.</p>
+<p>The second form with <code>-u</code> you should be able to read fluently. Minus stands for gone, plus stands for new, and lines without a sign are only there so that you can find your way about. This form is shown by Git and by every tool with which programmers check each other&rsquo;s work.</p>
 {run('Every single byte', """od -c notes.txt | head -n 3""", note='od shows that a line end is one byte, written <code>\\n</code>. Files from Windows often end lines with two bytes, carriage return then newline (<code>\\r\\n</code>), which is why some scripts break after a file is copied from Windows.')}
-{talk('Sometimes you need facts about a file rather than its words. wc counts lines, words and bytes. Engineers use wc dash l all the time, for example to count how many errors happened today or how many users are in a list. The file command answers the question what is this thing. It ignores the name and reads the first few bytes, because most formats begin with a fixed signature, called a magic number. A picture renamed to report dot txt is still reported as a picture. stat prints the details the system keeps about a file, such as owner, size, permissions and times. Finally, diff compares two text files and prints only the lines that changed. The original diff was written for Unix in the early nineteen seventies, and its descendants power every code review today. When you see minus and plus lines in Git, you are looking at diff output.')}
+<p>This is the microscope. You will rarely need it. But look at the places marked <code>\\n</code>. They are the ends of the lines, and each is one character of its own. Files from Windows often have two there, <code>\\r\\n</code>. This is why a script that somebody has written on Windows sometimes fails on Linux with a message that makes no sense at all. When you see an <code>\\r</code> here, you have found the culprit.</p>
+<h3>A second example: the list with 412 or 413 names</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>In Haugesund Torunn organises a run around the harbour. Two people have put together the list of participants. Both say they have the same one. One counts 412 names, the other 413.</p>
+<p>Torunn could put the lists side by side and compare them with a ruler. Instead she sorts both and lets them be compared: <code>diff list-a.txt list-b.txt</code>. Two lines come back. In one there is a &ldquo;Berit Aas&rdquo; that is missing in the other. And there is a second difference that nobody had suspected. One of the lists has &ldquo;Ole Moen&rdquo;, the other also has &ldquo;Ole Moen&rdquo;, and yet <code>diff</code> says that they are different.</p>
+<p>She looks at the line with <code>cat -A</code>. In one there is a space behind the name. To the program that prints the start numbers these would have been two different people, and one Ole Moen would have received two numbers.</p>
+<p>Two small tools, two minutes. The eye would hardly have found the first difference, and never the second.</p>
 ''', kw=['wc', 'wc -l', 'file', 'magic number', 'stat', 'inode', 'mtime', 'ctime', 'diff', 'diff -u', 'cmp', 'od', 'line endings'])
 
 K.lesson('levels', 'Reading files from school to research', f'''
+<h3>Reading the end of a very thick book</h3>
+<p>How does <code>tail</code> manage to show the last five lines of a file with fifty gigabytes at once? If it began at the front, it would have to read for minutes. It does what you do with a book. It opens it at the back. Then it goes backwards block by block, counts the line ends, and stops as soon as it has enough. So it has read perhaps eight thousand characters and not fifty billion.</p>
+<p>This is a thought that you can take with you far beyond this command. Before you do a big piece of work, ask whether you need all of it at all.</p>
 {ladder(
     '<p>cat prints a file, less lets you scroll and search, head shows the start, tail shows the end, wc counts lines and words, and diff shows what changed between two versions.</p>',
     '<p>These tools read files as streams of bytes divided into lines by the newline character. head and tail select by line or byte count, tail -f polls or watches the file for growth, file identifies formats by magic numbers in magic(5), and diff computes a shortest edit script between two line sequences.</p>',
     '<p>cat loops over read() and write() system calls. GNU tail on a seekable file seeks near the end and reads backwards in blocks, so tail -n 5 on a 50 GB log is instant. On Linux tail -f uses inotify to sleep until the file changes. less keeps an index of line positions and reads only the regions it displays. GNU diff uses the O(ND) algorithm published by Eugene Myers in 1986, where D is the number of differences, so similar files are compared quickly.</p>',
     '<p>Research topics include diff algorithms that produce more readable results (patience and histogram diff in Git), structural diffs that compare syntax trees instead of lines, file type identification with machine learning when magic numbers are missing (Google Magika, 2024), and log analysis at scale, where systems such as the ELK stack index billions of lines that tail could never handle alone.</p>')}
 {scene('the 3 a.m. incident', '<p>A shopping site starts failing at night. The on-call engineer logs in and runs <code>tail -n 50 /var/log/app/error.log</code> to see the latest errors, then <code>grep -c timeout</code> on the same file to count them, and finally <code>tail -F</code> to watch whether new errors keep coming after a restart. Every command here is in this chapter or the next one.</p>')}
-{talk('How does tail show the last five lines of a fifty gigabyte file without reading all fifty gigabytes. GNU tail jumps straight to the end of the file and reads backwards in blocks until it has found enough line endings. That is why it answers instantly. When you follow a file, modern Linux lets tail sleep until the kernel says the file has changed, using a feature called inotify, instead of checking again and again. diff hides clever mathematics too. In 1986 Eugene Myers published an algorithm whose cost depends mostly on how many differences there are, so two nearly identical files are compared very fast. That algorithm still sits inside GNU diff and inside Git. Researchers keep improving the ideas, for example with diffs that understand program structure, and with machine learning models that recognise file types when the usual signatures are missing.')}
+<h3>A wrong belief: you have to open a file in order to see what is in it</h3>
+<p>People who come from the desktop double click on a file, wait for a big program, scroll, and close it again. On the command line there is a quick question for each of these purposes. What is it: <code>file</code>. How long: <code>wc -l</code>. How does it begin: <code>head</code>. How does it end: <code>tail</code>. Has it changed: <code>diff</code>. Only when you really want to read do you open it, with <code>less</code>. After a week you will notice that you hardly open anything any more.</p>
+<h3>What you should take with you</h3>
+<ul><li><code>cat</code> for short files, <code>less</code> for long ones. <code>less</code> never changes anything.</li><li><code>head -n 3</code> the first three, <code>tail -n 3</code> the last three, <code>tail -n +2</code> everything except the heading.</li><li><code>tail -F</code> watches a log while it grows and follows it when it is changed over at night.</li><li><code>file</code> looks inside and does not trust the name. <code>diff</code> shows only the differences.</li><li>When something invisible is wrong, <code>cat -A</code> makes it visible.</li></ul>
+<p>Something for today: take the file <code>logs/app.log</code> in the practice shell and answer four questions with one command each. How many lines does it have. What is the oldest entry. What is the newest one. Is there anything in it that you cannot see. After that you know the file better than somebody who has opened it in an editor and scrolled around in it.</p>
 ''', kw=['read system call', 'seek', 'inotify', 'Myers diff', 'patience diff', 'Magika', 'log analysis'])
 
 K.quiz('e', 'Which command prints a whole short file to the screen?', ['cat', 'head', 'cd', 'mkdir'], 0, 'Concatenate.', 'cat prints whole files.')
