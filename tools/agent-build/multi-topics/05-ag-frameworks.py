@@ -121,17 +121,29 @@ async function supportReply(agent: AgentRunner, task: string): Promise<string> {
 
 # ------------------------------------------------------------------------------------------------ lessons
 K.lesson('what', 'What an agent framework gives you', f'''
-{talk('You already built agents with nothing but a model SDK and a loop. A framework packages the common parts so you do not write them again: the tool loop, memory, handoffs, saving state, tracing, and multi agent patterns. That saves time, but it also adds layers between you and the model. Anthropic’s advice in Building effective agents is to start with plain API calls, and use a framework only if you understand what it does underneath. Use the animation to shortlist frameworks for your own language and needs.')}
+<h3>The meal kit</h3>
+<p>A box arrives at the door. In it are three carrots, a bag with exactly the right amount of cumin, a small bottle of sauce and a card with six pictures. In 25 minutes there is a very good curry on the table. You are proud.</p>
+<p>A week later you would like to make it again, without the box. You are standing in the supermarket. Which sauce was it? What was in it? Your daughter does not like it so hot. In which of the six pictures did the heat come in?</p>
+<p>The box was good. It brought you something to eat on an evening on which you would otherwise have ordered a pizza. But it did not teach you how to cook. As long as everything is as on the card, you do not notice. You notice when something is supposed to be different.</p>
+<p>A framework for agents is such a box.</p>
+<h3>What is in it</h3>
+<p>By now you have built agents with a model and a loop. You know that around this you need a few more things: memory, saving, asking for approval, recording, several agents that hand over to one another. You can write each of these yourself. A framework brings them along ready made.</p>
+<p>This saves time. And it puts something between you and the model. In the guide &ldquo;Building effective agents&rdquo; the advice is accordingly cautious: begin with the simple interface of the provider. Many patterns only need a few lines. If you use a framework, understand what is happening underneath. Wrong ideas about this are a frequent source of mistakes.</p>
 {wwh('A library that provides ready made agent parts: the loop, tools, memory, state, handoffs, tracing and team patterns.',
      'It saves writing and testing the same plumbing in every project, and gives tested patterns for teams of agents.',
      'Pick by language and by what matters most to you. Learn the plain loop first, and keep your own code behind a small interface.')}
 {scene('cooking from scratch or a meal kit', '<p>A meal kit arrives with chopped vegetables, measured spices and a recipe card. Dinner is quick. But if you never learned to cook, you are stuck when the kit is missing an ingredient, and you cannot easily make it less spicy. Frameworks are meal kits. Great for speed, best used by someone who can also cook from scratch.</p>')}
 {viz('agframeworks')}
+<h3>Have a suggestion made for you</h3>
+<p>In the animation you choose your language and what is most important to you. Play it with Python and &ldquo;exact control&rdquo;. One drops out because it does not know Python. The others get points. In the end there are two at the front, and one of them is: no framework.</p>
+<p>Take the second suggestion with TypeScript and speed, and the third with .NET. Each time somebody else is at the front. This is the message of the animation. There is no best one. There is only one that fits, and it depends on you and not on the list.</p>
+<p>The points are a rough estimate from the documentation and not a measurement. Use them as you would use the advice of a friend who has read a lot about it. It helps you to choose the two that you then try out yourself.</p>
 {see('genai', 'ga-frameworks', 'Generative AI: frameworks overview', 'The short tour. This chapter compares them for agents and teams.')}
 ''', kw=['framework', 'library', 'plumbing', 'layers', 'Building effective agents'])
 
 K.lesson('map', 'The main frameworks at the end of 2026', f'''
-{talk('Here is a map of the frameworks you will meet most often, with the versions this page was checked against in December 2026. They change fast, so always check the current docs. Two groups stand out. Some are made by model companies and fit their own models best, while still working with others. Others are independent and work with any model.')}
+<h3>A street with nine shops</h3>
+<p>At the end of 2026 there are so many frameworks that it is confusing. But if you walk along the street slowly, you notice that they come in groups.</p>
 {table(['Framework', 'Made by', 'Languages', 'Known for'], [
     ['LangGraph (1.2)', 'LangChain', 'Python, TypeScript', 'Agents as graphs of steps with saved state, pauses and resume'],
     ['OpenAI Agents SDK (0.26)', 'OpenAI', 'Python, TypeScript', 'Small set of ideas: agents, tools, handoffs, guardrails, tracing'],
@@ -142,51 +154,98 @@ K.lesson('map', 'The main frameworks at the end of 2026', f'''
     ['Pydantic AI (2.79)', 'Pydantic', 'Python', 'Typed agents with checked inputs and outputs'],
     ['Mastra (1.87)', 'Mastra', 'TypeScript', 'Agents and workflows for TypeScript apps'],
     ['Vercel AI SDK (7.1)', 'Vercel', 'TypeScript', 'Model calls, tools and agent loops for web apps']])}
+<h3>Reading the table in groups</h3>
+<p>The first group belongs to the makers of models: OpenAI, Google, Anthropic, and Microsoft in a certain way as well. Their tools go best with their own models and usually work with others too. If your company has already decided on one of these, look there first.</p>
+<p>The second group is independent: LangGraph, CrewAI, Pydantic AI, Mastra, Vercel. They do not care which model is behind it.</p>
+<p>And then look at the column &ldquo;Known for&rdquo;, since here they really differ. LangGraph thinks in graphs, in stations and paths. The one by OpenAI thinks in people who hand over to one another. CrewAI thinks in roles, &ldquo;the researcher, the writer&rdquo;. Pydantic AI thinks in forms that have to be filled in correctly. The Claude Agent SDK is the finished harness from a programming agent. You will find it easy to work with the one whose way of thinking is similar to yours.</p>
 {note('AutoGen is now in maintenance. Microsoft points new projects to Microsoft Agent Framework, which reached version 1.0 on 3 April 2026.', 'tip')}
 {run('shortlist')}
+<h3>Two wishes, two lists</h3>
+<p>The program gets two sets of wishes. With the first the plain loop and LangGraph are level at the front, with 3 points each. With the second the OpenAI Agents SDK and Mastra are. The winner of the first list is right at the back in the second. If somebody tells you, &ldquo;We use X, it is the best,&rdquo; the right question is, &ldquo;Best for what?&rdquo;</p>
+<p>And do not take the version numbers in the table too seriously. By the time you read this, some of them will have changed. Look at the current documentation. In particular look at when the last change was made and whether questions are being answered. A framework whose last message is eight months old is a house without lights.</p>
 ''', kw=['LangGraph', 'OpenAI Agents SDK', 'Microsoft Agent Framework', 'Google ADK', 'Claude Agent SDK', 'CrewAI', 'Pydantic AI', 'Mastra', 'Vercel AI SDK', 'AutoGen'])
 
 K.lesson('graph', 'A team as a graph with LangGraph', f'''
-{talk('LangGraph models an agent or a team as a graph. Nodes are steps, such as a supervisor or a worker. Edges say what comes next, and conditional edges let a function choose the next node at run time. A shared state flows through the graph. Because each step is explicit, you can save state after every node, pause for a person, and see exactly what happened. This listing builds a supervisor that sends work to two workers and then writes the answer. It needs no model, so you can run it straight away.')}
+<h3>A railway map</h3>
+<p>On a railway map there are stations and lines. From some stations only one line leads on. At others there are points, and somebody decides on where the train goes. If a train has stopped, one can put one&rsquo;s finger on the map and say, &ldquo;Here.&rdquo;</p>
+<p>LangGraph describes an agent like this. The stations are called nodes, each is a step. The lines are called edges. Where there are points, a function decides on where it goes next. And with the train travels a suitcase, the state, in which every station can put something or take something out.</p>
 {setup('LangGraph', [
     ['Install', '<code>pip install langgraph</code> (Python 3.10 or newer). This page used 1.2.25.'],
     ['Run', 'Save as <code>team.py</code> and run <code>python team.py</code>. No API key needed.'],
     ['Next step', 'Replace the supervisor and workers with model calls, and add a checkpointer for saved state.']])}
 {local('team.py', LG, {4: 'The shared state every node reads and updates.', 12: 'A routing function picks the next node at run time.', 15: 'A worker adds its note and removes its job from the list.', 31: 'Conditional edges: the supervisor’s route decides where to go.', 32: 'Workers report back to the supervisor.', 37: 'Run the graph from the start with the first state.'}, how='Run it on your computer after installing LangGraph. It was run with langgraph 1.2.25 when this page was written.')}
+<h3>Travelling through the listing</h3>
+<p>There is a supervisor and two workers. The suitcase contains the list of jobs and the notes so far.</p>
+<p>The train starts at the supervisor. The points ask, &ldquo;Is there still a job in the list?&rdquo; If so, to the right worker. This one does its work, puts a note in the suitcase, crosses the job off the list, and the line leads back to the supervisor. When the list is empty, the points lead to the exit, and the answer is put together.</p>
+<p>You can run this without a key, since no model is in it. This is a good way to learn a framework. Understand the rails first, and only then put the difficult passenger in.</p>
+<h3>What you get for it</h3>
+<p>Why should one draw a map when a loop would do? Since every station is known, the suitcase can be saved after each one. With this you get for free what you learned about in the chapters on approval and on crashes: stopping, going away, coming back tomorrow, carrying on at the same station. And if something goes wrong, you do not only see that it went wrong but also where.</p>
+<p>The price is that you have to know the stations beforehand. If your agent really is supposed to find its own way, the map has only one station with a line that leads back to itself, and then you have a loop with extra steps.</p>
 ''', kw=['LangGraph', 'StateGraph', 'node', 'edge', 'conditional edges', 'state', 'supervisor'])
 
 K.lesson('hidden', 'Know what the framework hides', f'''
-{talk('A framework often adds its own words to your prompt: a role, a goal, think step by step, reply in JSON. You may never see them. That is fine until something goes wrong and you cannot tell why. The program shows a toy framework turning a four word task into a much longer prompt. Real ones do the same at a larger scale. Always turn on tracing or logging so you can see the exact prompts, tool calls and errors the framework sends and receives.')}
+<h3>Small print in the prompt</h3>
+<p>You ask an interpreter to tell somebody, &ldquo;The food is ready.&rdquo; He talks for two minutes. The other person looks at you in a strange way. What did he say?</p>
+<p>If you use a framework, you write, &ldquo;Plan a Goa trip.&rdquo; But this is not what is sent to the model.</p>
 {run('hidden')}
+<h3>Four words become 29</h3>
+<p>In the output is what the model really gets to see. &ldquo;You are a senior travel researcher. Your goal: find the best value trip. Think step by step. Use tools when needed. Reply in JSON.&rdquo; And only then your task.</p>
+<p>None of this is bad. Perhaps it even helps. But suppose that your agent answers in JSON although you wanted a letter. You look in your code. There is nothing about JSON there. You look for an hour. You change the wording of your request. It was the interpreter.</p>
+<p>Or it always takes the cheapest hotel, although it is a honeymoon. &ldquo;Best value.&rdquo; Somebody wrote this sentence for a demonstration two years ago.</p>
+<p>This is why the first thing that you should do with each framework is to make visible what is really being sent. All good ones have a switch for this, called tracing or debug or verbose. Read one complete exchange from the beginning to the end. It takes a quarter of an hour, and after this you know more about it than after three days of documentation.</p>
 {steps('Before you commit to a framework', [
     'Build the simplest version of your agent with the plain SDK first.',
     'Try the framework on the same task, and read its traces to see the real prompts.',
     'Check it supports your language, models, MCP and the patterns you need.',
     'Check how it saves state, handles errors and pauses for people.',
     'Keep your own code behind a small interface so you can switch later.'])}
+<h3>The order of the five steps</h3>
+<p>Notice what is in first place: build the simplest version with the plain interface. Not because you will keep it. But so that you have something to compare it with. If the framework needs three times as many tokens for the same task as your 60 lines, you want to know what for. Perhaps there is a good reason. Then you know it.</p>
 {see('agents', 'ag-loop', 'Foundations: the agent loop', 'The plain loop every framework wraps.')}
 ''', kw=['hidden prompts', 'tracing', 'debugging', 'abstraction'])
 
 K.lesson('lockin', 'Avoiding lock in', f'''
-{talk('Frameworks rise and fall quickly. In two years, AutoGen went from popular to maintenance mode, and many teams had to move. Protect yourself by keeping your business logic out of the framework. Your app should call one small interface, such as run a task and get an answer, and a thin adapter connects that interface to whichever framework you use today. Standards help too. Tools exposed over MCP and agents exposed over A2A work with any framework that supports them.')}
+<h3>The kitchen with special screws</h3>
+<p>Somebody buys a fitted kitchen. It is beautiful. After four years a hinge breaks. The hinge only exists from this manufacturer, and they no longer exist. Suddenly it is no longer a question of a hinge.</p>
+<p>With agent frameworks four years are an eternity. AutoGen was one of the best known in 2023 and 2024. Then it was merged into another one, and the old one was only being maintained. Whoever had built everything on it had to rebuild. Nobody had made a mistake. The street simply changes quickly.</p>
+<p>You cannot foresee which one will still be there in three years&rsquo; time. But you can build in such a way that it does not matter so much.</p>
 {tsrun('portable', TS_PORT, {2: 'Your app only knows this small interface.', 7: 'One implementation uses your own plain loop.', 12: 'Another wraps a framework. Swapping is a one line change.', 17: 'Business logic never touches the framework directly.'})}
+<h3>A thin wall in between</h3>
+<p>In the program the app only knows one tiny interface: &ldquo;Do this task and give me the answer.&rdquo; Behind it, there are two things: your own loop, or a framework. Which of the two it is, is in one single line.</p>
+<p>This is the socket once more, which you know from the chapter on your workshop. Everything that makes your company what it is, the rules for refunds, the prices, the texts, stays on this side of the wall. On the other side there is only what can be replaced.</p>
+<p>It helps as well if you put your tools behind MCP and other agents behind A2A. Every framework that is worth anything speaks these languages today. Then moving house means taking the furniture with you and not having it made again.</p>
 {versus('Use a framework when', 'Stay with the plain SDK when',
     '<ul><li>You need saved state, pauses and team patterns</li><li>The team already knows it</li><li>Its tracing and tools save real work</li></ul>',
     '<ul><li>The agent is a simple loop with a few tools</li><li>You need full control of every prompt</li><li>You are still learning how agents work</li></ul>')}
+<h3>An honest rule of thumb</h3>
+<p>If you are learning: no framework. If your agent is a loop with five tools: no framework. If you need saved states, approvals over days and several agents, and if you have tried it out once and seen its prompts: take one. And if your team already knows one and is happy with it, then this is a good reason too. It is not a beauty contest.</p>
 ''', kw=['lock in', 'adapter', 'interface', 'portability', 'MCP', 'A2A'])
 
 K.lesson('levels', 'From beginner to expert', f'''
-{talk('A beginner knows frameworks package common agent parts. A student can name the main ones and their languages. A professional chooses one by need, reads its traces, and keeps code behind an interface. An expert can move a system between frameworks, and knows when to drop the framework altogether.')}
+<h3>Where you stand</h3>
 {ladder(
     '<p>Frameworks package the loop, tools, memory and teams.</p>',
     '<p>Name the main frameworks, their makers and languages.</p>',
     '<p>Choose by need, read traces, avoid lock in.</p>',
     '<p>Move between frameworks, or drop them when simpler is better.</p>')}
 {grow('Know what they do.', 'Choose well.', 'Stay free to switch.')}
+<h3>A second example: a theatre group looks for a stage</h3>
+<p>An amateur theatre group has always played in the school gym. They had built everything themselves: curtains on a washing line, two lamps on ladders, a prompter behind a box. Now they are allowed to use the municipal theatre for a season. It has a revolving stage, 80 spotlights and a lighting desk with programmed moods.</p>
+<p>The first rehearsal is a triumph. Somebody presses &ldquo;Sunset&rdquo;, and it is a sunset. In the gym they had tried for a week with orange foil.</p>
+<p>At the second rehearsal the director, Yasmin, wants the light to go out slowly on the left while it stays on at the right. The desk does not have this mood. The technician is not there. They press things. Suddenly everything is green. Nobody knows why. In the gym she would have gone to the left-hand ladder and turned the lamp.</p>
+<p>After that she does three things. She has the technician explain to her what a &ldquo;mood&rdquo; really is, that is, which lamps it turns on and how strongly. It is written in a list that can be displayed. &ldquo;Sunset&rdquo; turns out to contain a light mist that they had been wondering about all the time. This is the hidden prompt.</p>
+<p>She writes a script for the light in which there is no word from the desk. &ldquo;Left slowly dark, right stays, 10 seconds.&rdquo; Next to it, in a separate column, it says which buttons these are in this theatre. If they play somewhere else next year, only the right-hand column has to be rewritten. This is the thin wall.</p>
+<p>And she asks for each scene, &ldquo;Do we need this?&rdquo; For the scene in the kitchen two people are sitting at a table, and one lamp is on. They use one lamp. The revolving stage is not used at all in the whole play. The technician is a little hurt.</p>
+<p>In the following year the theatre is closed for renovation. The group moves to an old cinema. It has a completely different desk. They need two evenings for the right-hand column. Another group that had built its entire play around the revolving stage cancels.</p>
+<p>Yasmin says something on the subject that could be in any guide on software: &ldquo;It is wonderful to have all these buttons. But I want to be able to say what my play is about without using the word button.&rdquo;</p>
+<h3>A wrong belief</h3>
+<p>&ldquo;A serious project needs a framework.&rdquo; Some of the best known agents consist at their core of a loop of a few hundred lines that their makers know by heart. What makes a project serious is tests, recording, limits and people who understand what is happening. A framework can help with this. It cannot take it off your hands. And if you can only say, &ldquo;The framework does that somehow,&rdquo; at the place at which the money is paid out, then it is not serious.</p>
 {lab('Same agent, two ways', 'Take the weather agent from the Foundations lab. Build it once with a plain loop. Then build it with one framework from the table in your language. Compare lines of code, how easy it was to see the real prompt, and what you would choose for a school project and for a bank.')}
 ''', kw=['beginner', 'expert'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<p>Take a tool that you use every day and that does a lot for you by itself: the navigation in the car, the camera in your telephone, the spelling checker. Name three decisions that it makes without asking you. Then look for the place at which one can see or change them. How long did it take you?</p>
+<p>Then choose two frameworks from the table, open the documentation of each, and look for only one thing: how can I have displayed what is really sent to the model? Write down how many minutes it took you. This is a surprisingly good way of comparing them.</p>
 {recap([
     '<b>Frameworks</b>: ready made loop, tools, memory, state, handoffs, tracing and team patterns.',
     '<b>Main ones</b>: LangGraph, OpenAI Agents SDK, Microsoft Agent Framework, Google ADK, Claude Agent SDK, CrewAI, Pydantic AI, Mastra, Vercel AI SDK.',
