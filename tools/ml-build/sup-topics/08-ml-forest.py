@@ -118,54 +118,92 @@ for name, model in models.items():
 ''', long=True)
 
 K.lesson('idea', 'Many trees are wiser than one', f'''
-{src('Breiman, Bagging Predictors (1996) and Random Forests (2001), Geurts, Ernst and Wehenkel (2006), The Elements of Statistical Learning chapters 8.7 and 15, An Introduction to Statistical Learning chapter 8.2, and the scikit-learn 1.8 user guide section 1.11.')}
+<h3>Ask one doctor or ask seven</h3>
+<p>Somebody has been having headaches for weeks. The first doctor says: &ldquo;The eyes.&rdquo; The second: &ldquo;The neck.&rdquo; The third: &ldquo;Too little sleep.&rdquo; Each is experienced, each has reasons, and yet the three say something different.</p>
+<p>If you now ask seven, and five of them say the neck, then you start with the neck. Not because a single one of them was infallible. It is because their mistakes are different. One looks at eyes all day long and sees them everywhere. Another has just had a neck patient. These peculiarities cancel each other out. What remains is what they agree on.</p>
+<p>In the last chapter the tree was just such a doctor. Clever, but nervous. A little different data, and it says something different. The idea of the random forest is not to cure it of this but to make use of it. One grows hundreds of trees, makes sure that they are different, and lets them vote.</p>
 {viz('mlforestvote')}
+<p>In the animation you see seven trees. Each one colours the area a little differently, with corners and strange strips. Next to it is the vote. Set the number to 1, and you have a single, jagged tree. Turn it up to 15, and the border becomes calm. No single tree has become better. Only the group has.</p>
+<p>There is one condition for this, and it is easily overlooked. Each of the seven has to be better than a coin on their own. If you ask seven people who have no idea about medicine, then the majority has no idea either. So the trees in the forest may be nervous, but they must not be stupid. That is why one lets them grow deep here, without any shears. Each one knows its own list by heart, and that is allowed, because the others will outvote its peculiarities.</p>
 {wwh('A <b>random forest</b> trains many decision trees, each on a different random version of the data, and combines them: a majority vote for classification, an average for regression.',
      'A single deep tree has low bias but very high variance: it changes a lot when the data changes. Averaging many such trees keeps the low bias and removes much of the variance, so a forest is far more accurate and stable than one tree, with almost no tuning.',
      'Two sources of randomness make the trees differ. Each tree trains on a <b>bootstrap sample</b> of the rows (bagging), and at every split it may only look at a random subset of the features (max_features). Then predictions are averaged.')}
 {run('tree_vs_forest')}
+<p>One tree on its own: 91.7 per cent. Two hundred together: 96.0. If you count the mistakes, it is even clearer. 8.3 wrong ones out of a hundred turn into 4. Half of all the errors are gone, and we have not thought up anything cleverer than &ldquo;ask more of them&rdquo;.</p>
 {note('One tree scores 0.917. Bagging 200 trees lifts that to 0.96, and the random forest also reaches 0.96. On this dataset the extra feature randomness adds little over bagging, but on data with a few dominant features it usually helps more, as the max_features lesson shows.', 'tip')}
 {scene('guessing the weight of an ox', '<p>At a country fair in 1906, Francis Galton collected about 800 guesses of an ox’s weight. Single guesses were often far off, but the middle of all the guesses was within 1% of the true weight. The errors pointed in different directions and cancelled. A forest relies on the same effect, which only works when the guesses are independent enough.</p>')}
+{src('Breiman, Bagging Predictors (1996) and Random Forests (2001), Geurts, Ernst and Wehenkel (2006), The Elements of Statistical Learning chapters 8.7 and 15, An Introduction to Statistical Learning chapter 8.2, and the scikit-learn 1.8 user guide section 1.11.')}
 ''', kw=['random forest', 'ensemble', 'bagging', 'majority vote', 'variance reduction', 'RandomForestClassifier'])
 
 K.lesson('bagging', 'Bootstrap samples and bagging', f'''
+<h3>Drawing tickets and putting them back</h3>
+<p>So that the trees are different, each must see something slightly different. But we only have one set of data. How does one make two hundred out of one?</p>
+<p>Imagine a hat with a slip of paper for each guest at a party, ten slips. You draw one, write down the name and put it back. Ten times. On your list there are now ten names, but some of them are there twice or three times, and some do not appear at all. If somebody else does the same thing, they get a different list. Both look like the party, and neither is exactly the party.</p>
+<p>This is called a bootstrap sample. And if one trains a tree on each such list and then lets them vote, it is called bagging.</p>
 {viz('mlbootstrap')}
+<p>Step through the second animation and watch the rows. Some light up several times, others remain grey. Change the seed, and a different tree gets a different list. The grey ones are called out of bag, and we still need them.</p>
 {wwh('<b>Bagging</b> (bootstrap aggregating) trains each model on a <b>bootstrap sample</b>: n rows drawn at random with replacement from the n training rows. Then it averages the models.',
      'Bootstrap samples are different from each other but each looks like the original data, so every tree is a reasonable model with its own mistakes. On average a sample contains 63.2% of the distinct rows, and the remaining 36.8% (out of bag) can test that tree for free.',
      'BaggingClassifier(DecisionTreeClassifier(), n_estimators=200) does bagging with any model. RandomForestClassifier does it for trees and adds random features at each split.')}
 {run('bootstrap_by_hand')}
+<p>In the first list the 10 is there four times, and 1, 5 and 7 are missing. In the second list there are only five different ones. That is by chance. With 1,000 rows it becomes very regular: 63.1 per cent of all the rows are in each sample. The theory says 63.2.</p>
+<p>Why is a row that occurs four times not a problem? For the tree it simply counts four times as much. If the 10 is a strange outlier, then this one tree is led astray by it quite badly. But in the second list it is not there at all, and in the third only once. So a single strange row can spoil a few trees, never the whole forest.</p>
+<p>It is a nice number, by the way. A good third is always left over. Nobody has to decide this, it comes from the drawing itself.</p>
 {fx('Chance a row is left out', 'P(out of bag) = (1 &minus; 1/n)<sup>n</sup> &rarr; 1/e &asymp; 0.368', 'So about 63.2% of the rows are in each sample.', key=True)}
 ''', kw=['bootstrap sample', 'bagging', 'sampling with replacement', 'out of bag', '63.2 percent', 'BaggingClassifier'])
 
 K.lesson('why', 'Why averaging works, and why trees must differ', f'''
+<h3>A jury of twins</h3>
+<p>Now comes the most important thought in the chapter. Does it get better and better, the more trees one asks?</p>
+<p>Imagine a jury of a hundred people. If each thinks for themselves, the verdict is very reliable. If they are a hundred twins who grew up in the same house, read the same newspaper and always say the same thing, then you have one opinion a hundred times. Then you could have sent ninety-nine of them home.</p>
+<p>So it depends not only on how many there are but on how different they are.</p>
+<p>One notices this in daily life in a rather unpleasant way. You want to buy a washing machine and read twenty test reports. All of them recommend the same one. Then you discover that nineteen of them only quote the twentieth. You thought you had twenty opinions.</p>
 {wwh('Averaging B predictions that each have variance &sigma;<sup>2</sup> and pairwise correlation &rho; gives variance &rho;&sigma;<sup>2</sup> + (1 &minus; &rho;)&sigma;<sup>2</sup>/B.',
      'The second part shrinks as you add trees, but the first part, &rho;&sigma;<sup>2</sup>, never does. So adding trees helps only up to a point, and the real gain comes from making the trees <b>less correlated</b>. That is exactly what the random feature choice at each split does.',
      'The program simulates averaging with correlation 0, 0.3 and 0.7. With no correlation, 100 trees cut the variance to 1%. With correlation 0.7 the variance stays near 0.7 however many trees you add.')}
 {run('averaging')}
+<p>The numbers show it with the greatest clarity. If the trees have nothing in common, correlation 0, then the wobble goes from 1.015 to 0.101 and to 0.01. A hundred trees, a hundredth of the wobble. If they have 0.3 in common, it stops at about 0.31. If they have 0.7 in common, it hardly falls below 0.7, no matter how many one asks. A thousand would not help either.</p>
 {fx('Variance of an average', 'Var = &rho;&sigma;<sup>2</sup> + (1 &minus; &rho;)&sigma;<sup>2</sup> / B', 'More trees shrink the second term, less correlation shrinks the first.', key=True)}
+<p>And from this comes the trick that turns bagging into a forest. All the bootstrap samples come from the same table. If there is one really strong column in it, then every tree starts with this one, and they become twins. So one forbids it. At each question a tree may only choose from a few columns that have been drawn at random. Sometimes the strong one is not there. Then the tree has to make do with something else, and discovers things that nobody else sees.</p>
+<p>Why does this not go wrong? Because the loss for the single tree is small and the gain for the group is large. If a tree that was right in 92 per cent of cases is now right in only 90, that is hardly noticeable. But if the overlap between the trees falls from 0.7 to 0.3, then, according to the table above, more than half of the wobble that is left disappears.</p>
+<p>One makes every single tree a little worse on purpose, so that the group becomes better.</p>
 {note('This formula is the heart of random forests and appears in The Elements of Statistical Learning, equation 15.1. Lower correlation between trees matters more than more trees.', 'exam')}
 ''', kw=['variance of an average', 'correlation between trees', 'decorrelation', 'bias variance', 'ensemble theory'])
 
 K.lesson('tune', 'Number of trees, out of bag score and max_features', f'''
+<h3>How many and how different</h3>
+<p>One could now be afraid that with too many trees everything is learned by heart again. With a forest this does not happen. If you ask a thousand doctors instead of a hundred, the answer does not become more foolish. It only takes longer.</p>
 {wwh('The main settings are <b>n_estimators</b> (number of trees), <b>max_features</b> (features tried at each split) and the tree size limits such as min_samples_leaf. The <b>out of bag (OOB) score</b> estimates test accuracy without a separate validation set.',
      'More trees never overfit, they only cost time, so the question is when the curve flattens. max_features controls the trade off between strong individual trees and diverse trees. OOB scoring saves data when it is scarce.',
      'Start with 200 to 500 trees, max_features="sqrt" for classification (the scikit-learn default) and 1.0 for regression, then tune max_features and min_samples_leaf with cross validation. Set oob_score=True to get forest.oob_score_.')}
 {run('n_trees')}
+<p>From 1 to 100 trees the test climbs from 88.9 to 95.3 per cent. With 300 it is the same. From here on one only pays for electricity. And do not let the 1.0 in the training frighten you. Every tree has learned its own list by heart. But since the lists are different, what they agree on is not what they learned by heart.</p>
 {note('Test accuracy rises from 0.889 with one tree to 0.953 with 100 trees, then stays flat at 300. Training accuracy is 1.0 from 20 trees on, but that is not overfitting: each tree memorises its own sample and the vote still generalises.', 'tip')}
+<p>Now to the grey rows from the hat. Every tree has a good third of the data that it has never seen. So one can test it on those, without having to put any data aside. If one does that for all the trees, one gets a test for free.</p>
 {run('oob')}
+<p>96.7 per cent out of bag, 95.3 on the real test data. They do not agree completely, but they are close together. If you have only a few hundred rows and would hate to lock a part of them away, this is worth gold.</p>
+<p>How does this calculation go in detail? Take row 17. Of the 300 trees about 110 have never seen it. Only these 110 may vote on it. Then the same with row 18, with different 110 trees. At the end there is an honest vote for each row, by people who did not know the answer. It is like an exam board in which nobody may examine their own pupil.</p>
 {run('max_features')}
+<p>The last program turns the screw &ldquo;how many columns may a tree choose from&rdquo;. With only 1 the trees are very different, they agree in just 86.4 per cent of cases, but each one is half blind. With all of them there are many twins, 91.9, and the test goes down to 92.4. In the middle, with the square root of 30, that is 5, it is best. That is why this is the default for yes or no questions, and you rarely have to touch it.</p>
 {note('With one random feature per split the trees agree least (0.864) but each is weak. With all features (None) the forest is just bagging: the trees agree more (0.919) and test accuracy drops to 0.924. sqrt, here 5 of 30 features, balances the two and scores best (0.953).', 'exam')}
 ''', kw=['n_estimators', 'max_features', 'out of bag score', 'oob_score', 'min_samples_leaf', 'tuning random forests'])
 
 K.lesson('regress', 'Forests for regression, and extra trees', f'''
+<h3>What is the ox worth, and the house</h3>
+<p>For numbers one does not vote, one takes the average. Two hundred stairs, each with slightly different steps, laid on top of each other, turn into something that nearly looks like a slope.</p>
 {wwh('<b>RandomForestRegressor</b> averages the predictions of regression trees. <b>Extra trees</b> (extremely randomized trees) go further and choose the cut points at random too, instead of searching for the best one.',
      'Forests give strong regression models with little tuning. Extra trees are faster to train and the extra randomness often lowers variance a little more. But no model wins everywhere: on small, mostly linear data a linear model can beat any forest.',
      'Use the same settings as for classification. Averaging trees gives smoother predictions than one tree, but still flat beyond the range of the training targets.')}
 {run('forest_regression')}
+<p>This table is a lesson in modesty. One tree on its own has minus 0.096, that is worse than somebody who always says the average. It has learned every little coincidence of the 442 patients. The forest makes 0.442 out of this. A huge leap.</p>
+<p>The fourth line has a curious name, &ldquo;extra trees&rdquo;. There the trees are made even more different. They do not even look for the best place to cut any more, they simply draw one by lot. One would think this must be a disaster. But the result is 0.479, better than the ordinary forest here, and it is faster too, since searching takes time. Once more the same story. Every single one becomes more foolish and the group becomes wiser.</p>
+<p>And the good old straight line? 0.482. It beats them all.</p>
+<p>How can that be? In these data the effects are fairly even. A bit more weight, a bit more risk. For this the line needs one number, and the forest has to build it out of steps. With so few rows it cannot do that well enough. The lesson is not &ldquo;forests are bad&rdquo;. The lesson is: always let the simple thing run alongside.</p>
 {note('On the diabetes data (442 rows, 10 features, mostly linear effects) one tree has a negative R&sup2;, worse than predicting the mean. The forest lifts it to 0.442 and extra trees to 0.479, yet plain linear regression still scores 0.482. Always compare with a simple baseline.', 'tip')}
 ''', kw=['RandomForestRegressor', 'ExtraTreesRegressor', 'extremely randomized trees', 'regression forest', 'baseline comparison'])
 
 K.lesson('versus', 'Forests compared', f'''
+<h3>Which one for which day</h3>
 {versus('One tree, a forest and boosting (next chapter)', ['', 'One tree', 'Random forest', 'Gradient boosting'], [
     ['How trees are built', 'One deep tree', 'Many deep trees, in parallel, independent', 'Many shallow trees, in sequence, each fixing the last'],
     ['Main error reduced', 'None', 'Variance', 'Bias (and variance with care)'],
@@ -174,9 +212,13 @@ K.lesson('versus', 'Forests compared', f'''
     ['Interpretability', 'High', 'Lower (importances)', 'Lower (importances, SHAP)'],
     ['Typical accuracy on tables', 'Fair', 'Very good', 'Often the best']],
     'a random forest is the safest strong default for tabular data, and gradient boosting usually wins once tuned.')}
+<p>If somebody gives you a table and wants a usable result in an hour, take a random forest. It needs no scaling, hardly any tuning, it forgives you wild values and useless columns, and it does not tip over if one adds more trees. There is hardly any other method that does so much right without being asked.</p>
+<p>What you give up is the card on the wall. Two hundred trees with a hundred leaves each cannot be read by anybody. You can ask which columns were important, but you can no longer follow a single decision with your finger. If somebody has a right to an explanation, you need additional tools or the small tree from the last chapter.</p>
+<p>And there is the next chapter, in which trees do not vote side by side but learn one after the other. This is usually a bit stronger still, and quite a bit more delicate.</p>
 ''', kw=['random forest vs decision tree', 'random forest vs gradient boosting', 'bagging vs boosting'])
 
 K.lesson('maths', 'The maths, all in one place', f'''
+<h3>Everything on one card</h3>
 {fxs(fx('Bagged prediction (regression)', 'f̂(x) = (1/B) &Sigma;<sub>b</sub> f̂<sub>b</sub>(x)', 'Average of B trees.', key=True),
      fx('Bagged prediction (classification)', 'ŷ = majority vote of ŷ<sub>b</sub>, or argmax of the mean class probabilities', 'scikit-learn averages probabilities.', key=True),
      fx('Out of bag share', '(1 &minus; 1/n)<sup>n</sup> &rarr; e<sup>&minus;1</sup> &asymp; 0.368', 'Rows a tree never saw.', key=True),
@@ -188,15 +230,29 @@ K.lesson('maths', 'The maths, all in one place', f'''
     'Exactly 2 right: 3 &times; 0.7<sup>2</sup> &times; 0.3 = 0.441. All 3 right: 0.7<sup>3</sup> = 0.343.',
     eq('P(vote right) = 0.441 + 0.343 = 0.784'),
     'The vote beats each member (0.70). With correlated members the gain is smaller, which is why forests decorrelate their trees.'])}
+<p>Three people who are each right in 70 per cent of cases, and together they are right in 78.4. Continue it in your head. With five it is 83.7, with 21 already over 97. But only if they decide independently of each other. This condition is the small print, and in reality it is never completely fulfilled.</p>
 {deep('Breiman’s strength and correlation bound', '<p>Breiman (2001) proved that the generalisation error of a random forest is at most &rho;&#772;(1 &minus; s<sup>2</sup>)/s<sup>2</sup>, where s is the strength (the average margin by which the trees vote for the right class) and &rho;&#772; is the mean correlation between the trees. Error falls when the trees are stronger and less correlated, and max_features trades one against the other. He also showed by the strong law of large numbers that the forest error converges as trees are added, which is why more trees never overfit. Later work (Wager and Athey, 2018) built honest forests with valid confidence intervals, used for estimating treatment effects.</p>')}
+<p>It also works in the other direction. If each of the three were only right 40 per cent of the time, then together they would be right even less often, 35.2 per cent. Voting strengthens whatever is there. A crowd of people who are all slightly wrong is not wise. It is very sure of the wrong thing.</p>
+<h3>A second example: the snow plough of Lecco</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>Near Lecco there is a small road that leads up to three villages, and in winter Tommaso has to decide in the evening whether the snow plough sets out at four in the morning. If it goes out and there is no snow, it costs 600 euros. If it does not and there is some, the school bus is stuck.</p>
+<p>For years he has asked three people. His uncle, who looks at the mountain. The baker&rsquo;s wife, who gets up at three. And a website. If two of the three say snow, he sends it out.</p>
+<p>His niece Agnese builds a forest from the weather data of twelve winters. She trains 300 trees. The first result is good, but hardly better than one single tree. She does not understand it. She looks at how often the trees agree. In 96 per cent of cases. Nearly all of them start with the same column, &ldquo;forecast of the regional weather service&rdquo;. That is no wonder, it is by far the best.</p>
+<p>&ldquo;You&rsquo;ve asked the same person three hundred times,&rdquo; says Tommaso.</p>
+<p>She sets the number of columns that a tree may see to 4 out of 40. Now many trees have to do without the forecast. Some of them find out that the temperature in the village at the bottom compared with the one at the top says something. Others find the wind direction at eleven at night. Each one is worse than before. Together they go from 84 to 91 per cent.</p>
+<p>Then Tommaso asks something that surprises her. &ldquo;How many were in favour?&rdquo; Up to now the program had only said yes or no. She displays the number. On some evenings it is 290 of 300. On others 160. With 160 he now rings his uncle. The uncle looks at the mountain and says something. He is right in about two out of three cases, and on those evenings that is worth a lot, because he does not look at any of the 40 columns.</p>
+<h3>A wrong belief: more opinions always make a better decision</h3>
+<p>Three hundred opinions from the same source are one opinion. This is not only true of trees. If ten articles have copied from the same press release, you have read one. If everybody in a meeting has seen the same slide beforehand, the vote is worth little. A group is not wise because it is large. It is wise if its members are allowed to be wrong in different ways.</p>
 ''', kw=['bagging formula', 'majority vote', 'out of bag', 'forest variance', 'strength and correlation', 'Breiman bound'])
 
 K.lesson('levels', 'From beginner to expert', f'''
+<h3>From the vote to the variety</h3>
 {ladder(
     '<p>A random forest asks hundreds of slightly different decision trees and goes with the majority. Their mistakes cancel out.</p>',
     '<p>Train forests in scikit-learn, set n_estimators, max_features and min_samples_leaf, read the OOB score and compare with a single tree and a linear baseline.</p>',
     '<p>Explain bootstrap sampling and the 63.2% rule, derive the variance of an average of correlated trees, and explain why more trees never overfit.</p>',
     '<p>Study Breiman’s strength and correlation bound, consistency results for forests, quantile regression forests, isolation forests for anomalies, and generalised random forests for causal effects (Athey, Tibshirani and Wager, 2019).</p>')}
+<p>In the beginning you count votes. Then you understand why each tree gets a different list. Later you see that the real work lies in making the trees different and not in making them many. And at the end you look at every committee, every survey and every row of five-star reviews with different eyes.</p>
 {grow('Explain why many voting trees beat one.',
       'Train, tune and validate forests with OOB scores.',
       'Analyse forest variance, correlation and theory.')}
@@ -264,6 +320,8 @@ K.lesson('leetcode', 'LeetCode practice', leet('<p>A forest decides by vote. The
          kw=['LeetCode', 'majority vote', 'Boyer Moore', 'counting', 'frequency'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<h3>What you should take with you</h3>
+<p>One tree is nervous, many together are calm. They only help if they make different mistakes. For this each gets its own list and is not allowed to see all the columns. More trees do no harm, they only cost time. A third of the rows is left over each time and gives you a test for free. And always compare with the simple line.</p>
 {recap([
     'A <b>random forest</b> averages many decision trees: majority vote (or mean probability) for classes, mean for numbers.',
     '<b>Bagging</b>: each tree trains on a bootstrap sample. About 63.2% of rows are in each sample, the rest are <b>out of bag</b>.',
@@ -272,6 +330,7 @@ K.lesson('recap', 'Chapter summary', f'''
     'More trees never overfit. Use 200 to 500, tune max_features and min_samples_leaf, read oob_score_.',
     'Extra trees also randomise the cut points. Always compare with a simple baseline.'],
     'Supervised 3.3 is boosting: shallow trees built one after another, each fixing the errors of the ones before.')}
+<p>Something for today: ask five people separately how many steps it is from your front door to the nearest letterbox, or how long the kitchen is. Write the answers down before anybody hears those of the others. Then take the average and measure. After that do it once more in a group, with everybody talking to each other. Notice what happens to the variety.</p>
 {files('Three tasks: out of bag rows, a majority vote, and the variance of a forest.')}
 ''', kw=['summary', 'recap'])
 
