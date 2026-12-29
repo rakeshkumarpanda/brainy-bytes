@@ -463,7 +463,10 @@ DG = {
 
 PARTS = [
     part('what', '🗺️', 'What an API test checks', '''
-<p>An <b>API test</b> sends real HTTP requests to a running service and checks the answers. It sits in the middle of the test pyramid: much faster and steadier than a browser test, and it checks the real routes, validation, database and auth together, which unit tests cannot.</p>
+<h3>Ordering at the counter without seeing the kitchen</h3>
+<p>An inspector tests restaurants for a guide. He does not go into the kitchen, and he does not look into the pots. He sits down, orders, and pays attention. Does what was ordered arrive. Is the bill right. What happens if he orders something that is not on the menu. What if he orders the last piece of cake and somebody at the next table orders it too.</p>
+<p>An <b>API test</b> is this inspector. It sends real requests to a running service, just as an app or a web page would do, and judges by the answers. It does not know the code behind it. That is precisely its strength, for the code may be rebuilt as often as you like. As long as the answers are right, the test stays green.</p>
+<p>It stands in the middle, between the unit test and the browser. Unit tests check single functions and do not notice when two of them misunderstand each other. Browser tests check everything but are slow and easily upset. An API test goes through the whole kitchen, with routes, rules, database and login, and still takes only a few milliseconds.</p>
 <div class="tw"><table class="jt"><tr><th>Check</th><th>Example</th></tr>
 <tr><td>Status code</td><td>201 after create, 404 for a missing id, 400 for bad input</td></tr>
 <tr><td>Headers</td><td><code>Content-Type: application/json</code>, <code>Location</code>, <code>Cache-Control</code></td></tr>
@@ -474,46 +477,93 @@ PARTS = [
 <tr><td>Security</td><td>401 without a token, 403 or 404 for someone else's data</td></tr>
 <tr><td>Speed</td><td>95% of requests under 200 ms</td></tr>
 </table></div>
-<p>Press Play to follow one API test through the system. The last step is the one beginners forget: a response that says "created" proves nothing until you read the item back.</p>
+<p>There are seven or eight things that you can look at in every answer. Beginners look at the first line only, the status code. That is like an inspector who writes: &ldquo;Something was brought.&rdquo;</p>
 <div class="viz" data-viz="flow" data-k="api-check"></div>
+<p>Press Play and follow one single test from the first request to the last check. An order is placed, the server checks and writes into the database, the answer comes back. And then the test asks again, whether the order is really there. This last step is the one that is forgotten most often. An answer with &ldquo;created&rdquo; is a claim. Only when you read it back do you have proof.</p>
 <div class="tip">This chapter tests one small shop API, written with Express in <code>shop-api.js</code>, with four different tools. It is the same app as in {{ch:js-http-node}}, with login and orders added.</div>
+<p class="key">An API test sends real requests and judges by the answers. Do not stop at the status. Check body and headers, and read back what was saved.</p>
+<p>The shop has two articles, gel pens and coffee mugs, and a customer named Asha. Keep this in mind, you will meet them in every section.</p>
 ''', qa=True, qa_why='API tests give the most coverage per minute of any automated test.',
         kw=['API testing', 'what to test', 'status code', 'headers', 'body', 'schema', 'side effects', 'negative testing', 'security', 'response time', 'test pyramid']),
     part('live', '🔁', 'Testing a running server: a CRUD flow', '''
-<p>The most direct API test starts the server, sends requests with <code>fetch</code> and checks each answer. Listening on port <code>0</code> lets the system pick a free port, so many suites can run side by side.</p>
+<h3>The life of a library card</h3>
+<p>If you want to know whether the counter of a library works, you go through a whole life once. You apply for a card. You ask whether it exists. You have your address changed. You look for it under your name. You give it back. And then you ask once more, and the answer has to be: we do not have such a card.</p>
+<p>Create, read, update, delete. In English the first letters give <b>CRUD</b>. Nearly every interface consists of these four actions, and one flow through all of them is the best first test for it.</p>
 [[live]]
-<p>The tests run in order and share <code>created</code>, so together they cover the whole life of one product: Create, Read, Update and Delete, also called <b>CRUD</b>. Checking the GET after the DELETE proves the delete really happened, which the 204 alone does not.</p>
+<p>At the very beginning <code>before</code> starts the server. <code>listen(0)</code> means: take any free port. If you wrote 3000 there, two suites could not run at the same time.</p>
+<p>Then go through the five tests. When creating, the name is sent with spaces around it, <code>" Desk lamp "</code>, and what comes back is tidied up. The header <code>Location</code> says where the new product lives. When reading, the same lamp is there, and the header confirms that it is JSON.</p>
+<p>With <code>PATCH</code> only the price changes, and the comparison <code>{ ...created, price: 999 }</code> says that everything else must be as before. This is a strong check in one line. A server that empties the other fields when changing the price would be caught.</p>
+<p>The search is done in capital letters although the lamp is written in small ones. At the end it is deleted. The answer is 204, which means &ldquo;done, and I have nothing more to say&rdquo;. And after that the test asks again and gets 404.</p>
 <div class="warn">Tests that depend on each other stop at the first failure and cannot run alone. Use this style for one flow on purpose. For everything else, each test creates its own data.</div>
+<p class="key">Start the server on port 0, lead one item through its whole life, and read it back after every change. After deleting, a 404 is the proof.</p>
+<p>The warning is important for everything beyond this one flow. Here the tests are like the chapters of a story, and the third makes no sense without the first. For a story that is all right. Normally each test should bring its own item with it, and then you can also run it alone.</p>
 ''', qa=['node:test', 'fetch'], qa_why='A CRUD flow against a real server is the first suite most API testers write.',
         kw=['CRUD', 'running server', 'fetch', 'port 0', 'before', 'after', 'POST', 'GET', 'PATCH', 'DELETE', 'Location header', 'node:test']),
     part('schema', '📐', 'Checking the shape with JSON Schema', '''
-<p>Checking every field by hand gets long, and it misses fields you did not think of. A <b>JSON Schema</b> describes the allowed shape once: required fields, types, ranges and whether extra fields are allowed. <b>Ajv</b> checks a response against it in one call and lists every problem.</p>
+<h3>The packing list on the box of shelves</h3>
+<p>When you buy a shelf, there is a list in the box: four boards, sixteen screws, one key. Before you start, you go through it. If there are only fifteen screws, you know it now and not when the thing is standing crooked on the wall. And if there is a part in the box that is not on the list, you also stop and wonder.</p>
+<p>A <b>JSON Schema</b> is a packing list for answers. It says which fields must be there, of what kind they are, within which limits they lie, and whether there may be others. A tool called <b>Ajv</b> compares an answer with it.</p>
 [[schema]]
-<p>This kind of check, the response still matches what clients expect, is a simple <b>contract test</b>. It catches a renamed field or a number turned into a string before the mobile app crashes on it. OpenAPI files already contain these schemas, so many teams generate them instead of writing them by hand.</p>
+<p>The product must have an id, a name, a price and a stock. The price is a number above zero. <code>additionalProperties: false</code> says that nothing else may be in the box.</p>
+<p>The first answer fits. The second comes from after a change on the server. At first glance it looks fine: a gel pen with a price. But Ajv finds four things. The <code>stock</code> is missing, somebody has renamed it to <code>qty</code>. This name is not on the list. The field <code>internalCost</code>, what the shop itself paid, is suddenly visible to the whole world. And the price is now text.</p>
+<p>The third point would hardly have been found by an ordinary test. Who writes a test for a field that should not exist. The packing list notices it by itself.</p>
+<p><code>allErrors: true</code> has all the faults listed. Otherwise it would stop at the first.</p>
+<p>A check of this kind is a simple <b>contract test</b>. It protects an agreement: the app relies on certain fields, and the server keeps to it. If both have an OpenAPI file, the schemas are already in there and do not need to be written by hand.</p>
+<p class="key">A schema describes the shape of an answer once, with required fields, types and limits. It finds renamed fields, wrong types and fields that nobody was supposed to see.</p>
+<p>Consider whether you want to forbid extra fields everywhere, though. For an interface to the outside it is sensible. Between two teams that often add something it can make a fuss every week. Then allow them and check only what you use.</p>
 ''', qa=['Ajv', 'Jest', 'Playwright'], qa_why='Schema checks catch breaking API changes that value checks miss.',
         kw=['JSON Schema', 'Ajv', 'schema validation', 'contract test', 'additionalProperties', 'required', 'OpenAPI', 'breaking change', 'response shape']),
     part('negative', '🚫', 'Negative, boundary and data driven tests', '''
-<p>Most API bugs hide in input the developer did not expect. <b>Negative tests</b> send wrong data on purpose and check that it is refused with a clear 400, not saved and not answered with a 500. A table of cases with <code>it.each</code> keeps dozens of them readable.</p>
+<h3>The door that should stay shut</h3>
+<p>A locksmith who has fitted a new door does not only check that the right key opens it. He tries the wrong key. He rattles the handle. He pushes a card into the gap. A door that opens for everybody also opens for the owner. That does not make it a good door.</p>
+<p>Many test suites check only the right key. Everything is filled in correctly, and the server is happy. But the mistakes live elsewhere, in input that nobody had thought of. That is why there are <b>negative tests</b>: you send something wrong on purpose and expect a clear refusal.</p>
+<p>What a good refusal looks like can be said precisely. The status is 400, &ldquo;your request is wrong&rdquo;. The answer says what is wrong. And nothing has been saved. What must not come is a 500, for it means that the server stumbled over it itself.</p>
 [[negative]]
+<p>The table at the top is the heart of it. Each line has a name, an input and the message that is expected. No body at all. A name made only of spaces. A price as text. A price of zero. A negative stock and one and a half pieces. One line for each rule, and each breaks only this one.</p>
+<p>Then a test with three mistakes at once. The server should name all three. Everybody knows forms that complain about only one field each time.</p>
+<p>The group below is about edges and oddities. A price of 0.01 is the smallest that makes sense, and it must be accepted. If a client sends along an <code>id</code> of its own, the server must not take it over, since otherwise anyone could overwrite somebody else&rsquo;s product. Broken JSON must lead to a 400 and not to a crash. And the address <code>/products/abc</code> gives a 404, in JSON, because an app that expects JSON cannot do anything with an error page.</p>
 <div class="qa-box">Ideas for every field: missing, null, empty, only spaces, wrong type ("10" for 10), zero, negative, decimals where whole numbers are expected, very long text, unicode and emoji, and the exact limits plus one each side. For the whole request: no body, broken JSON, an extra id the client should not control, and the wrong Content-Type.</div>
+<p class="key">Send wrong input on purpose, one broken rule for each line. Expect a 400 with a clear message, nothing saved, and never a 500.</p>
+<p>The list in the box above is worth keeping. With it you can test any field in any application, even if nobody has given you a specification.</p>
 ''', qa=['Vitest', 'supertest'], qa_why='Input validation is where APIs most often fail, and these tests are cheap to write as tables.',
         kw=['negative testing', 'boundary values', 'data driven', 'it.each', 'test.each', 'validation', '400', 'malformed JSON', 'supertest', 'equivalence classes']),
     part('auth', '🔐', 'Authentication, state and conflicts', '''
-<p>Real APIs need a login and change data as they go. Log in once in <code>beforeAll</code>, keep the token, and send it with each request. Then check not only the answer but also its effect, such as the stock that went down, and the conflicts that follow, such as ordering more than is left.</p>
+<h3>The wristband at the swimming pool</h3>
+<p>At the entrance of a pool you pay once and get a wristband. After that you only show your wrist, at the sauna, at the slide, at the café. Nobody asks for your ticket again. If you have no wristband, you do not get in. And if you have painted one on yourself, you do not either.</p>
+<p>The wristband is called a <b>token</b>. You log in once with your name and password and get a long random text. You send it along with every further request, in the header <code>Authorization</code>.</p>
 [[auth]]
+<p><code>beforeAll</code> logs in once and keeps the token. Then come three tests that all have to fail: a wrong password, no token at all, and an invented one. Each time the answer is 401, &ldquo;I do not know who you are&rdquo;. These three belong in every suite that has a login, and they are written in five minutes.</p>
+<p>Then it gets interesting, for now the state changes. There are three mugs. Asha orders two. The answer says 201 and a total of 398. Up to here a weak test would be content. This one goes on and asks the shop how many mugs there are now. One. So the order has really had an effect.</p>
+<p>The next customer wants five. The answer is 409, a <b>conflict</b>. The request in itself is in order, it only does not fit the current state. The message says exactly why: only one left. The difference between 400 and 409 is useful to an app. With 400 it says &ldquo;please correct your input&rdquo;, with 409 &ldquo;unfortunately you were too late&rdquo;.</p>
 <div class="tip">supertest's <code>.auth(token, { type: "bearer" })</code> sets the Authorization header for you. The same suite can point at a deployed server by passing a URL string instead of the app: <code>request("https://staging.shop.example")</code>.</div>
+<p class="key">Log in once and send the token with every request. Test without a token and with an invented one. After each action check the effect and not only the answer.</p>
+<p>You may have noticed that the last test relies on the one before it. If the first fails, the second does as well, since then there would still be three mugs. It would be cleaner if it created a product of its own with a stock of one.</p>
 ''', qa=['Jest', 'supertest'], qa_why='Auth checks and state changes are where API bugs are most costly.',
         kw=['authentication', 'Bearer token', 'beforeAll', 'supertest auth', '401', '409 Conflict', 'stock', 'state change', 'side effect', 'Jest ESM']),
     part('playwright', '🎭', 'API testing with Playwright', '''
-<p>Playwright is known for browsers, but its <code>request</code> fixture is also a complete API client. It shares the base URL and config with UI tests, and its <b>webServer</b> option starts the app before the tests and stops it afterwards. UI tests often use it to create data through the API before opening the page.</p>
+<h3>The tool that can do more than it says on the box</h3>
+<p>Many people buy a multi-tool because of the knife and discover after a year that there is a corkscrew in it. Playwright is known for controlling browsers. But it also has a complete tool for requests, called <code>request</code>. If you already have Playwright in the project, you need nothing else for API tests.</p>
 [[playwright-api]]
-<p>The second test checks access to another customer's order. This API answers 404 rather than 403, so it does not even admit the order exists, which is a common and good choice.</p>
+<p>The configuration contains a practical part, <code>webServer</code>. Playwright starts the server itself, waits until it answers, runs the tests and switches it off again. On your own computer it uses one that is already running, in the build it always starts a fresh one.</p>
+<p>The first test checks the list and also a header, <code>cache-control</code>. The last one places an order, fetches it again and compares both. They must be the same.</p>
+<p>The second deserves a closer look, as there is something to be learned from it. It is called &ldquo;a customer cannot read another customer&rsquo;s order&rdquo;, and it asks for order 9999. But this order does not exist. So the 404 says only that something that is not there is not found. If you look into the server code further down in this chapter, you see that for a real order of somebody else it would answer 403.</p>
+<p>So the test is green, and its name promises more than it checks. To really test this, you need two customers. The first places an order. The second logs in and asks for exactly this number. Only then is it clear whether strangers can read along. This is among the most frequent and most serious mistakes in interfaces, and tests of this kind give a false feeling of safety.</p>
+<p>Whether 403 or 404 is the better answer is a decision of its own. 403 says: &ldquo;It exists, but not for you.&rdquo; 404 gives away nothing.</p>
 [[other-tools]]
+<p>The same ideas exist in other tools. Cypress has <code>cy.request</code>. Collections from Postman can be run on the command line with Newman. And k6, which has a whole subject of its own here, sends many requests at once in order to measure the load.</p>
+<p class="key">Playwright tests interfaces without a browser and starts the server itself. Whether strangers can read data is something you test with two real customers.</p>
+<p>There is one more good use for it. A browser test needs a customer with three orders. Clicking them together takes half a minute. Through the interface it is three requests, and then the browser starts where it gets interesting.</p>
 ''', qa=['Playwright', 'Cypress', 'Postman'], qa_why='Most Playwright suites mix API calls into UI tests for setup and checks, and some teams run their whole API suite in it.',
         kw=['Playwright', 'request fixture', 'APIRequestContext', 'webServer', 'baseURL', 'toBeOK', 'cy.request', 'Newman', 'Postman', 'k6']),
     part('performance', '⏱️', 'Response times', '''
-<p>A correct answer that takes five seconds is still a bug. Measure each request and look at <b>percentiles</b>, not the average: p95 is the time under which 95% of requests finish. One very slow request barely moves the average but is exactly what a user notices.</p>
+<h3>How long the queue really was</h3>
+<p>A café says: &ldquo;On average our guests wait two minutes.&rdquo; That sounds good. In truth nineteen people waited one minute, and one waited twenty-one. Nineteen plus twenty-one is forty, divided by twenty is two. The average is right, and yet it describes nobody. The twentieth guest will not come back.</p>
+<p>That is why with response times you do not look at the average but at <b>percentiles</b>. Line up all the times from fast to slow. The one in the middle is p50, the ordinary case. The one below which 95 out of 100 lie is p95. There you see what the unlucky ones experience.</p>
+<p>One might think that five out of a hundred are few. But a page often makes twenty requests. Then hardly anybody gets through without meeting a slow one.</p>
 [[timing]]
+<p>At the top there is the complete server of the shop, so that you can read up on everything we have tested. The interesting part begins with <code>timed</code>. It takes the time, sends a request, reads the answer to the end and takes the time again. Reading to the end is important, since otherwise you measure only how quickly the first piece arrived.</p>
+<p>There are 200 requests, 20 at a time. Then the times are sorted, and <code>pct</code> picks the right place from the row. For p95 with 200 values it is the 190th.</p>
+<p>The output says that there were no errors and that both limits were kept. The limits, 50 and 200 milliseconds, are deliberately generous.</p>
 <div class="tw"><table class="jt"><tr><th>Number</th><th>Meaning</th></tr>
 <tr><td>p50 (median)</td><td>a typical request</td></tr>
 <tr><td>p95, p99</td><td>the slow tail that real users hit every day</td></tr>
@@ -521,12 +571,33 @@ PARTS = [
 <tr><td>throughput</td><td>requests handled per second</td></tr>
 </table></div>
 <div class="warn">Times measured on a laptop or a shared CI machine vary a lot. Use generous limits in functional suites to catch big slowdowns, and leave real load testing to tools such as k6 against a production like environment.</div>
+<p class="key">Look at p95 instead of the average. Generous limits in the normal suite catch big slowdowns, and real load belongs in a tool for it.</p>
+<p>The reason for the generous limits is experience. On a shared build machine somebody is always calculating something beside you. A strict limit then turns red on some days without anything being wrong, and after three false alarms nobody looks any more.</p>
 ''', qa=['k6'], qa_why='Response time checks catch slow endpoints before users do.',
         kw=['response time', 'latency', 'percentile', 'p95', 'p99', 'median', 'throughput', 'error rate', 'load test', 'performance']),
     part('scenario', '🎬', 'Real world scenario: buying the last two mugs', '''
+<h3>The last two mugs</h3>
+<p>In a shop two mugs are standing on the shelf. A customer takes both to the till. After that the shelf is empty. If the next one still sees two mugs on the sign, picks up the empty space and pays for it, then something has gone badly wrong. In a real shop this cannot happen, because you cannot pick up air. On the internet it can.</p>
 <div class="scenario"><b>The situation</b>Customers complain that sold out items can still be ordered. You must test the whole flow: add a product with two in stock, log in, order both, confirm the stock is 0, confirm a second order is refused, read the order back, and leave no test data behind.</div>
 [[scenario]]
-<p>Subtests with <code>t.test</code> name each step, so a failure says exactly where the flow broke. The last step deletes the product the test created, so the shared environment stays clean for everyone else.</p>
+<p>At the top a little helper is built, <code>api</code>. It takes the method, the path and the content, and remembers the token after logging in. In this way the tests stay short and say only what matters.</p>
+<p>Then comes the story in seven steps, each with its own name. A product with two pieces is created. Not one of the existing ones, for others may be using those at the same time. The customer logs in and orders both. The total is 498. The stock is asked for, and it is 0. A second order gets a 409 with the message &ldquo;Only 0 left of Blue mug&rdquo;. The order can be read again. At the end the product is cleared away.</p>
+<p>If something breaks, it does not say &ldquo;the test has failed&rdquo; but &ldquo;stock is now 0&rdquo; with a red cross. You know at once where to look.</p>
+<p>One thing this flow does not cover. Both orders come one after the other. What if they arrive at the same moment. Both look at the shelf, both see two mugs, both take them. For this you would have to send two requests together, with <code>Promise.all</code>, and check that exactly one succeeds. This is the race from {{ch:js-workers-realtime}}, only with mugs.</p>
+<h3>A second example: the beach huts of Haapsalu</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>Kadri and Rein rent out fourteen wooden huts by the water near Haapsalu in Estonia. Bookings come in through an app that a cousin has built. In June two families are standing in front of hut 9, both with a confirmation on their phone.</p>
+<p>Kadri apologises, finds a room for one family in the neighbourhood and in the evening asks Rein to look at it. He does not know the code. But he can send requests.</p>
+<p>He starts with the simple flow. Book hut 9 for Saturday, 201. Book again, 409. &ldquo;It works,&rdquo; he says. Kadri shakes her head. &ldquo;They booked at the same time. Both at nine in the evening, when the weather forecast came on television.&rdquo;</p>
+<p>So Rein sends two bookings with <code>Promise.all</code> in one go. Twenty times in a row, each time for a different day. In eighteen cases one gets 201 and the other 409. In two cases both get 201. There it is.</p>
+<p>He writes a table with further ideas. From Saturday to Saturday, zero nights: accepted, for a price of 0. From Sunday to Saturday, backwards: accepted, with a negative price. Hut 15, which does not exist: 500. Someone else&rsquo;s booking with a guessed number: name, address and telephone number can be read in full. At this point Kadri puts her cup down.</p>
+<p>He sends his cousin the table with five red lines, each with the request and the answer. No reproaches and no guesses at the cause. After three days all are green. The two bookings at once now go through a rule in the database that allows each hut only once a day. The tests stay and run before every change. In July it is hot, and nobody stands in front of a door that has been let twice.</p>
+<h3>A wrong belief: if the page works, the interface works</h3>
+<p>The page is polite. It greys out the button when nothing is left, allows only numbers in the field and never sends broken JSON. But the interface is open to everything that can send a request: an old version of the app, a program by a partner, a curious person. The checks in the page are a convenience for the customer. The checks on the server are the lock.</p>
+<p class="key">A flow test tells a story in named steps, creates its own data and clears it away. Whoever tests stock should also send two orders at the same moment.</p>
+<h3>What you should take with you</h3>
+<p>The inspector orders, looks closely, and orders what is not on the menu. Do not be content with &ldquo;created&rdquo;, but go and look. A packing list finds what is missing and what is too much. Wrong input belongs in a table with one line for each rule. Wristbands are checked with none, with a painted one and with somebody else&rsquo;s. Look at the twentieth guest and not at the average. And tell long flows as a story, with a clear name for every step.</p>
+<p>Something for today: take any interface that you may use, perhaps one of your own, and write a table with ten lines for one single field. Fill in what you expect before you send the first request. Then compare. The lines in which you were wrong are the interesting ones.</p>
 ''', qa=True, kw=['end to end API flow', 'subtests', 't.test', 'stock', 'sold out', '409', 'test data cleanup', 'API client']),
 ]
 
