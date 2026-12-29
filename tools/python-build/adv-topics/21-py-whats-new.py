@@ -154,6 +154,9 @@ K.lesson('idea', 'Python changes every year: how releases work', f'''
 <h3>What the numbers mean</h3>
 <p>In 3.14.2 there are three numbers. The 3 is the great generation, and it has not changed since 2008. The 14 is the yearly edition, with new things. The 2 is the repair, and in it there are only corrected mistakes. You can install a new repair at any time without a second thought. A new edition deserves a test.</p>
 <p>A new edition is not published by surprise either. For five months beforehand there are trial versions, and at a certain moment in early summer the doors are closed: from then on nothing new is added, only mended. So whoever wants to know what will come in October can already read it in June.</p>
+<h3>How a wish becomes part of the language</h3>
+<p>Where do these new things come from? Not from one person who has an idea in the evening. Somebody writes a proposal, a PEP, a Python Enhancement Proposal. In it stands what is missing, what it is to look like, what speaks against it and which other solutions have been rejected. Then there is discussion, often for months, sometimes for years. At the end a council of five people, elected by the core developers, decides.</p>
+<p>This is why there are numbers in the tables, 695 or 750. If you want to know why something is as it is, read the section &ldquo;Rejected Ideas&rdquo; in such a proposal. There you will find precisely the idea that you have just had, and the reason why it does not work. It is an excellent school for thinking.</p>
 ''', kw=['Python versions', 'release cycle', 'PEP 602', 'end of life', 'security support', 'upgrade', 'deprecation', 'Python 3.15', 'Python 3.14'])
 
 K.lesson('v312', 'Python 3.12: generics made easy and f-strings without limits', f'''
@@ -168,6 +171,9 @@ K.lesson('v312', 'Python 3.12: generics made easy and f-strings without limits',
     ['itertools.batched', '', 'Split any iterable into tuples of n'],
     ['Per interpreter GIL', '684', 'Each subinterpreter can have its own lock (the base for 3.14 concurrent.interpreters)'],
     ['distutils removed', '632', 'Use setuptools or another build backend']])}
+<h3>What a generic type is good for</h3>
+<p><code>def middle[T](items: list[T]) -&gt; T</code> looks like algebra. Take a box of chocolates, a box of screws and a box of buttons. &ldquo;Take the middle one out of the box&rdquo; works with all three. What do you get? From the box of chocolates a chocolate, from the box of screws a screw. The T stands for &ldquo;whatever is in there&rdquo;.</p>
+<p>Without it one could only say &ldquo;something comes out&rdquo;, and the editor would no longer be able to help you. With it, the editor knows after <code>middle(songs)</code> that you have a text and offers you the right methods. The program does not run differently because of this. But whoever is reading it, a person or an editor, knows more.</p>
 ''', kw=['Python 3.12', 'PEP 695', 'PEP 701', 'f-strings', 'itertools.batched', 'type statement', 'PEP 684', 'distutils'])
 
 K.lesson('v313', 'Python 3.13: a new shell, free threading and JIT experiments', f'''
@@ -209,6 +215,9 @@ K.lesson('v314', 'Python 3.14: t-strings, lazy annotations and an official free 
     ['return or break in finally warns', '765', 'Code that silently swallows exceptions now gets a SyntaxWarning'],
     ['uuid.uuid7()', '', 'Time ordered ids, good for database keys']])}
 {note('An f-string turns into text at once, so a library cannot tell which parts came from a user. A t-string keeps them apart, which lets a database or HTML library escape only the values. That is the end of a whole family of injection bugs.', 'tip')}
+<h3>Free threads, officially</h3>
+<p>In 3.13 the Python without the great lock was an experiment, in 3.14 it became officially supported. It is still a separate variant that one installs beside the ordinary one. You remember the meeting room with the single microphone. In this variant everybody has their own.</p>
+<p>You do not have to rebuild anything for it now. But two habits pay off in any case. Do not share changeable things between threads, or put a lock around them. And do not rely on &ldquo;that works because of the GIL&rdquo;. If you keep to this, your program will simply get faster one day without your doing anything.</p>
 ''', kw=['Python 3.14', 't-strings', 'template strings', 'PEP 750', 'string.templatelib', 'PEP 649', 'annotationlib', 'PEP 758', 'PEP 779', 'free threading', 'concurrent.interpreters', 'zstd', 'PEP 784', 'uuid7', 'PEP 768', 'PEP 765'])
 
 K.lesson('v315', 'Python 3.15: frozendict, sentinel, lazy imports and UTF-8 everywhere', f'''
@@ -217,7 +226,7 @@ K.lesson('v315', 'Python 3.15: frozendict, sentinel, lazy imports and UTF-8 ever
 <p>For three such drawers there has been a repair since October 2026.</p>
 {show('new_in_315.py', WN315, {1: 'frozendict is hashable, so it can be a dict key or a set member.', 8: 'sentinel gives a clear marker for "no value given" when None is a real value.', 12: 'One star unpacks each row into the result list.', 15: 'The module object stays a lazy placeholder until first used.', 21: 're.match is now soft deprecated in favour of re.prefixmatch, which says what it does.'})}
 {term(['$ python3.15 new_in_315.py', "frozendict({'city': 'Pune', 'pin': '411001'}) True", "TypeError: 'frozendict' object does not support item assignment", 'MISSING True', '[1, 2, 3, 4, 5]', "{'a': 1, 'b': 2}", 'lazy_import', '{"x": 1}', 'module', "<re.Match object; span=(0, 2), match='42'>"], 'Python 3.15.3 (a real run)')}
-<ul><li>**<code>frozendict</code>** is a dictionary that nobody can change. A list has had its frozen brother, the tuple, from the beginning, a set the <code>frozenset</code>. The dictionary had none. Since it cannot change, it may itself be a key in another dictionary.</li><li>**<code>sentinel</code>** is a mark for &ldquo;nothing was given here&rdquo;. People used <code>object()</code> for this, and in an error message there then stood something like <code>&lt;object object at 0x7f...&gt;</code>. Now it has a name.</li><li>**<code>lazy import</code>** only fetches a module when it is needed. This is like a cookery book that remains on the shelf until you really want to cook from it. Look at the output: at first the type is <code>lazy_import</code>, and after the first use it is <code>module</code>. For small tools on the command line that start a hundred times a day this can be clearly felt.</li><li><code>[*row for row in rows]</code> unpacks within a comprehension. Up to now one needed a second <code>for</code>.</li></ul>
+<ul><li><code>frozendict</code> is a dictionary that nobody can change. A list has had its frozen brother, the tuple, from the beginning, a set the <code>frozenset</code>. The dictionary had none. Since it cannot change, it may itself be a key in another dictionary.</li><li><code>sentinel</code> is a mark for &ldquo;nothing was given here&rdquo;. People used <code>object()</code> for this, and in an error message there then stood something like <code>&lt;object object at 0x7f...&gt;</code>. Now it has a name.</li><li><code>lazy import</code> only fetches a module when it is needed. This is like a cookery book that remains on the shelf until you really want to cook from it. Look at the output: at first the type is <code>lazy_import</code>, and after the first use it is <code>module</code>. For small tools on the command line that start a hundred times a day this can be clearly felt.</li><li><code>[*row for row in rows]</code> unpacks within a comprehension. Up to now one needed a second <code>for</code>.</li></ul>
 {table(['Feature', 'PEP', 'In one line'], [
     ['lazy import x', '810', 'Faster start up: the module loads the first time you use it'],
     ['frozendict built in', '814', 'An immutable, hashable dict'],
@@ -229,6 +238,9 @@ K.lesson('v315', 'Python 3.15: frozendict, sentinel, lazy imports and UTF-8 ever
     ['Frame pointers on by default', '831', 'Better stack traces in system profilers such as perf']])}
 {note('The old profile module is deprecated in 3.15 and planned for removal in 3.17. Use cProfile or the new profiling package.', 'warn')}
 <p>Programs that use these things do not run on an older Python. There they give a SyntaxError or a NameError. So first look at which version your readers, your server and your colleagues have.</p>
+<h3>The end of a long story about letters</h3>
+<p>Since 3.15 Python reads and writes text files in UTF-8 on every system if you say nothing. Up to now it depended on the computer: on a Mac and on Linux UTF-8, on many a Windows machine an old table. The same program read &ldquo;Zürich&rdquo; correctly on one computer and garbled it on the other.</p>
+<p>If you have always written <code>encoding="utf-8"</code> as in the chapter on files, nothing changes for you. If you have an old file from a Windows program that is not in UTF-8, you must now say so explicitly. This is a good example of a change that is right and that nevertheless trips somebody up. Such things stand in the &ldquo;Porting&rdquo; section, and that is why this section is the first one you should read.</p>
 ''', kw=['Python 3.15', 'frozendict', 'PEP 814', 'sentinel', 'PEP 661', 'lazy imports', 'PEP 810', 'PEP 798', 'UTF-8 default', 'PEP 686', 'profiling', 'Tachyon', 'PEP 799', 're.prefixmatch'])
 
 K.lesson('upgrade', 'Upgrading safely: a checklist', f'''
