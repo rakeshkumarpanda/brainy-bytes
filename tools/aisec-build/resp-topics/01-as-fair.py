@@ -105,6 +105,12 @@ K.lesson('measure', 'How to measure fairness', f'''
 {viz('asfair')}
 <p>In the animation you can see both measures at work. Every dot is a person, filled ones are suitable. In both groups half of them are. But the scores of group B lie a little lower for the same ability. With the same limit of 55 for both the program takes 11 of 20 from A and 6 of 20 from B. The ratio is 0.55. Of the suitable people it finds 90 per cent in A and 60 in B.</p>
 <p>&ldquo;The same limit for everybody&rdquo; sounded fair. Here you can see that it is not enough if the measuring tape itself is shorter for one group. Now set the limit for B to 45 and play it again. After that ask yourself the harder question: may one do that? In some countries and situations different limits are forbidden. This is why the last step of the animation says that you should look for the cause and take legal advice before you change anything.</p>
+<h3>Counting it yourself</h3>
+<p>Take a sheet of paper and draw a small table for each group with four fields. Let us do it for a summer job for which 40 young people applied, 20 from the village and 20 from the town.</p>
+<p>From the village 10 were suitable. 5 of these were taken, and 5 were overlooked. Of the 10 unsuitable ones 1 was taken. So 6 of 20 were taken, that is 0.30. Of the suitable ones 5 of 10, so 0.50.</p>
+<p>From the town 10 were suitable as well. 8 of these were taken. Of the 10 unsuitable ones 4 were taken. So 12 of 20, that is 0.60. Of the suitable ones 8 of 10, so 0.80.</p>
+<p>Ratio of the selection: 0.30 ÷ 0.60 = 0.5. Gap among the suitable ones: 0.80 − 0.50 = 0.30. And there is a third number that is often left out, the wrongly taken ones: 1 of 10 against 4 of 10. So the town is given the benefit of the doubt more often. All three numbers tell the same story here. That is not always the case.</p>
+<p>Now be careful with small numbers. If two more young people from the village had been taken, the ratio would already be 0.67. With 20 in a group chance plays a large part. For a judgement that is to have consequences you want at least a few hundred for each group. And if a group is so small that you cannot measure it, then that is the finding: about these people we know nothing.</p>
 ''', kw=['demographic parity', 'four fifths rule', 'impact ratio', 'adverse impact', 'equal opportunity', 'equalised odds', 'true positive rate', 'NYC Local Law 144'])
 
 K.lesson('tradeoff', 'Why you cannot have every fairness at once', f'''
@@ -151,6 +157,10 @@ K.lesson('fix', 'How to reduce bias', f'''
     ['5 July 2023', 'New York City Local Law 144 enforcement starts, yearly bias audits for hiring tools'],
     ['2024 onward', 'EU AI Act Article 10, data governance and bias checks for high risk systems']])}
 <p>And do not stop after the launch. People change, the town changes, and a model that was balanced in spring can have a gap in autumn. The same measurement belongs in the calendar, every quarter, with a name beside it.</p>
+<h3>People who belong to two groups</h3>
+<p>A company checks its selection. Men and women: balanced. Older and younger: balanced. Everybody is satisfied. Then somebody looks at older women, and they are taken only half as often as all the others.</p>
+<p>How is that possible? The younger women did a little better than average, the older men as well, and so everything balanced out in the two large tables. The people at the crossing had vanished. For this there is a word, intersectionality, and the investigation of the face programs in the first lesson was so important precisely because it looked at the crossing: not &ldquo;women&rdquo; and not &ldquo;dark skin&rdquo; but both together.</p>
+<p>So do not test only the single groups. Make a list of the most important combinations. With three characteristics of two values each there are already 8, with five there are 32. You cannot look after all of them by hand, but a program can go through them and show you the five worst ones. Look at these.</p>
 ''', kw=['reweighing', 'fairness constraints', 'threshold adjustment', 'Fairlearn', 'AIF360', 'EU AI Act Article 10', 'bias audit'])
 
 K.lesson('levels', 'From beginner to expert', f'''
