@@ -547,7 +547,7 @@ const GITZ = (() => {
       { k: 'style', label: 'Conflict style (merge.conflictStyle)', type: 'select', v: 'merge', opts: [['merge', 'merge (default)'], ['diff3', 'diff3 (also shows base)']] }
     ],
     tips: [
-      { t: 'Both sides changed the colour line differently, so it conflicts. The price changed on one side only, so Git takes 12 by itself.', set: { theirs: 'title: Shop\ncolour: red\nprice: 12\nfooter: hello' } },
+      { t: 'Both sides changed the colour line differently, so it conflicts. The price line touches it, so it ends up in the same conflict. Write one unchanged line between the two and Git takes the price 12 by itself.', set: { theirs: 'title: Shop\ncolour: red\nprice: 12\nfooter: hello' } },
       { t: 'Make theirs pick green too. The same change on both sides is not a conflict.', set: { theirs: 'title: Shop\ncolour: green\nprice: 12\nfooter: hello' } },
       { t: 'Switch to diff3 to see the base between ||||||| and =======. It shows what both sides started from.', set: { style: 'diff3', theirs: 'title: Shop\ncolour: red\nprice: 12\nfooter: hello' } },
       { t: 'One side deletes a line the other side edits. That is also a conflict.', set: { ours: 'title: Shop\ncolour: blue\nprice: 10', theirs: 'title: Shop\ncolour: blue\nprice: 10\nfooter: welcome', style: 'merge' } }
