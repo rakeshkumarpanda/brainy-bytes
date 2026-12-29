@@ -32,58 +32,83 @@ print("ln 2 =", round(math.log(2), 6), " so the certainty equivalent is e**ln2 =
 ''')
 
 K.lesson('attitudes', 'Three attitudes to risk', f'''
-<p>Would you rather have 50 rupees for sure, or a coin toss that pays 100 or nothing? Both have the same expected money, 50. Most people take the sure 50. Expected utility explains this through the shape of u.</p>
+<h3>Fifty for certain, or the coin</h3>
+<p>Somebody puts a 50 euro note on the table. &ldquo;You can take it. Or we&rsquo;ll toss a coin. Heads, you get 100. Tails, nothing.&rdquo; Ask this at the next family party. Most people reach for the note, and quickly. A few laugh and say &ldquo;coin&rdquo;. And hardly anybody says what ought to follow from the calculation: &ldquo;I don&rsquo;t mind, on average it&rsquo;s the same.&rdquo;</p>
+<p>Nobody has miscalculated. They have different curves in their heads.</p>
 {fxs(
     fx('Risk neutral', 'E[ <i>u</i>(<i>X</i>) ] = <i>u</i>( E[<i>X</i>] )', 'u is linear, u(x) = ax + b. Only expected money matters.', key=True),
     fx('Risk averse', 'E[ <i>u</i>(<i>X</i>) ] ≤ <i>u</i>( E[<i>X</i>] )', 'u is concave (u″ &lt; 0), for example ln x or √x. The sure amount is preferred.', key=True),
     fx('Risk loving', 'E[ <i>u</i>(<i>X</i>) ] ≥ <i>u</i>( E[<i>X</i>] )', 'u is convex (u″ &gt; 0), for example x². The gamble is preferred.', key=True))}
-<p>The picture behind this is Jensen\'s inequality. Draw u and join the two outcomes with a straight chord. The chord\'s height at the mean is E[u(X)], and the curve\'s height there is u(E[X]). For a concave curve the chord is below, so the gamble is worth less than its mean.</p>
+<p>Think of eating pancakes. The first one is wonderful. The second is good. The fifth one goes down with some difficulty. If you have five already, a sixth is worth almost nothing to you. If you have none, a single one is worth a lot. For most people it is the same with money. The first 50 euros buy food, the next 50 a better sweater. So the way from 0 to 50 is a big step up, and the way from 50 to 100 a smaller one. Whoever draws this gets a line that climbs more and more slowly. It is called concave.</p>
+<p>With such a line the coin is a bad bargain. You are holding the 50. With heads you win the smaller step. With tails you lose the big one. The same number of euros, but not the same amount of happiness. Such a person is called risk averse.</p>
+<p>If the line is straight, both steps are equally big, and you really do not mind. That is risk neutral. And if the line climbs more and more steeply, the second 50 are worth more than the first, and the coin is attractive. That is risk loving. This also exists. Whoever is 100 euros short for the last train home tonight, and has 50 in their pocket, cannot do anything with 50.</p>
 {viz('risk')}
+<p>In the animation you can see it as geometry. The curve says how much money is worth. The straight line joins the two results of the coin. At the average, one looks up twice: to the straight line, that is what the coin is worth, and to the curve, that is what the certain amount is worth. If the straight line is below the curve, the certain one wins. Change between the four tips, and look each time only at which of the two is on top.</p>
+<h3>Money that one does not have to win</h3>
 {steps('The fair gamble from lecture 3', [
     'Pay 1 to enter. Win 2 with probability 0.5, or nothing.',
     'Net outcomes: +1 with 0.5 and −1 with 0.5, so expected money is 0.',
     'Not playing gives 0 for sure, also expected money 0.',
     eq('Play when 0.5 u(1) + 0.5 u(−1) &gt; u(0)'),
     'A risk averse agent refuses, a risk neutral one is indifferent, and a risk lover plays.'])}
+<p>The fair game costs one and pays two or nothing. On average nothing happens. The cautious one says no, because losing one hurts more than winning one pleases. That is not cowardice. Behind it there is the simple observation that one can always do more with the first euro than with the next.</p>
 {steps('Practice problem 5: u = x², 0 or 10 with 0.5 each', [
     'E[X] = 5, so u(E[X]) = 25.',
     'E[u(X)] = 0.5 × 0 + 0.5 × 100 = 50.',
     eq('50 &gt; 25, so this agent is risk loving')])}
+<p>With u = x² it is the other way round, and one can see it from the numbers: 50 for the coin, 25 for the certain 5. The order of calculation is the same every time. Once value and then average, once average and then value. Then compare the two. Whoever can do this can do every task in this lesson.</p>
 ''', kw=['risk averse', 'risk neutral', 'risk loving', 'concave', 'convex', 'Jensen', 'fair gamble'])
 
 K.lesson('ce', 'The certainty equivalent', f'''
-<p>How much is a gamble worth to you in sure money? That amount is its certainty equivalent. It turns any lottery into one number you can compare with cash.</p>
+<h3>At what price would you sell it</h3>
+<p>Your aunt gives you a ticket for your birthday. A coin will be tossed for it: 100 euros or nothing. Before it is tossed, a friend asks: &ldquo;Will you sell it to me?&rdquo; For 60, immediately. For 5, certainly not. Somewhere in between there is a price at which you really do not know. This price is the certainty equivalent.</p>
 {fxs(
     fx('Certainty equivalent', '<i>u</i>(CE) = E[ <i>u</i>(<i>X</i>) ] &nbsp; ⟹ &nbsp; CE = <i>u</i><sup>−1</sup>( E[<i>u</i>(<i>X</i>)] )', 'The sure amount you value exactly as much as the lottery.', key=True),
     fx('Risk premium', 'RP = E[<i>X</i>] − CE', 'What you would give up in expectation to remove the risk. Positive for a risk averse agent.'),
     fx('Ordering', 'averse: CE ≤ E[X], &nbsp; neutral: CE = E[X], &nbsp; loving: CE ≥ E[X]', ''))}
+<p>It is a very practical number, because it turns something uncertain into something that one can compare with everything else. Any gamble, however complicated, becomes an amount of euros. And the difference between the average and this price is called the risk premium. If the ticket is worth 50 on average and you give it away for 35, you are paying 15 for being able to sleep tonight.</p>
 {steps('Practice problem 4: √x, 100 with 0.2 against 30 for sure', [
     'EU(A) = 0.2 × √100 + 0.8 × √0 = 0.2 × 10 = 2.',
     'EU(B) = √30 = 5.477. Choose B.',
     'Certainty equivalent of A: √CE = 2, so CE = 4.',
     eq('E[A] = 20 but CE(A) = 4, a risk premium of 16')])}
+<p>The way to it always goes through the utility. First work out what the gamble is worth, in utility. Here 2. Then ask: which certain amount has just as much utility? The square root of which number is 2? 4. So this gamble with an average of 20 is only worth 4 euros to this person. That is a hefty discount. The reason is that in four cases out of five they go home with nothing.</p>
 {code('attitude')}
+<p>The program does this for three people with the same coin. For the first the ticket is worth 50, for the second 25, for the third 70.71. <code>inv</code> is the way back, from the utility to the money. With the square root the way back is squaring.</p>
 {table(['Utility', 'u″', 'Attitude', 'CE of 0 or 100 at 50/50'], [
     ['x', '0', 'Neutral', '50'], ['√x', '−¼ x<sup>−3/2</sup> &lt; 0', 'Averse', '25'], ['ln(1 + x)', '−1 ÷ (1 + x)² &lt; 0', 'Averse', '9.05'], ['x²', '2 &gt; 0', 'Loving', '70.71']])}
+<p>With the logarithm it is only 9.05. That is a very cautious person. The table also shows how one recognises the attitude without drawing: with the second derivative. If it is negative, the curve bends downwards, and the person is cautious.</p>
+<h3>Why insurance companies exist</h3>
 {scene('insurance', '<p>A home worth 100 lakh has a 1% chance of being destroyed. Expected loss is 1 lakh. A risk averse owner with u = ln(wealth) would pay a premium above 1 lakh to remove the risk, and the insurer, being close to risk neutral across many homes, is happy to sell at that price. The gap between the two is the risk premium, and it is why insurance exists.</p>')}
+<p>At first sight an insurance is a bad deal. On average one pays in more than one gets out, otherwise the company would be bankrupt. And yet both sides are better off, and nobody has been cheated. For the owner of the house, losing it would be the end of everything. For the company it is one of ten thousand houses. About a hundred burn down every year, sometimes ninety, sometimes a hundred and ten. It can plan with that. The risk moves from somebody who can hardly bear it to somebody who hardly feels it. Whatever the two agree on between 1 lakh and the pain threshold of the owner is good for both.</p>
+<p>From this also follows what one should not insure. A telephone for 100 euros, if you could simply buy a new one. There you pay the premium, but you do not buy any peace with it, because the damage would not have thrown you.</p>
 ''', kw=['certainty equivalent', 'risk premium', 'insurance', 'inverse utility', 'practice problem 4'])
 
 K.lesson('stpete', 'The St Petersburg paradox', f'''
-<p>A fair coin is tossed until the first tail. If the first tail is on toss n you win 2<sup>n−1</sup>. How much would you pay to play?</p>
+<h3>A game that is worth infinitely much</h3>
+<p>Here is a game. A coin is tossed until tails comes up for the first time. If this happens at the first toss, you get 1 euro. At the second 2, at the third 4, at the fourth 8. It doubles each time. What would you pay to be allowed to play?</p>
+<p>Think of a number before you read on. Most people say something between 3 and 20.</p>
 {fxs(
     fx('Expected money', 'E[<i>X</i>] = ∑<sub><i>n</i>=1</sub><sup>∞</sup> ' + frac('1', '2<sup><i>n</i></sup>') + ' · 2<sup><i>n</i>−1</sup> = ∑ ' + frac('1', '2') + ' = ∞', 'Every toss adds exactly one half to the sum, forever.', key=True),
     fx('Expected log utility', 'E[ln <i>X</i>] = ∑ ' + frac('(<i>n</i> − 1) ln 2', '2<sup><i>n</i></sup>') + ' = ln 2', 'Since ∑ (n − 1) ÷ 2ⁿ = 1. Finite.', key=True),
     fx('Its certainty equivalent', 'CE = e<sup>ln 2</sup> = 2', 'A log utility agent would pay only about 2.'))}
-<p>The paradox is that expected money says pay any amount, yet nobody pays much. Daniel Bernoulli resolved it in 1738 with a concave, logarithmic utility. Extra money matters less the more you already have.</p>
+<p>Now calculate the average. With a half you get 1, that adds half a euro. With a quarter you get 2, that adds half a euro. With an eighth you get 4, half a euro again. Each line brings another half, and there are infinitely many lines. The average is infinite. If one were only to go by the average amount of money, one would have to sell the house for a single game.</p>
+<p>And that is nonsense, everybody feels that. In half of all games you go home with 1 euro. This is called the St Petersburg paradox, for the solution appeared in the journal of the academy there in 1738.</p>
 {viz('stpete')}
+<p>In the animation you can see the halves. With the money itself every bar is equally high, and the sum climbs like a staircase. Then switch to the logarithm. The bars shrink so quickly that hardly anything is added after the tenth.</p>
+<h3>The solution</h3>
+<p>Daniel Bernoulli said: it is not the money that has to be averaged but what it means to somebody. A million is wonderful. Two million are not twice as wonderful. If each doubling only adds the same small bit, then the enormous wins at the back count for very little, for they are extremely rare as well.</p>
 {steps('Why Σ (n − 1) ÷ 2ⁿ = 1', [
     'Write S = Σ<sub>n≥1</sub> (n − 1) ÷ 2ⁿ = 0/2 + 1/4 + 2/8 + 3/16 + …',
     'Put m = n − 1: S = Σ<sub>m≥0</sub> m ÷ 2<sup>m+1</sup> = ½ Σ m ÷ 2<sup>m</sup>.',
     'The known sum Σ m xᵐ = x ÷ (1 − x)² gives Σ m ÷ 2ᵐ = ½ ÷ ¼ = 2.',
     eq('S = ½ × 2 = 1, so E[ln X] = ln 2')])}
 {code('stpete')}
+<p>The program shows both side by side. The average money climbs from 5 to 10 to 20 the longer one lets the game go on, and never stops. The average logarithm is 0.693147 already after 40 tosses and does not move any more. Translated back into money that is 2 euros. A person with this curve would pay two euros for the game, and one knows immediately: yes, more or less.</p>
 {note('Concavity is what tames the paradox. With the convex u = x² the terms are 2ⁿ⁻² and the sum still diverges. Even √x converges, to about 1.707, which gives a certainty equivalent near 2.91.', 'exam')}
+<p>The exam note warns against a hasty conclusion. It is not just any curve that helps. It has to bend downwards. With x² it even becomes worse.</p>
 {deep('Bounded utility and the real resolution', '<p>Menger showed in 1934 that for any unbounded utility you can design a super St Petersburg game whose payoffs grow fast enough to make expected utility infinite again. With log utility, pay e<sup>2ⁿ</sup> instead of 2ⁿ. A fully safe theory needs bounded utility. In practice the bank cannot pay more than it owns: with a cap of about 10¹² the expected money is only about 20.</p>')}
+<p>The box finds a hole in Bernoulli&rsquo;s solution. If the payments grow even faster, the same problem comes back with the logarithm. And then it mentions the answer that a shopkeeper would have given straight away: nobody can pay out that much. If the bank only owns a thousand billion, the whole wonderful game is worth about 20 euros. In reality there is always an end to the staircase.</p>
 {ladder(
     '<p>Most people would take a sure 50 over a coin toss for 100 or nothing. Extra money feels less important the more you have, and that makes people careful with risk.</p>',
     '<p>Concave u means risk averse (E[u] ≤ u(E[X]), CE ≤ E[X]), linear means neutral, convex means loving. CE = u⁻¹(E[u]). St Petersburg has infinite expected money, but log utility gives E = ln 2 and CE = 2.</p>',
@@ -93,12 +118,29 @@ K.lesson('stpete', 'The St Petersburg paradox', f'''
 
 
 K.lesson('levels', 'From intuition to research', f'''
-<p>Risk attitude is the shape of the utility curve. Concave means careful, convex means adventurous, straight means indifferent to risk.</p>
+<h3>From intuition to research</h3>
 {scene('a farmer choosing a crop', '<p>A safe crop always earns 25. A risky crop earns 100 in a good year and 0 in a bad one, each with probability 0.5. Expected money favours the risky crop (50), but a farmer whose family must eat every year may prefer the safe one. How much safety is worth is the risk premium.</p>')}
 {steps('Work it out: certainty equivalent with u(x) = √x', ['Expected utility of the risky crop: 0.5 × 10 + 0.5 × 0 = 5.', 'Certainty equivalent: the sure amount with √CE = 5, so CE = 25.', 'Risk premium = expected money − CE = 50 − 25 = 25.', eq('This farmer is just indifferent between the safe crop (25) and the risky one')])}
+<p>For this farmer the risky field is worth just as much as the safe one, although it brings twice as much on average. If somebody offered an insurance against bad years for a fair price, the farmer would sow the risky one straight away. In many countries that is exactly what happens, and more is harvested because of it. Security does not only make people calm. It makes them able to try something out.</p>
+<h3>A second example: the sealed crate in Kirkwall</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>When their great-uncle&rsquo;s house in Kirkwall is cleared, Morag and her brother Ewan find a crate with a ship&rsquo;s instrument in it, brass, heavy, in a box with a velvet lining. A dealer looks at it for a long time. &ldquo;I&rsquo;ll give you 2,000 for it. In cash, today.&rdquo; Then he adds, because he is an honest man: &ldquo;If it&rsquo;s an original, you&rsquo;ll get 9,000 at the auction. If it&rsquo;s a later copy, 500.&rdquo;</p>
+<p>A woman from the museum thinks the chance of its being an original is four in ten. She cannot say more without having it taken apart. Ewan calculates on the back of an envelope. 0.4 times 9,000 is 3,600. 0.6 times 500 is 300. 3,900 on average. &ldquo;That&rsquo;s almost double! We&rsquo;ll go to the auction.&rdquo; &ldquo;You would,&rdquo; says Morag.</p>
+<p>Morag&rsquo;s roof is leaking. She has an offer for the repair, 1,300. Half of the 2,000 plus a bit from her savings, and it would be done before the autumn storms. If they go to the auction and it is a copy, she gets 250. &ldquo;In six cases out of ten I&rsquo;ve got a bucket in my bedroom,&rdquo; she says. Ewan has a job at the ferry and nothing that leaks. For him it would be annoying, no more than that.</p>
+<p>They argue a little. Ewan thinks she is timid. Morag thinks he is reckless. Then their mother, who has been drinking her tea so far, says: &ldquo;Why do you both have to do the same thing?&rdquo;</p>
+<p>Ewan understands first. &ldquo;I could buy your half from you.&rdquo; &ldquo;For 1,000,&rdquo; says Morag, &ldquo;that&rsquo;s what I&rsquo;d get from the dealer.&rdquo; Ewan shakes his head. &ldquo;That wouldn&rsquo;t be fair. On average it&rsquo;s worth 1,950.&rdquo; &ldquo;But not to me,&rdquo; says Morag. She thinks about it. For 1,300 she would hesitate. For less she would rather take part. For more she would be glad. They agree on 1,400. That is more than she would have got from the dealer, and it is less than what it is worth to him on average. Nothing has been added to the world by this, the crate is the same crate as before. And yet both are more satisfied.</p>
+<p>In September the instrument is taken apart. A copy, well made, about fifty years younger than it pretends to be. Ewan gets 500. He has spent 1,400. &ldquo;I&rsquo;m sorry,&rdquo; says Morag. It is dry in her bedroom. &ldquo;Don&rsquo;t be,&rdquo; says Ewan. &ldquo;If you find another crate like that, I&rsquo;ll buy your half again.&rdquo; After a moment he adds: &ldquo;But not if there are ten thousand in it. Then I&rsquo;d need somebody.&rdquo;</p>
+<h3>How cautious, and how one makes machines cautious</h3>
 {deep('the analysis', '<p>Jensen’s inequality says that for a concave u, E[u(X)] ≤ u(E[X]), so a risk averse person always values a gamble below its expected money. The Arrow and Pratt measure r(x) = −u″(x) ÷ u′(x) gives the strength of risk aversion at wealth x. For u = √x, r(x) = 1 ÷ (2x): risk aversion falls as wealth grows, matching everyday experience.</p>')}
 {deep('the research view', '<p>Risk sensitive reinforcement learning replaces expected return with measures such as conditional value at risk, the average of the worst α percent of outcomes, to build safer agents for finance, robotics and medicine. The Kelly criterion, which bets to maximise expected log wealth, is the log utility case.</p>')}
+<p>Ewan&rsquo;s last sentence is what the box means by a risk aversion that depends on wealth. The same person is relaxed about 500 euros and careful about 50,000. And the second box is about machines. A program that only makes the average as big as possible behaves like somebody with a straight line: it will accept a small chance of a catastrophe if the rest pays for it. For a computer game that is fine. For a car it is not. So one lets it look at the worst five per cent of all cases and makes those better.</p>
 {note('A risk averse person may still gamble. They need the gamble to pay enough more than the sure amount, the risk premium.', 'warn')}
+<h3>A wrong belief: cautious people cannot do arithmetic</h3>
+<p>Morag has calculated just as correctly as Ewan. She knew the 3,900. She also knew something that was not on his envelope, namely what 250 would have meant to her. The average tells one what remains after very many crates. But she only had one. The next time you think somebody is too timid, first ask what the bad outcome would mean for them, before you explain averages to them.</p>
+<p>The reverse is just as wrong, by the way. &ldquo;I never take a risk&rdquo; cannot be done. Whoever leaves all their money under the mattress has taken the risk that it will buy less every year.</p>
+<h3>What you should take with you</h3>
+<p>Whether somebody likes risk is hidden in the shape of their utility curve. If it bends downwards, they are cautious, if it is straight they do not mind, if it bends upwards they like to gamble. The certainty equivalent is the certain amount that one likes just as much as the gamble. The risk premium is what one gives up for peace. Insurance works because one and the same risk weighs differently on different people. And a game with an infinitely high average may be worth two euros.</p>
+<p>Something for today: imagine a ticket with a fair coin for 100 euros and write down the lowest price at which you would sell it. Then do the same for 10,000 euros. Compare the two as a share of the average. For most people the second share is clearly smaller.</p>
 ''', kw=['certainty equivalent', 'risk premium', 'Jensen inequality', 'Arrow-Pratt', 'CVaR'])
 
 # ---------------------------------------------------------------- quiz
