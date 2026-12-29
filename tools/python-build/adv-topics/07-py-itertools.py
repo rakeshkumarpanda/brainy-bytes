@@ -213,6 +213,10 @@ K.lesson('idea', 'The iterator toolbox', f'''
 <p>Three cooks who never stop. <code>count</code> is the ticket machine: 100, 105, 110, for ever. <code>cycle</code> goes round the table: Asha, Ravi, Meera, Asha again. <code>repeat</code> says the same thing over and over.</p>
 <p>On their own they would never end. That is why there is always somebody beside them who says stop. <code>islice</code> takes a limited number. <code>zip</code> stops when the shorter partner has nothing left, and that is why <code>zip(count(1), "abc")</code> ends after c.</p>
 {note('count, cycle and repeat never end on their own. Always stop them: with islice, zip with something finite, takewhile, or a break.', 'warn')}
+<h3>Why these tools are so economical</h3>
+<p>All of them work like the cook from the last chapter. They prepare nothing in advance. <code>chain(a, b)</code> does not build a third list but first goes through a and then through b. <code>product</code> with a billion possibilities needs hardly any memory, because it always has only one of them in its hand.</p>
+<p>That explains the many calls of <code>list(...)</code> in the programs of this chapter. Without them you would see <code>&lt;itertools.chain object at 0x...&gt;</code>, the cook himself, and not his food. In a real program you usually leave out the <code>list</code> and hand the tool directly to a loop or to <code>sum</code>.</p>
+<p>And it also holds here that a tour can only be gone on once. If you save <code>pairwise(readings)</code> in a variable and loop over it twice, there is nothing there the second time.</p>
 ''', kw=['itertools', 'functools', 'operator', 'count', 'cycle', 'repeat', 'islice', 'lazy'])
 
 K.lesson('filtering', 'Taking and dropping items', f'''
@@ -248,6 +252,9 @@ K.lesson('combining', 'Joining, pairing and running totals', f'''
 {note('tee keeps every value that one copy has seen and the other has not, so if one copy runs far ahead it can use as much memory as a list. Use it when both copies move at a similar pace.', 'tip')}
 <h3>The change from day to day</h3>
 <p>Of all these tools <code>pairwise</code> and <code>accumulate</code> are the two that you will reach for most often. They are opposites. <code>accumulate</code> turns daily takings into an account balance. <code>pairwise</code> turns the balances back into the daily changes: for each pair the second minus the first. Whoever has meter readings and wants to have consumption takes <code>pairwise</code>. Whoever has consumption and wants the meter reading takes <code>accumulate</code>.</p>
+<h3>What stands behind batched</h3>
+<p>Filling boxes sounds trivial. Nevertheless it occurs in almost every program that talks to other computers. An address book has 5,000 entries, and the service accepts at most 100 at once. A printer takes labels in sheets of 24. A database is quicker if one hands over a thousand rows in one go and not each one singly.</p>
+<p>Before Python 3.12 everybody wrote their own loop for this, with a counter and a rest that had to be dealt with at the end, and the rest was forgotten often enough. The last box in the output above, <code>(6,)</code> with only one element, is exactly this rest. <code>batched</code> does not forget it.</p>
 ''', kw=['chain', 'from_iterable', 'zip_longest', 'pairwise', 'batched', 'starmap', 'accumulate', 'tee', 'prefix sum'])
 
 K.lesson('grouping', 'groupby: runs of equal keys', f'''
@@ -282,6 +289,9 @@ K.lesson('combos', 'Combinations and permutations', f'''
 <p>The end of the program counts PIN codes in which no digit appears twice. It tries all 10,000 and finds 5,040. The formula gives the same without trying a single one. If you want to know only the number, calculate. If you need the groups themselves, let the tool make them, one after another and without filling the memory.</p>
 <h3>Caution, it grows</h3>
 <p>With 10 guests there are 3.6 million seating arrangements. With 15 there are 1.3 trillion. No computer in the world will try them all out for you while you are waiting. So before you write <code>permutations</code>, work out how many there will be. If the number has more than eight digits, you need another idea and not a faster computer.</p>
+<h3>Instead of loops within loops</h3>
+<p>Without <code>product</code> you would write for shirts and trousers a loop within a loop. With shoes in addition a third one inside. And if the number of drawers is only known when the program runs, it cannot be written down at all, because you do not know how many loops you need. <code>product(*drawers)</code> takes as many as there are.</p>
+<p>In tests one uses this gladly. Three browsers, two languages, four screen sizes: <code>product</code> makes 24 cases out of them, and not a single one is forgotten. When you read a table of settings and think &ldquo;each with each&rdquo;, then this is the word.</p>
 ''', kw=['product', 'permutations', 'combinations', 'combinations_with_replacement', 'math.comb', 'math.perm', 'brute force'])
 
 K.lesson('functools', 'functools: reduce, partial, singledispatch and caches', f'''
@@ -313,6 +323,8 @@ K.lesson('operators', 'operator: itemgetter, attrgetter, methodcaller', f'''
     ['Works with attributes', 'Yes', 'Use attrgetter("pages")'],
     ['Can be pickled', 'No', 'Yes']],
     'both are fine. itemgetter and attrgetter are a little faster and say clearly "sort by these fields".')}
+<h3>Sorting by several things</h3>
+<p>Sorting by several columns has a small knot when one direction is up and the other is down. &ldquo;Highest score first, and with the same score by name.&rdquo; With a number the trick is a minus sign: <code>key=lambda r: (-r.score, r.name)</code>. With texts there is no minus sign. There you make use of the fact that Python&rsquo;s sorting is stable: things that count as equal stay in the order they had before. So sort first by the less important column and then, in a second step, by the important one. With <code>itemgetter</code> this is two short lines, and both can be read.</p>
 ''', kw=['itemgetter', 'attrgetter', 'methodcaller', 'operator.add', 'operator.mul', 'sort key'])
 
 K.lesson('recipes', 'Recipes built from the tools', f'''
