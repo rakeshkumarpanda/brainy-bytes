@@ -15,7 +15,6 @@
 <link rel="stylesheet" href="../../assets/genai.css">
 <link rel="stylesheet" href="../../assets/rust.css">
 
-
 <!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
 <link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
@@ -57,6 +56,9 @@
 <p><code>opt-level</code> says how much effort is to be made. 3 is the usual for speed, <code>"s"</code> and <code>"z"</code> are for small files. <code>lto</code> lets the compiler look across the borders of packages, so it can throw out more and put more together. <code>codegen-units = 1</code> means that it does not split up the work among several cores and so sees everything at once.</p>
 <p>These two together often bring another 5 to 15 per cent and a file that is a third smaller. In return, building may take twice as long. For a program that you give to other people, that is a good exchange. For a build during working hours it is not.</p>
 <p>In between there is a useful middle: for your own code quick building, for the packages of others full effort. <code>[profile.dev.package."*"]</code> with <code>opt-level = 3</code> in it does precisely this. The packages are built only once, and after that your game no longer stutters during the rehearsal.</p>
+<h3>Why building takes so long</h3>
+<p>People complain that Rust takes a long time to build, and there is something in it. It helps to know where the time goes. The first build has to translate all the packages, 100 of them quickly add up to a minute. After that they lie ready in the folder <code>target</code>, and only your own code gets built. If you delete this folder with <code>cargo clean</code>, you start from scratch. So only do it if you really need the space. It easily grows to 10 gigabytes.</p>
+<p><code>cargo build --timings</code> draws a picture of what was built when and for how long. Often it is one single large package that all the others are waiting for. Then you look at whether you need all of its features. The second remedy is dividing your own code into several packages, which comes further down. And the third is not building at all: <code>cargo check</code> is enough to see the errors.</p>
 <nav class="cv-lnav"></nav></article><article class="cv-lesson" id="versions" data-l="versions" hidden><div class="cv-lno">Lesson 3 of 6</div><h2>Versions, SemVer and Cargo.lock</h2>
 <h3>The promise on the packaging</h3>
 <p>On a packet of coffee filters it says &ldquo;size 4&rdquo;. You can buy any brand, and they will fit. If one day the manufacturer decides to change the size, they have to write a different number on it. Otherwise you will be standing there in the morning with wet coffee grounds in the pot.</p>
@@ -92,7 +94,7 @@ test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 running 1 test
 .
 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
-all doctests ran in 0.19s; merged doctests compilation took 0.18s</pre></div>
+all doctests ran in 0.21s; merged doctests compilation took 0.20s</pre></div>
 <h3>No arguments about brackets</h3>
 <p><code>cargo fmt</code> puts every space where it belongs. You may like a different way better. That does not matter. In a team, not a single minute will ever be spent on it again, and in a review one sees only what has really changed. It is one of the best decisions made around the language.</p>
 <p>At the bottom you see the tests. &ldquo;running 0 tests&rdquo; are the ordinary ones, there are none here. &ldquo;running 1 test&rdquo; is the example from the comment. It is run along, and so you can be sure that <code>average(&amp;[80, 90])</code> really gives 85.</p>
@@ -100,6 +102,10 @@ all doctests ran in 0.19s; merged doctests compilation took 0.18s</pre></div>
 <h3>Let the machine be the strict one</h3>
 <p>These three commands should run on a server for every change, before a human being looks at it. <code>-D warnings</code> makes an error out of every remark, so that they do not pile up. Whoever has 400 warnings no longer sees the 401st.</p>
 <p>Have the same thing run on your own computer beforehand, otherwise you wait five minutes each time to learn that a space is missing. A small script <code>check.sh</code> with three lines is enough.</p>
+<h3>Documentation that people read</h3>
+<p>Three slashes above a function, two slashes with an exclamation mark at the top of a file. More is not needed, and <code>cargo doc</code> makes a page out of it that looks like that of every other package.</p>
+<p>What should be in it. One sentence that says what the function does, not how. An example that one can copy. And three headings, if they apply: <code># Errors</code> says when an <code>Err</code> comes, <code># Panics</code> when it crashes, and <code># Safety</code> what one has to promise with an <code>unsafe</code>. These headings are a custom that everyone keeps to, and readers look for them.</p>
+<p>If you are too lazy for all of it, write the example. People read this first, and often nothing else. With <code>#![warn(missing_docs)]</code> at the top, the compiler reminds you of every public thing that does not have a sentence yet.</p>
 <nav class="cv-lnav"></nav></article><article class="cv-lesson" id="scale" data-l="scale" hidden><div class="cv-lno">Lesson 5 of 6</div><h2>Features, workspaces and the supply chain</h2>
 <h3>The toolbox with inserts</h3>
 <p>You can buy a toolbox with everything in it, 40 kilos. Or a small one, and for it an insert for electricians, one for plumbers and one for painters. You carry with you what you need.</p>
@@ -114,6 +120,9 @@ all doctests ran in 0.19s; merged doctests compilation took 0.18s</pre></div>
 <p>Every package is code by strangers that runs with your rights, and at building time already. In the vast majority of cases these are people who give away their evenings. But it is worth looking before you add one. How many people use it. When was the last version published. Is the name spelled right. How many others does it bring along.</p>
 <p>And there is a simple protection: use fewer. Before each new one ask yourself whether twenty lines of your own would do. For encryption, never. For &ldquo;is this number even&rdquo;, always.</p>
 <div class="tw"><table class="cvt ga-stack"><thead><tr><th>Tool</th><th>What it does</th><th>When to pick it</th></tr></thead><tbody><tr><td>cargo audit</td><td>Checks Cargo.lock against the RustSec advisory database</td><td>Every CI run</td></tr><tr><td>cargo deny</td><td>Rules for licences, banned crates and duplicate versions</td><td>Company projects</td></tr><tr><td>cargo vet and crev</td><td>Records which crates people have reviewed</td><td>High security teams</td></tr><tr><td>cargo outdated, cargo machete</td><td>Old or unused dependencies</td><td>Regular clean ups</td></tr></tbody></table></div>
+<h3>Commands of your own</h3>
+<p>If something is called <code>cargo-something</code> and can be found on your computer, then you can type <code>cargo something</code>. That is how all the extras in the table work. <code>cargo install cargo-nextest</code> gives you a faster way to run tests, <code>cargo install cargo-watch</code> runs a command each time you save.</p>
+<p>For your own project there is a little trick. In the file <code>.cargo/config.toml</code> you can create short forms, for instance <code>ci = "clippy --all-targets -- -D warnings"</code>. After that <code>cargo ci</code> does the same on every computer in the team, and nobody has to look up what the long line was.</p>
 <h3>Publishing</h3>
 <p>If you want to give something to others, <code>cargo publish</code> is enough. Before that you need three things in <code>Cargo.toml</code>: a description, a licence and the address of the repository. <code>cargo publish --dry-run</code> shows what would be uploaded.</p>
 <p>Think about it before you press the button. What has been published cannot be deleted. With <code>cargo yank</code> you can mark a version so that nobody chooses it anew, but it remains there. This is intentional, for otherwise somebody could pull the rug from under a thousand projects by deleting one line. And check that no password is lying in the folder. <code>cargo package --list</code> shows you all the files.</p>
@@ -278,7 +287,6 @@ if __name__ == '__main__':
 <script src="../../assets/rswidgets.js"></script>
 <script src="../../assets/voiceteach.js"></script>
 <script src="../../assets/cv.js"></script>
-
 
 <!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
 </body>

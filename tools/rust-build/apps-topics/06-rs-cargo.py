@@ -118,6 +118,9 @@ K.lesson('profiles', 'Debug and release profiles', f'''
 <p><code>opt-level</code> says how much effort is to be made. 3 is the usual for speed, <code>"s"</code> and <code>"z"</code> are for small files. <code>lto</code> lets the compiler look across the borders of packages, so it can throw out more and put more together. <code>codegen-units = 1</code> means that it does not split up the work among several cores and so sees everything at once.</p>
 <p>These two together often bring another 5 to 15 per cent and a file that is a third smaller. In return, building may take twice as long. For a program that you give to other people, that is a good exchange. For a build during working hours it is not.</p>
 <p>In between there is a useful middle: for your own code quick building, for the packages of others full effort. <code>[profile.dev.package."*"]</code> with <code>opt-level = 3</code> in it does precisely this. The packages are built only once, and after that your game no longer stutters during the rehearsal.</p>
+<h3>Why building takes so long</h3>
+<p>People complain that Rust takes a long time to build, and there is something in it. It helps to know where the time goes. The first build has to translate all the packages, 100 of them quickly add up to a minute. After that they lie ready in the folder <code>target</code>, and only your own code gets built. If you delete this folder with <code>cargo clean</code>, you start from scratch. So only do it if you really need the space. It easily grows to 10 gigabytes.</p>
+<p><code>cargo build --timings</code> draws a picture of what was built when and for how long. Often it is one single large package that all the others are waiting for. Then you look at whether you need all of its features. The second remedy is dividing your own code into several packages, which comes further down. And the third is not building at all: <code>cargo check</code> is enough to see the errors.</p>
 ''', kw=['profile', 'release', 'debug', 'opt-level', 'lto', 'overflow-checks', 'checked_add', 'wrapping_add', 'debug_assertions'])
 
 K.lesson('versions', 'Versions, SemVer and Cargo.lock', f'''
@@ -164,6 +167,10 @@ K.lesson('quality', 'Clippy, rustfmt and doc tests', f'''
 <h3>Let the machine be the strict one</h3>
 <p>These three commands should run on a server for every change, before a human being looks at it. <code>-D warnings</code> makes an error out of every remark, so that they do not pile up. Whoever has 400 warnings no longer sees the 401st.</p>
 <p>Have the same thing run on your own computer beforehand, otherwise you wait five minutes each time to learn that a space is missing. A small script <code>check.sh</code> with three lines is enough.</p>
+<h3>Documentation that people read</h3>
+<p>Three slashes above a function, two slashes with an exclamation mark at the top of a file. More is not needed, and <code>cargo doc</code> makes a page out of it that looks like that of every other package.</p>
+<p>What should be in it. One sentence that says what the function does, not how. An example that one can copy. And three headings, if they apply: <code># Errors</code> says when an <code>Err</code> comes, <code># Panics</code> when it crashes, and <code># Safety</code> what one has to promise with an <code>unsafe</code>. These headings are a custom that everyone keeps to, and readers look for them.</p>
+<p>If you are too lazy for all of it, write the example. People read this first, and often nothing else. With <code>#![warn(missing_docs)]</code> at the top, the compiler reminds you of every public thing that does not have a sentence yet.</p>
 ''', kw=['clippy', 'rustfmt', 'cargo fmt', 'doc comments', 'doc tests', 'rustdoc', 'lint', 'CI'])
 
 K.lesson('scale', 'Features, workspaces and the supply chain', f'''
@@ -185,6 +192,9 @@ K.lesson('scale', 'Features, workspaces and the supply chain', f'''
     ['cargo vet and crev', 'Records which crates people have reviewed', 'High security teams'],
     ['cargo outdated, cargo machete', 'Old or unused dependencies', 'Regular clean ups'],
 ])}
+<h3>Commands of your own</h3>
+<p>If something is called <code>cargo-something</code> and can be found on your computer, then you can type <code>cargo something</code>. That is how all the extras in the table work. <code>cargo install cargo-nextest</code> gives you a faster way to run tests, <code>cargo install cargo-watch</code> runs a command each time you save.</p>
+<p>For your own project there is a little trick. In the file <code>.cargo/config.toml</code> you can create short forms, for instance <code>ci = "clippy --all-targets -- -D warnings"</code>. After that <code>cargo ci</code> does the same on every computer in the team, and nobody has to look up what the long line was.</p>
 <h3>Publishing</h3>
 <p>If you want to give something to others, <code>cargo publish</code> is enough. Before that you need three things in <code>Cargo.toml</code>: a description, a licence and the address of the repository. <code>cargo publish --dry-run</code> shows what would be uploaded.</p>
 <p>Think about it before you press the button. What has been published cannot be deleted. With <code>cargo yank</code> you can mark a version so that nobody chooses it anew, but it remains there. This is intentional, for otherwise somebody could pull the rug from under a thousand projects by deleting one line. And check that no password is lying in the folder. <code>cargo package --list</code> shows you all the files.</p>
