@@ -88,7 +88,7 @@ tr -d aeiou < notes.txt""", note='tail -n +2 drops the header line before counti
 {note('cut uses exactly one character as the separator. Columns separated by several spaces, as in ps or ls -l output, need squeezing with tr -s first, or awk, which is covered two chapters later.', 'warn')}
 <h3>A second example: the lost umbrellas</h3>
 <p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
-<p>In the lost property office of a bus company in Oviedo Nerea types into a table what has been found: date, line, object. After a year there are 3,100 rows. Her boss asks: &ldquo;On which line do people leave the most umbrellas?&rdquo;</p>
+<p>In the lost property office of a bus company in the north of Spain Nerea types into a table what has been found: date, line, object. After a year there are 3,100 rows. Her boss asks: &ldquo;On which line do people leave the most umbrellas?&rdquo;</p>
 <p>She does not open a spreadsheet. She thinks of the bucket chain and builds it up member by member.</p>
 <p><code>grep umbrella found.csv</code> gives her only the umbrellas, 412 lines. She looks: yes, they are umbrellas. She adds <code>| cut -d, -f2</code>. Now there are only the numbers of the lines. She adds <code>| sort | uniq -c</code>. A little table, how often each line. And finally <code>| sort -rn | head -n 3</code>. Line 7 with 96, line 2 with 61, line 12 with 44.</p>
 <p>This took her three minutes, and most of that was looking. She writes the line down in a text file. The next year, when the boss asks again, it takes four seconds.</p>
