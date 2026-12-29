@@ -145,41 +145,70 @@ for name, model in [("naive Bayes", GaussianNB()), ("RBF SVM", SVC(gamma=0.001))
 ''', long=True)
 
 K.lesson('idea', 'Train, validation and test sets', f'''
-{src('The Elements of Statistical Learning chapter 7, An Introduction to Statistical Learning chapter 5, Kohavi (1995), Kaufman and others, Leakage in Data Mining (2012), Cawley and Talbot (2010), and the scikit-learn 1.8 user guide sections 3.1 and 3.5.')}
+<h3>The cook who only asks his mother</h3>
+<p>A young man wants to open a restaurant. He has invented a soup and asks his mother how it tastes. &ldquo;Wonderful, my boy.&rdquo; He asks his best friend. &ldquo;The best soup in the world.&rdquo; On the opening day thirty strangers are sitting there, and half of them leave the plate standing.</p>
+<p>The mother did not lie. She has been eating his soup since the first attempt. Every time she said &ldquo;a little less pepper&rdquo;, he took a little less. In the end it was a soup for exactly one person. For everybody else it was never tested.</p>
+<p>In machine learning this happens all the time. One tries out ten models, takes the one with the best number, and is surprised that it does worse in real life. So one divides the data into three groups of guests. One group for practising, that is the training. One group for choosing, that is the validation. And a third group that sits outside the door all the time and is only let in once at the end. That is the test.</p>
 {wwh('Split the data into three parts with three jobs. The <b>training set</b> fits the model. The <b>validation set</b> compares models and settings. The <b>test set</b> is touched once, at the very end, to report how the chosen model will do on new data.',
      'Every time you look at a score and change something, that data starts to shape the model. A test set used for choices is no longer an honest estimate, and the reported score will be too good. Keeping one set locked away is the only way to know how the model will really perform.',
      'Use train_test_split twice: first split off the test set (often 20%), then split the rest into training and validation. Stratify by the label for classification. After choosing, retrain on training plus validation and score the test set once.')}
 {run('three_way')}
+<p>341 rows for practising, 114 for choosing, 114 in front of the door. Six recipes are tasted. Three of them come out equally good, 0.982, and the program takes the first of those, <code>k = 1</code>. You know from the chapter on neighbours that this is the most nervous of all the settings.</p>
+<p>Then the door is opened, once. 94.7 per cent. This is less than 98.2, and that is normal. The 98.2 was the best of six attempts, and the best of six always contains a portion of luck. The 94.7 was not chosen. This is the number that you may tell others.</p>
+<p>And now the most difficult rule in this chapter, because it is so tempting. If you do not like the 94.7, you may not go back, turn another screw and open the door again. From the second time onwards the guests outside are your mother too.</p>
 {note('Three different values of k tie at 0.982 on just 114 validation rows, and the rule "take the first best" picks k = 1, the most fragile choice. A single small validation set is too noisy to choose reliably. Cross validation, next, uses every row for validation once.', 'exam')}
 {scene('a driving test', '<p>A learner driver practises on many roads (training), takes mock tests with an instructor to decide whether they are ready (validation), and then sits the real test on a route they have never driven (test). If the learner practised on the exact test route, passing it would prove very little.</p>')}
+{src('The Elements of Statistical Learning chapter 7, An Introduction to Statistical Learning chapter 5, Kohavi (1995), Kaufman and others, Leakage in Data Mining (2012), Cawley and Talbot (2010), and the scikit-learn 1.8 user guide sections 3.1 and 3.5.')}
 ''', kw=['train test split', 'validation set', 'test set', 'holdout', 'model selection', 'stratify'])
 
 K.lesson('cv', 'K fold cross validation', f'''
+<h3>Everybody washes up once</h3>
+<p>Five people share a flat, and nobody wants to be the one who always washes up. So it goes round. On Monday the first one does it and the others cook. On Tuesday the second. After five days everybody has washed up once and cooked four times. That is fair.</p>
+<p>With data one has the same problem. If 114 rows are put aside for tasting, then they are missing for practising. And one of the verdicts depends on which 114 it happened to be. So one lets it go round. The data is cut into five parts. In each round one part tastes, and the other four practise. In the end every row has tasted exactly once, and there are five verdicts instead of one.</p>
+<p>This is called cross validation, and it is probably the most useful single habit in the whole of machine learning.</p>
 {viz('mlkfold')}
+<p>There are twenty rows in the animation. Step by step you see which are blue and practising and which are purple and judging. In the ordinary way, without shuffling, something awkward happens. The four positives are right at the end, and they all land in the last part. Then switch the way of dividing and look at what each of them does differently. We will need all four of them later on.</p>
 {wwh('<b>K fold cross validation</b> splits the data into k equal folds. Each fold takes one turn as the validation set while the other k &minus; 1 folds train the model. The k scores are averaged.',
      'One split gives one noisy number that depends on which rows happened to land in the test set. Cross validation uses every row for validation once, so the mean is more stable, and the spread of the fold scores shows how much to trust it.',
      'cross_val_score(model, X, y, cv=5) does it in one line. Use 5 or 10 folds. For classifiers an integer cv uses StratifiedKFold automatically. Shuffle with KFold(shuffle=True, random_state=0) when rows are sorted.')}
 {run('split_luck')}
+<p>Here you see what a single verdict is worth. The same tree, the same data, only divided differently ten times. 90.4 per cent is there, and 95.6 is there. If somebody had been unlucky, they would have thrown the model away. If somebody had been lucky, they would have celebrated it. With ten rounds it is 91.7, plus minus 3.3. This plus minus is not a blemish. It is the most honest part of the result.</p>
 {note('The same decision tree scores anywhere from 0.904 to 0.956 depending only on the random split. Reporting one of those numbers could flatter or punish the model by 5 points. Ten fold cross validation gives 0.917 with a standard deviation of 0.033, an honest picture of both the level and the uncertainty.', 'tip')}
 {run('kfold_by_hand')}
+<p>The second program does the round by hand. Five parts, five models, five verdicts between 0.956 and 1.0. The mean is 0.972. And please do not get excited about the 1.0. It is the best Tuesday out of five.</p>
 {fx('Cross validation estimate', 'CV = (1/k) &Sigma;<sub>i=1</sub><sup>k</sup> score(model trained without fold i, fold i)', 'Report the mean and the standard deviation.', key=True)}
+<p>People often ask what becomes of the five models afterwards. Nothing. They were only there to find out how good the recipe is. At the end one takes the recipe and cooks it once more with all the data.</p>
 ''', kw=['k fold cross validation', 'cross_val_score', 'KFold', 'fold', 'variance of the estimate', 'shuffle'])
 
 K.lesson('splitters', 'Stratified, grouped and time ordered splits', f'''
+<h3>Three ways of fooling yourself when dividing</h3>
+<p>Dividing sounds like the most harmless thing in the world. But just as with a cake there are several ways of getting it wrong.</p>
+<p>First: all the cherries in one piece. If only 10 per cent of the rows are positive, and they are all at the end, then one part gets all of them and four get none. How are these four to judge whether positives are being recognised? One has to make sure that each piece gets its share. This is called stratified.</p>
 {wwh('The right splitter depends on how the data was collected. <b>StratifiedKFold</b> keeps the class balance in every fold. <b>GroupKFold</b> keeps all rows of one group (a patient, a user, a device) in the same fold. <b>TimeSeriesSplit</b> always trains on the past and validates on the future.',
      'Cross validation must copy the situation the model will face. A new patient has never been seen, so no row of theirs may be in training. Tomorrow’s data comes after today’s, so validating on the past with a model trained on the future is cheating.',
      'Pick the splitter by asking: will new data contain new groups? Is there an order in time? Is one class rare? Then pass it as cv=, and pass groups= for group splitters.')}
 {run('stratified')}
+<p>0, 0, 0, 0, 10 against 2, 2, 2, 2, 2. More does not need to be said.</p>
+<p>Second: the same person on both sides. If a patient has ten X-rays and seven of them are used for practising and three for tasting, then the model does not have to recognise the illness. It is enough to recognise the patient.</p>
 {run('groups')}
+<p>This example is wicked. The labels are thrown with dice. There is absolutely nothing to be learned. And nevertheless the ordinary division reports 88 per cent! The forest has recognised the forty people. If one makes sure that each person is only on one side, 53.5 per cent is left, a coin. If this had been a study on cancer, 88 per cent would have been in the newspaper.</p>
 {note('Each patient’s label is random, so there is nothing real to learn. With plain KFold the forest scores 0.88 because it recognises the patients from their other rows. GroupKFold reveals the truth: 0.535, close to guessing. This mistake appears in published medical studies.', 'exam')}
+<p>Third: tomorrow&rsquo;s newspaper. If you want to predict prices, then you must not practise on December and taste on October. In reality nobody has December yet. So with everything that has a date one always practises on the past and tastes on what comes afterwards.</p>
 {run('time_split')}
+<p>The numbers show it, first practise on days 0 to 3 and taste on 4 and 5. Then practise on 0 to 5, and so on. The practising part grows, and the time always runs forwards.</p>
 ''', kw=['StratifiedKFold', 'GroupKFold', 'TimeSeriesSplit', 'grouped data', 'time series validation', 'class balance'])
 
 K.lesson('leakage', 'Data leakage: the silent killer', f'''
+<h3>The answer on the envelope</h3>
+<p>A magician asks you to write down a number and put it in an envelope. He closes his eyes, thinks, and says: &ldquo;42.&rdquo; Amazing! Only later do you notice that the paper was so thin that one could read the number through the envelope.</p>
+<p>He was not lying. Perhaps he did not even notice that he was reading it. This is just what it is like with data leakage. Somewhere the answer shines through, and the model, which looks for every clue, finds it. The numbers are fantastic, and in real life the envelope is suddenly thick.</p>
 {wwh('<b>Data leakage</b> happens when information that will not be available at prediction time, or information from the validation rows, sneaks into training. The scores look great and the model fails in real use.',
      'Leakage is the most common reason a model that scored well in the lab fails in production. Typical causes: scaling or selecting features on all the data before splitting, a feature computed from the target, duplicates across splits, and future information in time series.',
      'Put every step that learns from data (imputation, scaling, encoding, feature selection, resampling) inside a Pipeline, and cross validate the whole pipeline. Then each fold learns those steps from its own training rows only.')}
 {run('leakage')}
+<p>Again pure noise, and again invented labels. 5,000 columns, 100 rows. In the first way one picks out the 20 columns that go best with the labels and then divides for tasting. The result is 85 per cent. In pure noise!</p>
+<p>How is this possible? Among 5,000 columns of dice throws there are always a few that by chance look like the answer. And when choosing them, one looked at all the rows, including the ones that are later supposed to taste. The mother has already eaten the soup.</p>
+<p>In the second way the choosing is inside the pipeline. So it is done anew in each round, and only on the practising part. 48 per cent. That is the truth, nothing.</p>
 {note('The data is pure noise with random labels, so the honest answer is about 0.5. Choosing the 20 best of 5,000 features on all rows, and only then cross validating, reports 0.85. Doing the same selection inside a pipeline gives 0.48. This exact error is the "wrong way" to do cross validation in The Elements of Statistical Learning, section 7.10.2.', 'exam')}
 {table(['Leak', 'Example', 'Fix'], [
     ['Preprocessing on all data', 'StandardScaler or SelectKBest fit before the split', 'Put it in a Pipeline'],
@@ -187,18 +216,26 @@ K.lesson('leakage', 'Data leakage: the silent killer', f'''
     ['Group leakage', 'Same patient in train and test', 'GroupKFold'],
     ['Time leakage', 'Using next month’s values', 'TimeSeriesSplit, features from the past only'],
     ['Duplicates', 'The same row in train and test', 'Remove duplicates before splitting']])}
+<p>There is a feeling that you should cultivate. If a result is too good, do not be pleased, be suspicious. If you have 99.8 per cent on a problem that people have been struggling with for ten years, you have not found the solution. You have found the envelope. Look for the column that nobody could have known at that point in time.</p>
 ''', kw=['data leakage', 'target leakage', 'Pipeline', 'feature selection leak', 'preprocessing inside cross validation'])
 
 K.lesson('curves', 'Learning curves: will more data help?', f'''
+<h3>Does it help to collect more</h3>
+<p>A museum has a model that recognises old coins. It is right in 81 per cent of cases. The director asks: &ldquo;If we photograph another ten thousand coins, will it get better?&rdquo; That would cost three people half a year. It would be good to know the answer beforehand.</p>
+<p>One can find out. One pretends that one has less. Train with a twentieth of the data, with a fifth, with half, with everything, and watch how the number rises. If it is still rising at the end, then more will help. If it has been lying flat for a long time, then one could photograph a million coins, and nothing would happen.</p>
 {viz('mllearncurve')}
+<p>In the animation there are two curves, one for practising and one for tasting. With degree 1 they soon meet, high up at a large error. Too simple a model, more data is no use. With degree 3 they meet far down. With degree 9 there is a gaping hole between them at first, and it closes slowly. There more data helps.</p>
 {wwh('A <b>learning curve</b> plots training and validation scores against the number of training rows.',
      'Collecting data is expensive. The learning curve tells you whether it is worth it. If both curves have flattened at a poor score (high bias), more data will not help, but a more flexible model will. If there is a big gap that is still closing (high variance), more data or more regularisation will help.',
      'sklearn.model_selection.learning_curve(model, X, y, train_sizes=..., cv=5) returns the sizes and the train and validation scores for each fold.')}
 {run('learning_curve')}
+<p>Two models for handwritten digits. Naive Bayes goes from 0.54 to 0.755 to 0.807, and then it stays at 0.807. Twice as much data, not one tenth of a per cent. It has understood everything that it can understand. The SVM climbs to 0.961 and then to 0.972. It is still hungry.</p>
+<p>If you take one thing from this to your next meeting: before anybody spends money on more data, draw this curve. It takes an afternoon.</p>
 {note('Naive Bayes stops improving at about 0.81 on validation and its training score falls to 0.87: the curves meet at a low level, a high bias model, so more digits will not help. The RBF SVM still gains from 0.961 to 0.972 as the data doubles, with training at 1.0: more data keeps paying off.', 'tip')}
 ''', kw=['learning curve', 'high bias', 'high variance', 'more data', 'learning_curve', 'diagnosis'])
 
 K.lesson('versus', 'Validation methods compared', f'''
+<h3>Which way of dividing for what</h3>
 {versus('How to estimate performance', ['Method', 'Good for', 'Watch out'], [
     ['Single holdout split', 'Big data, quick checks', 'Noisy on small data'],
     ['K fold (k = 5 or 10)', 'Most tabular problems', 'Shuffle sorted data, k times the cost'],
@@ -208,9 +245,12 @@ K.lesson('versus', 'Validation methods compared', f'''
     ['Leave one out', 'Very small data', 'n fits, high variance estimate'],
     ['Nested cross validation', 'Honest score after tuning', 'k<sub>outer</sub> &times; k<sub>inner</sub> &times; grid fits']],
     'use stratified 5 fold by default, and switch splitter whenever groups or time order exist.')}
+<p>Ask yourself one single question: what will it be like later? Will the model see new patients whom it has never met? Then it must see new patients when tasting as well. Will it see tomorrow? Then it must taste on tomorrow. Will new shops open? Then keep whole shops back.</p>
+<p>The division for tasting ought to be as similar as possible to the first day in real life. If you hold on to that, you do not have to learn the names in the table by heart.</p>
 ''', kw=['holdout vs cross validation', 'leave one out', 'nested cross validation', 'choosing a validation method'])
 
 K.lesson('maths', 'The maths, all in one place', f'''
+<h3>Everything on one card</h3>
 {fxs(fx('K fold estimate', 'CV<sub>k</sub> = (1/k) &Sigma;<sub>i</sub> E<sub>i</sub>', 'E<sub>i</sub> is the score on fold i.', key=True),
      fx('Standard error of the mean', 'SE = s / &radic;k', 'Rough, since folds share training rows.', key=True),
      fx('Fold size', 'n / k rows validate, n(k &minus; 1)/k train', '5 fold: 80% train, 20% validate.', key=True),
@@ -221,15 +261,28 @@ K.lesson('maths', 'The maths, all in one place', f'''
     'Deviations: 0.02, &minus;0.08, &minus;0.03, 0.07, 0.02. Squares add to 0.013.',
     eq('standard deviation = &radic;(0.013 / 5) = 0.051'),
     'Report 0.88 &plusmn; 0.05. A rival at 0.89 is not clearly better.'])}
+<p>And now compare two models. One has 0.88 plus minus 0.05, the other 0.89 plus minus 0.05. Is the second one better? Nobody knows. The gap is a fifth of the wobble. In such cases take the simpler or the faster one. If you nevertheless want to know, compare them round by round on the same parts. If the second one was ahead in all five, this says more than the two averages.</p>
 {deep('The bias and variance of cross validation itself', '<p>Each fold model trains on only (k &minus; 1)/k of the data, so cross validation slightly underestimates the performance of the final model trained on everything: a pessimistic bias that shrinks as k grows. Leave one out (k = n) has almost no bias, but its n training sets overlap almost completely, so the fold errors are highly correlated and the estimate has high variance (Kohavi, 1995, recommends stratified 10 fold). There is no unbiased estimator of the variance of k fold cross validation (Bengio and Grandvalet, 2004), so the &plusmn; from the fold standard deviation is only a guide. Finally, if you pick the best of many models by their cross validation scores, the winning score is optimistically biased, the winner’s curse described by Cawley and Talbot (2010). Nested cross validation, in the next chapter, fixes that.</p>')}
+<h3>A second example: the horse scales of Görlitz</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>Near Görlitz there is a riding stable with 38 horses. The vet, Annegret, would like to know how heavy a horse is, without a scale. Horse scales are expensive. So with a tape measure one takes the girth of the chest, the length and the height. A student, Lennart, wants to build a model from this. For half a year each horse is measured every week and driven to a scale. 950 rows.</p>
+<p>He shuffles, divides, trains. The mean miss is 3 kilograms. For animals of 500 kilograms! Annegret is thrilled. She takes the tape measure to the neighbouring stable. The first horse: 41 kilograms off. The second: 55.</p>
+<p>Lennart does not understand it. In his test there were 190 rows that the model had never seen. Annegret thinks for a moment. &ldquo;But it had seen the horses.&rdquo; Every horse was there 25 times. The model had not learned how to calculate the weight from the girth. It had learned: a chest of 193.5 and a length of 164, that is Bella, and Bella weighs 512.</p>
+<p>He divides again, this time by horse. Thirty horses for practising, eight for tasting. Mean miss: 38 kilograms. &ldquo;That&rsquo;s terrible,&rdquo; he says. &ldquo;No,&rdquo; says Annegret, &ldquo;that is what I&rsquo;ve been experiencing for a week.&rdquo;</p>
+<p>Then he draws the learning curve, but not over rows. Over horses. With ten horses 70 kilograms, with twenty 50, with thirty 38. It is still falling steeply. Another hundred measurements of Bella would not have helped at all. Another ten horses would. They drive to three other stables for a weekend. Each horse is only measured once. With 90 horses they are at 19.</p>
+<p>They could have had that with 90 rows instead of 950, if they had thought about it at the beginning.</p>
+<h3>A wrong belief: I have plenty of data</h3>
+<p>How much data do you have? People like to answer with the number of rows. But 950 rows of 38 horses are not 950. For the question &ldquo;how does this go with a new horse&rdquo; they are 38. A million clicks from 200 people are 200. A video with 30 pictures per second over ten minutes contains 18,000 pictures and one single scene. Always count the things that will be new later.</p>
 ''', kw=['cross validation formula', 'standard error', 'fold size', 'grid search cost', 'bias of cross validation', 'winner curse'])
 
 K.lesson('levels', 'From beginner to expert', f'''
+<h3>From the number to mistrust</h3>
 {ladder(
     '<p>Hide some data from the model and test on it, because a model always looks better on the data it learned from.</p>',
     '<p>Use train, validation and test splits, run cross_val_score with the right splitter, put preprocessing inside a Pipeline, and read learning curves.</p>',
     '<p>Spot leakage of every kind, choose between stratified, grouped and time series splits, and explain the bias and variance of cross validation estimates.</p>',
     '<p>Study nested cross validation, corrected resampled t tests for comparing models (Nadeau and Bengio, 2003), blocked and purged splits for financial time series, adversarial validation for train and test drift, and conformal prediction for honest prediction intervals.</p>')}
+<p>First you learn that one must not test on what one practised with. Then you let everybody taste in turn. After that you watch out for cherries, people and calendars when dividing. And with the years you develop a fine nose. If something smells too good, you go and look for the envelope.</p>
 {grow('Keep a test set the model never sees.',
       'Cross validate pipelines with the right splitter.',
       'Analyse estimator bias, variance and leakage.')}
@@ -306,6 +359,8 @@ K.lesson('leetcode', 'LeetCode practice', leet('<p>Cross validation is careful s
          kw=['LeetCode', 'sliding window', 'partition', 'rotation', 'prefix sum'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<h3>What you should take with you</h3>
+<p>Three groups: practise, choose, and the one in front of the door that comes in once. Let the tasting go round, and always give the wobble as well. Divide in the same way as it will be later. All the preparations belong into the pipeline. And before buying more data, draw the curve.</p>
 {recap([
     '<b>Train</b> fits, <b>validation</b> chooses, <b>test</b> reports once at the end.',
     'One split is noisy. <b>K fold cross validation</b> averages k scores and shows their spread.',
@@ -314,6 +369,7 @@ K.lesson('recap', 'Chapter summary', f'''
     '<b>Learning curves</b> tell whether more data (high variance) or a better model (high bias) will help.',
     'Choosing the best of many models by CV score is itself optimistic. Nested CV fixes it.'],
     'Supervised 4.3 tunes hyperparameters with grid and random search, uses nested cross validation, and calibrates probabilities.')}
+<p>Something for today: think of a test in your life for which you knew the questions beforehand, an old exam paper, a sports exercise on the usual equipment. How would the result have been with new questions? The difference between the two is the gap that this whole chapter is about.</p>
 {files('Three tasks: k fold indices, the mean and spread of fold scores, and time series splits.')}
 ''', kw=['summary', 'recap'])
 
