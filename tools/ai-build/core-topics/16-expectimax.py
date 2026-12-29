@@ -129,6 +129,7 @@ K.lesson('emm', 'Expectiminimax: chance and an opponent', f'''
 {src('slide Set 3, slide 12, and the class of 8 February 2026.')}
 {fxs(fx('Expectiminimax', 'EMM(s) = UTILITY(s) if terminal, max<sub>a</sub> EMM(RESULT(s, a)) if MAX, min<sub>a</sub> EMM(RESULT(s, a)) if MIN, ∑<sub>r</sub> P(r) EMM(RESULT(s, r)) if CHANCE', 'r is a chance outcome, such as a dice roll.', key=True))}
 <p>So there are three rules in one tree, and at each node one asks: who is deciding here? Me: the biggest. He: the smallest. The dice: the average.</p>
+<p>At the kitchen table one can hear the three voices. &ldquo;Come on, a six!&rdquo; is what somebody says to chance, which does not listen. &ldquo;What are you going to do with that?&rdquo; is what one says to the opponent, who does listen and grins. And silence with a wrinkled forehead, that is oneself. If you get lost in such a tree, ask which of the three voices belongs to this level.</p>
 {steps('The middle branch of slide 12', [
     'The chance node has three outcomes with probabilities 0.5, 0.4 and 0.1. Each leads to a MIN node.',
     'MIN node 1 over 5, 4, 2 takes 2. MIN node 2 over 1, 7, 2 takes 1. MIN node 3 over 3, 4, 5 takes 3.',
