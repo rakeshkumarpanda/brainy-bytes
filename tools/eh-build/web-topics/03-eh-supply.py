@@ -77,11 +77,14 @@ requests==2.32.3 \\
 
 # ------------------------------------------------------------------------------------------------ lessons
 K.lesson('why', 'A03: trusting code you did not write', f'''
-{talk('Most of the code in a modern app was not written by the team that ships it. It comes from open source packages, which depend on other packages, plus build tools, container images and update servers. That whole path from someone’s keyboard to your users is the software supply chain. OWASP made Software Supply Chain Failures number three in 2025, growing out of the old category about outdated components. History shows why. In December 2020 SolarWinds revealed that attackers had planted code in its Orion product updates, and that fewer than 18,000 customers had installed them. In December 2021 the Log4Shell flaw in the tiny Log4j logging library, rated 10 out of 10, turned up inside thousands of products whose owners did not even know they used it. In March 2024 a developer called Andres Freund noticed a half second delay in SSH logins and uncovered a backdoor hidden in xz utils, a compression library, that had been planted over two years by a trusted looking contributor. In June 2024 the polyfill.io domain, used by more than 100,000 websites, began serving harmful code after it changed owner.')}
+<h3>The nut in the biscuit</h3>
+<p>A bakery bakes biscuits. Flour from the mill, butter from the dairy, and a ready made chocolate cream from a large supplier. One day a customer has an allergic reaction. The bakery has never used nuts. But the supplier of the cream had changed their own supplier, and in the factory there nuts are processed. Nobody in the bakery had done anything wrong. And nevertheless it was their biscuit.</p>
+<p>A program is such a biscuit. You write 2,000 lines yourself. Around them there are packages from others, and these are using packages from others again. In the end 300,000 lines are running, and you have never seen the names of most of the people who wrote them. The whole path from their keyboard to your customers is called the supply chain. In 2025 OWASP put it in third place.</p>
 {risk('A single poisoned or flawed package anywhere in your dependency tree runs with the same rights as your own code, and your build server, which holds your secrets and signs your releases, runs it first.')}
 {wwh('The supply chain is everything that turns other people’s code into your running app: packages, build tools, CI, images and updates.',
      'You inherit every weakness and every compromise in it, often without knowing which components you have.',
      'Know what you use (SBOM), pin it (lockfiles with hashes), check it (scanning, signatures, cooldowns), protect the build (SLSA), and be ready to find and replace anything fast.')}
+<h3>Six cases and what they have in common</h3>
 {table(['Incident', 'Year', 'Link that failed', 'Defence that helps most'], [
     ['event-stream (npm)', '2018', 'A new maintainer added harmful code to a popular package', 'Lockfiles, cooldowns, review of new maintainers'],
     ['SolarWinds Orion', '2020', 'The vendor’s build system was compromised', 'Build integrity (SLSA), monitoring of vendor software'],
@@ -89,11 +92,20 @@ K.lesson('why', 'A03: trusting code you did not write', f'''
     ['Log4Shell', '2021', 'A critical flaw in a deep, common library', 'SBOM to find it fast, quick patching'],
     ['xz utils', '2024', 'A long term contributor planted a backdoor', 'Reproducible builds, careful review, slow adoption of new versions'],
     ['polyfill.io', '2024', 'A script loaded from a third party domain changed owner', 'Self host scripts, Subresource Integrity, CSP']])}
+<p>Take the one with xz. For more than two years somebody had been helping with a small tool for compressing files. Friendly, hard working. The maintainer was exhausted and glad of the help. In March 2024 this helper built something harmful into a new version. It would have ended up in a large part of all the Linux servers in the world. It was found because one single developer, Andres Freund, noticed that logging in took half a second longer than usual, and this left him no peace.</p>
+<p>Half a second. This story tells two things. How much hangs on a few tired people whom nobody pays. And how valuable somebody is who asks, &ldquo;Why is this different from yesterday?&rdquo;</p>
+<p>With Log4Shell nobody had bad intentions. It was an ordinary mistake, but in a small part that was built into thousands of products. In December 2021 half of the world asked the same question for weeks. &ldquo;Do we have this somewhere?&rdquo; The next lesson is about how to answer it in one minute.</p>
 ''', kw=['software supply chain', 'A03:2025', 'dependencies', 'SolarWinds', 'Log4Shell', 'CVE-2021-44228', 'xz utils', 'CVE-2024-3094', 'polyfill.io', 'Codecov', 'event-stream'])
 
 K.lesson('sbom', 'Know what you use: the SBOM', f'''
-{talk('A software bill of materials, SBOM, is a list of every component inside a piece of software, with names, versions and where each came from, like the ingredients list on a food packet. When Log4Shell was announced, teams with SBOMs answered “are we affected?” in minutes, while others spent weeks searching. The two main formats are SPDX, which is an ISO standard, and OWASP CycloneDX. Build tools can generate an SBOM automatically on every build. You then match it against advisory databases such as OSV, the open source vulnerability database, or GitHub’s advisories. The US government pushed SBOMs widely after Executive Order 14028 in May 2021, and the EU Cyber Resilience Act now expects manufacturers to know their components too.')}
+<h3>The list of ingredients</h3>
+<p>On every packet of soup there is a list. Celery, milk powder, colouring E 160a. You hardly ever read it. But if somebody in the family is allergic to celery, it decides in three seconds whether you may cook it.</p>
+<p>The SBOM is this list for software. Every part, with its name, exact version and origin, also the parts of the parts. One does not write it by hand. The tool that builds the program produces it at the same time, each time anew.</p>
 {run('sbom_match')}
+<h3>Three warnings and three answers</h3>
+<p>There is a list of the parts in our program, and there are three new warnings. For the first, <code>tiny-logger</code>: we have 2.14.1, everything below 2.17.1 is affected. So we are hit, and critically.</p>
+<p>For the second, <code>date-helper</code> 3.3.1: we have it, but our version is not affected. All clear. For the third, <code>http-client</code> 5.0.2, a small update is enough.</p>
+<p>It took less than a second. Without the list somebody would now have to ring up 14 teams.</p>
 {table(['SBOM part', 'Example', 'Why it matters'], [
     ['Component name', 'log4j-core', 'What to search for when an advisory lands'],
     ['Version', '2.14.1', 'Whether you are inside the affected range'],
@@ -101,49 +113,85 @@ K.lesson('sbom', 'Know what you use: the SBOM', f'''
     ['Package URL (purl)', 'pkg:maven/org.apache.logging.log4j/log4j-core@2.14.1', 'One exact name that every tool understands'],
     ['Dependency relationships', 'web-framework needs log4j-core', 'Which of your direct packages to upgrade']])}
 {fxs(fx('Affected check', 'bad_from &le; version &lt; fixed', 'Compare versions number by number, not as text.', key=True))}
+<h3>2.9 and 2.14</h3>
+<p>There is a trap in comparing. Which one is newer, 2.9 or 2.14? If one compares them as text, then 2.9 is larger, since 9 comes after 1. But it is five versions older. So one compares number by number, first 2 with 2, then 9 with 14. A scanner that does this wrongly says &ldquo;all clear&rdquo; precisely when it matters.</p>
+<p>The list also says which way something came in. <code>tiny-logger</code> was not ordered by you at all. <code>web-framework</code> brought it along. So updating <code>tiny-logger</code> alone perhaps does not work, you need a newer <code>web-framework</code>. Whoever does not know this looks for a line in their own file that does not exist there.</p>
 ''', kw=['SBOM', 'software bill of materials', 'SPDX', 'CycloneDX', 'purl', 'OSV', 'advisory', 'Executive Order 14028', 'Cyber Resilience Act', 'dependency tree'])
 
 K.lesson('pin', 'Pin it: lockfiles, hashes and cooldowns', f'''
-{talk('Package managers usually let you say “any version 2 point something”. That is convenient, but it means a build tomorrow may pull a version nobody on your team has seen. A lockfile records the exact version of every package, direct and indirect, and with hashes it also records each file’s fingerprint, so the build refuses anything different even from a tampered mirror. For npm, use npm ci, which installs exactly what package-lock.json lists. For Python, pip-compile can write hashes and pip install with require-hashes enforces them. Updates then become a deliberate step: a bot such as Dependabot or Renovate opens a pull request, tests run, a person reviews. A cooldown adds a short wait before adopting brand new versions, because most poisoned releases are found and removed within days.')}
+<h3>&ldquo;The same as always, please&rdquo;</h3>
+<p>You order the same cream each week. &ldquo;The usual, please.&rdquo; For years the same thing comes. One day the supplier changes the recipe and sends you the new one, since you said &ldquo;the usual&rdquo;. If you had written, &ldquo;Cream number 4711, batch from March, with this seal&rdquo;, then you would have got precisely this. Or nothing, and a call.</p>
+<p>In most programs it says something like, &ldquo;tiny-logger, version 1.0.3 or a newer one&rdquo;. This is convenient. And it means that tomorrow a version can come in which nobody with you has ever seen.</p>
 {viz('ehsupply')}
+<h3>Letting a bad update come</h3>
+<p>In the animation somebody takes over the account of a person who looks after a small package. They publish 1.0.4, and there is something bad in it. Without protection your next build simply fetches it. It runs on the server that builds, and there lie your keys.</p>
+<p>Switch on the lockfile. In it there is the exact version of each package, and in addition a fingerprint. The build fetches 1.0.3 as always. 1.0.4 exists, but nobody asked for it. Then switch the lockfile off and the waiting time on. New versions are only taken after seven days. Most of the bad ones are discovered and removed within a few days, and so you never get to see them.</p>
 {run('hash_verify')}
+<h3>The same name with a different content</h3>
+<p>In the second line somebody offers <code>tiny-logger==1.0.3</code>, precisely the right version. But it comes from a copy of the warehouse, and the content has been changed. The version number says nothing about this, since it is only a label. The fingerprint does, it is calculated from the content. If one letter is different, then it does not match. REFUSE.</p>
 {show('Python: pinned and hashed requirements (lab example)', REQ, {1: 'pip-compile, from pip-tools, writes exact versions and every hash.', 3: 'Paste the real hash that the tool wrote. pip refuses any file that does not match.', 5: 'Require hashes for every package, so nothing unpinned slips in.'}, 'text')}
 {run('cooldown')}
+<h3>Waiting, with one exception</h3>
+<p>Three updates are lying there. 22 days old, take it. One day old, wait for another six. Four days, another three. The last line is important: a repair for a critical hole may jump the queue, after somebody has looked at it.</p>
+<p>These are two dangers pulling in different directions. Whoever updates at once catches the bad new versions. Whoever never updates keeps the known holes. Seven days are a good compromise for ordinary things. And let a machine, Dependabot or Renovate, make the suggestion, let the tests run, and let a person press the button. Then updating is a small task each week and not a huge one every two years.</p>
 ''', kw=['lockfile', 'pinning', 'hashes', 'npm ci', 'package-lock.json', 'pip-compile', 'require-hashes', 'Dependabot', 'Renovate', 'cooldown', 'version range'])
 
 K.lesson('build', 'Protect the build: SLSA, signing and CI secrets', f'''
-{talk('Even perfect source code can be poisoned on the way to users if the build system is compromised, as at SolarWinds. The SLSA framework, pronounced salsa, version 1.0 from April 2023, describes build levels. Level 1 means the build produces provenance, a record of how and from what it was built. Level 2 means that record is signed by a hosted build service. Level 3 means the build runs in an isolated, hardened environment so even other builds cannot tamper with it. Signing tools such as Sigstore’s cosign let you sign releases and container images and let users verify them. CI pipelines need care too. They should get only the secrets each step needs, use short lived credentials instead of stored keys, pin third party actions and scripts to exact versions or hashes, and never run untrusted code from outside contributors with access to secrets.')}
+<h3>The kitchen in which it is bottled</h3>
+<p>The ingredients are fine, the recipe is good. But at night somebody gets into the hall in which the jars are filled. On each jar there is your label. The customers trust your label.</p>
+<p>This is what happened with SolarWinds in 2020. The code itself was clean. Somebody was sitting in the place where the finished program is made out of it, and added something there. Then it was signed properly and sent out as an ordinary update. Fewer than 18,000 customers installed it, among them government departments.</p>
 {table(['SLSA build level', 'What it means', 'Stops'], [
     ['L0', 'No guarantees', 'Nothing'],
     ['L1', 'Provenance exists, showing how the package was built', 'Mistakes, and lets you trace what went into a release'],
     ['L2', 'Provenance signed by a hosted build platform', 'Tampering after the build'],
     ['L3', 'Hardened, isolated builds that cannot alter each other or their provenance', 'Tampering during the build']])}
+<h3>What the levels say</h3>
+<p>SLSA is a ladder. At level 1 there is a slip in every parcel, &ldquo;built on this day, from this code, in this manner&rdquo;. It can be forged, but it already helps against muddle. At level 2 the slip is signed, by a service that does the building. At level 3 the building takes place in a closed room that is empty before and after. Two jobs cannot see each other.</p>
+<p>For the reader of this ladder the most important step is the one from 0 to 1. Most programs in the world are at 0. If you build yours with a hosted service and switch on the proof of origin, then in one afternoon you are at 2.</p>
 {steps('Hardening a CI pipeline', ['Give each job only the secrets it needs, and prefer short lived tokens (OIDC) over stored keys.',
        'Pin third party CI actions and downloaded scripts to a full commit hash, and verify checksums.',
        'Do not expose secrets to builds triggered by outside pull requests.',
        'Require reviews and protected branches for anything that reaches release.',
        'Sign releases and images, publish provenance, and verify signatures before deploying.'])}
+<h3>The most dangerous machine in the house</h3>
+<p>The server that builds has the keys to everything. It may sign, publish, reach the production servers. And at the same time it runs foreign code all day, hundreds of packages. When you think about it, this is an odd mixture.</p>
+<p>So give each step only the key that it needs. The step that runs tests needs none at all. Use keys that are valid for ten minutes. And if somebody whom nobody knows sends in a suggestion, then their code is built and tested in a room in which there are no keys.</p>
 ''', kw=['SLSA', 'provenance', 'build integrity', 'Sigstore', 'cosign', 'signing', 'CI secrets', 'OIDC', 'pinned actions', 'protected branches'])
 
 K.lesson('choose', 'Choosing and watching dependencies', f'''
-{talk('Every new dependency is a new supplier. Before adding one, ask whether you really need it, whether it is actively maintained, how many people maintain it, and whether it has a security policy. The OpenSSF Scorecard tool scores open source projects on practices such as code review, branch protection and signed releases. Once a package is in, watch it: advisory alerts, new maintainers, sudden ownership changes and unusual new behaviour, such as an install script that starts making network calls. For scripts loaded straight into web pages from other domains, prefer hosting a copy yourself, or add Subresource Integrity, a hash in the script tag that makes the browser refuse a changed file. That alone would have protected sites in the polyfill.io case.')}
+<h3>The new flatmate</h3>
+<p>Before somebody moves into the shared flat, one meets for a coffee. What do they do? How long did they live in the last place? Why did they leave? One does not hire a detective. But one asks.</p>
+<p>With a new package most people type one line, and it is in. Yet it gets the key to every room.</p>
 {detect('Signals of supply chain trouble', [
     ['New advisory for a component in your SBOM', 'OSV, GitHub advisories, Dependabot alerts', 'Check reachability, patch or mitigate, track to closure'],
     ['A dependency changes maintainer or owner', 'Registry metadata, Scorecard changes', 'Review the next release closely before adopting it'],
     ['Install script makes network connections', 'Build sandbox or egress logs', 'Block, investigate the package version'],
     ['Third party script content changes', 'Subresource Integrity failures, CSP reports', 'Keep the block, self host a reviewed copy'],
     ['Build produced an artefact with no valid signature', 'Deployment verification step', 'Stop the deployment and investigate the build']])}
+<h3>Five questions that take two minutes</h3>
+<p>Do we need it at all, or would 20 lines of our own do? When was the last change, three weeks or three years ago? How many people look after it? One is not a bad sign, but it is a risk. What does it bring along? And does it say anywhere how one can report a hole?</p>
+<p>For open projects there is a tool, the OpenSSF Scorecard, which answers many of these questions with a number.</p>
+<h3>Programs from a stranger&rsquo;s address</h3>
+<p>A special case is a line in a web page that fetches a program directly from another address. In 2024 there was <code>polyfill.io</code>, a small helper on more than 100,000 pages. The address changed hands. From one day to the next something harmful came out of it, and all of these pages passed it on to their visitors. Nobody had touched the pages.</p>
+<p>There are two remedies. Put a copy on your own server. Or write the fingerprint into the line. If something else comes, then the browser throws it away. This is called Subresource Integrity, it is a single word more in the line, and it would have protected all of them.</p>
 {note('Removing an unneeded dependency is the cheapest supply chain fix there is.', 'tip')}
 ''', kw=['OpenSSF Scorecard', 'maintainers', 'dependency review', 'Subresource Integrity', 'SRI', 'install scripts', 'advisory alerts', 'polyfill.io'])
 
 K.lesson('respond', 'When a supply chain alert lands', f'''
-{talk('When the next Log4Shell arrives, speed matters. A good response follows a fixed path. First, search every SBOM for the component and the affected versions. Second, decide for each hit whether the vulnerable code can actually be reached, and how exposed the system is, for example internet facing first. Third, patch or apply the vendor’s mitigation, and if a patch is days away, add temporary protections such as a web application firewall rule or switching a feature off. Fourth, if a package was actually poisoned rather than just flawed, treat every build that used it as compromised: rotate the secrets those builds could see and rebuild from known good versions. Finally, write down what slowed you down and fix it before the next one.')}
+<h3>Friday, 4 pm</h3>
+<p>A message is making the rounds. &ldquo;Critical hole in a widespread library.&rdquo; Nobody goes home now. How the evening turns out was decided months ago.</p>
 {steps('Supply chain incident runbook', ['Search all SBOMs for the component and affected versions.',
        'Rank hits: internet facing and reachable first.',
        'Patch, or mitigate until a patch exists (WAF rule, feature off).',
        'If the package was poisoned: rotate secrets the builds could see, rebuild from clean versions.',
        'Check logs for signs the weakness was used before you fixed it.',
        'Record time to answer “are we affected?” and improve it.'])}
+<h3>Two evenings</h3>
+<p>Company A has lists of ingredients for all of its 60 programs. At 4:10 they know: nine are affected, three of them can be reached from the internet. At 4:30 a rule in the firewall in front of these three buys them some time. At 6 the three are up to date. The other six on Monday. At 7 everybody is at home.</p>
+<p>Company B writes an email to all the teams, &ldquo;Please check whether you are using this.&rdquo; By Sunday evening 11 of 14 have replied. One of the three that did not has been on holiday since Wednesday. His program is the one that is attached to the internet.</p>
+<p>The difference is not cleverness. It is a file that was written automatically at each build.</p>
+<h3>Flawed or poisoned</h3>
+<p>Always ask which of the two it is. Flawed, that is a mistake in the part: bring in the new version, look in the log to see whether somebody has used it, done. Poisoned, that means somebody put something in on purpose: then the thing has already run with you. In your building server, with all its keys. Then a new version is not enough. All the keys that it could see have to be exchanged, and everything that was built since then has to be built again. Many people do the first and forget the second.</p>
 {teams('With permission, checks a test environment for outdated components and unpinned dependencies, and reviews the CI configuration for exposed secrets.',
        'Owns SBOM generation, lockfiles, scanning, signature checks and the supply chain runbook.',
        'Runs a drill: “a package we use is announced as poisoned at 10:00”, and times each step of the runbook.')}
@@ -151,16 +199,32 @@ K.lesson('respond', 'When a supply chain alert lands', f'''
 ''', kw=['incident response', 'runbook', 'reachability', 'mitigation', 'WAF', 'secret rotation', 'rebuild', 'Syft', 'Trivy', 'drill'])
 
 K.lesson('levels', 'From beginner to expert', f'''
-{talk('A beginner knows apps are built from other people’s packages and that updates must be checked. A student can generate an SBOM, pin dependencies with hashes and read advisories. A professional runs supply chain security for a product: scanning, signing, SLSA levels and CI hardening. An expert designs organisation wide programmes and contributes to the open source security ecosystem.')}
+<h3>Where you stand</h3>
 {ladder(
     '<p>Your app is mostly other people’s code. Know what is in it, update carefully and remove what you do not need.</p>',
     '<p>SBOMs in SPDX or CycloneDX, OSV matching, lockfiles with hashes, npm ci, pip require-hashes, cooldowns, Subresource Integrity.</p>',
     '<p>SLSA levels, signed releases with Sigstore, CI least privilege with OIDC, pinned actions, supply chain runbooks and drills.</p>',
     '<p>Reproducible builds, organisation wide provenance verification, maintainer support programmes, and research into detecting malicious packages.</p>')}
 {grow('Explain the supply chain and why updates need care.', 'Pin, hash, scan and SBOM a real project.', 'Run supply chain security for an organisation.')}
+<h3>How probable is it with 800 parts</h3>
+<p>Your program has 800 packages. Suppose that the chance of one of them being poisoned in a given year is one in 50,000. That sounds harmless. 800 divided by 50,000 is 1.6 percent per year. If you have 60 programs with different packages, together perhaps 6,000 different ones, then it is 12 percent. Every eighth year.</p>
+<p>What does a waiting time of seven days do for this? If nine out of ten poisoned versions are discovered within the first week, then 12 become 1.2 percent. This is a setting in one file. There is hardly any other measure that brings so much for so little.</p>
+<p>And what does throwing things out do? If out of 800 packages 200 are not even used any more, then the risk drops by a quarter, and the program becomes smaller into the bargain. Going through the list once a year is like clearing out the cellar. Nobody feels like doing it, and afterwards everybody is glad.</p>
+<h3>A second example: the herbal tea of Milica Jovanović</h3>
+<p>On Mount Zlatibor in Serbia Milica Jovanović mixes teas, 14 kinds. She collects some of the herbs herself. The rest comes from 22 people in the villages around, and some of these also buy from others.</p>
+<p>One spring a notice came from the authority: in a batch of peppermint from the south something had been found which does not belong in it. Milica rang up everybody. &ldquo;Is your mint from the south?&rdquo; It took eight days. Two of them did not know. She took all the teas with mint off the shelves, 900 packets. In the end it was 40.</p>
+<p>Since then there has been a card for each mixture. Which herb, from whom, which sack, picked where. &ldquo;Card for the sleep tea,&rdquo; she says, and pulls it out of a box. Last autumn there was another notice, this time about lime blossom. It took four minutes. &ldquo;Two mixtures. One sack. Not sold yet.&rdquo;</p>
+<p>Old Radovan had been bringing her thyme for years. She never looked. One day a young man was standing there, &ldquo;Radovan is ill, I am doing it now.&rdquo; The thyme looked good. She put the sack in the corner and left it standing. Not for long, a week. On the fourth day someone rang from the next village. The young man was not a relative of Radovan&rsquo;s at all, and what was in the sacks was half thyme and half something from the side of the road. &ldquo;He was very polite,&rdquo; says Milica. &ldquo;This is why I left it standing.&rdquo;</p>
+<p>For each herb she has a small jar with a sample, sealed. When a delivery comes, she lays both side by side on white paper. The label on the sack says &ldquo;thyme, first quality&rdquo;. It always says that.</p>
+<p>The filling takes place in a room at the back. In the past it was open during the summer, because of the heat. Then she thought about the fact that all the care with the herbs ends in this room, and that at the end her name is stuck on the packet. Now only her sister and she have a key, and on each packet there is a number that says who filled it and when.</p>
+<p>A trader from Belgrade wanted to talk her into a ready made mixture, with 30 ingredients, very cheap. &ldquo;Who picks them?&rdquo; He did not know. &ldquo;What is in it?&rdquo; &ldquo;Everything natural.&rdquo; She stayed with her 14. &ldquo;I know the people,&rdquo; she said. &ldquo;Not all of them. But I know which ones I do not know.&rdquo;</p>
+<h3>A wrong belief</h3>
+<p>&ldquo;Open source is unsafe, because anybody can write in it.&rdquo; Or the opposite, &ldquo;Open source is safe, because everybody can look.&rdquo; Neither is true. With xz somebody was able to slip something in, and somebody was able to find it, for the same reason. With closed programs both happen too, only one hears about it later. What makes the difference is whether somebody really looks. For the packages on which your company depends this somebody could be you, for an hour per month, or a small sum for the person who does it all in their free time.</p>
 ''', kw=['beginner', 'expert', 'supply chain career', 'reproducible builds'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<p>Take a ready made meal from the cupboard and read the list of ingredients aloud. How many of the things do you know? Which of them have ingredients of their own? If tomorrow it said on the radio, &ldquo;Recall because of ingredient X&rdquo;, how quickly could you check your entire kitchen?</p>
+<p>Then do this with a program. In a folder with a <code>package-lock.json</code> or a <code>requirements.txt</code>, count how many you ordered yourself and how many came along. Most people are out by a factor of ten.</p>
 {recap([
     '<b>A03:2025</b>: Software Supply Chain Failures. event-stream 2018, SolarWinds 2020, Codecov and Log4Shell 2021, xz utils and polyfill.io 2024.',
     '<b>SBOM</b>: SPDX or CycloneDX, generated every build, matched against OSV. Affected if bad_from &le; version &lt; fixed.',
