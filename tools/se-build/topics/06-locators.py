@@ -140,7 +140,7 @@ async function show(how, e) {
 K.lesson('strategies', 'The eight locator strategies', f'''
 <h3>&ldquo;The third house after the bakery&rdquo;</h3>
 <p>You are standing in an unfamiliar village and ask for the potter. One person says: &ldquo;Number 14, Mill Lane.&rdquo; Another says: &ldquo;The house with the blue door.&rdquo; A third: &ldquo;Where it says Pottery above the door.&rdquo; A fourth: &ldquo;Third house after the bakery, on the left.&rdquo; All four mean the same house, and each has its weaknesses. The blue door may be painted green next spring. If somebody builds a house beside the bakery, it is the fourth. The number remains.</p>
-<p>Before Selenium can click or type, it has to know where. The description that you give it is called a **locator**. And just as in the village there are several ways of describing the same thing.</p>
+<p>Before Selenium can click or type, it has to know where. The description that you give it is called a locator. And just as in the village there are several ways of describing the same thing.</p>
 {src('py', """<h2>Contact Selenium</h2>
 <form>
   <input type="radio" name="gender" value="m" />Male
@@ -172,13 +172,15 @@ K.lesson('strategies', 'The eight locator strategies', f'''
 <p>Play with this one. Choose &ldquo;class name&rdquo; and type <code>information</code>. Two fields light up, and one of them is marked as the first. Then choose &ldquo;tag name&rdquo; and type <code>input</code>. Six at once. After that try to find a value with which exactly one lights up. This is the art of the whole thing: a description that fits one house and no other.</p>
 <h3>Why only five arrive</h3>
 <p>In chapter 1.2 you saw that the postcard with your id carries a CSS selector. The standard knows only five ways, and id, name and class are not among them. The library translates them. This makes no difference to you in everyday life. It only explains why an error message sometimes says &ldquo;css selector&rdquo; although you never wrote one.</p>
+<p>One detail about classes trips up nearly everybody once. In a page there may be <code>class="btn btn-primary large"</code>. These are three classes and not one with a long name. With &ldquo;class name&rdquo; you may name only one of them. If you give all three with the spaces, you get an error. If you need several at the same time, take CSS and put dots between them: <code>.btn.btn-primary</code>.</p>
+<p>And one about links. &ldquo;Link text&rdquo; compares with what can be read on the screen and not with what stands in the page. If the design shows all links in capitals, then for Selenium too it says &ldquo;CONTACT&rdquo;, although in the page it says &ldquo;Contact&rdquo;. If your link is not found even though it is spelled correctly, take a look at the screen and compare capital and small letters.</p>
 {note('find element (singular) returns the first match or raises no such element. find elements (plural) returns every match in page order, or an empty list. Chapter 3.2 covers the difference in detail.', 'tip')}
 ''', kw=['locator', 'By', 'id', 'name', 'class name', 'css selector', 'xpath', 'tag name', 'link text', 'partial link text', 'locator strategies'])
 
 K.lesson('cssxpath', 'CSS selectors and XPath', f'''
 <h3>Directions for the removal men</h3>
 <p>&ldquo;Go in at the front door. Straight on through the hall. Second room on the right. The cupboard by the window.&rdquo; With this the removal men find the cupboard, although there is no number on it. Directions describe a path through things that lie inside one another: the house, the floor, the room, the cupboard.</p>
-<p>A web page is built in the same way. In the page there is a form, in the form there are fields. If an element has no number and no name, you describe the path to it. There are two languages for this. **CSS selectors** come from the people who make pages look nice. They use them to say &ldquo;all links in the menu should be blue&rdquo;. **XPath** comes from the world of documents that consist of nested boxes. Both describe the same things, only in different words.</p>
+<p>A web page is built in the same way. In the page there is a form, in the form there are fields. If an element has no number and no name, you describe the path to it. There are two languages for this. CSS selectors come from the people who make pages look nice. They use them to say &ldquo;all links in the menu should be blue&rdquo;. XPath comes from the world of documents that consist of nested boxes. Both describe the same things, only in different words.</p>
 {table(['To find', 'CSS selector', 'XPath'], [
     ['By id', '<code>#fname</code>', '<code>//*[@id="fname"]</code>'],
     ['By class', '<code>.information</code>', '<code>//*[contains(@class,"information")]</code>'],
@@ -205,6 +207,8 @@ K.lesson('cssxpath', 'CSS selectors and XPath', f'''
 <h3>Try it out</h3>
 <p>In the box below there is the village again. Change a locator, let the line run and look at which element gets a frame. In the log you see what was really sent. Try for example <code>form &gt; input</code> and then <code>form input</code>. On this page both find the same thing, as all the fields lie directly in the form.</p>
 <div class="sp" data-sp="locators"></div>
+<p>A few signs in CSS are worth knowing by heart, because they come up daily. A dot is a class, a hash an id, square brackets a property. A space means &ldquo;somewhere inside&rdquo;, a greater-than sign &ldquo;directly inside&rdquo;. And within the brackets there are three little signs: <code>^=</code> begins with, <code>$=</code> ends with, <code>*=</code> contains. With this handful you can describe nine out of ten elements.</p>
+<p>With texts in XPath there is one more trap. <code>text()="Save"</code> compares exactly. If in the page there is a line break or a space in front of the word, it does not match, although you cannot see it on the screen. With <code>normalize-space()="Save"</code> the spaces at the edges are ignored and those in the middle reduced to one. If a search by text fails for no reason, this is almost always why.</p>
 {deep('How to test a selector before you use it', '<p>Open the page in Chrome, press F12 and go to the Console. <code>document.querySelectorAll("form > input")</code> lists what a CSS selector matches. <code>$x("//label[text()=\'Last name:\']")</code> does the same for XPath. In the Elements panel, Ctrl+F also accepts both. If the browser finds it, Selenium will too, because the driver asks the same browser.</p>')}
 <p>This box will save you the most time in the coming weeks. Before you write a selector into a program, try it out in the browser. It takes two seconds, whereas starting a test takes ten. If the browser finds one element with it, Selenium will find the same one. If it finds seven, you have just avoided a mistake.</p>
 ''', kw=['css selector', 'xpath', 'absolute xpath', 'relative xpath', 'contains', 'starts-with', 'text()', 'nth-of-type', 'following-sibling', 'parent', 'devtools'])
@@ -212,7 +216,7 @@ K.lesson('cssxpath', 'CSS selectors and XPath', f'''
 K.lesson('relative', 'Relative locators', f'''
 <h3>&ldquo;The one next to it&rdquo;</h3>
 <p>At a market you point at a crate and say: &ldquo;No, not that one, the one to the right of it.&rdquo; You do not know what the thing is called, but you know where it is lying, compared with something you do know. People do this all day long. With computers it was not possible for a long time.</p>
-<p>Since version 4 there have been **relative locators**. You name something that can be found easily, the anchor, and say how the thing you want lies in relation to it: above, below, to the left, to the right, nearby.</p>
+<p>Since version 4 there have been relative locators. You name something that can be found easily, the anchor, and say how the thing you want lies in relation to it: above, below, to the left, to the right, nearby.</p>
 {table(['Method', 'Finds an element that is', 'Note'], [
     ['above', 'higher on the page than the anchor', ''],
     ['below', 'lower on the page than the anchor', ''],
@@ -226,6 +230,7 @@ K.lesson('relative', 'Relative locators', f'''
 <h3>Why the obvious did not come</h3>
 <p>&ldquo;Near&rdquo; means that something lies no more than 50 pixels away. Both the little box and the button fulfil this. Then the middle point is measured, the middle of the label to the middle of the box and to the middle of the button. The label is a long word. Its middle is in the middle of the word, and from there it is further to the little box at the right end than to the button underneath.</p>
 <p>So the calculation is right, and yet the result is not what a person means. At the market you would have said &ldquo;not that one&rdquo; once more. A program cannot do that.</p>
+<p>In the last line, on the login page, it works beautifully: to the left of the password there is the user name. There three fields stand in a row, and there is no doubt about what &ldquo;to the left&rdquo; means. The clearer the arrangement, the more reliable the answer. In a table with narrow rows, though, &ldquo;below&rdquo; may hit the row after next.</p>
 <p>Learn from it what these locators are good for and what not. They depend on how the page looks. If the window is narrower, the things lie differently, and to the right of something there is suddenly nothing any more. Take them if an element really offers nothing else, and then prefer &ldquo;below&rdquo; and &ldquo;right of&rdquo; to &ldquo;near&rdquo;. And check afterwards what you have got.</p>
 {note('Each relative locator sends the page a script to run, so it is slower than a plain CSS selector. Prefer an id or a short CSS selector, and keep relative locators for elements with no good attributes.', 'warn')}
 ''', kw=['relative locators', 'friendly locators', 'above', 'below', 'toLeftOf', 'toRightOf', 'near', '50 pixels', 'getBoundingClientRect', 'locate_with', 'locateWith', 'chaining'])
@@ -248,6 +253,7 @@ K.lesson('choose', 'Choosing a good locator', f'''
     ['<code>#ember1234</code>', 'Generated ids change on every page load', 'A stable attribute near it']])}
 <p>The fourth row deserves a closer look. Some tools that build pages give out ids by themselves, with a number at the end that is different each time. On your screen today it says <code>#ember1234</code>, tomorrow <code>#ember1187</code>. If an id has a number in it, reload the page twice and see whether it stays the same.</p>
 {scene('a test id agreement', '<p>A team keeps breaking tests whenever designers restyle buttons. They agree with the developers that every element a test touches gets a <code>data-test</code> attribute, such as <code>data-test="checkout-pay"</code>. Tests use <code>[data-test="checkout-pay"]</code>. Designers can now change classes and text freely, and the tests keep passing.</p>')}
+<p>If you cannot get such a property, for instance because the page belongs to somebody else, look at what is there for people who use a screen reader. Buttons often have an <code>aria-label</code>, fields have a label with a <code>for</code>. These texts are chosen with care and rarely change, because somebody depends on them. As a side effect you notice where they are missing, and that is a finding of its own.</p>
 <p>This agreement is the most effective thing you can do for your tests, and it costs almost nothing. An additional property that is there only for the tests. Everybody can see from its name what it is for, and nobody will rename it for reasons of beauty. Talk to the developers about it. Usually they are glad to be told at last what they must not touch.</p>
 {note('Keep locators in one place, apart from the steps that use them. The documentation recommends declaring them separately, which is exactly what a page object does. Chapter 5.2 shows the pattern.', 'exam')}
 {ladder(
