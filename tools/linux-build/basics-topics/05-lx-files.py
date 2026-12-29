@@ -25,6 +25,7 @@ touch site/index.html site/css/style.css
 ls -R site''')}
 <p>Read the output of <code>ls -R</code> like a tour of the house. R means that it goes into every room. The first block shows what is in <code>site</code>. The next ones show one room each. The last two are empty, and that is why nothing stands under them. With seven words you have created a small website, without any content, but tidy.</p>
 {note('mkdir a/b fails with "No such file or directory" when a does not exist yet. Add -p to create every missing parent.', 'warn')}
+<p>If you have many files with a date in their name, write the date backwards: year, month, day. <code>2026-03-07-invoice.txt</code> and <code>2026-11-02-invoice.txt</code> then stand in the right order in every list, by themselves, because sorting by letters and sorting by time give the same result. With <code>7-3-2026</code> in front they would be hopelessly mixed up. This small habit will spare you a great deal of searching in ten years&rsquo; time.</p>
 <p>One more piece of advice about names. Use small letters, digits, and a dash instead of a space. <code>holiday-2026.txt</code> can be typed everywhere without quotation marks. <code>Holiday 2026 (new).txt</code> needs them, and in addition the brackets mean something to the shell. A good name is one that nobody has to think about.</p>
 ''', kw=['mkdir', 'mkdir -p', 'touch', 'file names', 'case sensitive', 'extensions'])
 
@@ -54,6 +55,7 @@ ls backup backup/logs''')}
     ('mv -n', 'Never overwrite', 'mv -n new.txt old.txt')])}
 <p>Both commands have a dangerous habit. If there is already a file with this name at the destination, it is overwritten, without a question and without a sound. The old content is gone. With <code>-i</code> they ask before. For the first months this is a good seat belt.</p>
 {note('cp and mv overwrite an existing destination file without asking. Use -i while you learn, or -n when you never want to overwrite.', 'warn')}
+<p>With folders, copying needs one word more. <code>cp logs backup/</code> is refused, because a photocopier takes sheets and not cupboards. With <code>-r</code>, for recursive, it goes into the folder and copies everything that is in it, level by level. For a real backup take <code>-a</code> instead. It also keeps the owner, the permissions and the times. Otherwise all the photographs from ten years suddenly have today&rsquo;s date, and a list sorted by time has become useless.</p>
 {note('There is no rename command needed: renaming is moving a file to a new name in the same folder.', 'tip')}
 ''', kw=['cp', 'cp -r', 'cp -a', 'mv', 'rename', 'overwrite', 'cp -i', 'mv -n'])
 
@@ -84,6 +86,7 @@ ls trash''', note='rmdir refuses because the folder is not empty, rm refuses a f
     'Keep backups. They are the only real undo.'])}
 <p>The best habit in this list costs three seconds. Before you delete with a pattern, type the same pattern with <code>ls</code> first. <code>ls *.log</code>, look, then arrow up, replace <code>ls</code> with <code>rm</code>. In this way you see beforehand what it will hit. A surgeon marks the place with a pen before he cuts.</p>
 {note('GNU rm refuses rm -r / and needs --no-preserve-root to do it (protection added in coreutils 6.4, 2006). But it will happily delete everything with rm -rf ~/* or with a typo such as a space in rm -rf ./ folder. There is no protection for those.', 'warn')}
+<p>It is worth understanding why the command line has no basket at all. The basket on the desktop is not a property of the disk. It is a folder like any other, and the desktop program moves the file there instead of deleting it. <code>rm</code> belongs to a time in which a disk held two megabytes and every deleted file really was supposed to make room. And in scripts a basket would be a nuisance, because it would fill up night after night without anybody looking inside. So the shell trusts you. In exchange you have to be trustworthy.</p>
 <h3>A second example: one space</h3>
 <p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
 <p>In Varberg Oskar looks after the website of a sailing school. He wants to delete the old pictures. They lie in the folder <code>old-pictures</code>, and their names begin with <code>boat</code>. He wants to type <code>rm boat*</code>. He types <code>rm boat *</code>.</p>
@@ -115,6 +118,7 @@ ls week''')}
 <p>Here you see a trick that is worth copying: <code>echo</code> instead of a dangerous command. <code>echo</code> only says what it has been given. So the shell shows you what it makes out of the pattern, and nothing happens. If you are unsure, put <code>echo</code> in front.</p>
 <p>Look at the order in the fourth line as well: photo1, photo10, photo2. The shell sorts letter by letter, like in a dictionary, and 1 comes before 2. That is why photographers write <code>photo01</code> and <code>photo02</code>. With a zero in front the order is right.</p>
 <p>And now the curly brackets. <code>week/{{mon,tue,wed}}</code> does not look for anything. It makes words, whether there is a file of that name or not. <code>mkdir day{{1..3}}</code> becomes <code>mkdir day1 day2 day3</code>. You can remember the difference like this: the star asks the folder, the curly bracket asks nobody.</p>
+<p>Two patterns can also be combined. <code>[a-m]*.txt</code> are all the text files whose name begins with a letter from the first half of the alphabet. <code>*2026*</code> is everything in whose name the year appears, no matter where. Read such patterns from left to right, one character after the other, and say in words what may stand at this place. If you can say it, you have understood it. If you cannot say it, neither can the person who will have to maintain your script.</p>
 {note('If nothing matches, bash passes the pattern itself unchanged. rm *.bak in a folder with no .bak files gives "rm: cannot remove ’*.bak’: No such file or directory".', 'tip')}
 {lab('Organise a messy folder', [
     ('Make a folder called <code>archive</code>.', 'mkdir archive', [{'exists': 'archive', 'type': 'd'}]),
