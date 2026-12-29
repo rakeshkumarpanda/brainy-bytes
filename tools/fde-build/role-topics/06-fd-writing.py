@@ -146,23 +146,41 @@ Revisit if volume passes 30 writes a second.'''
 
 # ------------------------------------------------------------------------------------------------ lessons
 K.lesson('bluf', 'Bottom line up front', f'''
-{talk('When a plane is delayed, a good pilot does not start with the history of the weather. The pilot says what is happening, what it means for you, and what to do, in that order: we will be 40 minutes late, you will still make most connections, stay seated and we will update you at 3pm. That is bottom line up front, BLUF for short. Busy people read the first two lines of your message and decide whether to read more. If the ask is hidden in paragraph four, it does not get done. So an FDE writes the ask, the decision or the main news first, and the story after.')}
+<h3>The note on the kitchen table</h3>
+<p>A mother leaves a note on the kitchen table. &ldquo;Hello darling, today was such a long day, first the car wouldn&rsquo;t start, then I met Aunt Ruth, who says hello, and then I thought about what we could eat…&rdquo; At the bottom, after twenty lines: &ldquo;The dog hasn&rsquo;t been out yet.&rdquo; The child came home, read three lines, and went to play. The dog solved the matter by itself.</p>
+<p>If it had said &ldquo;Please take the dog out straight away&rdquo; at the top, there would have been no puddle, and Aunt Ruth could still have said hello underneath.</p>
 {scene('the cabin announcement', '<p>Compare two messages. One: Good afternoon, as some of you know the weather in Chicago has been changing all day and air traffic control has been very busy, and after a long discussion we have been given a new slot. Two: We will land 40 minutes late. Most connections are still fine. Ground staff will meet anyone with a connection under 30 minutes. Both are true. Only the second one helps.</p>')}
+<h3>The most important thing first</h3>
+<p>This is called &ldquo;bottom line up front&rdquo;. The bottom line is the result under the stroke, which in a calculation comes last. In a message it moves to the top.</p>
+<p>At school we learned it the other way round: introduction, main part, conclusion. That is right for a story. The reader of a story wants to know how it came to that. The reader of your message is standing in a lift, sees two lines on their phone, and decides whether to read on.</p>
 {wwh('BLUF puts the one thing the reader must know or do at the very top. The pyramid principle then gives the main point first, then the two or three reasons, then the detail under each.',
      'Executives and busy engineers skim. Six or more of the twelve FDE posts studied for this course name communication or writing, and Harvey\u2019s asks for clear, concise communication.',
      'Write the message, then find the ask, the decision and the risk in it. Move them to the top, cut what does not support them, and keep the story as short context at the end.')}
 {viz('fdwritebluf')}
+<h3>An email is turned over</h3>
+<p>The animation takes an update with seven sentences and 81 words. The request, &ldquo;Could you approve the firewall change by Friday?&rdquo;, is in sentence 6. The decision is in sentence 5, the risk in sentence 4. In front of all this there are three sentences about the week.</p>
+<p>Then everything is turned over. Request, decision, risk, and one line of background. 58 words, 23 fewer. Nothing important was lost. The background is still there, only at the bottom, for anyone who wants to know.</p>
+<p>At &ldquo;Example&rdquo; choose &ldquo;My own update&rdquo; and paste in an email that you sent this week. With most people the request is in the second to last sentence, together with a &ldquo;by the way&rdquo;.</p>
 {versus('Story order and BLUF order', ['', 'Story order', 'BLUF order'], [
     ['First line', 'What we did this week', 'What we need from you, and by when'],
     ['Reader effort', 'Must read it all to find the point', 'Can stop after two lines'],
     ['Risk', 'Buried in the middle', 'Stated near the top with options'],
     ['Length', 'Grows with every detail', 'Short, with detail in a link']],
     'Lead with what the reader decides or does. The story is context, not the opening.')}
+<h3>It feels rude</h3>
+<p>Many people hesitate. To begin with the request seems impolite. In truth it is the other way round. If you hide your request, the reader has to look for it, and if they do not find it, they are to blame in the end.</p>
+<p>A short greeting is fine. &ldquo;Good morning Dr Lee, I need your approval for change FW-112 by Friday.&rdquo; This is friendly and clear. The two do not get in each other&rsquo;s way.</p>
 ''', kw=['BLUF', 'bottom line up front', 'pyramid principle', 'concise', 'executive summary'])
 
 K.lesson('status', 'The weekly status note', f'''
-{talk('A weekly status note is like a school report for the project. Every Friday the sponsor gets one short note with the same shape: a headline, a colour, what got done, what is next, and what you need from them. The colour is red, amber or green, RAG for short. The colour must follow a rule everybody knows, otherwise people paint everything green until the day it turns red. A good rule: red if anything is blocked or two things are late, amber if one thing is late, green otherwise.')}
+<h3>The traffic light on the fridge</h3>
+<p>A family has a traffic light on the fridge for the pocket money. At first everybody sets it to green, since green looks nice. Then the father writes a rule beside it: red if somebody owes money, yellow if somebody has borrowed. From now on nobody has to discuss it. One looks and knows.</p>
+<p>A status note with a colour but without a rule is the fridge in the first week.</p>
 {viz('fdwritestatus')}
+<h3>Why this week is red</h3>
+<p>There are five tasks: one done, two on schedule, one late, one blocked. Four out of five are not blocked. By feeling one would say &ldquo;yellow, going well on the whole&rdquo;. The rule says: red as soon as something is blocked or two are late. So it is red.</p>
+<p>This feels unfair, and it is right. For the blocked task somebody outside the team has to act, and red is the signal for it. If you paint it yellow, Dr Lee thinks that you are managing on your own, and does nothing.</p>
+<p>Set the fourth task to on schedule, and it turns amber. Then make two late and nothing blocked, and it is red again. In the last field you write the request, with a name, an action and a date.</p>
 {table(['Section', 'What goes in it', 'Example'], [
     ['Headline', 'One sentence on the outcome', 'Home and travel claims on track for 12 May, motor blocked'],
     ['Colour', 'Red, amber or green by the agreed rule', 'Red: one item blocked'],
@@ -171,12 +189,20 @@ K.lesson('status', 'The weekly status note', f'''
     ['Asks', 'Decisions or actions you need, with a name and a date', 'Approve firewall change FW-112 by Friday']])}
 {cfg('tasks.json', TASKS_JSON, {2: 'The project name in plain words, so a forwarded note still makes sense.', 7: 'Late items carry the date they were due.', 9: 'Blocked items carry the ask that unblocks them.'}, 'json')}
 {run('status')}
+<h3>The report writes itself</h3>
+<p>The list of tasks is in a file, and the program makes the note out of it. The colour is calculated and not chosen. Red. Headline, done, next, requests. It fits on a phone.</p>
+<p>Watch how &ldquo;Done&rdquo; is formulated: &ldquo;Claims feed connected&rdquo;. Not &ldquo;Worked on the connection of the feed&rdquo;. The first is a result that the customer can check. With the second you do not know whether it is finished.</p>
 {ts('status.ts', STATUS_TS, {2: 'Four states only, so the colour rule stays simple.', 11: 'The rule is code, so nobody can paint a red week green.', 14: 'One blocked item or two late items make the week red.', 20: 'Asks are collected from the blocked items.'})}
 {note('Never change the colour rule mid project to look better. If the rule is wrong, agree a new one with the sponsor and say so in the note.', 'warn')}
+<h3>Every Friday, even if nothing happened</h3>
+<p>The value of the note lies in the regularity. If it comes every Friday at three, nobody asks on Wednesday how things stand. If it fails to come once, people start to worry, and rightly so, because it usually fails to come when things are going badly.</p>
+<p>After ten weeks you have ten notes, and together they are the history of the project. If somebody new joins, they read the last three. If somebody asks when it was known that the motor claims would be late, you look it up.</p>
 ''', kw=['weekly status', 'RAG', 'red amber green', 'headline', 'asks', 'status report'])
 
 K.lesson('followup', 'The recap email after every meeting', f'''
-{talk('People leave the same meeting with different memories of it. One thinks the date moved, another thinks it did not. The cheapest fix in the whole job is a short recap email sent within a few hours of every meeting that mattered: what was decided, who will do what by when, and what is still open. It takes ten minutes. It becomes the record everyone points to, and it catches a misunderstanding while it is still small. It is the most common piece of writing an FDE produces.')}
+<h3>Three friends and one holiday</h3>
+<p>Three friends are sitting together and planning a holiday. It is a nice evening. On the way home one is thinking &ldquo;So Portugal in June&rdquo;, the second &ldquo;June or September, we&rsquo;ll see&rdquo;, and the third has already told their partner that it will be a holiday cottage. All three were in the same room.</p>
+<p>It takes one message on the same evening: &ldquo;Portugal, 12 to 19 June. Lea looks for flights by Sunday. House or hotel is still open, we&rsquo;ll talk on Wednesday.&rdquo; At this point the second one says: &ldquo;Wait, had we fixed June?&rdquo; And it is good that they say it now.</p>
 {tmpl('Meeting recap email', """Subject: Recap, claims triage review, 14 April
 
 Decisions
@@ -189,22 +215,34 @@ Actions (owner, date)
 Open questions
   - Who owns support after go live: platform team or claims operations? (sponsor to decide 21 April)
 If I have anything wrong, reply by Wednesday and I will correct it.""")}
+<h3>Three blocks and one last line</h3>
+<p>Decisions, tasks, open questions. Nothing more is needed. The most important thing about the decisions is that they are written as decided. &ldquo;We talked about the go live&rdquo; is not a decision. &ldquo;Home and travel go live on 12 May&rdquo; is one.</p>
+<p>With the tasks each line has a name and a date. &ldquo;The team takes care of it&rdquo; means that nobody does. If two people are to do something together, one of them is still the one who gets asked.</p>
+<p>And then the last line: &ldquo;If I have anything wrong, reply by Wednesday.&rdquo; This is small and very effective. It gives everybody the chance to object, and it makes clear that silence means agreement.</p>
 {table(['Meeting notes part', 'Rule'], [
     ['Decisions', 'Numbered, each a full sentence, written as decided, not as discussed'],
     ['Actions', 'One owner each, a named person, and a date'],
     ['Open questions', 'Who will answer, and by when'],
     ['Send time', 'Same day. A recap a week later is a new opinion'],
     ['Correction line', 'Invite corrections by a date, so silence means agreement']])}
+<h3>Within the same day</h3>
+<p>After a day everyone has their own version of the meeting in their head, and after a week these versions are firm. If the note arrives then, it no longer reminds anybody. It is an opinion among several.</p>
+<p>So write it straight afterwards. If you take notes during the meeting in the three blocks, it is finished when the others are still packing up their things. Ten minutes. There is hardly anything in this job that brings so much for so little.</p>
 {field('recap emails', [
     ['The customer remembers a different date', 'Point to the recap, and if it was wrong, correct it in writing'],
     ['An action has two owners', 'Pick one and name the other as helper'],
     ['The meeting decided nothing', 'Send the recap anyway, with the open question and who will decide'],
     ['People outside the meeting need to know', 'Forward the recap, it is written to stand on its own']])}
 {see('manual-testing', 'test-plan', 'Test plans', 'The same habit of written owners and dates, applied to testing.')}
+<h3>The person who writes it down</h3>
+<p>There is a side effect that nobody talks about. Whoever writes the summary determines what counts. Not by distorting something. But out of forty minutes of conversation somebody has to pick out the five sentences that matter, and that is you.</p>
+<p>Handle this honestly. If something was decided against your opinion, it is in there just as clearly. People notice very soon whether they can rely on your summary, and after that nobody else wants to write it.</p>
 ''', kw=['recap email', 'meeting notes', 'decisions', 'actions', 'owners', 'open questions'])
 
 K.lesson('memo', 'Decision memos and design docs', f'''
-{talk('Some choices are too big for an email. Should we use the customer\u2019s queue or build our own? Which model should we use? A one page decision memo lays out the question, the options, your recommendation and what you need decided, so a leader can choose in five minutes. A design doc is longer and is for engineers. It explains how the system will work before you build it, so others can find problems while they are cheap to fix. Both start with the conclusion, and both say what you chose not to do.')}
+<h3>The estate agent and the architect</h3>
+<p>You want to buy a house. The estate agent gives you a page: three rooms, 280,000, needs a new roof, I recommend looking at it by Thursday. The architect gives you forty pages with drawings, since the builders have to work from them. You would not want to have either of them in the other&rsquo;s place.</p>
+<p>For decisions there are the same two kinds of paper. One page, so that somebody can say yes or no. And a longer one, so that others can find mistakes before anything is built.</p>
 {tmpl('One page decision memo', """Decision needed: which queue receives triage results          By: 21 April
 Recommendation: use the customer's existing work queue (option A)
 
@@ -215,6 +253,10 @@ Options
 Why A: handlers stay in their tool, support stays with the team that owns it
 Risk: volume above 30 writes a second, we will watch it and revisit
 Ask: sponsor approval by 21 April""")}
+<h3>One page and five minutes</h3>
+<p>Which question, by when. What do I recommend. What options are there, with one line for and one against. Why. What could go wrong. What do I need from you.</p>
+<p>The hardest line is the recommendation. Many people leave it out so as not to be pushy, and write &ldquo;All three have advantages and disadvantages&rdquo;. Then the boss has to do your work, with less knowledge than you have. Say what you would do. If they decide differently, that is all right. That is what they are there for.</p>
+<p>And option C, the email to the handlers, is in there although nobody wants it. It shows that you have thought about the cheap way, too. Otherwise somebody would ask.</p>
 {table(['Design doc section', 'What it answers'], [
     ['Summary', 'What we will build and why, in three sentences'],
     ['Goals and non-goals', 'What it must do, and what it will not do'],
@@ -224,18 +266,31 @@ Ask: sponsor approval by 21 April""")}
     ['Alternatives', 'Options considered and why they lost'],
     ['Rollout and rollback', 'How it ships safely and how it is undone'],
     ['Open questions', 'What is not decided yet, with owners']])}
+<h3>What you will not do</h3>
+<p>In the longer document there is a line which beginners always skip: the things that are not goals. &ldquo;We are not replacing the queue system. We are not reading handwritten letters.&rdquo; With each such sentence you save yourself a discussion.</p>
+<p>The second underestimated part are the rejected ways. A reader who thinks &ldquo;But why not simply…&rdquo; finds the answer there. If it is missing, they write you a comment, and three others write the same one.</p>
 {versus('Writing for an executive and for an engineer', ['', 'Executive', 'Engineer'], [
     ['Opens with', 'The decision or the outcome', 'The problem and the constraints'],
     ['Detail', 'One page, numbers in their terms', 'As deep as the design needs'],
     ['Diagrams', 'One simple picture of the flow', 'Components, interfaces and data'],
     ['Ends with', 'The ask and the date', 'Open questions and owners']],
     'Same facts, different order and depth. Decide who the reader is before the first line.')}
+<h3>Write first and then build</h3>
+<p>A document of three pages takes a day. Some people think that in this time they could already have programmed something. True. But while writing you come across the place where you do not know how it works. Writing &ldquo;the result then goes into the queue&rdquo; is easy. Then you ask yourself what happens if the queue is full, and you have found on paper what would otherwise have been found on a Saturday.</p>
 ''', kw=['decision memo', 'design doc', 'non-goals', 'alternatives', 'executive', 'engineer'])
 
 K.lesson('adr', 'ADRs and RFCs: decisions that outlive you', f'''
-{talk('Six months after you leave, someone at the customer will ask why the system writes to that old queue instead of a new one. If the answer lives only in your head, they will guess, maybe undo a good decision, and repeat an old mistake. An architecture decision record, ADR for short, is a short numbered file in the code repository that records one decision: the context, the options, what was chosen and the consequences. The list of ADRs becomes the memory of the project. An RFC, a request for comments, does the same job for your own product team: it proposes a change to the product, based on what you saw in the field.')}
+<h3>The wall in the old house</h3>
+<p>In an old house there is a wall in the middle of the living room that seems to serve no purpose. The new owners want it out. Fortunately the neighbour remembers: the previous owner put it in because the ceiling was sagging. If they had not asked, they would have found out in a different way.</p>
+<p>If there had been a note on the wall, &ldquo;put in 1987, holds up the ceiling, see the drawing&rdquo;, there would have been no need for a neighbour with a good memory.</p>
 {story('A short record per decision', '2011', '<p>Michael Nygard proposed architecture decision records in a 2011 blog post: short text files, numbered in order, kept with the code, each with a title, a context, the decision, its status and its consequences. The format spread widely because it is cheap to write and easy to find later.</p>', 'https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions')}
+<h3>A note for each decision</h3>
+<p>An ADR is this note. A short text file in the same place as the code, with a number. What was the situation. What did we decide. What else was there. What follows from it, the good and the bad.</p>
+<p>Half a page and a quarter of an hour. You do not write one for everything, only for decisions about which somebody will wonder in a year. Good candidates are those where you argued for more than half an hour, and those where the obvious solution was not taken.</p>
 {cfg('docs/adr/0007-use-existing-work-queue.md', ADR, {1: 'Numbered and never renumbered. A changed decision gets a new ADR that supersedes this one.', 3: 'Status: proposed, accepted, superseded or deprecated.', 6: 'Context: the facts that forced a decision.', 10: 'Options, so readers see what was rejected.', 18: 'Consequences, good and bad, and when to revisit.'}, 'text')}
+<h3>Never change, only replace</h3>
+<p>If a decision later turns out to be wrong, the old file is not altered. You write a new one, with the next number, and in the old one there is a line saying that it has been replaced by number 12.</p>
+<p>In this way the thinking can be followed. &ldquo;At that time there were 30 entries a second, so this was enough. Now there are 200.&rdquo; Nobody was stupid. The world has changed. Whoever overwrites the old file makes it look as if one had always known.</p>
 {table(['', 'ADR', 'RFC to product'], [
     ['Reader', 'The customer team and the next FDE', 'Your own product and research teams'],
     ['Records', 'One decision in this deployment', 'A proposed change to the product'],
@@ -244,17 +299,28 @@ K.lesson('adr', 'ADRs and RFCs: decisions that outlive you', f'''
     ['Good one', 'Short, numbered, with consequences', 'The problem in customers\u2019 words, the evidence, a proposal, what it would replace']])}
 {note('Some posts ask for this directly. Cekura\u2019s FDE post asks engineers to turn customer learnings into clear product feedback, RFCs and roadmap input.', 'tip')}
 {see('fde', 'fd-feedback', 'The field to product feedback loop', 'How field notes and RFCs reach the product roadmap, and how to make them land.')}
+<h3>The letter home</h3>
+<p>An RFC is addressed to your own company. &ldquo;I would like the product to be able to do this.&rdquo; It only works with evidence. &ldquo;It would be nice if&rdquo; is read by nobody. &ldquo;Four customers built the same thing themselves in the last six months, and it cost each of them about three weeks. Here are the four places in the code&rdquo; is read by the head of the product.</p>
+<p>This is how the last step of your work becomes real. Out of the workaround at one customer comes a function for all of them.</p>
 ''', kw=['ADR', 'architecture decision record', 'decision log', 'RFC', 'request for comments', 'product feedback'])
 
 K.lesson('diagrams', 'Diagrams and the account README', f'''
-{talk('A picture of how the parts connect saves pages of words, if it follows a few rules. Boxes are things, arrows are data moving, labels say what moves, and a border shows whose network each part lives in. Draw diagrams as code, using a tool such as Mermaid, so they live in the repository next to the system and get updated in the same pull request. Next to them, keep an account README, one page that a new FDE can read on their first morning: the systems, the people, the decisions, the open assumptions and where everything is.')}
+<h3>The map of the underground</h3>
+<p>The map of the underground in a big city is wrong. The distances are not right, the river makes corners, the lines are straight. That is precisely why it is good. It answers one single question, namely how to get from here to there and where to change. Whoever wants to know how far it is on foot takes a different map.</p>
 {cfg('architecture.mmd (Mermaid)', MERMAID, {1: 'LR draws left to right, the way people read a data flow.', 3: 'Label every arrow with what moves and any limit on it.', 4: 'Say what does not move, such as names removed before the prompt.', 7: 'A subgraph draws the customer network boundary, which security reviewers always ask about.'}, 'text')}
+<h3>One picture, one question</h3>
+<p>A picture that is meant to show everything shows nothing. Decide on the question first. &ldquo;Which data goes where?&rdquo; is one picture. &ldquo;Which program runs on which computer?&rdquo; is another. If you mix the two, you get the familiar picture with 40 boxes to which everybody nods and which nobody understands.</p>
 {table(['Diagram rule', 'Why'], [
     ['One diagram, one question', 'A data flow and a deployment view are different pictures'],
     ['Label every arrow', 'An arrow with no label hides the data that security will ask about'],
     ['Show the boundaries', 'Whose network, whose cloud, whose account'],
     ['Same shapes every time', 'Cylinders for data stores, boxes for services, people as people'],
     ['Keep it as code in the repo', 'Reviewed and updated with the system, never a stale slide']])}
+<h3>The arrow without a word</h3>
+<p>If there is an arrow between two boxes and nothing written on it, the security department will ask what travels there. Write it on it: &ldquo;text of the claim, without names&rdquo;. Now the question is answered, and the answer is a calming one.</p>
+<p>And draw the border. What is in the customer&rsquo;s network, what is with you, what is with a third party. For the people who have to approve it, this line is the entire picture. They will look at each arrow that crosses it.</p>
+<h3>Pictures as text</h3>
+<p>In the box above there is the picture as text. A program draws it. This looks laborious, but it has one great advantage: it lies beside the code and is changed together with it. A picture from a presentation is right on the day it was made. After half a year it is a memory.</p>
 {tmpl('Account README (keep from day one)', """# Made up insurer: claims triage
 Sponsor: claims director        Champion: Sam (claims ops)        Account owner: (our side)
 Systems: claims database (read only), work queue, model gateway. Diagram: docs/architecture.mmd
@@ -264,30 +330,68 @@ Open assumptions: docs/assumptions.md (3 open, oldest 9 days)
 Runbook: docs/runbook.md        Evals: evals/README.md
 Weekly status notes: docs/status/
 Next FDE starts here: read this page, the last three status notes and ADR 0001 to 0007""")}
+<h3>The first page for the one who comes after you</h3>
+<p>This readme is written on day one and not on the last day. Then it has five lines, and each week it grows a bit. Who is who, which systems, what has been decided, what is still open, where the instructions are.</p>
+<p>Test it in the simplest way: give it to a colleague who does not know the customer, and ask them after ten minutes to tell you what is going on there. Where they falter, something is missing.</p>
 {note('When FDEs rotate between accounts, context that lives only in one person\u2019s head is lost. A README kept from day one makes the handover a reading task, not a rescue.', 'tip')}
 {see('fde', 'fd-handover', 'Handover, training and adoption', 'The Hand over and grow part covers the full handover between FDEs and to the customer team.')}
 ''', kw=['architecture diagram', 'Mermaid', 'diagrams as code', 'account README', 'knowledge loss', 'handover'])
 
 K.lesson('async', 'Async first, time zones and plain language', f'''
-{talk('Your customer may be in Dubai, your product team in San Francisco and you in London. There may be only one or two hours a day when everyone is awake and at work. So the work must move forward in writing while people sleep. That is called async first: decisions, questions and updates go in writing, and meetings are kept for the things that truly need a conversation. Many readers will also be reading in their second or third language, so short sentences, plain words and dates written out in full help everyone.')}
+<h3>The night shift in the bakery</h3>
+<p>In a bakery the night shift bakes and the early shift sells. They see each other for a quarter of an hour. If the night shift only says &ldquo;All done, bye&rdquo;, the early shift stands there and does not know that the oven on the left is burning too hot and that the hotel wants 40 more rolls. So there is a book beside the door. Three lines are enough: what is done, what is still in the oven, what to watch out for.</p>
 {run('overlap')}
+<h3>How much time do you share</h3>
+<p>The program compares working days from nine to five. London and Dubai have four hours in common, London and New York three. Dubai and New York none at all. And if all three are to be there, there is not a single hour either.</p>
+<p>So with a team spread over three continents the meeting with everybody is not difficult. It does not exist, unless somebody sits there at night. If it is always the same person, this is not a solution but an imposition.</p>
+<p>The numbers apply to the winter. In summer the clocks in London and New York are changed, in Dubai they are not, and in spring and autumn there are a few weeks in which only one side has changed. So check the calendar before each important date.</p>
 {table(['Async habit', 'What it looks like'], [
     ['Protect the overlap', 'Use the shared hours for decisions and unblocking, never for status reading'],
     ['Write the handoff', 'End your day with a note: done, next, blocked, questions for the other time zone'],
     ['One place for decisions', 'The decision log, not a chat thread that scrolls away'],
     ['Record the demo', 'A short video with a written summary for the people who could not attend'],
     ['Give time to answer', 'Ask a question with the date you need it, a full working day ahead in their time zone']])}
+<h3>The book beside the door</h3>
+<p>Use the shared hours for what only works together: deciding, solving something difficult, getting to know each other. Everything else goes into the book. Done, next, blocked, and questions for the other side.</p>
+<p>With a question write down what you will do if no answer comes. &ldquo;I need to know whether late means after eleven or after two. If I don&rsquo;t hear anything by tomorrow, I&rsquo;ll take eleven and note it as an assumption.&rdquo; Then the work does not stand still, even if the other person is ill.</p>
 {run('readable')}
+<h3>The checker for sentences</h3>
+<p>The second program looks at sentences. 7 words, but passive: &ldquo;was requested&rdquo;. By whom? 35 words, too long. 6 words, good. On average 16 words, and the aim is below 20.</p>
+<p>Passive is the most frequent way of hiding who does something. &ldquo;It is expected that the approval will be given&rdquo; sounds official and says nothing. &ldquo;The security team will approve it by Friday&rdquo; is shorter, and now it is clear whom you can ask.</p>
 {table(['Writing for second language readers', 'Instead of', 'Write'], [
     ['Short sentences', 'A 40 word sentence with three ideas', 'Three sentences, one idea each'],
     ['Active voice', 'It is expected that approval will be given', 'The security team will approve it'],
     ['No idioms', 'We are in the home stretch', 'We are nearly finished'],
     ['Unambiguous dates', '05/06', '5 June 2026'],
     ['Same word for the same thing', 'Claim, case and ticket for one object', 'Claim, every time']])}
+<h3>For readers in the third language</h3>
+<p>Most of the people in the world who read English did not grow up with it. An expression from sport, a joke, a long sentence with two brackets cost them a minute and leave them with an uneasy feeling.</p>
+<p>And 05/06 is the fifth of June for some and the sixth of May for others. This has led to missed flights and wrong deliveries. Write &ldquo;5 June&rdquo;, always.</p>
+<p>Always use the same word for the same thing as well. At school one learns to vary. In a technical text the reader then wonders whether a &ldquo;case&rdquo; is something different from a &ldquo;claim&rdquo;. Boring is good here.</p>
 {see('cyber-security', 'cy-incident', 'Incident response', 'How incident teams write short, timed updates that work across time zones.')}
+<h3>What unclear writing costs</h3>
+<p>A message goes to 12 people. It is long, and the point is in the middle. Each person needs four minutes for it. 48 minutes. Three of them ask, and you answer, together another 30 minutes. One misunderstands it and does half a day of the wrong work, 240 minutes. That makes 318 minutes, over five hours.</p>
+<p>If you had taken ten minutes more, it would have been one minute per person, so 12, and no questions. 22 minutes instead of 318.</p>
+<p>You will not notice the difference, because the five hours are spread over other people&rsquo;s days. This is exactly why unclear messages are so frequent.</p>
+<h3>A second example: the weather station on Jan Mayen</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>Ingrid Solbakken looks after software for measuring stations, and one of her customers runs the weather station on Jan Mayen, a Norwegian island in the Arctic Ocean. 18 people live there, and they change every six months. An aeroplane comes about every month if the weather permits. When Ingrid took over the project, there were 340 emails from her predecessor and no page on which it said what it was about.</p>
+<p>In the second week the reporting of the wind values failed. She wrote to the station, and it was a well-meant message of three paragraphs: how the system is built, what she had noticed, which reasons there could be, and at the end the question whether somebody could restart the grey box in the container by the runway. No answer. The next day she phoned over the satellite connection. The person on duty had read the first paragraph and thought that it was information. Outside it was blowing at 30 metres a second. By now nobody could get to the runway any more.</p>
+<p>The wind values were missing for three days.</p>
+<p>After that Ingrid changed the way she writes to the island. The first line is always what is to be done, by whom, by when, and what it means for safety on the way there. &ldquo;Please restart the grey box in the container before 14:00, as wind over 25 m/s is forecast from 16:00. Takes 5 minutes.&rdquo; Then an empty line. Then the reason, for anyone who wants it.</p>
+<p>She made a page for the station, with a picture. Four boxes, three arrows, and on each arrow what travels there and how often. On it there was also what is not important: &ldquo;If the lamp on the white box goes out, do nothing until Monday.&rdquo; The people on the island hung it up beside the coffee machine.</p>
+<p>And she wrote notes for decisions. Number 3 was called &ldquo;Why we send the values every ten minutes and not every minute&rdquo;. Reason: the satellite connection costs per byte, and the forecast only uses ten minutes anyway. In spring a new team came, and an eager meteorologist wanted to change over to one minute. He found number 3, read it for two minutes, and left it as it was. He wrote her a line: &ldquo;Thank you for the note. I would have cost you 4,000 kroner a month.&rdquo;</p>
+<p>In the summer Ingrid had a baby and handed the project over. Her successor read the page, the last three status notes and seven decisions. It took a morning. On the second day he answered a question from the island, and nobody there noticed that it was a different person. Only the signature was new.</p>
+<h3>A wrong belief: writing well is a gift</h3>
+<p>Many engineers say that they are not good at writing and mean elegant sentences. Nobody needs these here.</p>
+<p>What is needed is a decision: what should the reader do afterwards. If you know that, the first line writes itself. If you do not know, it is not the writing that is lacking but the thinking, and then you notice it at the right moment.</p>
+<p>Ingrid&rsquo;s second message was not better formulated than the first. It was shorter and in a different order. This can be learned in a week.</p>
 ''', kw=['async first', 'time zones', 'overlap hours', 'plain language', 'second language readers', 'readability', 'passive voice'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<h3>What you should take with you</h3>
+<p>First what you want, then why. A colour needs a rule. After each important meeting three blocks go out on the same day: decided, to do, open. For a decision one page with a recommendation. For each decision that surprises people a short note that is never changed. One picture for one question, with words on the arrows. And short sentences for people who read in their third language.</p>
+<p>Something for today: open the last longer message you sent and look for the sentence with the request. Count which sentence it is. Then write the message again with this sentence at the top and delete everything that nobody would miss.</p>
 {recap([
     '<b>BLUF</b>: the ask, decision or main news first, then reasons, then detail.',
     '<b>Weekly status</b>: headline, a colour by a fixed rule, done, next and asks with names and dates.',
