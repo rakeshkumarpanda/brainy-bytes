@@ -223,6 +223,9 @@ print(f'Logistic regression on raw pixels, same 100 labels: {base:.3f}')
 ''', long=True)
 
 K.lesson('energy', 'The energy view: low energy means likely', f'''
+<h3>Where the puddles are after the rain</h3>
+<p>It has rained on a hilly meadow. Where is the water standing now? Not on the hills. It is in the hollows, and the deeper a hollow is, the more there is in it. Nobody told the water where to go. The shape of the meadow decides it.</p>
+<p>A group of networks thinks exactly like this. They do not calculate an answer from front to back. They have a landscape. Every possible state, for example every possible picture, is a place in it and has a height. This height is called energy. What the network likes lies low. What it finds absurd lies high up. Learning then means changing the shape of the land: dig hollows where the real pictures are.</p>
 {src('LeCun and colleagues, A tutorial on energy-based learning (2006), and Ackley, Hinton and Sejnowski (1985).')}
 {wwh('An <b>energy based model</b> gives every possible state of its units a number called the <b>energy</b>. States the model likes get low energy. The <b>Boltzmann distribution</b> turns energies into probabilities: the lower the energy, the more likely the state. The <b>temperature</b> T controls how strongly it prefers low energy.',
      'Energy is a natural way to say which combinations of features belong together, without having to say which feature causes which. The same idea links Hopfield memories, Boltzmann machines, RBMs and, through the score, the diffusion models of chapter 3.3.',
@@ -230,47 +233,72 @@ K.lesson('energy', 'The energy view: low energy means likely', f'''
 {fxs(fx('Boltzmann distribution', 'p(s) = e<sup>&minus;E(s)/T</sup> / Z', 'Low energy, high probability. T is the temperature, usually 1.', key=True),
      fx('Partition function', 'Z = &Sigma;<sub>all states s</sub> e<sup>&minus;E(s)/T</sup>', 'Makes the probabilities add up to 1. Summing over 2<sup>n</sup> states is what makes these models hard.', key=True),
      fx('Energy of binary units', 'E(s) = &minus;&frac12; &Sigma;<sub>i,j</sub> w<sub>ij</sub> s<sub>i</sub> s<sub>j</sub> &minus; &Sigma;<sub>i</sub> b<sub>i</sub> s<sub>i</sub>', 'Symmetric weights w<sub>ij</sub> = w<sub>ji</sub>, no self connections.'))}
+<p>The first formula turns height into frequency. The lower, the more often, and it goes quickly: each step down multiplies by the same factor. The second one, with the large Z, is the troublemaker of this whole chapter. In order to know how probable a place is, one has to know how much water there is altogether. For this one would have to visit every place on the whole meadow. With 3 switches there are 8 places. With 100 switches there are more than a million million million million million. Nobody will ever visit those.</p>
 {table(['Model', 'Units', 'Learning', 'What it does'], [
     ['Hopfield network (1982)', 'All visible, &plusmn;1, fully connected', 'One shot Hebb rule', 'Stores memories and recalls them from damaged copies'],
     ['Boltzmann machine (1985)', 'Visible and hidden, 0 or 1, fully connected, random', 'Data statistics minus model statistics', 'Learns a probability distribution over data'],
     ['Restricted Boltzmann machine', 'Visible and hidden, links only between the layers', 'Contrastive divergence', 'Fast to train, learns features and generates data'],
     ['Deep belief network (2006)', 'A stack of RBMs', 'Greedy, one layer at a time, then fine tuning', 'Started the deep learning revival']])}
+<p>These ideas come from physics, and they were rewarded there too: in 2024 John Hopfield and Geoffrey Hinton received the Nobel Prize for them. Hardly anyone uses the old models today in their original form. But their thoughts are in the transformer and in diffusion. That is why it is worth getting to know them where they are still small and easy to see.</p>
 ''', kw=['energy based model', 'energy function', 'Boltzmann distribution', 'partition function', 'temperature'])
 
 K.lesson('hopfield', 'Hopfield networks: memories as valleys', f'''
+<h3>Two notes, and you have the whole song</h3>
+<p>Somebody whistles three wrong notes of a song, and you know immediately which one it is. You smell floor polish, and your old school is there, with corridor, coat hooks and all. A piece is enough, even a damaged piece, and the whole thing comes back.</p>
+<p>A normal memory works differently. It needs the exact address: shelf 7, compartment 3. If you have one wrong digit, you get something quite different. Your head needs no address. It is enough that it is similar.</p>
+<p>A Hopfield network can do this. Every little picture dot is connected with every other one. If two dots are always the same in the stored pictures, both black or both white, they become friends. If they are always different, they become opponents. And then each dot asks its friends in turn: &ldquo;What are you just now?&rdquo;, and joins in.</p>
 {src('Hopfield (1982), and Amit, Gutfreund and Sompolinsky (1985).')}
 {viz('mlhopfield')}
+<p>In the animation three letters are stored. Choose T and let 6 of the 25 dots be wrong. One dot after the other asks around and turns over. The energy only ever goes down. After one round the T is there. Then take 11 wrong dots. Now almost half of it is wrong, and the network rolls into a hollow that is no letter at all.</p>
 {wwh('A <b>Hopfield network</b> is a set of &plusmn;1 units, each connected to every other unit with a symmetric weight. Patterns are stored with the <b>Hebb rule</b>: units that agree in a pattern get a positive weight. To recall, start from a damaged pattern and let each unit in turn take the sign of its weighted input.',
      'It is a content addressable memory: give part of a memory and get the whole memory back, the way a few notes bring back a whole song. Hopfield showed that each update can only lower the energy, so the network always settles, and stored patterns sit at the bottoms of energy valleys.',
      'Build W from the patterns, set the diagonal to 0, then update units one at a time (asynchronously) until no unit changes. Keep the number of random patterns below about 0.14 times the number of units.')}
 {run('hopfield_memory')}
+<p>Why can it never go up again? Each dot only turns over if it then agrees better with its friends. That is a step down or, at worst, none. And there are only a limited number of pictures, so at some point it has to stop. That is a small proof without any calculation. It also shows the limit. If only steps down are allowed, one can never get out of a shallow puddle, even if the deep lake is right behind the next little hill.</p>
+<p>The damaged T is at minus 2.24. That is halfway up the slope. After one round it is at minus 11.200, and no dot is wrong any more. In the second and third rounds nothing happens. It is lying at the bottom.</p>
+<p>Then the question of how much fits in. A hundred dots, random patterns. With 5 and 10 everything comes back. With 14 only 10 of 14. With 20 half. With 30 none at all. Not a little worse, but gone. The hollows are then so close together that they run into one another, and there is only one large bog. The rule of thumb is about 14 patterns for each hundred dots. That is little. It is the weak point of this memory.</p>
 {note('With 6 of 25 pixels flipped, one sweep of updates rebuilt the letter T exactly and the energy fell from &minus;2.24 to &minus;11.20. In 100 units, all 10 of 10 random patterns came back from 10 flipped pixels, 10 of 14 at the 0.14 N limit, and none of 30.', 'exam')}
 {fxs(fx('Hebb rule', 'w<sub>ij</sub> = (1/N) &Sigma;<sub>&mu;</sub> p<sub>i</sub><sup>&mu;</sup> p<sub>j</sub><sup>&mu;</sup>, w<sub>ii</sub> = 0', 'One pass over the patterns, no gradient descent.', key=True),
      fx('Update rule', 's<sub>i</sub> &larr; sign( &Sigma;<sub>j</sub> w<sub>ij</sub> s<sub>j</sub> )', 'One unit at a time.', key=True),
      fx('Energy change of a flip', '&Delta;E = 2 s<sub>i</sub><sup>old</sup> h<sub>i</sub>, with h<sub>i</sub> = &Sigma;<sub>j</sub> w<sub>ij</sub> s<sub>j</sub>', 'A unit flips only when s<sub>i</sub> and h<sub>i</sub> disagree, so &Delta;E &le; 0.', key=True),
      fx('Capacity', 'about 0.138 N random patterns', 'Beyond it, recall breaks down and spurious memories take over.'))}
 {note('Spurious states are valleys that are no stored pattern, such as the negative of a pattern or a mix of three patterns. The animation shows one when too many pixels are flipped.', 'warn')}
+<p>The second box warns of hollows that nobody dug. If you store three pictures, a mixture of them becomes a hollow too, as does each picture with black and white swapped. You know something like that. You are quite sure that your uncle told the story at Christmas, but it was your neighbour, in summer. Two memories have become a third.</p>
 ''', kw=['Hopfield network', 'associative memory', 'Hebb rule', 'energy', 'asynchronous update', 'capacity', 'spurious state'])
 
 K.lesson('boltzmann', 'Boltzmann machines: Hopfield with randomness and hidden units', f'''
+<h3>The class before the holidays</h3>
+<p>On a tired Monday morning everybody in a class is sitting in their usual place. Each sits where they feel most comfortable, next to their friends. On the last day before the holidays it is different. They run about, sit on tables, talk to people they never talk to. If you took a photo every minute, you would see nearly every arrangement at some time. But even then the comfortable ones are there more often.</p>
+<p>This unrest is called temperature. A Boltzmann machine is a Hopfield network with unrest. A dot does not simply join in with its friends. It rolls a die, and if its friends pull strongly, it joins in with a high probability, but not always. In this way it can climb out of a bad hollow again. And if one lets it run for long enough, it visits every place exactly as often as its height demands.</p>
 {src('Ackley, Hinton and Sejnowski, A learning algorithm for Boltzmann machines (1985).')}
 {wwh('A <b>Boltzmann machine</b> has binary units (0 or 1) with symmetric weights like a Hopfield network, but each unit switches on at random with probability sigmoid of its input. Run long enough, it visits every state with its Boltzmann probability. It can also have <b>hidden units</b> that are not part of the data.',
      'The randomness lets it escape bad valleys and makes it a full probability model, so it can learn the distribution of the data and generate new samples. Hidden units let it capture patterns that no single pixel shows.',
      'Sample with <b>Gibbs sampling</b>: update one unit at a time from its conditional probability. Learn by making the model&rsquo;s statistics match the data&rsquo;s: raise w<sub>ij</sub> when units i and j are on together more often in the data than in the model&rsquo;s own samples.')}
 {run('boltzmann_exact')}
+<p>Three switches, so eight arrangements, and one can write them all down. The two lowest have the energy minus 1 and occur 24.9 per cent of the time each. The highest, 1.5, occurs in only 2 per cent. At half the temperature the favourites get 33.9 and the highest 0.2, so it is Monday morning. At four times the temperature it is 15.7 against 8.4, almost all the same: holidays.</p>
+<p>Then the machine does not calculate but simply runs. One switch after another rolls its die, 60,000 times, and one counts. 0.09, 0.156, 0.055, 0.25. The largest deviation from the exact value is 0.005. And here is the beautiful thing: for this it never needed Z, never had to visit every place. Each switch only looked at its neighbours.</p>
 {note('With 3 units there are only 8 states, so Z = 10.932 can be summed exactly. The two lowest energy states (energy &minus;1) each get p = 0.249. At T = 0.5 they get 0.339 and at T = 4 only 0.157, so a high temperature flattens the distribution. Gibbs sampling matched every exact probability within 0.005.', 'exam')}
 {fxs(fx('Unit conditional', 'p(s<sub>i</sub> = 1 | rest) = &sigma;( (&Sigma;<sub>j</sub> w<sub>ij</sub> s<sub>j</sub> + b<sub>i</sub>) / T )', 'Each Gibbs step uses this. As T &rarr; 0 it becomes the Hopfield sign rule.', key=True),
      fx('Learning rule', '&Delta;w<sub>ij</sub> = &eta; ( &lang;s<sub>i</sub> s<sub>j</sub>&rang;<sub>data</sub> &minus; &lang;s<sub>i</sub> s<sub>j</sub>&rang;<sub>model</sub> )', 'The exact gradient of the log likelihood.', key=True))}
+<p>And how does it learn? The rule is odd and lovely. First one shows it real pictures and notes which switches are on together. Then one lets it run freely, without pictures, as if it were dreaming, and notes the same again. What occurs more often in the day than in the dream is strengthened. What it only dreams is weakened. When dream and day look the same, there is nothing left to learn.</p>
 {note('The model term needs samples from the model, and in a fully connected machine every Gibbs chain is slow to mix. That is why general Boltzmann machines are rarely trained, and why the restricted version won.', 'tip')}
 ''', kw=['Boltzmann machine', 'stochastic unit', 'hidden units', 'Gibbs sampling', 'temperature', 'positive phase', 'negative phase'])
 
 K.lesson('rbm', 'Restricted Boltzmann machines and contrastive divergence', f'''
+<h3>Two rows at a long table</h3>
+<p>In the free machine everybody talks with everybody. That takes for ever until the unrest has died down. So one made a rule. There are two rows at a long table. Below sit the visible ones, the dots of the picture. Above sit the hidden ones, who look for patterns. One may only talk across the table and not with one&rsquo;s neighbour. That is the &ldquo;restricted&rdquo; in the name.</p>
+<p>It sounds like a loss, but it is an enormous gain. If the lower row is fixed, those above do not have to wait for each other. Each one decides for themselves, all at the same time. Then the lower row, all at the same time. Up, down, up, down.</p>
 {src('Smolensky (1986), Hinton, Training products of experts by minimizing contrastive divergence (2002), and Hinton, A practical guide to training RBMs (2010).')}
 {viz('mlcd')}
+<p>The second animation goes through one round. Take the clean picture, in which the left three dots are on. Above, a hidden one says: &ldquo;That&rsquo;s my pattern!&rdquo; and switches itself on. Then it dreams downwards, and the same picture comes out again. Hardly anything has to be changed. Then the picture with every second dot. It dreams its favourite pattern into it, and what was only in the dream is weakened.</p>
+<p>One round like this instead of an endless dream, that is contrastive divergence. One wakes the machine up after a second and asks: &ldquo;Where were you just about to go?&rdquo; That is not the whole dream, but it is enough to see in which direction it is running off.</p>
 {wwh('A <b>restricted Boltzmann machine</b> (RBM) has one visible layer and one hidden layer, with connections only between the layers. Given the visible units, the hidden units are independent of each other, and the other way round, so a whole layer is sampled in one matrix product. <b>Contrastive divergence</b> (CD-k) replaces the slow model statistics with those after only k steps of Gibbs sampling started at the data.',
      'The restriction makes Gibbs sampling fast and lets the hidden units be summed out in closed form (the free energy). CD-1 made RBMs practical to train, and they became the building block of deep belief networks and early recommender systems.',
      'For each batch: compute p(h | v<sub>0</sub>) from the data, sample h, reconstruct v<sub>1</sub>, compute p(h | v<sub>1</sub>), and move W by the difference of the two outer products. More Gibbs steps (CD-10) or persistent chains (PCD) give a better gradient at more cost.')}
 {run('rbm_cd')}
+<p>The pictures have 4 by 4 dots, and there are 65,536 of them. Only 30 are allowed, those made of bars or stripes. Whoever knows nothing is at minus 11.1. The best possible is minus 3.401. With one round per step the network gets to minus 4.863 and then becomes worse again, minus 5.696. With ten rounds it comes closer, minus 3.886. The short dream shows only roughly the right direction, and if one follows it for too long, one walks past the goal.</p>
+<p>Where do the hidden ones come from in the first place? Nobody tells them what to look for. At the beginning they all have tiny random weights and are of no use. By chance one of them reacts a little more often when the left column is black. The comparison of day and dream strengthens that, and after some time it is responsible for the left column. Another one gets the top row. In the end there is a small division of labour that nobody ordered.</p>
+<p>In the end it dreams freely, 500 pictures. 93 per cent of them are real bars or stripes. If one drew at random, it would be one in about two thousand. And 22 of the 30 kinds occur. So it has forgotten eight. A measure that only looks at whether each picture is right would not have noticed that.</p>
 {note('On 4 by 4 bars and stripes the best possible average log likelihood is ln(1/30) = &minus;3.401. CD-10 reached &minus;3.886. CD-1 peaked at &minus;4.863 and then fell back to &minus;5.696, because CD-1 does not follow the true likelihood gradient. Still, 93 percent of images generated by the CD-1 model were valid, but only 22 of the 30 kinds appeared.', 'exam')}
 {fxs(fx('RBM energy', 'E(v, h) = &minus;a&middot;v &minus; b&middot;h &minus; v<sup>T</sup> W h', 'Only visible to hidden weights.', key=True),
      fx('Conditionals', 'p(h<sub>j</sub> = 1 | v) = &sigma;(b<sub>j</sub> + v&middot;W<sub>:j</sub>), p(v<sub>i</sub> = 1 | h) = &sigma;(a<sub>i</sub> + W<sub>i:</sub>&middot;h)', 'A whole layer at once.', key=True),
@@ -280,6 +308,9 @@ K.lesson('rbm', 'Restricted Boltzmann machines and contrastive divergence', f'''
 ''', kw=['restricted Boltzmann machine', 'RBM', 'contrastive divergence', 'CD-k', 'free energy', 'persistent contrastive divergence', 'bars and stripes'])
 
 K.lesson('dbn', 'Deep belief networks and greedy pretraining', f'''
+<h3>Looking before the first letter</h3>
+<p>Before children learn to read, they have seen letters for years. On cereal packets, on signs. Nobody told them which is which. But when the teacher then says &ldquo;this is an A&rdquo;, they only have to attach a name to something they have long known.</p>
+<p>In 2006 this saved deep networks. At that time nobody could train many layers, since the blame disappeared on its way to the front. So one trained them one after another, without any names, as restricted Boltzmann machines. The first learns strokes. The second learns from what the first says, how strokes go together. Only at the very end do the names come along, and everything is adjusted a little.</p>
 {src('Hinton, Osindero and Teh, A fast learning algorithm for deep belief nets (2006), and Salakhutdinov and Hinton, Deep Boltzmann machines (2009).')}
 {steps('Greedy layer wise training of a deep belief network', [
     'Train an RBM on the data, without labels.',
@@ -290,10 +321,13 @@ K.lesson('dbn', 'Deep belief networks and greedy pretraining', f'''
      'In 2006 deep networks with sigmoid units were very hard to train from random weights, because gradients faded on the way down. Pretraining placed the weights in a good region first. This result restarted interest in deep learning. A <b>deep Boltzmann machine</b> is different: all its layers are trained together as one undirected model.',
      'Pretrain on all the data you have, labelled or not, then fine tune on the labelled part. Today ReLU units, good initialisation, normalisation and big labelled datasets usually make pretraining by RBMs unnecessary, which the program shows too.')}
 {run('dbn_digits')}
+<p>There are only 100 digits with names. With preparation the network gets to 0.876. With tiny random weights it stays at 0.239, the well-known silence. With well-chosen random weights, the later solution, it is at 0.798. And then there is the last line, and it is refreshing: the simplest method of all, without any depth, gets 0.906. With so few examples depth is not an advantage.</p>
 {note('With only 100 labels, the deep sigmoid network started from the pretrained RBMs scored 0.876. From tiny random weights it stalled at 0.239, the vanishing gradient problem. Sensibly scaled random weights reached 0.798. Plain logistic regression on the pixels still scored 0.906 on these easy 8 by 8 digits, so pretraining helps deep sigmoid networks but is no magic.', 'exam')}
+<p>Today one no longer does it with these machines. Better initial weights, ReLU and normalising have made them unnecessary. But the thought has won. Every large language model first reads mountains of text without a single label and is then taught with a few examples what it is supposed to do. Look first, names later.</p>
 ''', kw=['deep belief network', 'DBN', 'greedy layer wise pretraining', 'fine tuning', 'deep Boltzmann machine', 'BernoulliRBM', 'vanishing gradients'])
 
 K.lesson('today', 'Energy models today', f'''
+<h3>Where the old ideas live on</h3>
 {src('Krotov and Hopfield, Dense associative memory (2016), Ramsauer and colleagues, Hopfield networks is all you need (2021), and Song and Ermon (2019).')}
 {versus('Energy based models compared', ['', 'Hopfield network', 'RBM and DBN', 'Modern Hopfield network', 'Score and diffusion models'], [
     ['States', 'Binary &plusmn;1', 'Binary or Gaussian units', 'Continuous vectors', 'Continuous data'],
@@ -302,10 +336,13 @@ K.lesson('today', 'Energy models today', f'''
     ['Needs Z?', 'No, only settles', 'Yes for likelihood, avoided by CD', 'No', 'No, learns the gradient of ln p'],
     ['Used today', 'Teaching, physics', 'Teaching, small recommenders', 'Inside attention like layers', 'Stable Diffusion and similar']],
     'The score in diffusion models is &minus;&nabla;E(x) for an energy E = &minus;ln p(x), so learning the score is learning the slope of an energy landscape without ever computing Z.')}
+<p>The last column is the surprise. Diffusion, from the last chapter, is an energy model that has got rid of its troublemaker. If one does not ask &ldquo;how high is this place?&rdquo; but only &ldquo;in which direction does it go down here?&rdquo;, one does not need to know how much water there is altogether. The slope under your feet is the same, whether the meadow is large or small.</p>
 {deep('Hopfield meets attention', '<p>Modern Hopfield networks replace the quadratic energy with one built from a log sum exp of similarities. Their update rule, new state = softmax(&beta; X<sup>T</sup> &xi;) applied to the stored patterns X, is the attention formula of chapter 2.3 with the stored patterns as keys and values. They can store exponentially many patterns. In 2024 John Hopfield and Geoffrey Hinton received the Nobel Prize in Physics for these foundational discoveries that enable machine learning with neural networks.</p>')}
+<p>And the box shows a second bridge. If one gives the Hopfield network a sharper formula for the hollows, an enormous number of patterns suddenly fits in. And the calculation step that comes out is, letter for letter, the attention of the transformer. The query is the damaged piece. The keys are the memories. And what comes back is the whole song.</p>
 ''', kw=['modern Hopfield network', 'dense associative memory', 'attention', 'score', 'energy landscape', 'Nobel Prize 2024'])
 
 K.lesson('maths', 'The maths, all in one place', f'''
+<h3>Everything on one card</h3>
 {fxs(fx('Boltzmann distribution', 'p(s) = e<sup>&minus;E(s)/T</sup> / Z, Z = &Sigma;<sub>s</sub> e<sup>&minus;E(s)/T</sup>', 'Ratio of two states: p(a)/p(b) = e<sup>(E(b) &minus; E(a))/T</sup>.', key=True),
      fx('Hopfield', 'W = (1/N) &Sigma; p p<sup>T</sup> with zero diagonal, s<sub>i</sub> &larr; sign(h<sub>i</sub>), &Delta;E = 2 s<sub>i</sub><sup>old</sup> h<sub>i</sub> &le; 0', 'Capacity about 0.138 N.', key=True),
      fx('Boltzmann machine gradient', '&part; ln p(v) / &part;w<sub>ij</sub> = &lang;s<sub>i</sub>s<sub>j</sub>&rang;<sub>data</sub> &minus; &lang;s<sub>i</sub>s<sub>j</sub>&rang;<sub>model</sub>', 'Positive phase minus negative phase.', key=True),
@@ -313,18 +350,32 @@ K.lesson('maths', 'The maths, all in one place', f'''
      fx('Contrastive divergence', '&Delta;W = &eta; ( v<sub>0</sub> p(h|v<sub>0</sub>)<sup>T</sup> &minus; v<sub>k</sub> p(h|v<sub>k</sub>)<sup>T</sup> )', 'k = 1 is cheap but biased.'),
      fx('Link to scores', '&nabla;<sub>x</sub> ln p(x) = &minus;&nabla;<sub>x</sub> E(x) / T', 'Z does not depend on x, so it disappears from the gradient.'))}
 {note('Why Z disappears from the score: ln p(x) = &minus;E(x)/T &minus; ln Z, and ln Z is the same number for every x, so its gradient with respect to x is zero.', 'exam')}
+<p>The box explains why the large Z disappears. It is the same number for every place. If one asks for the difference between two places, one subtracts it, and it is gone. It is like the height of two chairs in a room. In order to know which one is higher, you do not need to know how high above the sea the house stands.</p>
+<h3>A second example: the dance group near Kutná Hora</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>In a village near Kutná Hora there is a dance group with thirty people. They have three figures: the star, the wreath, and the double row. Blanka, who leads them, has never drawn a plan. She has told everyone only one thing: with whom they stand close together and from whom they stay away. &ldquo;Then the figure comes by itself.&rdquo;</p>
+<p>At the summer festival six people are standing in the wrong place because it is dark and the music starts too early. Nobody calls out. One after the other looks around, notices &ldquo;I ought to be standing next to Jiří&rdquo;, and takes two steps. After half a minute the star is there. Somebody in the audience says: &ldquo;How does everyone know where they have to go?&rdquo; Nobody knows. Each of them only knows their neighbours.</p>
+<p>Then half of the group are ill, and substitutes come who simply stand somewhere. Everybody looks around and takes their steps, and in the end they are standing in something that is half star and half wreath. And, this is the odd thing, everybody is content. No one can improve anything by taking a step. It just is not a figure. &ldquo;We&rsquo;re stuck,&rdquo; says Jiří.</p>
+<p>Blanka has an idea. She has the band play something wild. Everybody jumps about, bumps into each other, lands somewhere. Then the music becomes slower and slower. When it is quiet, they are standing in the wreath. From then on they do this whenever something has gone wrong. First shake, then let it cool down slowly.</p>
+<p>In autumn she is ambitious and wants ten figures. She adds all the rules together. With the fifth it becomes a little shaky. With the eighth nobody can manage any figure at all any more, not even the star, which they have been able to do for years. Everyone now has a little bit of closeness to everyone, and nobody pulls clearly any more. She crosses out five figures, and the next day the star is back.</p>
+<p>&ldquo;The dance isn&rsquo;t in anybody&rsquo;s head,&rdquo; she says later to a new girl. &ldquo;It&rsquo;s between the people.&rdquo;</p>
+<h3>A wrong belief: the network finds the right memory</h3>
+<p>It finds the nearest hollow. If the damage is small, that is the right one. If it is large, it may be the wrong one, or one that is no memory at all. And in both cases it lies there just as calmly and is just as sure. That it has come to rest tells you nothing about whether it is right.</p>
 ''', kw=['maths', 'formulas', 'derivation'])
 
 K.lesson('levels', 'From beginner to expert', f'''
+<h3>From the puddle to the wild music</h3>
 {ladder(
     '<p>A network can store a picture as a valley in an energy landscape and roll back into it from a damaged copy.</p>',
     '<p>Build a Hopfield memory with the Hebb rule, compute Boltzmann probabilities and Z for a small model, and run Gibbs sampling.</p>',
     '<p>Train an RBM with CD-k and PCD, compute its free energy and exact likelihood on small data, and pretrain a deep belief network.</p>',
     '<p>Analyse capacity with spin glass theory, estimate Z with annealed importance sampling, train deep Boltzmann machines, and connect modern Hopfield networks to attention and energies to diffusion scores.</p>')}
+<p>First places get heights, and low means probable. Then three wrong notes are enough for a whole song. After that unrest comes in, and the machine learns by comparing day and dream. Then two rows at a table make it quick. And in the end you recognise the old ideas again in the newest models.</p>
 {grow('Explain energy, temperature and memories as valleys.',
       'Train and sample Hopfield networks, Boltzmann machines and RBMs.',
       'Place energy models in the history and the present of generative AI.')}
 {scene('Recommending films with an RBM', '<p>A streaming service has millions of users who rated only a few films each. An RBM gets one visible unit per film and a few hundred hidden units. Each user is one training example, with only the rated films clamped. After CD training, the hidden units capture tastes such as &ldquo;likes slow science fiction&rdquo;. To recommend, clamp a user&rsquo;s ratings, compute the hidden probabilities, and read the reconstruction probabilities of the films they have not seen. This is the approach that Salakhutdinov, Mnih and Hinton used in the Netflix Prize.</p>')}
+<p>The scene shows what these machines were really used for. Somebody has rated five films out of thousands. The hidden row says: &ldquo;This looks like someone who likes old science fiction&rdquo;, and dreams downwards, and films light up there that the person has never seen. It is the same as with the damaged T, only that nearly all the dots are missing this time.</p>
 ''', kw=['beginner', 'expert', 'recommender', 'spin glass'])
 
 lc(289, 'Game of Life', 'game-of-life', 'm', 'Update every cell from its neighbours at the same time, encoding old and new state in one number', 'A Hopfield update looks at its neighbours and sets a new state. Game of Life updates all cells at once (synchronously), so the new value must not be seen before every cell has read the old one. Store old state in bit 0 and new state in bit 1, then shift. O(mn) time, O(1) extra space.', """
@@ -376,6 +427,8 @@ def minimumOneBitOperations(n):
 K.lesson('leetcode', 'LeetCode practice', leet('<p>Energy models work on binary states that change one unit at a time. These problems use the same skills: updating a grid from its neighbours at once, counting and flipping the on units of a state packed into an integer, and walking a path of states that differ in one bit.</p>'), kw=['LeetCode', 'bit manipulation', 'Gray code', 'cellular update'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<h3>What you should take with you</h3>
+<p>Energy is a height, and low means probable. For exact probabilities one would have to add up all states, and that hardly ever works. A Hopfield network brings back the whole from a damaged part, but it holds only about 14 patterns per hundred units. A Boltzmann machine rolls dice and can get out of bad hollows. The restricted one has two rows and learns from day minus dream. Learning without labels, one layer after another, made deep networks possible.</p>
 {recap([
     'An <b>energy based model</b> gives each state an energy, and p(s) = e<sup>&minus;E/T</sup>/Z. The partition function Z sums over every state, which is what makes these models hard.',
     'A <b>Hopfield network</b> stores patterns with the Hebb rule and recalls them by lowering energy. It rebuilt T from 6 flipped pixels, and holds about 0.14 N random patterns.',
@@ -383,6 +436,7 @@ K.lesson('recap', 'Chapter summary', f'''
     'An <b>RBM</b> links only visible to hidden units and trains with <b>contrastive divergence</b>. CD-10 reached &minus;3.886 against the best &minus;3.401, CD-1 drifted to &minus;5.696.',
     'A <b>deep belief network</b> stacks RBMs greedily. Pretraining lifted a deep sigmoid network from 0.239 to 0.876. Modern Hopfield networks are attention, and diffusion scores are energy slopes.'],
     'This completes the generative models step. Put models into production in the MLOps subject.')}
+<p>Something for today: hum the first four notes of a song to somebody, and make one of them wrong on purpose. Do they recognise it? Then make two wrong, then three. At some point another song comes to their mind. There you have crossed the hill between two hollows.</p>
 {files('Three tasks: Hebb weights, RBM hidden probabilities, and Boltzmann probabilities at a temperature.')}
 ''', kw=['summary', 'recap'])
 
