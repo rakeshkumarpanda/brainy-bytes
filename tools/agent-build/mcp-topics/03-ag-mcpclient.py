@@ -150,6 +150,10 @@ K.lesson('what', 'Two ways to reach a server', f'''
 <p>Play stdio first. In the first step the host starts the server itself, as you would start a program. Nothing goes over the network. Then a line goes in, and a line comes out. Notes for the log take a third way of their own.</p>
 <p>Now take the second suggestion. Somebody has left a print in the server. The sentence lands in the middle of the letters. The client reads it, tries to understand it as a letter, and gives up. This is the typical breakdown with the intercom: somebody sings into it.</p>
 <p>With the third you see the post, with a tool that takes a long time. While you are waiting, small messages come back: &ldquo;20 per cent&rdquo;, &ldquo;60 per cent&rdquo;. With the fourth the connection breaks in the middle. This is the typical breakdown with the post: a letter is lost. Watch what the client does. It writes the letter again, with a new number. What the server has to be able to do for this, you will see in the lesson after next.</p>
+<h3>What both have in common</h3>
+<p>Before you go on, hold on to one thing. Whether you use the intercom or the post, the sentence stays the same. &ldquo;The food is ready&rdquo; does not become a different sentence because it is in an envelope.</p>
+<p>For you as somebody who writes servers this has a pleasant consequence. Your functions, find_book and reserve_book, know nothing about which way they are being called. You write them once. On the last line it says which way is open, and if you want to move from one to the other, you change this one line and not the functions.</p>
+<p>This also gives you a good order for working. Begin with stdio on your own computer. There is no address, no password, no network, so there are fewer places at which something can be wrong. When everything works there, open the other way. If something does not work now, you know that it is the way and not the function.</p>
 ''', kw=['transport', 'stdio', 'Streamable HTTP', 'child process', 'remote server'])
 
 K.lesson('stdio', 'stdio in detail', f'''
@@ -190,6 +194,11 @@ K.lesson('http', 'Streamable HTTP in detail', f'''
 <h3>Reading the table as a decision</h3>
 <p>Go down the rows and think of a server that you would like to have. Is it only for you, and does it need your files? Intercom. Do several people use it, or does it have to run when your laptop is closed? Post. As soon as you decide on the post, two rows are added that cost you work: signing in, and dealing with broken connections. This is the price for reaching everybody.</p>
 {note('The older HTTP plus SSE transport (two endpoints) is deprecated. New servers should use Streamable HTTP.', 'tip')}
+<h3>The numbers on the letter</h3>
+<p>If the server answers over the network, there is always a three-digit number on the outside of the envelope. You see it before you have read a word. It is worth knowing the most important ones, because they tell you with whom you have to talk.</p>
+<ul><li>200: everything is fine, the answer is inside.</li><li>400: the letter was written incorrectly. The mistake is yours. Do not send it again unchanged.</li><li>401: you have not shown who you are. Get a key.</li><li>403: we know who you are, but you may not do this. A new key does not help.</li><li>404: there is nothing at this address.</li><li>429: too many letters at once. Wait, and then again.</li><li>500 and above: something is broken here. It is not your fault. Try again in a moment.</li></ul>
+<p>A client that treats all of them in the same way is a nuisance. With 400 it would send the same faulty letter ten times. With 503 it would give up after one attempt, although it would have been enough to wait for two seconds.</p>
+<p>As a rule of thumb: with a 4 at the front change something, with a 5 at the front wait. The only exception is 429, with which waiting is right as well. In the chapter on crashes you will find out how long one waits, and why one does not ring every second.</p>
 ''', kw=['Streamable HTTP', 'POST', 'Mcp-Method', 'Mcp-Name', 'event stream', 'idempotency key', 'HTTP+SSE deprecated'])
 
 K.lesson('clients', 'Real clients in Python and TypeScript', f'''
@@ -203,6 +212,12 @@ K.lesson('clients', 'Real clients in Python and TypeScript', f'''
 <p>And in the last lines there is an address in place of the command. The same client now takes the post. Your remaining code does not notice. This is the socket from the chapter about your workshop once more. You can develop with a server on your own computer and later on move to one on the network, with a single changed line.</p>
 {local('client.ts', TS_CLIENT, {1: 'Version 2 client package.', 5: 'stdio transport: start the server with npx tsx.', 7: 'List the tools.', 10: 'Call one by name with arguments.', 12: 'Close the connection, which ends the child process.'}, lang='typescript')}
 <p>In TypeScript it is the same story. You first make the way, called a transport, and then connect the client to it. At the end you close it by hand. If you forget this, the program does not end, and you sit in front of a window that is doing nothing and wonder why.</p>
+<h3>Three clients that you already have</h3>
+<p>You do not always have to write one yourself. Three are within reach.</p>
+<p>The Inspector, which you installed in the chapter on your workshop, is a client with buttons. It shows you each letter that goes back and forth. If something does not work, begin with it, as there is no model in it that could confuse you.</p>
+<p>A finished application, for example an assistant on your computer, is a client as well. You enter in a small file how your server is started, or its address. After a restart its tools appear in the list. This is the moment at which a server begins to be useful to others.</p>
+<p>And then your own, a few lines, as in the listing. You need it as soon as a program and not a person wants to use the server. In a test, for example, which runs every night and checks whether all six tools are still there.</p>
+<p>If you have all three at hand, then you can narrow down every fault. It works in the Inspector but not in the application: then it is the entry in the file. It works in neither: then it is the server. It works in both, but the model does not use the tool: then it is the description. Ten minutes in place of an evening.</p>
 ''', kw=['MCP client', 'Client', 'StdioServerParameters', 'StdioClientTransport', 'list_tools', 'call_tool'])
 
 K.lesson('bridge', 'Plugging MCP tools into an agent loop', f'''
