@@ -123,7 +123,7 @@ K.lesson('place', 'Where to place decoys', f'''
 <p>In a network somebody first looks at the list of all servers. Then the shared folders. Then everything that has &ldquo;password&rdquo;, &ldquo;admin&rdquo; or &ldquo;backup&rdquo; in its name. Then small scripts, in which people are fond of forgetting keys. Put your decoys there, where a curious person comes past, and not where there is room.</p>
 {run('odds')}
 <h3>How probable is a hit</h3>
-<p>A network with 200 computers. In it there are five decoys. If somebody visits 20 of the 205 or so by chance, then he touches at least one with a probability of 41 percent. With 50 it is 77.</p>
+<p>A network with 200 computers, and five of them are decoys. If somebody visits 20 of the 200 by chance, then they touch at least one with a probability of 41 percent. With 50 it is 77.</p>
 {eq('P(touch at least one decoy) = 1 &minus; C(N &minus; d, m) / C(N, m)')}
 <p>The formula calculates the opposite and subtracts it from one. &ldquo;How probable is it that all the visits go past the decoys?&rdquo; With ten decoys and 50 visits this is only 5 percent.</p>
 <p>And this is the bad case, in which he goes about it blindfolded. Nobody does. If a decoy is called <code>FS-FINANCE-OLD</code>, then he will not visit it as his fiftieth but as his third.</p>
@@ -138,6 +138,9 @@ K.lesson('place', 'Where to place decoys', f'''
        'Tell only the people who need to know, and record every decoy in a private register.'])}
 <h3>It has to look tired</h3>
 <p>A new folder called <code>TOP SECRET PASSWORDS</code> with today&rsquo;s date is not believed by anybody. Real things are boring. <code>backup_old_2</code>, last changed in 2021, with a spelling mistake in it. Take a real example from your own house and copy its shabbiness.</p>
+<h3>Looking after them</h3>
+<p>A decoy that was placed three years ago and that nobody has thought of since is probably dead. The server was moved, the alert goes to somebody who has left, the certificate has expired. It is still standing there and gives everybody a good feeling.</p>
+<p>So once a quarter somebody goes round and touches each of them on purpose. Does the bell ring? With whom? How long did it take? This is ten minutes for each decoy. Do not announce it to the people who receive the alerts. Then you find out two things at the same time, whether the flour is still on the lid, and whether anybody looks at the fingers in the morning.</p>
 ''', kw=['decoy placement', 'believability', 'unique tokens', 'probability', 'combinations', 'lateral movement', 'discovery', 'decoy register'])
 
 K.lesson('accounts', 'Honey accounts and credentials in Active Directory', f'''
@@ -178,6 +181,9 @@ K.lesson('engage', 'MITRE Engage and planning deception', f'''
     'Use both. Decoys are a cheap, reliable extra layer.')}
 <h3>Is that allowed</h3>
 <p>In one&rsquo;s own network, yes. One is not luring anybody in, they are already inside. One does not write anything on it that would be a trap for honest people. A folder &ldquo;Christmas bonuses 2026&rdquo; is opened by half of the staff, and then you have caught 40 people who were curious and nobody who was dangerous. That was not flour on the biscuit tin, it was flour on the door handle.</p>
+<h3>Curiosity is not a crime</h3>
+<p>Sooner or later one of your own people will touch a decoy. Somebody was looking for an old file and clicked their way through the folders. The alert is loud, and two people from security are standing beside the desk.</p>
+<p>How this conversation goes decides a lot. &ldquo;This is a trap that we set for burglars. You have just shown us that it works, thank you. How did you come across it?&rdquo; Then the colleague laughs and tells everybody at lunch, and nobody knows precisely where the others are. If on the other hand somebody is treated like a suspect, then from the next day onwards half of the company will be afraid of opening a folder. Then you have caught nobody and have lost something.</p>
 ''', kw=['MITRE Engage', 'MITRE Shield', 'adversary engagement', 'denial', 'deception planning', 'precision', 'early warning'])
 
 K.lesson('detect', 'Deception signals', f'''
@@ -235,14 +241,14 @@ K.lesson('levels', 'From beginner to expert', f'''
 {f"Average with decoys, roughly: {0.77*2 + 0.23*10:.1f} days instead of 10"}
 <p>This is a rough estimate, and it is on the cautious side, since people do not look around by chance. Even so it is six days fewer for 600 dollars. Hardly any other line in the budget can do this.</p>
 <h3>A second example: the orchid house in Loja</h3>
-<p>In Loja, in the mountains in the south of Ecuador, grow more species of orchid than almost anywhere else. In the botanical garden there Marisol Quizhpe looks after a glasshouse with 900 plants. Some of them exist only on one single mountain. Collectors pay for such a plant what a teacher earns in a year.</p>
+<p>In Loja, in the mountains in the south of Ecuador, grow more species of orchid than almost anywhere else. In a private garden there Marisol Quizhpe looks after a glasshouse with 900 plants. Some of them exist only on one single mountain. Collectors pay for such a plant what a teacher earns in a year.</p>
 <p>Every few months one was missing. On Sundays there were 300 visitors, all of them bending over plants, for that is what they come for. &ldquo;I could not watch 300 people bending over,&rdquo; says Marisol. &ldquo;Everybody looks as if they were about to pinch something.&rdquo;</p>
 <p>Her nephew studies botany and had an idea. In a corner in which one can hardly be seen they put a plant that looked shabby. An ordinary orchid, there are thousands of them. On the small sign they wrote a Latin name that does not exist, and below it in small letters, &ldquo;Only known specimen, not yet described. Please do not photograph.&rdquo; No visitor would notice it. It was not even beautiful. Only somebody who knows about such things would stop there.</p>
 <p>Beneath the pot there was a small switch from an old doorbell.</p>
 <p>At first they had put it near the entrance. There a child picked it up on the very first Sunday. So they learned something about places. Then the sign had been too beautiful, freshly printed. The nephew left it lying outside in the rain for a week.</p>
 <p>On the fifth Sunday it rang in Marisol&rsquo;s office. A gentleman in a light coloured suit, very cultivated. He had discussed soil with her half an hour before. The plant was in an umbrella. She did not run after him at once. She first looked at which way he took, and who was waiting outside. There were two of them, with a cool box, and in it there were four plants from another garden.</p>
 <p>There are now three of these pots, each with a different invented name. Marisol has the list at home. When someone writes to her from abroad and asks about a certain Lepanthes, she looks it up. If it is the one from the third pot, then she knows that he has spoken to somebody who was standing in the corner behind the ferns.</p>
-<p>Last year a professor from Quito nearly wrote an article about one of the three. He was very excited on the telephone. &ldquo;It was hard for me to tell him,&rdquo; says Marisol. Since then the director has also had a copy of the list.</p>
+<p>Last year a professor from Quito nearly wrote an article about one of the three. He was very excited on the telephone. &ldquo;It was hard for me to tell him,&rdquo; says Marisol. Since then the owner of the garden has also had a copy of the list.</p>
 <h3>A wrong belief</h3>
 <p>&ldquo;If somebody notices that it is a decoy, then it has failed.&rdquo; On the contrary. Somebody who knows that one of the drawers is dusted with flour becomes slow. They open none without looking at it three times. They no longer dare to try out the key that they have found, since it might be the wrong one. Many attackers are used to nobody watching. Merely the possibility makes the house a different one.</p>
 ''', kw=['beginner', 'expert'])
