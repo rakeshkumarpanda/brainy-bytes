@@ -242,6 +242,9 @@ K.lesson('xml', 'XML with ElementTree', f'''
 <p>Sooner or later somebody will put a large XML file on your desk with the words &ldquo;it&rsquo;s all in there&rdquo;. Do not try to read it from top to bottom. Proceed as in a strange city.</p>
 <p>First print the name of the root and the names of its direct children: <code>print(root.tag, {{child.tag for child in root}})</code>. Now you know the main streets. Take one child and print it on its own. Only then look for what you need.</p>
 <p>If <code>find</code> returns None although you can see the tag with your own eyes, it is almost always because of a namespace. The file then begins with something like <code>xmlns="..."</code>, and each tag has a long surname that you do not see. <code>{{*}}title</code> in the search means &ldquo;title, no matter with which surname&rdquo;. With this small trick many an afternoon has been saved.</p>
+<h3>Reading a file that is bigger than your memory</h3>
+<p><code>json.load</code> reads everything and only then gives you the result. With a file of 20 gigabytes your computer gives up beforehand. For large amounts of data there is therefore a simple agreement that is called JSON Lines: one complete JSON object per line, without a bracket around everything.</p>
+<p>This way you can read it with an ordinary loop, line by line, and never have more than one in your hand. You can add something at the end without touching the rest. And if the program breaks off in the middle of writing, only the last line is damaged and not the whole file. It is the difference between a book, of which one has to carry the whole weight, and a pack of cards, from which one takes the uppermost. Logs, exports and training data for AI models are very often stored like this, with the ending <code>.jsonl</code>.</p>
 ''', kw=['xml', 'ElementTree', 'fromstring', 'find', 'findall', 'iter', 'XPath', 'SubElement', 'attributes', 'defusedxml'])
 
 K.lesson('config', 'Settings: INI and TOML', f'''
