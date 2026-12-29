@@ -13,8 +13,14 @@ chapter('go-time')
 K = Kit()
 
 K.lesson('layout', 'Formatting with the reference time', f'''
-{talk('Most languages format dates with letter codes such as YYYY or dd. Go is different. You write an example of how the date should look, using one fixed moment called the reference time: Monday, January 2, 2006 at 3:04:05 PM, in the zone MST, which is seven hours behind UTC. It is easy to remember as 1 2 3 4 5 6 7: month 1, day 2, hour 3, minute 4, second 5, year 06, zone minus 7. If you want a railway ticket style date like 03 Dec 2026, you write 02 Jan 2006.')}
+<h3>Showing instead of describing</h3>
+<p>You are ordering a name plate from an engraver. You could explain it to them: &ldquo;First name with a capital, then a space, surname, smaller, italic.&rdquo; Or you hand over an old plate and say, &ldquo;Like this, but with my name.&rdquo;</p>
+<p>Most languages want an explanation when it comes to a date. <code>dd MMM yyyy</code>, and does MM stand for the month or the minute? Nobody remembers. In Go you hand over a sample. You write one particular date in the way in which you would like to have yours.</p>
+<p>This one particular date is always the same: Monday, 2 January 2006, 3:04:05 in the afternoon, seven hours behind UTC. It looks like chance and is not. In the American way of writing it is 1, 2, 3, 4, 5, 6, 7. Month 1, day 2, hour 3, minute 4, second 5, year 6, zone 7.</p>
 {viz('gotime')}
+<h3>Going through a sample</h3>
+<p>In the animation the sample is <code>02 Jan 2006, 3:04 PM</code>. Go goes through it from left to right. &ldquo;02&rdquo;: this is the day, with two digits. So 03 is written there. The space is nothing special and is copied. &ldquo;Jan&rdquo; becomes Dec. &ldquo;2006&rdquo; becomes 2026. The comma stays. &ldquo;3&rdquo; is the hour, 2. &ldquo;04&rdquo; is the minute, 07. &ldquo;PM&rdquo; stays PM, since it is the afternoon. 03 Dec 2026, 2:07 PM.</p>
+<p>Type in a sample of your own. And make the mistake on purpose that everybody makes: write 2026 instead of 2006. Then the number 2026 does not come from the date. It is copied letter by letter, or worse, single digits of it are replaced. In the year 2026 you will not notice it. In 2027 all of your invoices are dated wrong.</p>
 {table(['Part', 'Write in the layout', 'Example'], [
     ['Year', '<code>2006</code> or <code>06</code>', '2026, 26'],
     ['Month', '<code>01</code>, <code>1</code>, <code>Jan</code>, <code>January</code>', '12, 12, Dec, December'],
@@ -22,6 +28,7 @@ K.lesson('layout', 'Formatting with the reference time', f'''
     ['Hour', '<code>15</code> (24 hour), <code>03</code> or <code>3</code> (12 hour) with <code>PM</code>', '14, 02 PM'],
     ['Minute and second', '<code>04</code>, <code>05</code>, fractions <code>.000</code>', '07, 09, .123'],
     ['Zone', '<code>MST</code>, <code>-07:00</code>, <code>Z07:00</code>', 'IST, +05:30']])}
+<h3>One moment, many clothes</h3>
 {gorun('format', """
 package main
 
@@ -53,10 +60,14 @@ func main() {
       16: 'Same moment shown in UTC, 12 hour clock.',
       18: 'Parse uses the same layout idea, the other way round.',
       20: 'Text that does not match the layout gives an error.'})}
+<p><code>RFC3339</code> is the form for machines, <code>2026-12-03T14:07:09+05:30</code>. Year first, then month, then day. It has a nice property: if one sorts such texts by the alphabet, then they are sorted by time. Provided that they are all in the same zone. Use it for everything that goes from one program to the next.</p>
+<p>Then the same moment for people. &ldquo;03 Dec 2026, 2:07 PM&rdquo;. &ldquo;Thursday, 3 December&rdquo;. And in UTC with a kitchen clock it is <code>8:37AM</code>, since India is five and a half hours ahead.</p>
+<p>Then the other direction. &ldquo;2026-08-19&rdquo; is read, and Go knows that it was a Wednesday and the 231st day of the year. And &ldquo;19/08/2026&rdquo; does not fit the sample, so there is an error. This is a good thing. 03/04/2026 is the third of April for one half of the world and the fourth of March for the other. If a program guesses here, it is right half the time.</p>
 ''', kw=['time.Format', 'reference time', '2006-01-02', 'layout', 'time.Parse', 'RFC3339'])
 
 K.lesson('duration', 'Durations and doing maths with time', f'''
-{talk('A time dot Duration is just a count of nanoseconds stored in an int64. Constants like time dot Second and time dot Minute let you write 90 times time dot Minute and get 1h30m0s. You can add a duration to a time, subtract two times to get a duration, and compare times with Before, After and Equal. Calendar steps use AddDate: one month after January 31 is not February 31, so Go rolls over into March, the same way a bank statement date can surprise you.')}
+<h3>The length of a film</h3>
+<p>&ldquo;The film begins at 20:15&rdquo; is a point in time. &ldquo;The film lasts 135 minutes&rdquo; is a duration. One can add them, 22:30. One can subtract two points in time and get a duration. But one cannot add two points in time. &ldquo;20:15 plus 22:30&rdquo; is nonsense, and Go does not even let you write it.</p>
 {gorun('maths', """
 package main
 
@@ -91,11 +102,22 @@ func main() {
       20: 'Duration(1500) is 1500 ns. Multiply to scale it.',
       21: 'Truncate cuts down, Round goes to the nearest.',
       22: 'ParseDuration reads text such as 1h15m30s.'})}
+<h3>Calculating along</h3>
+<p><code>90 * time.Minute</code> is printed as <code>1h30m0s</code>, so 1.5 hours. The large number behind it is what it looks like inside: 5,400,000,000,000 nanoseconds. A Duration is nothing but a whole number, and its unit is a billionth of a second.</p>
+<p>From this comes the most frequent mistake. <code>time.Sleep(5)</code> does not sleep for five seconds. It sleeps for five billionths of a second, so not at all. Always write the unit with it, <code>5 * time.Second</code>. And if the number is in a variable, then <code>time.Duration(n) * time.Second</code>.</p>
+<p>9:00 plus 7 hours 45 is 16:45. The other way round, 16:45 minus 9:00 is <code>7h45m0s</code>.</p>
+<p>95 seconds, cut down to minutes, are <code>1m0s</code>. Rounded they are <code>2m0s</code>. Which one do you need? For a telephone bill the provider will have an opinion on it.</p>
+<h3>A month is not a duration</h3>
+<p>How long is a month? 28, 29, 30 or 31 days. So there is no <code>time.Month</code> as a duration, and there is no <code>time.Day</code> either, since on the day on which the clocks are changed, a day has 23 or 25 hours. For the calendar there is <code>AddDate</code>.</p>
+<p>And there it becomes interesting. 31 January plus one month. A 31 February does not exist. Go counts on: 28 February, then three more, 3 March. In the output it says <code>2026-03-03</code>. If you collect a subscription on the 31st of each month, you have just skipped February and in March you have two dates.</p>
+<p>What would be right? The last day of February. Go does not decide it for you. The usual way is to remember the wished for day, 31, and each month take the smaller of it and the last day of the month. Ask somebody what is supposed to happen before you write it. It is a question for the business and not for the programmer.</p>
 {note('Compare times with <code>t1.Equal(t2)</code>, not <code>==</code>. Two values can describe the same moment in different zones, or one can carry a monotonic clock reading, and then <code>==</code> says false.', 'warn')}
 ''', kw=['time.Duration', 'time.Add', 'Sub', 'AddDate', 'ParseDuration', 'Truncate', 'Equal'])
 
 K.lesson('measure', 'Measuring, timers and tickers', f'''
-{talk('To time how long work takes, take time dot Now before it and call time dot Since after. Go uses the monotonic clock for this, a clock that only moves forward, so the result stays right even if the computer clock is changed by the network. A Timer fires once, like an egg timer. A Ticker fires again and again, like a wall clock that ticks every second. Since Go 1.23, timers you stop using are cleaned up by the garbage collector, and Stop or Reset never leave an old value waiting in the channel.')}
+<h3>The stopwatch and the church clock</h3>
+<p>If you want to time a run, you take a stopwatch. You do not look at the church clock. The church clock is sometimes put right. If the sexton sets it back by a minute while you are running, then you have run a kilometre in minus twenty seconds.</p>
+<p>A computer has both. A clock that knows what time it is and that is put right again and again over the network. And one that only ever runs forward and does not know what time it is. <code>time.Now()</code> reads both. If you then call <code>time.Since(start)</code>, Go takes the stopwatch. You do not have to do anything for it.</p>
 {gorun('timers', """
 package main
 
@@ -130,16 +152,23 @@ func main() {
       15: 'Stop it when done.',
       16: 'time.After is a one shot timer channel.',
       21: 'Count ticks until the timer fires at 55 ms.'})}
+<h3>Reading the checks</h3>
+<p>&ldquo;slept at least 20ms: true&rdquo;. At least. A Sleep never sleeps less, but often a bit more. If the computer has something else to do, then you are woken later. So a test may never demand &ldquo;precisely 20&rdquo;.</p>
+<p>Then a ticker strikes every 10 milliseconds, and after 55 it is over. 5 strokes, sometimes 4. The program accepts both. You know this from the chapter on select.</p>
 {table(['Tool', 'Fires', 'Use it for'], [
     ['<code>time.Sleep(d)</code>', 'Blocks once', 'Simple pauses, retries'],
     ['<code>time.After(d)</code>', 'Once, as a channel', 'Timeouts inside select'],
     ['<code>time.NewTimer(d)</code>', 'Once, can Stop and Reset', 'Debounce, deadlines you change'],
     ['<code>time.NewTicker(d)</code>', 'Every d', 'Heartbeats, polling, metrics'],
     ['<code>time.AfterFunc(d, f)</code>', 'Runs f once in a goroutine', 'Delayed jobs']])}
+<h3>Which one when</h3>
+<p>An egg timer: <code>time.After</code>. An egg timer that one can wind up again: <code>NewTimer</code> with Reset. A cuckoo clock: <code>NewTicker</code>. And <code>AfterFunc</code>, &ldquo;in ten minutes do this&rdquo;, without anybody having to wait.</p>
+<p>A nice example for Reset is the search box. With each letter one would not like to search straight away. One winds up a timer of 300 milliseconds, and with each letter anew. Only when somebody has not typed for 300 milliseconds does it ring. This is called debounce, and you are using it every day without knowing it.</p>
 ''', kw=['time.Since', 'monotonic clock', 'Ticker', 'Timer', 'time.After', 'AfterFunc', 'Go 1.23 timers'])
 
 K.lesson('zones', 'Time zones', f'''
-{talk('A meeting at 9 AM in Bengaluru is 3:30 AM in London. Go keeps the moment and the zone together. time dot LoadLocation loads a zone by its name, such as Asia slash Kolkata or Europe slash London, from the zone database on the computer. Small containers often do not have that database, so a program can carry it inside the binary by importing time slash tzdata, at a cost of about 450 KB. A good rule is to store and send times in UTC and only convert to a local zone when you show them to a person.')}
+<h3>The telephone conference</h3>
+<p>Somebody in Bengaluru writes, &ldquo;Let us talk at nine.&rdquo; For the colleague in London it is half past three in the morning. In New York it is half past ten in the evening, and the day before. It is the same moment. There are only different numbers on the wall.</p>
 {gorun('zones', """
 package main
 
@@ -169,14 +198,38 @@ func main() {
       18: 'One moment, written in Kolkata time.',
       20: 'In shows the same moment in another zone.',
       22: 'Still the same moment, so Equal is true.'})}
+<h3>Reading the output</h3>
+<p><code>Thu 09:00</code> in Kolkata, <code>Thu 03:30</code> in London, <code>Wed 22:30</code> in New York, and in UTC the same as in London, since it is winter. <code>true</code> at the end: all of them are the same moment, <code>Equal</code> knows this.</p>
+<p>In Go a <code>time.Time</code> carries both along, the moment and the zone. <code>In(ny)</code> does not change the moment. It only hangs up a different clock.</p>
+<p>Notice that you load zones by names like &ldquo;Asia/Kolkata&rdquo; and not by &ldquo;+05:30&rdquo;. For India it makes no difference. For London it does. In summer it is one hour different there. &ldquo;Europe/London&rdquo; knows this, &ldquo;+00:00&rdquo; does not. And the rules change. Every year some country decides to abolish summer time or to begin it a week later. The names stay, and the list behind them is updated.</p>
+<h3>Store in UTC, show locally</h3>
+<p>For everything that has happened, store UTC. An order, a log line, a payment. Convert only when a person looks at it.</p>
+<p>But there is an exception that hardly anybody mentions. An appointment in the future, &ldquo;On 12 July next year at nine at the dentist in Madrid&rdquo;. If you turn this into UTC today, and Spain abolishes summer time in the meantime, then you will be standing at a locked door an hour early. For such things store what the person said: nine o&rsquo;clock, Madrid. And only calculate when it gets near.</p>
+<h3>The list in small containers</h3>
+<p>The import <code>time/tzdata</code> with an underscore in front puts the list of all zones into your program. It costs 450 kilobytes. Without it you may be in for a surprise. On your computer everything works, and in the tiny container it says &ldquo;unknown time zone Asia/Kolkata&rdquo;, because the operating system in it has no list. Put it in when you build containers.</p>
 ''', kw=['time zones', 'LoadLocation', 'time/tzdata', 'UTC', 'In'])
 
 K.lesson('levels', 'From beginner to expert', f'''
+<h3>Where you stand</h3>
 {ladder('<p>time.Now, Format with the reference time, time.Sleep, Durations.</p>',
         '<p>Parse, Add, Sub, AddDate, Since for timing, Ticker and timeouts in select.</p>',
         '<p>Zones with LoadLocation and tzdata, Equal versus ==, the monotonic clock.</p>',
         '<p>Testing time with fake clocks and testing/synctest, timer leaks, scheduling jobs across zones and daylight saving changes.</p>')}
 {grow('Print dates.', 'Measure and schedule.', 'Handle zones and test time.')}
+<h3>Five small sums</h3>
+<p>An order was placed on 3 December at 23:50 in Kolkata. What day is it in UTC? 18:20, still the 3rd. And one placed at 03:00 on the 4th? 21:30 on the 3rd. So if somebody asks for &ldquo;all orders of 3 December&rdquo;, the answer depends on whose 3 December is meant. In reports this is the most frequent reason for two numbers that do not agree.</p>
+<p>A token is valid for 15 minutes. Created at 10:00:00, checked at 10:15:00 exactly. Valid or not? <code>now.Before(expiry)</code> says no. <code>!now.After(expiry)</code> says yes. Choose one and write a test for precisely this second.</p>
+<p>And how old is somebody born on 29 February 2008, on 28 February 2026? 17 or 18? In different countries the law gives different answers. Time is a subject in which the difficult part is not the calculating.</p>
+<h3>A second example: Pilar&rsquo;s night train to Lisbon</h3>
+<p>Pilar Quintana is the conductor on a night train from Madrid to Lisbon. Portugal is an hour behind Spain. The train crosses the border at about three.</p>
+<p>In her first month she writes in her book, &ldquo;2:55 left the station of Badajoz. 2:20 arrived in Elvas.&rdquo; Her boss reads it twice. &ldquo;You arrived before you left?&rdquo; She had written down what was hanging on the station wall each time. Now she has two watches. On the left wrist one that she never changes. With this she writes the report. On the right one for the passengers.</p>
+<p>&ldquo;When shall we be there?&rdquo; asks a man. She says, &ldquo;In five hours and ten minutes.&rdquo; He wants to know the time. &ldquo;Which one?&rdquo; she asks. &ldquo;The one on your telephone or the one in your stomach?&rdquo;</p>
+<p>A passenger shows her a ticket from the internet: &ldquo;Departure 04/05.&rdquo; She has already had people who came a month too late, and one who came a month too early and slept in the station. On her own reservations she writes the month in letters. &ldquo;4 May. Then nobody can understand it wrongly.&rdquo;</p>
+<p>In the last week of October there is the night with 25 hours. At three it becomes two again. The train stops for an hour in the middle of nowhere, because otherwise it would arrive everywhere too early. A child is awake. &ldquo;Why are we standing here?&rdquo; &ldquo;We are waiting until it is three,&rdquo; says Pilar. &ldquo;But it was already.&rdquo; &ldquo;Yes. Now it will be again.&rdquo;</p>
+<p>She measures the time between two stations with a stopwatch, since the railway wants to know it exactly. A trainee took the difference between two station clocks instead. For one stretch he got four minutes less than nothing. The second clock was five minutes slow. &ldquo;The clocks on the wall are for people who want to know whether they are late,&rdquo; says Pilar. &ldquo;For measuring I take one that does not care what time it is.&rdquo;</p>
+<p>Her salary comes on the 31st. In months without a 31st there is always a discussion. The old bookkeeper used to pay on the last day. The new program counts on, and in February the money came on 3 March. All 40 conductors rang up on the same morning. &ldquo;Nobody programs such a thing on purpose,&rdquo; says the bookkeeper. &ldquo;No,&rdquo; says Pilar. &ldquo;Somebody just did not ask.&rdquo;</p>
+<h3>A wrong belief</h3>
+<p>&ldquo;A day has 24 hours.&rdquo; So people write <code>t.Add(24 * time.Hour)</code> for &ldquo;tomorrow at the same time&rdquo;. Twice a year it is wrong, on the Sundays on which the clocks are changed. Then the reminder rings at eight instead of nine. For &ldquo;tomorrow&rdquo;, take <code>AddDate(0, 0, 1)</code>. This moves the date in the calendar and leaves the time on the wall alone. For &ldquo;in 24 hours&rdquo;, the validity of a token for example, take Add. They sound the same, and they are two different promises.</p>
 {task('age', 'm', 'Days until the trip', '<p>Parse both dates with <code>time.DateOnly</code> and print how many days are between them, as <code>days: 45</code>.</p>', """
 package main
 
@@ -209,6 +262,8 @@ func main() {
 ''', kw=['beginner', 'expert', 'days between dates'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<p>Write today&rsquo;s date in five ways, and for each the sample in Go. Begin with <code>2006-01-02</code>. Cover up the table and check it afterwards. If you get stuck, say: one, two, three, four, five, six, seven.</p>
+<p>Then ask three people what date it is one month after 31 January. If you get three different answers, then you have understood why a program should not guess here.</p>
 {recap([
     '<b>Layouts</b> are written with the reference time Mon Jan 2 15:04:05 MST 2006. Constants: RFC3339, DateTime, DateOnly, TimeOnly.',
     '<b>Duration</b> is int64 nanoseconds. Add, Sub, AddDate, Truncate, Round, ParseDuration.',
