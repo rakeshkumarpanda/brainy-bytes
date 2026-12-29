@@ -241,6 +241,9 @@ K.lesson('urls', 'URLs: the address of a resource', f'''
 <p>Let us put it together. You type in an address and press Enter. What happens in the next half second?</p>
 <ul><li>The browser takes the name of the house and asks DNS for the number. &ldquo;Where does example.com live?&rdquo; It remembers the answer for a while.</li><li>It goes to this number, to door 443, and says hello.</li><li>Both agree on a secret code, so that nobody on the way can read along. In doing so the house shows its identity card, the certificate.</li><li>Only now does the card go out: GET, address, headers.</li><li>The answer comes, a page. In it there are references to forty further things, pictures, fonts, programs. For each of them a new card goes out, several at the same time over the same line.</li></ul>
 <p>If a page is slow, the problem lies in one of these five steps. In the browser you can see with F12 how long each one took. This is far better than guessing.</p>
+<h3>The first slash and everything you must not take for granted</h3>
+<p>An address may contain letters from all over the world, or so it seems. In truth only a small set of signs can travel along the line. A name with an umlaut is quietly rewritten beforehand, and a blank becomes <code>%20</code>. In the browser you see the pretty version, in the log of the server the other. It is like a sign language interpreter on television. The content is the same, but whoever only knows one of the two languages does not recognise it.</p>
+<p>Therefore never compare two addresses as plain texts. <code>/caf%C3%A9</code> and <code>/café</code> are the same page. Capital letters in the host do not matter, in the path they usually do. And whether there is a slash at the end is for many servers a real difference. If something works in the browser and not in your program, put both addresses next to each other and compare sign by sign. Very often it is exactly one.</p>
 ''', kw=['URL', 'scheme', 'host', 'port', 'path', 'query string', 'fragment', 'urlsplit', 'parse_qs', 'urlencode', 'percent encoding', 'urljoin'])
 
 K.lesson('message', 'Inside an HTTP message', f'''
@@ -303,6 +306,9 @@ K.lesson('rest', 'REST: designing an API with resources', f'''
 <h3>Versions, because people depend on you</h3>
 <p>In the address stood <code>/v1/</code>. What is that for? As soon as other people use your service, you can no longer change it as you like. If you rename <code>title</code> to <code>name</code>, ten programs that you do not know break tonight.</p>
 <p>Adding something is harmless. A new field hurts nobody who does not look at it. Renaming or removing is a break. For this you open a new counter, <code>/v2/</code>, and leave the old one open for a while, with a sign saying until when. Imagine that you are moving a bus stop. You do not just take the old sign away. You hang up a notice, and for some weeks the bus stops at both.</p>
+<h3>Safe to repeat or not</h3>
+<p>Among the verbs there is a difference that decides about real money. Some requests may be repeated as often as one likes. If I ask twice for the timetable, nothing has happened. If I say twice &ldquo;set my address to Mill Lane 4&rdquo;, then my address is Mill Lane 4, once. But if I say twice &ldquo;book a ticket&rdquo;, I have two tickets.</p>
+<p>Networks sometimes lose the answer and not the question. Your program sees only silence. Was the ticket booked or not? With GET, PUT and DELETE it may simply try again. With POST it may not, unless both sides have agreed on something: the program sends a number of its own along with each booking, and the server remembers which numbers it has already dealt with. If the same number comes again, it returns the old answer. Payment services all work like this. The number is called an idempotency key.</p>
 ''', kw=['REST', 'resource', 'endpoint', 'JSON API', 'Location header', 'stateless', 'versioning', 'pagination', 'urllib.request', 'HTTPError', 'http.server'])
 
 K.lesson('headers', 'Headers, cookies and caching', f'''
@@ -327,6 +333,9 @@ K.lesson('headers', 'Headers, cookies and caching', f'''
 <h3>Logging in without cookies</h3>
 <p>For programs that talk to each other a wristband from the browser is not suitable. They use a token that is sent along in a header: <code>Authorization: Bearer ...</code>. It works like a hotel key card. Whoever holds it gets in, and nobody asks for a name. That is why it must only travel over an encrypted line, and why it should run out after a while.</p>
 <p>Both ways solve the same problem: a server without a memory has to recognise somebody. The browser does it with a cookie, because it sends that along by itself. A program does it with a header, because there it can decide for itself.</p>
+<h3>Why one address can give two different things</h3>
+<p>You ask for <code>/report/7</code>. A browser gets a pretty page, your program gets JSON, and both asked for the same address. How does the server know? Through the heading <code>Accept</code>. The browser says &ldquo;I would like HTML best&rdquo;, the program says &ldquo;I would like JSON&rdquo;. This is called content negotiation, and you know it from a bakery where the assistant asks &ldquo;sliced or whole?&rdquo; It is the same bread.</p>
+<p><code>Accept-Language</code> works in the same way for the language, and <code>Accept-Encoding</code> for packing. If you get a page in the wrong language in your program, then your program has not said which one it would like. And if you build a service yourself, always say in the answer with <code>Content-Type</code> what is really in it. A JSON that calls itself <code>text/html</code> is like a tin without a label.</p>
 ''', kw=['headers', 'Content-Type', 'Accept', 'Authorization', 'User-Agent', 'cookies', 'Set-Cookie', 'session', 'Cache-Control', 'ETag', 'If-None-Match', '304', 'CORS'])
 
 K.lesson('maths', 'The maths: latency, bandwidth and caching', f'''
