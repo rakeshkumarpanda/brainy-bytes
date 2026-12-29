@@ -132,56 +132,115 @@ console.log(route("triage", 4).join("\n"));
 
 # ------------------------------------------------------------------------------------------------ lessons
 K.lesson('what', 'Passing work between agents', f'''
-{talk('When a customer calls a bank, the first person answers, understands the problem, and transfers the call to the card team. That is a handoff: the conversation moves to a new agent, which now answers directly. The other way is for the first person to put you on hold, ask the card team a question, and come back with the answer. That is an agent used as a tool. The first person stays in charge. Play the animation with both settings and type your own message.')}
+<h3>Two ways through a hospital</h3>
+<p>You have had an itchy rash for days. At the reception desk of the hospital sits Mrs Lund. She listens to you for a minute and says, &ldquo;This is for the skin clinic. Second floor, Dr Amari.&rdquo; You go up. From now on you talk to Dr Amari. Mrs Lund no longer has anything to do with it. She is already listening to the next person.</p>
+<p>Dr Amari looks at it and wants a blood test. Does he send you to the laboratory with the words, &ldquo;They will look after you now&rdquo;? No. He takes a sample, sends it down, gets a sheet of paper back, reads it, and explains it to you. You never see the laboratory. For you there is only Dr Amari.</p>
+<p>Both times somebody asked somebody else for help. But something different happened to you. In the first case the person you talk to changed. In the second it remained the same.</p>
+<p>With agents the first is called a handoff, handing over. The second is called an agent as a tool.</p>
+<h3>What it is about</h3>
+<p>As soon as you have several agents with different abilities, this question arises with each request: does the other one take over, or do I only ask them? It decides who has the last word, who sees the history, and who is to blame if the answer is wrong.</p>
 {wwh('Two ways for agents to share work: a handoff passes control of the conversation, an agent as a tool answers a question and returns.',
      'Specialists with their own instructions and tools work better than one agent that tries to know everything.',
      'Handoffs for support desks with clear specialists. Agents as tools for a manager that combines several experts into one reply.')}
 {scene('the hospital front desk', '<p>At a hospital the front desk listens, then sends you to the right department: skin, bones or eyes. You now talk to that doctor, not the desk. That is a handoff. But when your doctor needs an X ray, they do not send you away for good. They ask radiology, get the report back, and explain it to you themselves. That is an agent used as a tool.</p>')}
 {viz('aghandoff')}
+<h3>The same sentence, two ways</h3>
+<p>In the animation somebody writes, &ldquo;I was charged twice for my order 4521.&rdquo; The first agent is called triage. This word comes from medicine and means sorting: who has to go where? In the first setting it hands over. Watch how the conversation moves to the agent for billing, and that this one then answers directly.</p>
+<p>Now take the third suggestion. The same sentence, but triage keeps control. It asks the billing agent a question, gets an answer, and writes to the customer itself.</p>
+<p>Read the two final answers and ask yourself what the customer notices. With the first they are talking to somebody who knows all about bills and can answer the next question immediately. With the second they are talking to the same person as before, and each question about the bill takes a detour.</p>
+<p>Then type in something that belongs to two departments: &ldquo;I was charged twice, and the app crashes as well.&rdquo; See what triage does with it. This is the difficult case, and you will come across it again further down.</p>
 ''', kw=['handoff', 'agent as tool', 'triage', 'specialist', 'transfer'])
 
 K.lesson('how', 'A handoff is just a tool call', f'''
-{talk('Under the hood a handoff is a normal tool. The model sees a tool called transfer to billing agent, with a description, and decides to call it like any other tool. When it does, the framework makes the billing agent the active agent and passes the conversation along. That means everything from the tool use chapters still applies: good names and descriptions decide whether the model hands off at the right moment. The program keeps track of the active agent as messages come in.')}
+<h3>A button on the telephone</h3>
+<p>On the telephone at the reception there is a row of buttons. &ldquo;Skin clinic.&rdquo; &ldquo;Eyes.&rdquo; &ldquo;X-ray.&rdquo; If Mrs Lund presses one of them, the call is transferred. For her it is a movement of the hand like any other, like picking up a pen.</p>
+<p>For a model, too, handing over is nothing special. It is a tool. In its list, next to &ldquo;look up order&rdquo;, there is also &ldquo;transfer_to_billing_agent&rdquo;. There is a description next to it: &ldquo;For questions about bills, double charges and refunds.&rdquo; The model reads this, thinks, and calls it as it would call any other tool. The only thing that is special is what the program then does. It does not carry out a function. It changes who is speaking next.</p>
 {run('triage')}
+<h3>Following the conversation line by line</h3>
+<p>&ldquo;Hi there&rdquo;. Triage answers this itself. There is nothing to be handed over.</p>
+<p>Then: &ldquo;I got a double charge on order&rdquo;. Triage calls transfer_to_billing. From now on billing is the active one, and it answers.</p>
+<p>The third message: &ldquo;Also the app shows an error&rdquo;. Look at who hands over now. It is billing, and it hands over to tech. Triage does not come into it any more. If you want billing to be able to do this, then this button has to be on its telephone. It is easy to forget this. Then billing would have to try to explain a crash with its knowledge of bills.</p>
+<p>And at the end: &ldquo;history kept: 3 messages&rdquo;. All three agents looked at the same conversation. For the customer it was one single one.</p>
 {see('agents', 'ag-tools', 'Tool use: designing tools', 'Handoff names and descriptions follow the same rules as any tool.')}
+<h3>The description decides</h3>
+<p>Since a handoff is a tool, everything from the chapter on tools applies. If it says &ldquo;Billing agent&rdquo;, triage has to guess what counts as billing. Is a voucher a bill? Is a subscription? Write down when, and also when not: &ldquo;Not for questions about where a parcel is. This is delivery.&rdquo; Most wrong transfers are not a mistake of the model. There were two buttons with nearly the same label.</p>
 ''', kw=['transfer_to', 'tool call', 'active agent', 'description'])
 
 K.lesson('history', 'What history should move with a handoff', f'''
-{talk('When the billing agent takes over, what should it see? The customer’s words, yes. But triage may have made internal tool calls, such as looking up the customer record. Passing all of that wastes the new agent’s context, can leak details it does not need, and can confuse it. A history filter decides what moves. The OpenAI Agents SDK has a ready made filter that removes all tool calls. The program shows the same idea.')}
+<h3>&ldquo;Tell me again from the beginning&rdquo;</h3>
+<p>You have probably been through this. You call somewhere, explain everything for ten minutes, are transferred, and a new voice says, &ldquo;Good morning, how can I help you?&rdquo; Everything from the beginning.</p>
+<p>The opposite also exists. The new voice says, &ldquo;I see that my colleague looked at your account and noticed that you were late with a payment in 2019.&rdquo; You only wanted to know why something was charged twice.</p>
+<p>What should be passed on when somebody takes over? Not nothing and not everything.</p>
 {run('filter')}
+<h3>From five to two</h3>
+<p>Before the handover there are five entries in the history. Two of them are what was said: the question of the customer and triage&rsquo;s sentence, &ldquo;Let me pass you to billing.&rdquo; The other three are internal: triage looked up the customer, got a large record back, and pressed the transfer button. After the filter two are left.</p>
+<p>There are three reasons for this. First, space. A customer record can have 3,000 tokens, and billing does not need most of it. Second, confidentiality. If the agent for technology does not need to know what somebody has bought, then it should not see it. Third, confusion. If a model sees in the history that tools were called that it does not have itself, it sometimes tries to call them too.</p>
 {note('Pass only what the next agent needs. Less context is cheaper, clearer and safer, especially when agents have different permissions.', 'tip')}
+<h3>What may be missing</h3>
+<p>A filter can also take away too much. If triage found out the number of the order and it was only in a tool result, then it is gone now, and billing asks for it. The customer is annoyed.</p>
+<p>A good way out is a slip of paper for the handover. When it hands over, triage writes two sentences: &ldquo;Customer 881, order 4521, charged twice on 3 December, is annoyed, wants the money back and no voucher.&rdquo; In good hospitals this is exactly how it works when the shift changes. Not the whole file and not nothing but the five things that matter now.</p>
 ''', kw=['history filter', 'input_filter', 'remove_all_tools', 'context'])
 
 K.lesson('sdk', 'Handoffs with the OpenAI Agents SDK', f'''
-{talk('The OpenAI Agents SDK is built around these two ideas. An Agent has a name, instructions, tools and a list of handoffs. The handoff description tells other agents when to send work here. The helper prompt with handoff instructions adds a standard paragraph that explains handoffs to the model. After the run, result last agent tells you who finished the conversation. The second listing shows the manager style instead: as tool wraps each specialist so the manager can ask them questions and still write the reply itself.')}
+<h3>A ready-made switchboard</h3>
+<p>You could build all of this yourself. The program with the active agent had about 30 lines. But there is a package that is built round precisely these two ideas, the OpenAI Agents SDK.</p>
 {setup('OpenAI Agents SDK', [
     ['Install', '<code>pip install openai-agents</code> (Python 3.10 or newer). This page was written against version 0.26.2.'],
     ['Key', 'Set <code>OPENAI_API_KEY</code> in your environment. Both listings call a real model.'],
     ['TypeScript', 'The same ideas exist in <code>@openai/agents</code> for Node.']])}
 {sdk('support.py', SDK_HANDOFF, {13: 'handoff_description tells the triage model when this agent is the right one.', 14: 'Adds the standard explanation of handoffs to the instructions.', 25: 'handoff() lets you set an input filter: here billing gets no tool call history.', 29: 'Runner.run starts with triage and follows any handoffs.', 30: 'last_agent is whoever finished the conversation.'})}
+<h3>Reading the first listing</h3>
+<p>There are three agents. Each has a name and instructions. The specialists have in addition a handoff_description, the label on the button. It is not addressed to the specialist but to the one who hands over.</p>
+<p>triage has a list handoffs. Everything that is on it becomes a tool. With billing something else is specified: a filter that removes tool calls from the history.</p>
+<p>And there is a small preface that is put in front of the instructions. It explains to the model in general terms what a handover is and that it should not make a fuss about it. &ldquo;I am now transferring you to my colleague, the billing agent&rdquo; is something that no customer wants to read three times.</p>
+<p>After the run you can ask who was speaking last, with last_agent. This is important if the customer writes again. The next message should go straight to billing and not to triage. Otherwise it begins again from the beginning.</p>
 {sdk('manager.py', SDK_ASTOOL, {6: 'The manager keeps control of the conversation.', 10: 'as_tool wraps an agent so it can be called like a function.'})}
+<h3>The second one is hardly longer</h3>
+<p>Here the specialists are turned into tools with as_tool. The manager has two of them and writes the answer itself. The specialist never sees the customer.</p>
+<p>Compare the two and think about the request with the double charge and the crash. With handoffs it goes to billing, then to tech, and the customer gets two answers from two voices. With the manager both are asked, even at the same time, and one answer comes back that has both in it. For questions that touch several areas the manager is better. For long conversations about one subject the handoff is.</p>
 ''', kw=['OpenAI Agents SDK', 'Agent', 'handoffs', 'handoff_description', 'as_tool', 'Runner'])
 
 K.lesson('loops', 'Stopping handoff loops', f'''
-{talk('Handoffs can go wrong in a loop. Billing thinks the problem is technical and hands to tech. Tech thinks it is about money and hands back. The customer waits while the agents argue. Always cap the number of handoffs in one conversation, and when the cap is hit, escalate to a person. The TypeScript program sets a cap of four.')}
+<h3>&ldquo;That is not our department&rdquo;</h3>
+<p>You want to register your bicycle. The office on the ground floor says, &ldquo;That is on the second floor.&rdquo; On the second floor: &ldquo;For that you have to go to the ground floor.&rdquo; You go down. They look at you pityingly: &ldquo;Second floor.&rdquo;</p>
+<p>Nobody has done anything wrong. Each has a list of what they are responsible for, and your bicycle is on neither of the two. And because nobody has the overall view, nobody notices that you have already been there twice.</p>
+<p>With agents exactly the same happens. Billing thinks that it is something technical. Tech thinks that it is about money. They hand it back and forth, and each time it costs a call, and the customer is waiting.</p>
 {tsrun('pingpong', TS_PINGPONG, {3: 'Billing wants tech, and tech wants billing: a loop.', 8: 'A hard cap on handoffs.', 10: 'null means this agent answers itself.', 14: 'When the cap is hit, hand to a person.'})}
+<h3>At most four</h3>
+<p>The program counts the handovers in a conversation. If there are more than four, it is over, and a person gets the case. This is a very crude rule and a very good one. No normal request needs five departments. If it does, a person should look at it anyway.</p>
+<p>It is even better to find out where it comes from. Look into the logs at which pairs hand over to each other: billing to tech and back again, 40 times last week. Then read three of these conversations. You will find that a certain kind of question is on neither of the two labels. &ldquo;I cannot see my invoice in the app.&rdquo; Is this billing or technology? Decide on it, and write it on one of the two labels. After that the 40 are gone.</p>
 {versus('Handoff', 'Agent as a tool',
     '<ul><li>The specialist talks to the user directly</li><li>Control moves, the first agent is done</li><li>Good for support desks and phone menus</li></ul>',
     '<ul><li>The manager talks to the user</li><li>The specialist answers and returns</li><li>Good for combining several experts into one reply</li></ul>')}
+<h3>How to choose</h3>
+<p>Ask who should have the last word. If the specialist should really talk to the person, ask questions, stay with them for ten minutes, hand over. If there should be one voice that answers for everything, use the others as tools.</p>
+<p>You can mix it as well. Dr Amari was handed the patient, and he uses the laboratory as a tool.</p>
 ''', kw=['loop', 'ping pong', 'max handoffs', 'escalate'])
 
 K.lesson('levels', 'From beginner to expert', f'''
-{talk('A beginner knows the difference between passing a call and asking a colleague. A student builds a triage agent with handoffs. A professional filters history, caps handoffs and writes clear handoff descriptions. An expert measures routing accuracy on real conversations and fixes the descriptions that cause wrong handoffs.')}
+<h3>Where you stand</h3>
 {ladder(
     '<p>Handoff passes control, agent as tool answers and returns.</p>',
     '<p>A triage agent with two specialists.</p>',
     '<p>History filters, handoff caps, clear descriptions.</p>',
     '<p>Routing accuracy measured and improved from real traffic.</p>')}
 {grow('Know the two ways.', 'Build a triage desk.', 'Make routing reliable.')}
+<h3>A second example: a travel agency with four desks</h3>
+<p>In a travel agency four people are working. At the front sits Ines, who greets everybody. Behind her are Karim for flights, Lotte for cruises, and Mr Bianchi, who deals with complaints and insurance.</p>
+<p>A couple comes in. &ldquo;We would like to go to the Arctic on a ship.&rdquo; Ines does not ask what kind of cabin. She gets up, goes over with them and says, &ldquo;Lotte, this is Mr and Mrs Haas. Arctic, in June, he gets seasick easily.&rdquo; Then she sits down again. The two stay with Lotte for an hour. This was a handover, with a slip of three facts. She did not say that they had been in a bad mood when they came in, and that they had argued about the parking space. Lotte does not need to know that.</p>
+<p>During the conversation Lotte needs a flight to Tromsø. She does not send the couple to Karim. She calls across the room, &ldquo;Karim, Tromsø, the 11th of June, two people, how much?&rdquo; &ldquo;340, in the morning.&rdquo; She writes it down and goes on talking. This was Karim as a tool. If she had sent them over, he would have started from the beginning: &ldquo;Good morning! Where would you like to go?&rdquo; And afterwards they would have had to come back, and Lotte would already have had other people sitting there.</p>
+<p>In the afternoon a man comes in. His cruise was cancelled, and he wants to have the money for the flight back. Ines sends him to Lotte: cruise. Lotte listens. &ldquo;The flight? Karim does that.&rdquo; Karim: &ldquo;Cancelled because of the ship? Then it is a matter for insurance, Mr Bianchi.&rdquo; Mr Bianchi: &ldquo;We only pay for the ship. For the flight you have to go to Karim.&rdquo; The man stands in the middle of the room with his coat on.</p>
+<p>Ines sees this from the front. She gets up. &ldquo;Mr Bianchi, please keep him with you, whatever it is. I will find out who is responsible for it.&rdquo; This was the third handover, and in this office there is a rule for this since a similar thing happened once: after three desks nobody is sent on any more. Whoever has the person at this moment keeps them.</p>
+<p>In the evening they sit together for five minutes. &ldquo;Flight, because the ship was cancelled&rdquo;: on whose sheet does this belong? They write it on Mr Bianchi&rsquo;s. It takes two minutes. Next week the same thing happens to a woman, and she goes to one desk.</p>
+<p>Think about what a good handover consisted of here. The right desk, three facts, and the old one lets go. And what consisted of only asking: one precise question, one short answer, and the person did not notice anything.</p>
+<h3>A wrong belief</h3>
+<p>&ldquo;More specialists make better answers.&rdquo; Each additional specialist is one more button for triage and one more border at which somebody can stand with their coat on. With four departments there are 6 borders, with ten there are 45. Begin with one agent that has all the tools. Only separate a specialist off when it really needs something of its own: other rights, a completely different way of talking, or so many tools that the list becomes confusing.</p>
 {lab('Design a help desk', 'Pick a service you know, such as a school office or a railway enquiry counter. Name a triage agent and three specialists. Write a one line handoff description for each. Then write five customer messages and say which agent each should reach. Check if any message could cause a loop.')}
 ''', kw=['beginner', 'expert'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<p>Remember the last time that you were transferred on the telephone, and write down what the second person knew about you. What was missing? What did they know that they did not need? Now write the slip with at most five facts that the first person should have written.</p>
+<p>Then write five messages of your own into the animation, two of them on the border between two areas, and before you press Play decide where they should go. If triage decides differently from you, ask yourself what the label would have to say.</p>
 {recap([
     '<b>Handoff</b>: control of the conversation moves to a specialist, which answers directly.',
     '<b>Agent as a tool</b>: a manager asks a specialist and writes the reply itself.',
