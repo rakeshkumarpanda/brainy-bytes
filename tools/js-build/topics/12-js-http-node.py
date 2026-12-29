@@ -370,10 +370,15 @@ server.close();
 
 PARTS = [
     part('http', '📨', 'How HTTP works', '''
-<p>Browsers, apps and test tools talk to servers with <b>HTTP</b>. The client sends a <b>request</b>: a method, a path, headers and sometimes a body. The server sends back a <b>response</b>: a status code, headers and usually a body. Both are plain text you can read.</p>
-<p>Before that text can travel, several things happen in a few milliseconds. Press Play to follow one request for <code>https://shop.example/api/orders</code> from the browser to the server and back.</p>
+<h3>A letter to the hotel</h3>
+<p>You write to a small hotel on Gozo. On the envelope stands the address. In the letter it says what you want: &ldquo;I would like to see the rooms for May&rdquo; or &ldquo;I would like to book&rdquo;. Perhaps you enclose a sheet with your details. The hotel writes back. At the very top stands a short note, &ldquo;confirmed&rdquo; or &ldquo;unfortunately fully booked&rdquo;, and below it the details.</p>
+<p><b>HTTP</b> is this kind of correspondence between programs. The letter that goes out is called a <b>request</b>. It has a method, which says what you want, a path, which says what it is about, <b>headers</b> with additional information, and sometimes a <b>body</b> with contents. What comes back is the <b>response</b>, with a number at the top, headers and usually a body as well.</p>
 <div class="viz" data-viz="flow" data-k="request"></div>
+<p>Before the letter can travel, a few things happen that you never notice. The name of the shop is turned into a number, its <b>IP address</b>. A connection is opened. Both sides agree on a secret language, so that nobody on the way can read along. Only then does the request go off. In the animation you can take each of these steps by itself. Usually all of it takes less time than it takes to blink.</p>
 [[raw]]
+<p>This program writes a letter by hand, letter for letter, and prints the answer exactly as it comes. The first line contains the number: 201 Created. Then come the headers. Then an empty line. Then the contents. Nothing here is secret or complicated. It is text.</p>
+<p class="key">HTTP is a conversation of request and response. The method says what you want, the status code says how it went, and headers and body carry the details.</p>
+<h3>What the request wants</h3>
 <div class="tw"><table class="jt"><tr><th>Method</th><th>Meaning</th><th>Safe to repeat</th></tr>
 <tr><td>GET</td><td>read</td><td>yes</td></tr>
 <tr><td>POST</td><td>create, or run an action</td><td>no</td></tr>
@@ -381,6 +386,8 @@ PARTS = [
 <tr><td>PATCH</td><td>change some fields</td><td>usually not</td></tr>
 <tr><td>DELETE</td><td>remove</td><td>yes</td></tr>
 </table></div>
+<p>The last column of this table is worth more than it seems. Suppose the network breaks off, and you do not know whether your request has arrived. You may repeat a <code>GET</code> without a second thought. A <code>DELETE</code> as well, since something that is gone cannot disappear twice. A <code>POST</code> you may not simply repeat, because then you might have ordered two bicycles.</p>
+<h3>What the answer means</h3>
 <div class="tw"><table class="jt"><tr><th>Status</th><th>Group</th><th>Ones you see every day</th></tr>
 <tr><td>1xx</td><td>information</td><td>101 Switching Protocols (WebSockets)</td></tr>
 <tr><td>2xx</td><td>success</td><td>200 OK, 201 Created, 204 No Content</td></tr>
@@ -388,56 +395,96 @@ PARTS = [
 <tr><td>4xx</td><td>the client got it wrong</td><td>400 Bad Request, 401 Unauthorized, 403 Forbidden, 404 Not Found, 409 Conflict, 422 Unprocessable, 429 Too Many Requests</td></tr>
 <tr><td>5xx</td><td>the server failed</td><td>500 Internal Server Error, 502 Bad Gateway, 503 Service Unavailable, 504 Gateway Timeout</td></tr>
 </table></div>
+<p>The first digit tells you nearly everything. 2 means it worked. 3 means please go to another address. 4 means you have made a mistake. 5 means we have made one. If you see a 4, look at your own request. If you see a 5, look at the server.</p>
 ''', qa=True, qa_why='Every API test checks a method, a status code, headers and a body.',
         kw=['HTTP', 'request', 'response', 'method', 'GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'status code', 'headers', 'body', 'idempotent', '200', '201', '404', '500']),
     part('fetch', '📡', 'fetch and URLs', '''
-<p><code>fetch(url, options)</code> sends a request and returns a promise for the response. It is built into browsers and Node.js. Read the body once with <code>res.json()</code>, <code>res.text()</code> or <code>res.blob()</code>.</p>
+<h3>Sending the messenger</h3>
+<p><code>fetch</code> is the messenger built into the language. You give him the address and, if necessary, the letter. He runs off, and you get a promise that he will return.</p>
 [[fetch]]
+<p>The first call fetches the list of products. <code>res.status</code> is 200, and <code>res.ok</code> is a short form for &ldquo;the number begins with 2&rdquo;. The contents come only with <code>await res.json()</code>. That is a second step, because the envelope arrives before the whole letter does.</p>
+<p>The second call sends something along. Three things are needed for it: the method, a header that says that the contents are JSON, and the contents themselves as text. The server answers 201 and shows the new entry with its number.</p>
+<p>The third call asks for an address that does not exist. And now comes the thing that everybody overlooks once. The answer is 404, and the program goes on as if nothing had happened. No error, no <code>catch</code>.</p>
 <div class="warn"><code>fetch</code> only rejects when there is no response at all: a refused connection, a DNS error or an abort. A 404 or 500 still fulfils, so always check <code>res.ok</code> or <code>res.status</code>.</div>
-<p>Build URLs with the <code>URL</code> class instead of joining strings. It encodes spaces and symbols correctly, which hand built URLs often get wrong.</p>
+<p>Think of the messenger. He comes back with a note saying &ldquo;address unknown&rdquo;. For him the errand has succeeded. He was there and brings an answer. Only if the bridge is closed and he cannot get through at all does he report a failure. That is why <code>if (!res.ok)</code> belongs behind nearly every <code>fetch</code>.</p>
+<p class="key">fetch fails only when no answer comes at all. A 404 or a 500 is an answer, so check res.ok before you read the contents.</p>
+<h3>Addresses with awkward characters</h3>
+<p>If somebody searches for &ldquo;pens & pencils&rdquo; and you simply glue this into an address, the server sees two things. In an address the & sign separates one piece of information from the next.</p>
 [[url]]
+<p>The <code>URL</code> class takes addresses apart and puts them together. In the first half you see the pieces: protocol, name, port, path, the search word without the plus sign. In the second half the program sets a search word with an & in it, and the class turns it into <code>%26</code>. You do not have to know this. You only have to leave the building of addresses to this class.</p>
 ''', qa=['Playwright', 'Jest', 'Cypress'], qa_why='API tests send requests and read responses with fetch or a wrapper around it, such as Playwright request or Cypress cy.request.',
         kw=['fetch', 'Response', 'res.ok', 'res.status', 'res.json', 'headers', 'POST body', 'Content-Type', 'URL', 'URLSearchParams', 'encodeURIComponent', 'query string']),
     part('auth', '🔑', 'Authentication: 401 against 403', '''
-<p>Most APIs need you to prove who you are. A common pattern: log in once, receive a <b>token</b>, then send it on every request in the <code>Authorization: Bearer ...</code> header. Browsers usually keep the session in a cookie instead.</p>
+<h3>The wristband at the festival</h3>
+<p>At the entrance to a festival you show your ticket once and get a wristband. From then on nobody asks for your ticket any more. You hold up your arm. With a yellow band you may go to the meadow. Only with a red one can you go behind the stage. If you come with a yellow band to the stage door, the man knows exactly who you are, and he still does not let you in.</p>
+<p>With interfaces it is the same. You log in once with your password and get a <b>token</b>, a long secret text. You send it along with every request in the header <code>Authorization</code>.</p>
 [[auth]]
+<p>Go through the output line by line. Wrong password: 401. No token: 401. The customer may see her orders, 200, and not the reports of the management, 403. The administrator may do both.</p>
 <div class="vs"><div><b>401 Unauthorized</b>The server does not know who you are: no token, a wrong one or an expired one. Log in again.</div><div><b>403 Forbidden</b>The server knows exactly who you are, and you are not allowed to do this. Logging in again will not help.</div></div>
+<p>The two numbers are mixed up constantly, even by experienced people. Remember the festival. 401 means: I do not see a wristband. 403 means: I see it, and it is the wrong colour. In the first case logging in again helps, in the second it does not.</p>
+<p class="key">Log in once, receive a token and send it with each request. 401 means the server does not know who you are, 403 means it knows you and says no.</p>
 <div class="qa-box">Every protected endpoint deserves at least four tests: no token (401), a broken or expired token (401), a valid token without permission (403) and a valid token with permission (2xx). Checking that a customer cannot read another customer's order by changing an id is one of the most valuable security tests you can write.</div>
+<p>The last sentence in the box describes one of the most frequent holes in real systems. Asha is logged in and looks at order 7. She changes the 7 in the address to an 8 and sees somebody else&rsquo;s order. The wristband was right. Nobody had checked whether the order belonged to her as well.</p>
+<p>One remark on the example. It keeps passwords in readable form, so that it stays short. A real system never does that. It stores only a fingerprint that cannot be turned back.</p>
 ''', qa=True, qa_why='Authorisation bugs are among the most serious and the easiest to test at the API level.',
         kw=['authentication', 'authorization', 'token', 'Bearer', 'Authorization header', '401', '403', 'JWT', 'session', 'roles', 'access control']),
     part('server', '🖥️', 'Writing a server with Express', '''
-<p>On the server side, Node.js answers requests. <b>Express</b> is the most used library for it: you declare <b>routes</b> (a method plus a path) and a handler that receives the request and builds the response. <b>Middleware</b> runs before the routes, for example to parse JSON or check a token.</p>
+<h3>Now we are the hotel</h3>
+<p>So far you have been writing letters. Now you open the post yourself. A <b>server</b> is a program that waits, reads every request and answers it. In Node.js people like to use <b>Express</b> for this, a small library that sorts the post.</p>
+<p>You say: if somebody asks with <code>GET</code> for the products, do this. If somebody sends a new one with <code>POST</code>, do that. Each such rule is called a <b>route</b>. The colon in <code>/api/products/:id</code> marks a gap in which any number may stand.</p>
 [[express]]
+<p><code>express.json()</code> at the top is a helper that looks at every letter before the routes do and unpacks the contents. Such helpers are called <b>middleware</b>. You can line up several of them: one checks the token, one writes a log.</p>
+<p>Then follow four routes: list, single product, create, delete. Look at the check in the third. Without a name or with a price of zero the answer is 400 and a sentence that says what was wrong.</p>
+<p>In the output the program talks to itself. The mug is created and gets number 2. The free thing is refused. The search with a maximum price shows only the pen. The mug is deleted, 204, and afterwards it can no longer be found, 404.</p>
+<p class="key">A server matches method and path to a route, checks what came in, and answers with a fitting status code and a helpful message.</p>
 <div class="dev-box">Return the right status code and a helpful error body. Clients and tests rely on 201 with a <code>Location</code> header for created items, 204 with no body for deletes, 400 for bad input and 404 for missing items.</div>
 <div class="qa-box">Knowing how routes and status codes are written makes API bugs easier to explain: "POST with price 0 returns 400, as it should, but PUT with price 0 returns 200 and saves it" points straight at the missing check.</div>
+<p>A good error message is a kindness towards somebody you will never meet. &ldquo;Bad request&rdquo; makes them search. &ldquo;name and a positive price are required&rdquo; lets them carry on.</p>
+<p>This was a small server. How to build large ones, with tidy layers and a database, is shown in {{ch:js-express}} and the chapters after it.</p>
 ''', qa=['supertest'], qa_why='API test suites start a server like this one, and {{ch:js-api-testing}} tests this exact app with supertest.',
         kw=['Express', 'server', 'route', 'middleware', 'req.params', 'req.query', 'req.body', 'res.status', 'res.json', 'REST', 'CRUD', '201', '204', '400']),
     part('cors', '🛂', 'CORS and the same origin policy', '''
-<p>A browser keeps websites apart. A page from <code>https://shop.example</code> may freely <b>send</b> requests to other sites, but by default its JavaScript may not <b>read</b> the answers from a different <b>origin</b> (scheme, host and port together). This is the <b>same origin policy</b>, and it stops a random site you visit from reading your bank's API with your cookies.</p>
-<p><b>CORS</b> (Cross Origin Resource Sharing) is how a server says "this other origin may read my responses". For anything beyond a simple GET or form POST, such as a DELETE or a request with an <code>Authorization</code> header, the browser first sends a <b>preflight</b> <code>OPTIONS</code> request and only sends the real request if the answer allows it.</p>
+<h3>The doorman who protects the residents</h3>
+<p>In an apartment building lives an elderly man who lets everybody in who rings. The doorman therefore has a rule. A visitor from another house may drop a letter in the box. But he may not come back down with letters from the flats, unless the resident has written on a list: &ldquo;This one may.&rdquo;</p>
+<p>The browser is such a doorman. While you are looking at one page, you are also logged in at your bank and at your mail provider. If any page could read there in your name, that would be terrible. So the rule is: code from one <b>origin</b> may not read the answers from a different one. The origin consists of scheme, name and port together. This is called the <b>same origin policy</b>.</p>
+<p>Sometimes it should be allowed after all. The shop runs on <code>shop.example</code>, its interface on <code>api.shop.example</code>. Then the server hands the doorman the list. This list is called <b>CORS</b>.</p>
 <div class="viz" data-viz="flow" data-k="cors"></div>
+<p>With requests that change something, the doorman even asks in advance. He sends an <code>OPTIONS</code> request: &ldquo;Somebody from shop.example would like to delete here, is that all right?&rdquo; This is the <b>preflight</b>. Only if the answer is yes does the real request go off.</p>
 [[cors]]
-<p>The last line is the important lesson. CORS is enforced by the <b>browser</b>, not the server. Postman, curl, Node.js and API test tools ignore it completely. So a CORS setting never protects data: authentication and authorisation do that. CORS only decides which websites' JavaScript may read the responses inside a user's browser.</p>
+<p>The shop may delete. The foreign page may not, because the header is missing in the answer. And the shop may not use <code>PUT</code>, since only three methods stand on the list. Then comes the last line. A program without a browser asks from any origin whatsoever and gets the data without any trouble.</p>
+<p>This surprises many people, and it is entirely logical. The doorman stands in the browser. Whoever does not come through this building does not meet him. CORS protects the visitor of a page. It does not protect your data. For that you need the wristband.</p>
 <div class="tw"><table class="jt"><tr><th>Console message</th><th>What it usually means</th></tr>
 <tr><td>No 'Access-Control-Allow-Origin' header is present</td><td>The server did not list your origin, or the request failed before CORS headers were added (often a 500 or a proxy error)</td></tr>
 <tr><td>Response to preflight request does not pass access control check</td><td>The OPTIONS answer is missing the method or a header your request uses</td></tr>
 <tr><td>The value of the 'Access-Control-Allow-Origin' header must not be the wildcard '*' when the credentials mode is 'include'</td><td>Requests that send cookies need the exact origin, never <code>*</code></td></tr></table></div>
+<p class="key">The browser stops code of one origin from reading answers of another. With CORS headers a server allows exceptions, and outside the browser there is no such check.</p>
 <div class="qa-box">Test CORS in a real browser or by sending the same headers yourself: an allowed origin, an unknown origin, every method the UI uses, and requests with credentials. A "works in Postman, fails in the browser" bug report is almost always CORS, and the browser console message tells you which header is missing.</div>
 ''', qa=['Playwright', 'API testing'], qa_why='"Works in Postman, fails in the browser" is a classic bug report, and CORS settings need their own test cases.',
         kw=['CORS', 'same origin policy', 'origin', 'preflight', 'OPTIONS', 'Access-Control-Allow-Origin', 'Access-Control-Allow-Methods', 'Access-Control-Allow-Headers', 'credentials', 'Vary Origin', 'works in Postman fails in browser']),
     part('realtime', '📶', 'Real time: Server-Sent Events and WebSockets', '''
-<p>Normal HTTP is "ask, then get one answer". Live order tracking, chat, stock prices and multiplayer games need the server to <b>push</b> updates the moment they happen. Asking again every few seconds (polling) works but wastes requests and is always a little late. Two standard tools do better.</p>
+<h3>Asking all the time, or being told</h3>
+<p>On a long car journey a child asks: &ldquo;Are we there yet?&rdquo; After two minutes again. The parents answer the same thing thirty times. It would be easier to say: &ldquo;We will tell you when we can see the sea.&rdquo;</p>
+<p>Normal HTTP is the asking child. It can only ask and get an answer. If you want to follow a parcel, your page would have to ask every few seconds. There are two better ways.</p>
 <div class="vs"><div><b>Server-Sent Events (SSE)</b>One long HTTP response that never ends. The server writes <code>data:</code> lines whenever something happens. One direction only, from server to page. Browsers reconnect automatically with <code>EventSource</code>. Good for notifications, progress bars and live order status.</div><div><b>WebSocket</b>The connection starts as HTTP, switches protocol (status 101) and becomes a two way channel. Either side can send a message at any time. Good for chat, collaborative editing and games.</div></div>
+<p><b>Server-Sent Events</b> are like the radio. You switch on, and from then on somebody speaks. You cannot say anything back, and mostly you do not need to. A <b>WebSocket</b> is a telephone call. The line remains open, and both can speak whenever they want.</p>
 [[realtime]]
-<p>In the browser, SSE is <code>new EventSource(url)</code> with an <code>onmessage</code> handler, and a WebSocket is <code>new WebSocket("wss://...")</code> with <code>send</code> and <code>onmessage</code>. Node.js 22 and later has the same WebSocket client built in, which is what the example uses.</p>
+<p>In the first half the server keeps the answer open and writes three times. The page receives each step as soon as it is there. In the second half the server greets with &ldquo;welcome&rdquo;, the client says &ldquo;ping&rdquo;, and the server repeats it. Both messages went over the same open line.</p>
+<p class="key">Server-Sent Events let the server push messages in one direction. A WebSocket keeps a line open on which both sides can speak at any time.</p>
+<p>Choose the simplest one that is enough. For a progress bar or news the radio will do. For a chat or a game you need the telephone. And if something changes only every five minutes, asking is perfectly all right.</p>
 [[pw-realtime]]
 <div class="qa-box">Live features need tests for the unhappy paths: the connection drops and comes back, messages arrive out of order or twice, the user opens two tabs, and the server sends an update for an order the page is not showing. Faking the server side, as above, makes each case repeatable.</div>
+<p>An open line has a problem that a letter does not have. It can break off, and nobody says so. The train goes into a tunnel, and afterwards the page shows an old state and looks quite healthy. So always think about what happens after the tunnel.</p>
 ''', qa=['Playwright'], qa_why='Live updates are hard to test without controlling the server, and Playwright can watch and fake WebSocket traffic.',
         kw=['real time', 'Server-Sent Events', 'SSE', 'EventSource', 'text/event-stream', 'WebSocket', 'ws', '101 Switching Protocols', 'polling', 'push', 'routeWebSocket', 'live updates']),
     part('node', '🧰', 'Node.js core modules', '''
-<p>Node.js comes with modules for files, paths, processes and more. Test suites use them to read test data, write reports and run other tools.</p>
+<h3>What the workshop has on its shelves</h3>
+<p>In the browser JavaScript may not touch your files, and that is a good thing. In Node.js it may. Here there are ready-made modules for it that belong to the installation.</p>
 [[node-core]]
+<p>The program writes a small table into a file, in a format called <b>CSV</b>, in which commas separate the columns. Then it reads it again. The first line provides the headings, and each further line becomes an object. After that it creates a folder and puts a report in it.</p>
+<p><code>path.join</code> deserves attention. On Windows the pieces of a path are separated by a backslash, elsewhere by a slash. If you put them together yourself, it works on your computer and not on that of your colleague. <code>path.join</code> knows where it is.</p>
+<p>And look at the active users: <code>active: 'true'</code>, with quotation marks. A CSV file contains only text. If you wrote <code>if (user.active)</code> here, everybody would be active, even with &rsquo;false&rsquo;.</p>
 [[child]]
+<p>Here the program starts a second program and reads what it says. Every program leaves a number behind when it ends, the <b>exit code</b>. 0 means all is well, everything else means trouble. Every automatic pipeline works with this number. If a script reports failures and still ends with 0, nobody notices the red text.</p>
 <div class="tw"><table class="jt"><tr><th>Module</th><th>Used for</th></tr>
 <tr><td><code>node:fs/promises</code></td><td>read and write files and folders</td></tr>
 <tr><td><code>node:path</code></td><td>join and split file paths the same way on Windows, macOS and Linux</td></tr>
@@ -445,13 +492,29 @@ PARTS = [
 <tr><td><code>node:crypto</code></td><td>random ids (<code>randomUUID</code>) and hashes</td></tr>
 <tr><td><code>node:test</code>, <code>node:assert</code></td><td>the built in test runner ({{ch:js-unit-testing}})</td></tr>
 </table></div>
+<p class="key">Node.js brings modules for files, paths and other programs. Build paths with path.join, and remember that programs report success or failure with an exit code.</p>
 ''', qa=True, qa_why='Data driven tests read CSV and JSON files, and custom reports are written with fs and path.',
         kw=['fs', 'fs/promises', 'readFile', 'writeFile', 'mkdir', 'path', 'path.join', 'os', 'process.argv', 'child_process', 'execFile', 'CSV', 'test data']),
     part('scenario', '🎬', 'Real world scenario: a mock API for UI tests', '''
+<h3>The stand-in for the bad-tempered colleague</h3>
+<p>A theatre group rehearses a scene with a landlord who is sometimes friendly, sometimes late and sometimes in a rage. The real actor is on tour. So somebody from the group stands in for him. The advantage is that you can say to the stand-in: &ldquo;Now please be late. Now be furious.&rdquo; With the real one you would have to wait until he happens to be.</p>
 <div class="scenario"><b>The situation</b>The real backend is shared, slow and its data changes all the time, so UI tests fail for reasons that have nothing to do with the UI. You need an API that each test can reset, fill with data, slow down and make fail on purpose.</div>
+<p>A <b>mock</b> is such a stand-in for a server.</p>
 [[scenario]]
-<p>The <code>/__test</code> routes exist only in the mock. A test resets the state, sets up exactly the products it needs and can inject a 503 to check that the page shows a friendly error and a retry button. A delay shows whether loading spinners appear.</p>
+<p>The normal route delivers the products. In addition there are two routes that begin with <code>/__test</code> and exist only here. With one the test sets the state, with the other it says: &ldquo;At the next question answer with 503.&rdquo;</p>
+<p>In the output you see the stand-in in all his moods. Empty catalogue. One product. An injected error. Then normal again. And at the end a slow answer that took about 300 milliseconds. For each of these cases you can now look at what the page does. Does it show a friendly sentence, or a white area. Does something turn while you wait, or do people press the button six times.</p>
 <div class="tip">Playwright can do the same without a server by intercepting requests with <code>page.route()</code>, and Cypress with <code>cy.intercept()</code>. A mock server is still useful when mobile apps or several services need the same fake.</div>
+<h3>A second example: the boat hire at Bled</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>Neža runs a boat hire at the lake in Bled, with a page on which you see how many boats are free. Her brother Matic has built it. Every two seconds the page asks the server. On a sunny Sunday 900 people have the page open on their phones, and that makes 450 requests per second. The server gives up at half past eleven.</p>
+<p>In the evening they sit together. &ldquo;How often does the number change?&rdquo; asks Neža. Matic looks: about every three minutes. So of ninety questions eighty-nine were answered with &ldquo;nothing new&rdquo;. He changes to Server-Sent Events. Now the page is told when a boat leaves or returns.</p>
+<p>The following Sunday the server is bored. But around noon a woman calls. On her phone it has said &ldquo;4 free&rdquo; for an hour, and there are none left. She had been in a tunnel, the connection had broken off, and the page had not noticed anything. Matic finds the cause: he had written the receiving part himself and forgotten the reconnecting. With the <code>EventSource</code> of the browser that comes for free. In addition a small line now stands below the number: &ldquo;as of 12:04&rdquo;. Neža thinks this line is the best thing about the whole page.</p>
+<h3>A wrong belief: a mock proves that everything works</h3>
+<p>The stand-in says what you have told him to. If the real landlord changes his text, the rehearsal still goes well, and the premiere goes wrong. A mock proves that your page can deal with certain answers. Whether the real server gives these answers is a different question. So keep a few tests that talk to the real one.</p>
+<p class="key">A mock server gives each test its own data, errors and delays on command. Keep a few tests against the real server, because a mock only says what you taught it.</p>
+<h3>What you should take with you</h3>
+<p>Everything on the network is letters. The method says what you want, the number says how it went, and the first digit tells you whose turn it is to look. <code>fetch</code> brings every answer, including the unpleasant ones, so look at it. The wristband says who you are, the doorman in the browser protects your visitors, and neither replaces the other. And whoever wants to know how a page behaves when things go wrong needs a stand-in that can be bad-tempered on command.</p>
+<p>Something for today: open a page you like, press F12 and choose the Network tab. Reload. Look for one request with 200, one with 304 or 301, and if you find one, a 404. For each of them say in one sentence what the letter wanted and what the hotel answered.</p>
 ''', qa=['Playwright', 'Cypress'], kw=['mock API', 'mock server', 'test double', 'fault injection', 'reset state', 'health check', 'page.route', 'cy.intercept', 'Express']),
 ]
 
