@@ -251,6 +251,9 @@ K.lesson('idea', 'Iterators and generators: one value at a time', f'''
 <p>You have written dozens of <code>for</code> loops. Now you see what goes on behind them. <code>iter(nums)</code> asks the list for somebody who will walk through it, an iterator. With <code>next(it)</code> you say to him: the next one, please. When nothing is left, he raises <code>StopIteration</code>. That is not an accident but his way of saying &ldquo;that was the last one&rdquo;.</p>
 <p>The part in the middle is a <code>for</code> loop taken apart. Get a walker, ask for the next one, stop at the signal. That is all there is to it. Each <code>for</code> in Python does exactly that, whether it is running over a list, a text or a file.</p>
 {note('iter(nums) gave a NEW iterator each time, so the first answer was False. An iterator returns itself from iter(), so the second was True. That is the whole difference: an iterable can make many iterators, an iterator is one walk that can be used once.', 'exam')}
+<h3>Why there are two different things</h3>
+<p>One might ask why the list does not simply remember for itself where one has got to. Then there would be no need for a walker. Imagine two people reading the same book and sharing one single bookmark. As soon as one turns the page, the other has lost his place.</p>
+<p>That is why the bookmark is a thing of its own. Each loop gets its own. Two loops one inside the other over the same list work without disturbing each other, because each has its own walker. The list itself does not even know that somebody is reading in it.</p>
 ''', kw=['iterable', 'iterator', 'iter', 'next', 'StopIteration', 'for loop', 'lazy', 'generator'])
 
 K.lesson('classes', 'Writing iterators as classes', f'''
@@ -277,6 +280,10 @@ K.lesson('generators', 'Generator functions and yield', f'''
 <p>Look carefully at the first two lines of the output. <code>countdown(2)</code> was called, and &ldquo;start&rdquo; does not appear. Nothing has run yet. The state is GEN_CREATED: the cook is standing there, the knife still in the drawer. Only with the first <code>next</code> does he begin. After that GEN_SUSPENDED, he has handed over the plate and is waiting with the knife in his hand. At the end GEN_CLOSED.</p>
 <p>That &ldquo;start&rdquo; does not appear when calling surprises almost everybody. It has a consequence: a mistake in the function only becomes visible at the first <code>next</code> too, perhaps in a completely different place in the program.</p>
 {note('A function that contains yield anywhere is a generator function. Calling it runs nothing: the first line, print("start"), only ran at the first next(). After the last value the generator is closed, and list() on a used generator gives an empty list.', 'exam')}
+<h3>Step by step with a pencil</h3>
+<p>Take <code>countdown(2)</code> and draw a line for each <code>next</code>.</p>
+<ul><li>Calling. A cook appears. Nothing else happens.</li><li>First next. The function starts at the top, prints &ldquo;start&rdquo;, arrives at <code>yield n</code> with n equal to 2, hands over the 2 and freezes there.</li><li>Second next. It thaws, goes to the line after it, <code>n -= 1</code>, so n is 1. Back to <code>while</code>, on to <code>yield</code>, hands over the 1 and freezes.</li><li>Third next. It thaws, n becomes 0, the loop ends, &ldquo;done&rdquo; is printed, and the function is at its end. That is when <code>StopIteration</code> is raised.</li></ul>
+<p>Notice when &ldquo;done&rdquo; appears. Not after the last value, but only when somebody asks once more. A cook tidies up the kitchen when no further order comes, and he only notices that when somebody looks in. If nobody asks again, the last lines of a generator are perhaps never carried out. Do not put anything important there that has to happen in any case.</p>
 <h3>Without an end and yet not a mistake</h3>
 {run('infinite')}
 <p><code>while True</code> without a <code>break</code> is normally a sign of trouble. Here it is quite all right. The cook would go on for ever, but he only works when somebody asks. <code>islice</code> asks ten times and then leaves.</p>
@@ -305,6 +312,9 @@ K.lesson('pipelines', 'Generator pipelines', f'''
     'chain small generators. Each stage does one job, can be tested alone and reused in another pipeline.')}
 <h3>How to get there from an ordinary loop</h3>
 <p>Suppose you have a loop with thirty lines that reads, checks, converts and adds up. Pull out one task after another into a small generator with a speaking name. At the end there are four functions, each of which can be tested on its own, and one line at the bottom reads like a sentence: <code>total(converted(valid(read_lines(file))))</code>. The work done is the same. What has been gained is that each piece has only one reason to be wrong.</p>
+<h3>The mistake with the closed file</h3>
+<p>A trap that you should have heard of is the following. A function opens a file with <code>with</code> and gives back a generator that reads from it. The <code>with</code> ends at the <code>return</code>, the file is closed, and only then does somebody begin to ask. &ldquo;I/O operation on closed file.&rdquo; The cook has been told to fetch something from a shop that has already shut.</p>
+<p>The remedy: open the file inside the generator, so that the <code>with</code> surrounds the <code>yield</code>. Then the file stays open as long as the generator lives and is closed at the end.</p>
 ''', kw=['pipeline', 'lazy evaluation', 'chaining generators', 'log processing', 'streaming'])
 
 K.lesson('delegation', 'yield from, send, throw and close', f'''
@@ -344,6 +354,9 @@ K.lesson('lazy', 'Lazy tools you already use', f'''
 {note('A common bug: saving map(...) or zip(...) in a variable, looping over it once for a check, and then finding it empty the second time. Wrap it in list(...) if you need it twice.', 'warn')}
 <h3>A wrong belief: generators are faster</h3>
 <p>They are thriftier, and that is something else. If you need all the values anyway, and there are only a few thousand, a list is just as quick or even a little quicker, and in addition you can count it, look at it twice and jump to the middle of it. A generator pays off when there are a great many values, when you want to stop early, or when the first result is needed before the last one has been calculated. In all other cases take the list. It is easier to look into.</p>
+<h3>Three questions before you choose</h3>
+<p>Do I need the values more than once? Then a list. Do I need to know how many there are, or do I want to sort? For both one has to have seen everything, so a list as well. Are there very many, or does it perhaps never end, or do I want to stop early? Then a generator.</p>
+<p>You can always change over. <code>list(generator)</code> turns a tour into a museum by building up everything at once. In the other direction <code>iter(the_list)</code> is enough. And if you are not certain, begin with the list. Exchanging square brackets for round ones is a change of two characters.</p>
 ''', kw=['range', 'dict views', 'zip', 'map', 'enumerate', 'reversed', 'iter sentinel', 'lazy built ins'])
 
 K.lesson('maths', 'The maths: memory, early stopping and counting', f'''
