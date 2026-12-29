@@ -7,18 +7,26 @@ from sqlkit import SKit, pk, value, grid
 K = SKit()
 
 K.lesson('scalar', 'A query inside a query', f'''
-<p>"Which products cost more than the average price?" has two steps: first work out the average, then compare each product with it. A <b>subquery</b> lets you write both steps in one statement. The inner query, in brackets, runs first and hands its answer to the outer query.</p>
+<h3>The question before the question</h3>
+<p>&ldquo;Bring everybody who is taller than the average.&rdquo; You cannot begin with that. First you have to measure everybody and calculate the average. Only then can you go round again and compare. The task contains a second task.</p>
+<p>In SQL you may write this smaller question into the larger one, in brackets. It is called a subquery. The database answers the inner one first, puts the result in its place, and then goes on as if you had written a number there yourself.</p>
 {K.sql('above', """SELECT name, price
 FROM products
 WHERE price > (SELECT AVG(price) FROM products)
 ORDER BY price;""", title='Products above the average price', notes={3: f"The subquery returns one value, the average ({value('shop', 'SELECT round(avg(price), 1) FROM products')}). The outer WHERE compares every price with it."})}
-<p>A subquery that returns exactly one value is called a <b>scalar subquery</b>. You can use it anywhere a single value fits: in WHERE, in the SELECT list, even inside a calculation.</p>
+<p>Cover the bracket with your thumb and write 540.2 above it. Then it says <code>WHERE price &gt; 540.2</code>, and you know that from chapter 1.3. Why not write the number down right away? Because tomorrow another product will be added. Then the average is different, and your number is out of date. The bracket calculates anew every time.</p>
+<h3>In the list too</h3>
 {K.sql('inselect', """SELECT name, price,
        price - (SELECT AVG(price) FROM products) AS above_average
 FROM products
 ORDER BY above_average DESC
 LIMIT 3;""", title='A subquery in the SELECT list', notes={2: 'The same average is subtracted from every price.'})}
+<p>Wherever a single value fits, a subquery that provides a single value also fits. Here the average is subtracted from every price. The headphones are 958.80 above it. The strange number for the football, 309.79999…, comes from the way in which computers store decimal places. A <code>ROUND</code> around it makes it presentable.</p>
+<p>A subquery of this kind is called scalar. The word means nothing more than: one value, neither a list nor a table.</p>
 {note('If a scalar subquery returns more than one row, SQLite quietly uses the first row, while PostgreSQL and SQL Server raise an error. Make sure a scalar subquery can only return one row, for example with an aggregate or a key lookup.', 'warn')}
+<h3>How to build one</h3>
+<p>Never begin with the whole thing. Write the inner question by itself first and run it. Is it right? One single value? Then put brackets round it and build the outer one around it. If the result is strange, take the inner one out again and look at it on its own.</p>
+<p>It is like a set of Russian dolls. Whoever paints them paints each one separately and only puts them into one another at the end.</p>
 {K.lab('l-max', 'e', 'The most expensive product', 'Show the <code>name</code> of the product whose price equals the highest price, using a subquery.', 'SELECT name FROM products WHERE price = (SELECT MAX(price) FROM products);', hint='WHERE price = (SELECT MAX(price) FROM products).', why='The inner query finds the top price, the outer query finds who has it. Ties would all be returned.')}
 ''', kw=['subquery', 'nested query', 'scalar subquery', 'inner query', 'outer query', 'above average'])
 K.talk('scalar', '''A subquery is a query inside brackets inside another query. It lets you answer two step questions in one go. To find products that cost more
@@ -28,19 +36,26 @@ careful that it really returns one row. SQLite quietly takes the first row if th
 a friend for the class average before deciding who scored above it.''')
 
 K.lesson('in', 'IN and NOT IN with a list from a query', f'''
-<p>A subquery can also return a whole column of values. <code>IN</code> then checks whether a value is in that list. "Customers who placed an order" is "customers whose id is in the list of customer ids in orders".</p>
+<h3>The list at the door</h3>
+<p>At the entrance to a concert there is somebody with a list. Your name is on it, or it is not. Where the list comes from does not matter to them. Perhaps somebody wrote it by hand. Perhaps it was printed ten minutes ago from the bookings.</p>
+<p><code>IN</code> compares with a list. Up to now you had written it yourself, <code>IN ('Sports', 'Kitchen')</code>. Now you let a query write it.</p>
 {K.sql('in', """SELECT name
 FROM customers
 WHERE id IN (SELECT customer_id FROM orders WHERE status = 'pending');""", title='Customers with a pending order', notes={3: 'The inner query returns a list of ids. IN keeps customers whose id is in that list.'})}
+<p>First the inner one: which customer numbers have an open order? Those are 2 and 1. Then the outer one: who are they? Asha and Ravi. Two simple questions, one after the other.</p>
+<p>Could one do the same thing with a join? Yes. But if somebody has two open orders, a join would list them twice. With <code>IN</code> everybody appears at most once. Either you are on the list or you are not. How often you are on it does not matter.</p>
 {K.sql('notin', """SELECT name
 FROM customers
 WHERE id NOT IN (SELECT customer_id FROM orders);""", title='Customers who never ordered', notes={3: 'Safe here only because orders.customer_id never holds NULL in this data.'})}
+<p>The opposite, <code>NOT IN</code>, finds those who are missing from the list. And here the trap from chapter 2.2 is waiting. If there is only one single illegible name on the list, a NULL, then nobody gets in any more.</p>
 {note('Remember the NULL trap from chapter 2.2: if the subquery list contains even one NULL, NOT IN returns no rows at all. NOT EXISTS, in the next lesson, does not have this problem.', 'warn')}
 {table(['Operator', 'True when', 'Engines'], [
     ['<code>x IN (subquery)</code>', 'x equals some value in the list', 'all'],
     ['<code>x NOT IN (subquery)</code>', 'x equals no value, and the list has no NULL', 'all'],
     ['<code>x &gt; ANY (subquery)</code>', 'x is bigger than at least one value', 'PostgreSQL, MySQL, SQL Server, Oracle (not SQLite)'],
     ['<code>x &gt; ALL (subquery)</code>', 'x is bigger than every value', 'PostgreSQL, MySQL, SQL Server, Oracle (not SQLite)']])}
+<h3>When is what better</h3>
+<p>A rule of thumb. If you only want to check whether there is something in another table, take <code>IN</code> or <code>EXISTS</code>. If you want to see something from the other table, a name, a date, take a join. &ldquo;Which customers have ordered?&rdquo; is checking. &ldquo;Which customers have ordered, and when?&rdquo; is seeing.</p>
 {K.lab('l-in', 'm', 'Products someone bought', 'Show the <code>name</code> of every product that appears in at least one order line, using IN.', 'SELECT name FROM products WHERE id IN (SELECT product_id FROM order_items);', hint='id IN (SELECT product_id FROM order_items).', why='IN checks membership in the list the subquery returns. Duplicates in the list do not repeat rows.')}
 ''', kw=['IN subquery', 'NOT IN subquery', 'ANY', 'ALL', 'membership', 'list subquery'])
 K.talk('in', '''A subquery can return a whole column, a list of values, and IN checks whether a value is in that list. Customers with a pending order are customers
@@ -50,14 +65,20 @@ also offer ANY and ALL, for tests like bigger than every value in a list, but SQ
 IN means your name is on the list.''')
 
 K.lesson('exists', 'EXISTS and correlated subqueries', f'''
-<p>A <b>correlated subquery</b> refers to a column of the outer query, so it runs again for every outer row, like a question asked about each person in turn. <code>EXISTS</code> is true when the subquery returns at least one row. It does not care what the row contains, which is why people write <code>SELECT 1</code> inside it.</p>
+<h3>Going from door to door</h3>
+<p>A caretaker is to find out in which flats there is a smoke alarm. He has no list. He goes to each door, rings the bell, looks inside. As soon as he sees one, he ticks it off and goes on. He does not count how many there are. He does not want to know which make it is. One is enough.</p>
+<p><code>EXISTS</code> is this caretaker. For each outer row it asks the inner question anew: is there at least one? A yes on the first hit, and on to the next.</p>
 {pk('sqexists')}
+<p>Watch how the number of the customer changes in the inner question. For Asha it is asked whether there is an order with customer number 1, for Ravi with number 2. Then switch to NOT EXISTS. The caretaker does the same tour. He only ticks off the others.</p>
 {K.sql('exists', """SELECT c.name
 FROM customers AS c
 WHERE NOT EXISTS (
   SELECT 1 FROM orders AS o
   WHERE o.customer_id = c.id
 );""", title='NOT EXISTS: never ordered, NULL safe', notes={5: 'c.id comes from the outer row, so the inner query is asked once per customer.'})}
+<p>What is new is <code>o.customer_id = c.id</code>. The <code>c</code> comes from outside. The inner question can no longer be asked on its own. If you mark it and run it alone, there is an error, because nobody knows which customer is meant. This is called correlated, that is, tied to the outer row.</p>
+<p>And why <code>SELECT 1</code>? Because it does not matter what comes back. The caretaker only looks at whether anything is there. One could also write <code>SELECT 'banana'</code>.</p>
+<h3>Asking everybody about their own group</h3>
 {K.sql('corr', """SELECT p.name, p.category, p.price
 FROM products AS p
 WHERE p.price = (
@@ -65,11 +86,15 @@ WHERE p.price = (
   WHERE p2.category = p.category
 )
 ORDER BY p.category;""", title='The most expensive product in each category', notes={5: 'For each product, the inner query finds the top price of that product’s own category.'})}
+<p>This is a question that comes up constantly: the most expensive in each category. For the headphones it is asked: what is the highest price in electronics? 1,499. Is that you? Yes. For the charger the same question, the same number, and the answer is no.</p>
+<p>It is like asking every child in the playground: &ldquo;Are you the tallest in your class?&rdquo; Each one looks round in their own class and says yes or no. If two are equally tall, both say yes. This too is right and is often forgotten.</p>
 {table(['', 'IN', 'EXISTS'], [
     ['Looks at', 'the values the subquery returns', 'only whether any row comes back'],
     ['NULL in the subquery', 'NOT IN breaks', 'NOT EXISTS works'],
     ['Stops early', 'engine dependent', 'yes, at the first matching row'],
     ['Typical use', 'short lists, readable filters', 'anti joins, correlated checks']])}
+<h3>Is that not dreadfully slow</h3>
+<p>If the caretaker has to go to each of 10,000 doors and search the whole flat, yes. In practice there are two things that help. With an index he knows immediately which drawer to look in. And many databases notice that the question can be rewritten into a join and do so without telling you. So first write what is clearest to read. If it is too slow, you measure.</p>
 {K.lab('l-exists', 'm', 'Customers with a delivered order', 'Show the <code>name</code> of every customer who has at least one order with status delivered. Use EXISTS.', "SELECT c.name FROM customers AS c WHERE EXISTS (SELECT 1 FROM orders AS o WHERE o.customer_id = c.id AND o.status = 'delivered');", hint='Correlate on o.customer_id = c.id and add the status test inside.', why='EXISTS is true for a customer as soon as one delivered order is found.')}
 ''', kw=['EXISTS', 'NOT EXISTS', 'correlated subquery', 'SELECT 1', 'semi join', 'per row subquery', 'greatest per group'])
 K.talk('exists', '''A correlated subquery mentions a column from the outer query, so it is asked again for every outer row. EXISTS is true when the inner query finds
@@ -79,7 +104,9 @@ expensive product in each category, by comparing each product with the top price
 Think of a teacher asking each student in turn, did you bring your homework.''')
 
 K.lesson('derived', 'Subqueries in FROM: derived tables', f'''
-<p>A subquery in the FROM clause builds a temporary table that the outer query reads like any other table. It is called a <b>derived table</b> and it must have an alias. It is perfect for "aggregate first, then filter or join the aggregate".</p>
+<h3>Interim results on a slip of paper</h3>
+<p>A cook needs three litres of stock for a soup. The stock itself is a recipe. So she cooks it first, puts it in a pot and writes &ldquo;stock&rdquo; on it. From then on she does not care any more how it was made. It is an ingredient like water or salt.</p>
+<p>A subquery in the <code>FROM</code> is a pot like this. It is called a derived table. The outer query reads from it as if it were a real table, and it needs a label, that is, an alias.</p>
 {K.sql('derived', """SELECT t.customer_id, t.items
 FROM (
   SELECT o.customer_id, SUM(oi.qty) AS items
@@ -92,7 +119,11 @@ WHERE t.items > (SELECT AVG(items) FROM (
   FROM orders AS o JOIN order_items AS oi ON oi.order_id = o.id
   GROUP BY o.customer_id))
 ORDER BY t.items DESC;""", title='Customers who bought more items than the average customer', notes={3: 'Inner step: items bought per customer.', 7: 'The derived table is named t.', 8: 'Compare each customer with the average of those totals.'})}
-<p>That query repeats the same inner query twice. Chapter 4.3 introduces <code>WITH</code> (common table expressions), which names a subquery once and reuses it, making such queries much easier to read.</p>
+<p>Take it apart from the inside.</p>
+<ul><li>In the pot <code>t</code> it says how many pieces each customer has bought altogether. Asha 12, Meera 14, and so on.</li><li>In the second pot is the same thing, and the average of it is calculated.</li><li>The outer query compares the two and leaves two customers.</li></ul>
+<p>Why not all at once with <code>AVG(SUM(qty))</code>? Because these are two storeys. First add up per customer, then form the average over the customers. SQL does not permit two storeys in one step. Whenever you want to squeeze something together that has already been squeezed together, you need a pot in between.</p>
+<h3>The pot that is cooked twice</h3>
+<p>You will have noticed that the same recipe stands there twice. This is annoying to read, and if somebody only corrects one of them, both are wrong. In chapter 4.3 you will get to know <code>WITH</code>. It gives the pot a name at the very top, and after that one may use it as often as one likes. The query from above then has half the number of lines.</p>
 {scene('the loyalty programme', '<p>A shop wants to send a gift to customers who spend more than the average customer. The analyst first builds "spend per customer" as a derived table, then compares each row with the average of that table. Two clear steps, one query, and the marketing team gets the list in seconds.</p>')}
 {K.lab('l-derived', 'h', 'Average order size', 'Return one column <code>avg_items</code>: the average number of items (sum of qty) per order, rounded to 2 decimals.', 'SELECT ROUND(AVG(items), 2) AS avg_items FROM (SELECT order_id, SUM(qty) AS items FROM order_items GROUP BY order_id) AS t;', hint='First SUM(qty) per order in a derived table, then AVG over it.', why='You cannot nest aggregates such as AVG(SUM(qty)) directly, so the derived table computes the inner step first.')}
 ''', kw=['derived table', 'subquery in FROM', 'inline view', 'aggregate then filter', 'nested aggregate'])
@@ -103,12 +134,26 @@ which works but is hard to read, and that is exactly the problem the WITH clause
 separate sheet of paper before writing the final answer.''')
 
 K.lesson('levels', 'From intuition to research', f'''
+<h3>From the small question to the semi join</h3>
 {ladder(
     '<p>A subquery is a small question you answer first, so the big question can use the answer.</p>',
     '<p>Scalar subqueries return one value, IN subqueries one column, derived tables a whole table. Correlated subqueries are evaluated per outer row, at least logically.</p>',
     '<p>Optimizers unnest subqueries: an IN or EXISTS subquery becomes a semi join, NOT EXISTS an anti join, and a correlated scalar subquery a join with a grouped derived table. After unnesting, the join algorithms from chapter 3.2 apply.</p>',
     '<p>Decorrelation of arbitrary nested queries is an active research topic. A 2015 paper by Neumann and Kemper, Unnesting Arbitrary Queries, showed a general method that removes correlation from any subquery, and systems such as Umbra and DuckDB build on it.</p>')}
 {deep('Rewriting a correlated subquery as a join', '<p>The "most expensive product per category" query can be written as a join to a derived table: <code>JOIN (SELECT category, MAX(price) AS top FROM products GROUP BY category) AS m ON m.category = p.category AND p.price = m.top</code>. Window functions in chapter 6.1 give a third way.</p>')}
+<h3>A second example: the swimming races of Balatonfüred</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>On Lake Balaton in Hungary there is a swimming race every summer. Dóra is responsible for the results. 1,800 swimmers, seven age groups, one table with times.</p>
+<p>&ldquo;Who was faster than the average?&rdquo; asks the local newspaper. She writes the inner question, gets 2 hours and 14 minutes, puts brackets round it, and there are 903 names. Too many for a newspaper. &ldquo;Then the fastest of each age group.&rdquo; She thinks of the playground: is there nobody in your group who is faster than you? <code>WHERE NOT EXISTS (SELECT 1 FROM results AS r2 WHERE r2.age_group = r.age_group AND r2.time &lt; r.time)</code>. Seven groups, eight names. In the group from 60 onwards two women touched the board at exactly the same moment. Her father Lajos, who has been measuring with a stopwatch for thirty years, is delighted. In earlier years the second one would have been left out.</p>
+<p>Then a complaint comes in. A man is missing from the results. He had started but does not appear on the list of those who gave up either. Dóra looks for all the starters who are neither here nor there. <code>WHERE number NOT IN (SELECT number FROM finished)</code>. Empty. Nobody is missing, says the computer. The man is standing in front of her in his swimming trunks.</p>
+<p>She looks at the inner list on its own. Between 1,790 numbers there is one single gap, a NULL. Somebody had crossed the line, and the chip had not been readable. Because of this one unreadable number the whole list was useless. With <code>NOT EXISTS</code> three names appear, among them the man. He was the one with the broken chip.</p>
+<p>His time stands in Lajos&rsquo;s exercise book. He had stopped him by hand, just in case.</p>
+<h3>A wrong belief: whoever writes one large query is good</h3>
+<p>There are queries with six levels of brackets in which nobody finds their way around any more, not even the person who wrote them. They are sometimes shown around like trophies. In a year&rsquo;s time somebody will rewrite them, because they do not dare to change anything.</p>
+<p>Good people build with small pots. Each has a name that says what is in it. Each can be tasted separately. If the soup tastes odd, one knows which pot to look into. The database hardly minds. For the reader it is the difference between a kitchen and a rubbish dump.</p>
+<h3>What you should take with you</h3>
+<ul><li>A subquery is a smaller question in brackets, and it is answered first.</li><li>Scalar: one value. <code>IN</code>: a list. In <code>FROM</code>: a table with a name.</li><li>Correlated means: the inner question depends on the outer row and is asked for each one.</li><li><code>EXISTS</code> stops at the first hit and is not disturbed by NULLs.</li><li>If you only want to check, take <code>IN</code> or <code>EXISTS</code>. If you want to see something, take a join.</li><li>Squeezing together something already squeezed together needs a pot in between.</li><li>Always test from the inside outwards.</li></ul>
+<p>Something for today: find all orders with more pieces than the average order. First write the inner question alone, then put it in brackets.</p>
 ''', kw=['unnesting', 'decorrelation', 'semi join', 'anti join', 'Neumann and Kemper'])
 K.talk('levels', '''Climbing the ladder again. For a beginner, a subquery is a small question you answer first. At college level, scalar subqueries give one value, IN
 subqueries give one column, and derived tables give a whole table, while correlated subqueries are asked once per outer row. At masters level,
