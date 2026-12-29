@@ -346,6 +346,7 @@ PARTS = [
     part('es2026', '🆕', 'ES2026 and ES2027: using, Error.isError, upsert and more', '''
 <h3>The list by the front door</h3>
 <p>Before going on holiday the same list always hangs by the front door: turn off the stove, close the windows, turn off the water. And as you came in, so you go out, only in reverse: what was turned on last is turned off first. If you leave in a hurry because the taxi is hooting, something is forgotten.</p>
+<p>The biggest addition of these two years is a list that does itself. Before we come to it, here are the smaller tools of ES2026:</p>
 <ul>
 <li><b>Error.isError</b> tells you whether a value is a real error, even one made in another frame or a <code>vm</code> context, where <code>instanceof Error</code> gives the wrong answer.</li>
 <li><b>Array.fromAsync</b> collects an async iterable, such as pages of API results, into one array.</li>
@@ -354,8 +355,8 @@ PARTS = [
 <li><b>Iterator.concat</b> joins several iterables lazily, and <b>JSON.parse source text access</b> lets a reviver read the original text of a number, so long ids survive as BigInt.</li>
 <li><b>Math.sumPrecise</b> adds a list of numbers without the rounding drift of a loop. It is in the standard but not yet in Node.js 26, so it appears in the last part.</li>
 </ul>
-<p>The list in the box is a collection of small tools. Each one replaces a helper function that stands in thousands of projects, always slightly different and sometimes slightly wrong. Read it once and remember the names.</p>
-<p>The biggest addition is <code>using</code>, the front door that does the list by itself. You already know it from {{ch:ts-whats-new}} with TypeScript. Here it is in pure JavaScript.</p>
+<p>Each of them replaces a helper function that stands in thousands of projects, always slightly different and sometimes slightly wrong. Read it once and remember the names.</p>
+<p>And now the big one, <code>using</code>, the front door that does the list by itself. You already know it from {{ch:ts-whats-new}} with TypeScript. Here it is in pure JavaScript.</p>
 <div class="viz" data-viz="lanes" data-k="using"></div>
 <p>In the animation a database and a browser are opened, then the test fails. Pay attention to the lane &ldquo;Log&rdquo;. The browser is closed first and then the database, the reverse order. Only after that does the error come out. In this way nothing is left open, even though everything went wrong.</p>
 [[es2026]]
