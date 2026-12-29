@@ -136,21 +136,32 @@ import re
 print(re.prefixmatch(r"[0-9]+", "42 apples"))    # the clearer new name for re.match'''
 
 K.lesson('idea', 'Python changes every year: how releases work', f'''
+<h3>The road map in the glove compartment</h3>
+<p>In many cars there is still a road map from years ago in the glove compartment. It is not wrong. The mountains and the rivers are where they always were, and most of the streets too. But the bypass is missing, and at one point it sends you over a bridge that has been closed.</p>
+<p>Your knowledge of Python will age in the same way. The language is very stable, a loop from the year 2000 still runs. But every year something comes along that makes a thing easier, and now and then something is taken away. Whoever looks at the changes once a year for half an hour stays up to date. Whoever does not do so for ten years writes old code without noticing, and one day stands in front of a closed bridge.</p>
 {src('The official What&#39;s new pages for Python 3.12, 3.13, 3.14 and 3.15, PEP 602 and the python.org download status page.')}
 {wwh('A new version of Python comes out <b>every October</b> (PEP 602). Each one adds features, makes the interpreter faster, gives clearer error messages, and removes things that were deprecated two or more releases earlier. Python 3.14 came out on 7 October 2025 and Python 3.15 on 9 October 2026.',
      'Code, libraries, tutorials and job interviews all assume a recent Python. An old version stops getting security fixes after about five years, which matters for any program connected to the internet. Knowing what changed tells you which features you can use, which warnings mean "fix this before you upgrade", and why a library suddenly asks for a newer Python.',
      'Read the What&#39;s new page of each release, run your tests with warnings turned on (python -W error::DeprecationWarning), try the newest version in CI before it becomes your default, and upgrade one minor version at a time.')}
 {scene('The school lab that missed an upgrade', '<p>A school installed Python 3.10 on every lab computer in 2021 and never touched it again. In October 2026 Python 3.10 reached its end of life, so security holes found after that are never fixed in it. Students also found that new tutorials used t-strings and the type statement, which simply fail on 3.10 with a SyntaxError. Keeping up one version per year is far less work than jumping five at once.</p>')}
 {viz('pyrelease')}
+<p>Enter your own version and a year. Then step along the timeline. You see when each version came out, and how long it gets repairs. Pay attention to the point at which yours runs out.</p>
 {table(['Version', 'Released', 'Headline'], [
     ['3.12', 'October 2023', 'Type parameter syntax, the type statement, f-strings without limits, better error messages'],
     ['3.13', 'October 2024', 'New interactive shell, experimental free threading (no GIL) and JIT, dead batteries removed'],
     ['3.14', '7 October 2025', 't-strings, deferred annotations, free threading officially supported, zstd, multiple interpreters'],
     ['3.15', '9 October 2026', 'frozendict, sentinel, lazy imports, unpacking in comprehensions, UTF-8 by default, a faster JIT']])}
+<h3>What the numbers mean</h3>
+<p>In 3.14.2 there are three numbers. The 3 is the great generation, and it has not changed since 2008. The 14 is the yearly edition, with new things. The 2 is the repair, and in it there are only corrected mistakes. You can install a new repair at any time without a second thought. A new edition deserves a test.</p>
+<p>A new edition is not published by surprise either. For five months beforehand there are trial versions, and at a certain moment in early summer the doors are closed: from then on nothing new is added, only mended. So whoever wants to know what will come in October can already read it in June.</p>
 ''', kw=['Python versions', 'release cycle', 'PEP 602', 'end of life', 'security support', 'upgrade', 'deprecation', 'Python 3.15', 'Python 3.14'])
 
 K.lesson('v312', 'Python 3.12: generics made easy and f-strings without limits', f'''
+<h3>Python 3.12: small stones out of the shoe</h3>
+<p>Some improvements do not give you anything new. They take away something that had been pressing. For years you had to change the quotation marks inside an f-string, because otherwise Python got confused. Everybody had got used to it. And then one day the stone is gone.</p>
 {run('wn_312')}
+<p>Go through it from the top.</p>
+<ul><li><code>batched(songs, 2)</code> packs into groups of two. The last one may be smaller. How often have people written that by hand with a step and slices.</li><li><code>pairwise</code> gives neighbours: 10 and 13, 13 and 19. Good for differences between readings.</li><li>In the f-string there are now the same quotation marks inside and outside, and <code>\\n</code> is allowed as well.</li><li><code>type Point = tuple[float, float]</code> gives a name to a longer type.</li><li><code>def middle[T](items: list[T]) -&gt; T</code> says: whatever is in the list, one of them comes out. Before that one had to create a <code>TypeVar</code> somewhere at the top of the file, and nobody could explain why.</li></ul>
 {table(['Feature', 'PEP', 'In one line'], [
     ['def f[T], class C[T], type X = ...', '695', 'Generics and aliases without TypeVar'],
     ['f-strings parsed like normal code', '701', 'Same quotes, backslashes and comments inside {} now work'],
@@ -160,7 +171,13 @@ K.lesson('v312', 'Python 3.12: generics made easy and f-strings without limits',
 ''', kw=['Python 3.12', 'PEP 695', 'PEP 701', 'f-strings', 'itertools.batched', 'type statement', 'PEP 684', 'distutils'])
 
 K.lesson('v313', 'Python 3.13: a new shell, free threading and JIT experiments', f'''
+<h3>Python 3.13: the workshop is rebuilt</h3>
+<p>Imagine that a restaurant renovates its kitchen while it is open. The guests see almost nothing of it. Perhaps the menu is written on nicer paper. But at the back walls are being moved so that in a few years twice as many people can cook there.</p>
+<p>3.13 was such a year. What one sees is the new interactive window, with colours and with editing over several lines. What one does not see are two experiments: a Python without the great lock, and a translator that turns frequently used code into machine language while it is running, called a JIT.</p>
 {run('wn_313')}
+<p><code>copy.replace</code> makes a copy with one thing altered. The ticket is frozen, nobody may change its price. But one may print a new one with a different price. For dataclasses this already existed, now there is one way for all.</p>
+<p><code>strict=True</code> with <code>batched</code> is strict: &ldquo;abcde&rdquo; cannot be divided evenly into groups of two, so there is an error instead of a silent small rest. When you are packing eggs in boxes of six, you want to know when one is missing.</p>
+<p>The last example settles a corner case: <code>locals()</code> gives a photograph of the variables at that moment. Afterwards x is changed, but the photo still shows the old 1.</p>
 {table(['Feature', 'PEP', 'In one line'], [
     ['New interactive shell', '', 'Colours, multi line editing, paste mode, and exit without brackets'],
     ['Free threaded build (python3.13t)', '703', 'An experimental build without the GIL, so threads can use many CPU cores'],
@@ -172,8 +189,15 @@ K.lesson('v313', 'Python 3.13: a new shell, free threading and JIT experiments',
 ''', kw=['Python 3.13', 'REPL', 'free threading', 'no GIL', 'PEP 703', 'JIT', 'PEP 744', 'PEP 667', 'copy.replace', 'PEP 594', 'dead batteries'])
 
 K.lesson('v314', 'Python 3.14: t-strings, lazy annotations and an official free threaded Python', f'''
+<h3>Python 3.14: the letter with the open spaces</h3>
+<p>Think of a form letter. &ldquo;Dear ____, your order ____ is on its way.&rdquo; An f-string is the finished letter: everything has been filled in, and nobody can tell which words were there from the start and which came from the customer.</p>
+<p>A t-string is the letter with the values lying next to it. The text and the values are still separate. So somebody can look at the values before they are put in, and make them harmless.</p>
 {run('wn_314')}
+<p><code>type(greeting)</code> is <code>Template</code> and not <code>str</code>. <code>strings</code> are the fixed parts, and the interpolations are what somebody typed. The function <code>safe_html</code> goes through both in order. The fixed parts it takes as they are. With the values it replaces the angle brackets, so that the browser shows them as signs and does not treat them as instructions. That is why in the output there is <code>&amp;lt;script&amp;gt;</code>.</p>
+<p>You know this problem from the chapter on databases. There the question mark kept the sentence and the value apart. A t-string transfers this idea to all texts.</p>
+<p>Two smaller things are in the program as well. <code>except ValueError, TypeError:</code> works without brackets. And <code>Money</code> is used as a hint although it is defined only further down. Earlier one had to write it in quotation marks. Now Python only looks when somebody asks.</p>
 {local('wn_314b', 'The Python inside this page may not include the Zstandard library. Python 3.14 on your computer has it.')}
+<p>Zstandard compresses quickly and well. 2,818 bytes became 49 here, because the same line occurs two hundred times. And <code>uuid7</code> creates identification numbers that begin with the time. They sort themselves by age, and a database is pleased about this, because new rows are added at the end and not somewhere in the middle.</p>
 {table(['Feature', 'PEP', 'In one line'], [
     ['Template strings t"..."', '750', 'Keep text and values apart, so HTML, SQL and logs can be escaped safely'],
     ['Deferred annotations, annotationlib', '649, 749', 'Annotations are worked out only when someone reads them'],
@@ -188,8 +212,12 @@ K.lesson('v314', 'Python 3.14: t-strings, lazy annotations and an official free 
 ''', kw=['Python 3.14', 't-strings', 'template strings', 'PEP 750', 'string.templatelib', 'PEP 649', 'annotationlib', 'PEP 758', 'PEP 779', 'free threading', 'concurrent.interpreters', 'zstd', 'PEP 784', 'uuid7', 'PEP 768', 'PEP 765'])
 
 K.lesson('v315', 'Python 3.15: frozendict, sentinel, lazy imports and UTF-8 everywhere', f'''
+<h3>Python 3.15: small things for which everybody had a workaround</h3>
+<p>In many families there is a drawer that one can only open if one lifts it slightly and pulls to the left. Everybody knows it. Nobody notices it any more. Until somebody repairs it.</p>
+<p>For three such drawers there has been a repair since October 2026.</p>
 {show('new_in_315.py', WN315, {1: 'frozendict is hashable, so it can be a dict key or a set member.', 8: 'sentinel gives a clear marker for "no value given" when None is a real value.', 12: 'One star unpacks each row into the result list.', 15: 'The module object stays a lazy placeholder until first used.', 21: 're.match is now soft deprecated in favour of re.prefixmatch, which says what it does.'})}
 {term(['$ python3.15 new_in_315.py', "frozendict({'city': 'Pune', 'pin': '411001'}) True", "TypeError: 'frozendict' object does not support item assignment", 'MISSING True', '[1, 2, 3, 4, 5]', "{'a': 1, 'b': 2}", 'lazy_import', '{"x": 1}', 'module', "<re.Match object; span=(0, 2), match='42'>"], 'Python 3.15.3 (a real run)')}
+<ul><li>**<code>frozendict</code>** is a dictionary that nobody can change. A list has had its frozen brother, the tuple, from the beginning, a set the <code>frozenset</code>. The dictionary had none. Since it cannot change, it may itself be a key in another dictionary.</li><li>**<code>sentinel</code>** is a mark for &ldquo;nothing was given here&rdquo;. People used <code>object()</code> for this, and in an error message there then stood something like <code>&lt;object object at 0x7f...&gt;</code>. Now it has a name.</li><li>**<code>lazy import</code>** only fetches a module when it is needed. This is like a cookery book that remains on the shelf until you really want to cook from it. Look at the output: at first the type is <code>lazy_import</code>, and after the first use it is <code>module</code>. For small tools on the command line that start a hundred times a day this can be clearly felt.</li><li><code>[*row for row in rows]</code> unpacks within a comprehension. Up to now one needed a second <code>for</code>.</li></ul>
 {table(['Feature', 'PEP', 'In one line'], [
     ['lazy import x', '810', 'Faster start up: the module loads the first time you use it'],
     ['frozendict built in', '814', 'An immutable, hashable dict'],
@@ -200,9 +228,12 @@ K.lesson('v315', 'Python 3.15: frozendict, sentinel, lazy imports and UTF-8 ever
     ['TypedDict extra items, TypeForm, disjoint bases', '728, 747, 800', 'Typing for library authors'],
     ['Frame pointers on by default', '831', 'Better stack traces in system profilers such as perf']])}
 {note('The old profile module is deprecated in 3.15 and planned for removal in 3.17. Use cProfile or the new profiling package.', 'warn')}
+<p>Programs that use these things do not run on an older Python. There they give a SyntaxError or a NameError. So first look at which version your readers, your server and your colleagues have.</p>
 ''', kw=['Python 3.15', 'frozendict', 'PEP 814', 'sentinel', 'PEP 661', 'lazy imports', 'PEP 810', 'PEP 798', 'UTF-8 default', 'PEP 686', 'profiling', 'Tachyon', 'PEP 799', 're.prefixmatch'])
 
 K.lesson('upgrade', 'Upgrading safely: a checklist', f'''
+<h3>Changing the tyres before the mountain</h3>
+<p>Nobody changes the tyres on the pass, in the snow, with the lorries behind them. One does it in the garage, in the week before, in good weather. With a new version of Python it is the same. The bad moment is the one in which one has to, because the old one gets no more repairs or because a library refuses to work.</p>
 {steps('Move a project to a new Python version', [
     'Read the What&#39;s new page, especially the Removed and Porting sections.',
     'Run your tests on the current version with warnings as errors: python -W error::DeprecationWarning -m pytest. Fix every warning first.',
@@ -211,10 +242,17 @@ K.lesson('upgrade', 'Upgrading safely: a checklist', f'''
     'Change requires-python and your Docker images, deploy to a test server, then to production.',
     'Keep a note of the end of life date of every version you still run.'])}
 {term(['$ uv python list --only-installed', '$ uv venv --python 3.15 .venv315', '$ VIRTUAL_ENV=.venv315 uv pip install -e ".[dev]"', '$ .venv315/bin/python -W error::DeprecationWarning -m pytest -q'], 'Trying a new version next to the old one (commands to adapt)')}
+<p>The most important step is the first one with the warnings. Python announces years in advance when something is going to disappear, with a <code>DeprecationWarning</code>. In normal operation these are hidden, so that users are not frightened. With <code>-W error::DeprecationWarning</code> you turn each of them into an error in your tests. In this way you hear today what would break in two years.</p>
+<h3>Two versions side by side</h3>
+<p>You do not have to remove the old one in order to try out the new one. Thanks to virtual environments both live side by side, like two sets of tyres in the garage. Set up a second environment with the new version, install the same packages in it and let the tests run. If everything is green, carry on. If not, nothing has happened, because your program is still running with the old one.</p>
 {deep('Free threading in practice', '<p>Free threaded Python (python3.14t and later) lets threads run Python code on several cores at once, which helps CPU heavy work. Single threaded code runs a little slower in this build, and C extensions must say they support it, otherwise the GIL switches back on. Check sys._is_gil_enabled() to see which mode you are in, and measure before switching a real service.</p>')}
+<h3>A wrong belief: always the very latest on the first day</h3>
+<p>It is tempting. In October the new version appears, and one installs it on the same evening. Then a library is missing, because its authors need a few weeks. For your own practising that does not matter. For something that other people depend on, a good habit is to wait for the first or second repair, that is until about December or January. And the opposite is just as wrong. &ldquo;It works, don&rsquo;t touch it&rdquo; is a sentence that sounds sensible for four years and is very expensive in the fifth.</p>
 ''', kw=['upgrade', 'porting', 'DeprecationWarning', 'warnings as errors', 'CI matrix', 'requires-python', 'free threading', 'python3.14t', 'sys._is_gil_enabled'])
 
 K.lesson('maths', 'The maths: support windows and version arithmetic', f'''
+<h3>Calculating how long yours will last</h3>
+<p>The rule is simple enough to do in your head. An edition comes out in October. It receives about five years of repairs. So 3.12 from October 2023 lasts until October 2028.</p>
 {fxs(fx('One release a year', 'version 3.n comes out in October of year 2011 + n', '3.14 in 2025, 3.15 in 2026, 3.16 planned for 2027.', key=True),
      fx('Support window', 'end of life = release year + 5', '3.10 (2021) ends in 2026, 3.14 (2025) in 2030.', key=True),
      fx('Bug fixes then security', '2 years + 3 years = 5 years', 'For 3.13 and later.'),
@@ -224,15 +262,29 @@ K.lesson('maths', 'The maths: support windows and version arithmetic', f'''
     'Each version gets about five years of support.',
     '2023 + 5 = 2028.',
     eq('October 2028')])}
+<p>And because one appears every year, there are always about five that are being looked after. If you are starting something new today, take the latest or the one before it. That gives you four to five years until you have to think about it again.</p>
 ''', kw=['support window', 'end of life', 'release year', 'deprecation period'])
 
 K.lesson('levels', 'From beginner to expert', f'''
+<h3>From the user to the one who has a say</h3>
 {ladder(
     '<p>Know which Python you run (python --version) and that a new one comes every October.</p>',
     '<p>Use features from your version, read What&#39;s new pages, and fix DeprecationWarnings.</p>',
     '<p>Plan upgrades with a CI matrix, test free threaded builds, and use t-strings for safe templating.</p>',
     '<p>Follow PEPs while they are discussed, test release candidates, and understand the interpreter changes (JIT, GC, free threading) behind the headlines.</p>')}
 {grow('Know your version.', 'Use new features safely.', 'Lead upgrades for a team.')}
+<h3>A second example: the weather office on Tenerife</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>On Tenerife Yaiza looks after the programs of a small office that warns hikers of storms on the Teide. They have been running on Python 3.10 since 2021. &ldquo;They work,&rdquo; her predecessor had written on a note.</p>
+<p>In November 2026 the package with which the weather maps are fetched stops being updated. The message says that 3.10 is no longer supported. For a week the maps do not come, and that in the stormy season. Yaiza sits there until midnight and tries to jump from 3.10 to 3.15 in one go. Fourteen error messages. She goes back, repairs the maps provisionally and sleeps on it.</p>
+<p>The next morning she proceeds differently. She lets the tests run on the old version with the warnings as errors. Nine warnings. Two concern <code>utcnow()</code>, one a module that no longer exists. She can repair all of them before the change, and the program still runs on 3.10. Then she sets up a second environment with 3.14 and leaves the old one alone. Two tests fail, both because of a package that had to be renewed anyway. After two days everything is green.</p>
+<p>She lets both run in parallel for a week and compares the warnings that come out. They are the same. On a calm Tuesday morning, not on a Friday, she switches over.</p>
+<p>At the end she takes down her predecessor&rsquo;s note and hangs up another one: &ldquo;October: read What&rsquo;s New, half an hour. January: renew.&rdquo; Below it stands the year in which the current version runs out.</p>
+<h3>Why this is worth the half hour</h3>
+<p>You might ask yourself what you, as a learner, get out of the list of new features. There are two things. The first is reading. In other people&rsquo;s code you will come across <code>def f[T]</code> or <code>t"..."</code>, and it is good not to be startled then. The second is asking. Every new feature is an answer to a question that many people had. If you know why <code>frozendict</code> was added, you have understood something about keys and about unchangeable things, no matter whether you ever use it.</p>
+<h3>What you should take with you</h3>
+<ul><li>Every October a new edition, and each one is looked after for about five years.</li><li>Repairs at once, new editions after a test.</li><li>3.12: f-strings without limits, generic types with square brackets.</li><li>3.13: a better interactive window, first experiments without the GIL.</li><li>3.14: t-strings, hints that are only looked at when somebody asks.</li><li>3.15: <code>frozendict</code>, <code>sentinel</code>, lazy imports.</li><li>Turn warnings into errors in the tests. They are letters from the future.</li><li>Renew in good weather and not on the pass.</li></ul>
+<p>Something for today: type <code>python --version</code>, work out until which year yours is looked after, and write it in the calendar.</p>
 ''', kw=['beginner', 'expert', 'release candidates', 'PEPs'])
 
 lc(2138, 'Divide a String Into Groups of Size k', 'divide-a-string-into-groups-of-size-k', 'e', 'itertools.batched (3.12)', 'batched(s, k) gives tuples of k characters, the last one shorter. Join each tuple and pad the last with fill.', r'''
@@ -344,6 +396,7 @@ def decodeCiphertext(encodedText, rows):
 K.lesson('leetcode', 'LeetCode practice', leet('<p>Each problem is a chance to use a newer feature: batched and pairwise from itertools, zip with strict=True, the match statement, and sort keys made of tuples. LeetCode runs a recent Python 3, so these all work there.</p>'), kw=['LeetCode', 'batched', 'pairwise', 'zip strict', 'match statement', 'modern Python'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<h3>The chapter in short</h3>
 {recap([
     'A new Python comes every October and is supported for five years. Upgrade one version at a time.',
     '3.12: def f[T], the type statement, f-strings without limits, itertools.batched.',
