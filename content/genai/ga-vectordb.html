@@ -45,6 +45,12 @@
 <p>You could keep the lists in an ordinary file. With 200 pages this is completely sufficient. A vector database is a special cupboard for the case that there are more. It can do three things that the file cannot. It finds the nearest lists quickly even among millions. It keeps the text, the page number, the date and the owner together with each list. And it can filter: &ldquo;only from this year, only what this person may see&rdquo;.</p>
 <p>It does not understand anything itself. This is important. All the understanding is in the model that made the numbers. The database only measures distances, very quickly.</p>
 <div class="ml-link ga-see"><div><b>Embeddings in Foundations 1.3</b><span>How vectors capture meaning and how cosine similarity works.</span></div><a class="ck-nb-a" href="../../subject.html?s=genai&amp;t=ga-embed" target="_top">Open that chapter</a></div>
+<h3>What else can be done with it</h3>
+<p>Searching is only the best known use. As soon as each thing has a place on the map, other things become possible as well, and they need the same database.</p>
+<p>Sorting out doubles. 4,000 customers have written, and 900 of them mean the same fault. Nobody used the same words. On the map they lie in one heap.</p>
+<p>Recommending. &ldquo;Whoever liked this article will also like that one.&rdquo; These are simply the nearest neighbours of what you have just read.</p>
+<p>Finding what does not belong. Among 10,000 invoices one lies all alone, far away from the others. It does not have to be a fraud. But somebody should look at it.</p>
+<p>A photograph can also have a place on the map, and with some models text and pictures share the same one. Then you can type &ldquo;red bicycle in the snow&rdquo; and get the right picture out of your holiday photographs, without anybody ever having labelled one. The search on your telephone works in this way.</p>
 <nav class="cv-lnav"></nav></article><article class="cv-lesson" id="models" data-l="models" hidden><div class="cv-lno">Lesson 2 of 7</div><h2>Embedding models and similarity</h2>
 <h3>Two maps of the same town</h3>
 <p>Two friends arrange to meet at &ldquo;C4&rdquo;. One has a tourist map, the other a cycling map. On the one C4 is the cathedral, on the other a car park by the river. Both maps are right. They only do not belong together.</p>
@@ -64,6 +70,10 @@
 <p>Eleven lines, and no account anywhere. The first time a small model is downloaded. Three sentences become three lists with 384 numbers each. The question is, &ldquo;How long until I get my money back?&rdquo; It shares no important word with &ldquo;Refunds take 5 working days.&rdquo; And precisely this one is found.</p>
 <p>Change the question and try to fool it. &ldquo;When does the postman come?&rdquo; &ldquo;What is the address?&rdquo; After ten minutes you will know what it is good at better than from any table.</p>
 <div class="note note-warn"><b>Common mistake</b><div>Never mix embedding models. If you change model, re-embed every document, otherwise the numbers mean different things.</div></div>
+<h3>How to put a model to the test</h3>
+<p>Take 30 questions and 30 texts that belong to them. For each question you let the model find the five nearest texts. Then you count how often the right one is among them.</p>
+<p>Let us say the small one manages 24 and the large one 27. Three more out of 30. Now look at what the three have in common. Perhaps they are all in Hindi. Then the large one is worth it if a third of your people write in Hindi, and not if it is one in a hundred.</p>
+<p>There are ranking lists on the internet, the best known is called MTEB. They are good for choosing five candidates out of 200. They are bad for making the final decision, since none of your texts is in them.</p>
 <nav class="cv-lnav"></nav></article><article class="cv-lesson" id="exact" data-l="exact" hidden><div class="cv-lno">Lesson 3 of 7</div><h2>Exact search, and why it gets slow</h2>
 <h3>Comparing with everybody in the stadium</h3>
 <p>You have found a glove and are looking for the owner in a stadium. The safest way: you go to each person and hold it against their hand. You will certainly find the right one. With 40 people this is no problem. With 60,000 the match is over long before.</p>
@@ -94,6 +104,10 @@
 <h3>Which one to take</h3>
 <p>Few pieces: exact. Everything in the middle: HNSW, it is preset in most databases. Billions of pieces, and the memory is no longer enough: IVF together with compression.</p>
 <p>And measure what you lose. Take 100 real questions, let them be searched exactly once and quickly once, and count how many of the same ones are found. If it is 97 out of 100, everything is fine. If it is 80, then turn the wheel up. Few people do this, and many of them are then surprised about their assistant.</p>
+<h3>Adding and throwing away</h3>
+<p>A shop does not stand still. New texts come, old ones go. With the plain list this is easy, one line more, one line less.</p>
+<p>With the groups a problem creeps in. The centres were calculated in January for the texts from January. By June there are many new ones about a subject that did not exist before. They get stuffed into the nearest group, which becomes huge. The search gets slower and misses more, a little every week. So the groups have to be formed anew from time to time.</p>
+<p>With the motorway net adding is easy. Throwing away is not, since others drive over this point. Most databases only put up a sign, &ldquo;closed&rdquo;, and clear it away at night. If you delete a lot, then find out how your database handles it. And if somebody demands that their data be deleted, then &ldquo;closed&rdquo; may not be enough.</p>
 <nav class="cv-lnav"></nav></article><article class="cv-lesson" id="tools" data-l="tools" hidden><div class="cv-lno">Lesson 5 of 7</div><h2>Vector databases you can use</h2>
 <h3>The shed, the garage and the warehouse</h3>
 <p>For a few tools a shed is enough. For a car you need a garage. If you sell spare parts for the whole country, then a warehouse with a forklift truck. Nobody buys a forklift truck for a rake.</p>
