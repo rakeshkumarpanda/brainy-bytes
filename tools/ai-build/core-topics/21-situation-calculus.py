@@ -76,7 +76,11 @@ while queue:
 ''')
 
 K.lesson('plan', 'What planning is', f'''
+<h3>The suitcase before the journey</h3>
+<p>You want to be at the sea tomorrow with a packed suitcase. The suitcase is on top of the wardrobe, the swimming things are in the washing machine, the train leaves at nine. Nobody hands you a list. You make one yourself: first hang up the washing, then get the chair, then the suitcase. You think in your head about what will be after each step, without lifting a finger.</p>
+<p>This is called planning. You know where you are, you know where you want to be, and you look for actions that lead from the one to the other.</p>
 {src('Russell and Norvig, AIMA 3rd ed., chapter 10 and 4th ed., chapter 11. The uploaded slides do not cover planning, so this step follows the textbook and the papers it cites.')}
+<p>Now you will say: we already had that. Search, step 2. Yes, and planning is search. But there somebody had to write for each new task which state follows from which, and how one estimates the distance. For the water jugs one piece of program, for Romania another. Now somebody only writes down what the actions do. &ldquo;If you hang up the washing, it will be dry.&rdquo; The rest is done by one and the same planner, whether it is about suitcases or satellites.</p>
 {wwh('Planning is finding a sequence of actions that takes an agent from a starting state to a state where its goals hold. Classical planning assumes the world is fully observable, deterministic, static and known.',
      'A search agent (step 2) needs a hand written successor function and a heuristic for each new problem. A planning agent reads a general description of its actions in logic, so the same planner works in every domain, and it can use the structure of the description (which facts an action changes) to search much faster.',
      'Describe states with logical facts, and actions with what they need (preconditions) and what they change (effects). Then search for a plan, either by logical deduction (this chapter), by searching through states with STRIPS actions (chapter 8.2), or by refining a partial plan (chapter 8.3).')}
@@ -84,13 +88,18 @@ K.lesson('plan', 'What planning is', f'''
     ['Situation calculus (McCarthy, 1963)', 'situations: terms such as Result(Go(B), S0)', 'axioms in first order logic', 'Deductive planning, theory of action'],
     ['STRIPS (Fikes and Nilsson, 1971)', 'sets of ground facts', 'precondition, add list, delete list', 'Fast state space planners'],
     ['PDDL (1998)', 'like STRIPS, with types and more', 'action schemas with parameters', 'The standard language of planning competitions']])}
+<p>These are three languages in which one can say what an action does. This chapter takes the oldest, from 1963. It is the most careful and the slowest. The next one, STRIPS, is the most practical. The third is what people use today. Whoever has understood the first knows what the other two left out, and why.</p>
 ''', kw=['planning', 'classical planning', 'plan', 'planning language', 'PDDL'])
 
 K.lesson('sitcalc', 'Situation calculus', f'''
+<h3>The photo album</h3>
+<p>The logic from the last chapters has a peculiarity: it does not know any time. &ldquo;The suitcase is on the wardrobe&rdquo; is true or false. But the suitcase will be on the bed in a moment. Then the same sentence would be true and false, and with a contradiction in the pot everything follows, even nonsense.</p>
+<p>Think of a photo album. On the first photo the suitcase is on the wardrobe. On the second it is on the bed. There is no contradiction in this, because each sentence belongs to one photo. &ldquo;On photo 1 the suitcase is on the wardrobe.&rdquo;</p>
 {src('McCarthy and Hayes, 1969, and AIMA 3rd ed., section 10.4.2.')}
 {wwh('Situation calculus is a way to describe change in first order logic. A <b>situation</b> is a snapshot of the world after a sequence of actions. The function Result(a, s) names the situation after doing action a in situation s.',
      'Plain first order logic has no notion of time: a fact is just true or false. To plan, we must say what is true before and after each action, and reason about sequences of actions.',
      'Add one extra argument, the situation, to every relation that can change. At(Robot, A, S0) says the robot is in room A at the start. Write axioms that say when an action is possible and how it changes these relations.')}
+<p>That is the whole idea of situation calculus. Everything that can change gets one more place in the sentence, namely for the photo. Such a photo is called a situation. And the new photo gets its name from what one did: <code>Result(Go(B), S0)</code>, &ldquo;the photo that comes out when, starting from S0, one goes into room B&rdquo;. If one does something else after that, the name simply gets longer. So the name of a photo tells the whole story of how one got there.</p>
 {table(['Part', 'Meaning', 'Example'], [
     ['Initial situation S0', 'the start', 'At(Robot, A, S0), At(Gold, B, S0)'],
     ['Result(a, s)', 'the situation after action a in s', 'S1 = Result(Go(B), S0)'],
@@ -98,59 +107,82 @@ K.lesson('sitcalc', 'Situation calculus', f'''
     ['Atemporal (eternal) predicate', 'true or false in every situation', 'Gold(G1), Adjacent(A, B)'],
     ['Possibility axiom', 'when an action can be done', 'Poss(Grab, s) ⇔ ∃x At(Gold, x, s) ∧ At(Robot, x, s) ∧ ¬Holding(Gold, s)'],
     ['Effect axiom', 'what an action changes', 'Poss(Grab, s) ⇒ Holding(Gold, Result(Grab, s))']])}
+<p>The most important new word in the table is fluent, from &ldquo;flowing&rdquo;. That is a fact that can change, such as where the robot is. The opposite is something that is the same on every photo, such as that a room is next to another. This does not need a place for the photo.</p>
+<p>And with every action there are two things to say. When is it possible at all: you can only grab the gold if you are standing next to it. And what does it do: after grabbing you are holding it.</p>
 {viz('sitcalc')}
+<p>In the animation a robot walks between two rooms. You write the actions into the field, and with each step a new photo is added. Take the second tip as well. There the robot wants to grab the gold although it is standing in the other room. The plan breaks off at this place, because the condition is not fulfilled. An honest planner says &ldquo;it doesn&rsquo;t work from here on&rdquo; and does not just pretend.</p>
 ''', kw=['situation calculus', 'situation', 'Result', 'fluent', 'possibility axiom', 'effect axiom', 'McCarthy'])
 
 K.lesson('frame', 'The frame problem and successor state axioms', f'''
+<h3>What nobody has said</h3>
+<p>You ask a friend to go to the baker&rsquo;s. He comes back and says: &ldquo;I&rsquo;ve got the rolls.&rdquo; You do not ask whether the house is still standing. You do not ask whether your sister is still called Laura. It is clear to both of you that going to the baker&rsquo;s does not change that.</p>
+<p>It is not clear to logic. If you tell it &ldquo;after Go(B) the robot is in room B&rdquo;, it knows exactly that. And if you then ask whether the gold is still in room B, it says: &ldquo;I don&rsquo;t know. Nobody said anything about it.&rdquo;</p>
 {src('McCarthy and Hayes, 1969 (the frame problem), and Reiter, 1991 (successor state axioms).')}
-<p>Effect axioms say what changes. They say nothing about what stays the same. After Go(B), is the gold still in room B? Nothing in the effect axioms of Go says so, so the logic cannot conclude it. This is the <b>frame problem</b>.</p>
+<p>This is called the frame problem. The name comes from cartoon films: the frame is the background in front of which something moves, and which stays the same from picture to picture. It sounds like hair-splitting. But it occupied some of the cleverest people in the field for more than twenty years.</p>
 {table(['Version of the problem', 'What goes wrong'], [
     ['Representational frame problem', 'Writing a frame axiom such as At(Gold, x, s) ∧ ¬Holding(Gold, s) ⇒ At(Gold, x, Result(Go(y), s)) for every pair of action and fluent: A × F axioms'],
     ['Inferential frame problem', 'Carrying every unchanged fact forward one action at a time costs time for every fact at every step'],
     ['Qualification problem', 'Listing every condition for an action to succeed is endless: the robot can grab the gold unless it is glued down, too heavy, ...'],
     ['Ramification problem', 'Indirect effects: when the robot moves while holding the gold, the gold moves too']])}
+<p>There are really several problems. The first is writing. For every action and every fact one would have to say: &ldquo;and this does not change through it.&rdquo; With 20 actions and 50 facts that is up to a thousand sentences about nothing happening. The second is calculating, because one has to carry each of these sentences along from photo to photo.</p>
+<p>The third is nice. &ldquo;If you turn the key, the engine starts.&rdquo; Unless the battery is empty. Or there is a potato in the exhaust. Or somebody has stolen the engine. One will never have finished listing what could prevent it. And the fourth is what happens as well: if you carry the suitcase to the station, the toothbrush is at the station too, although nobody touched it.</p>
+<h3>The way out</h3>
+<p>The solution is so simple that one is annoyed at not having thought of it. One does not ask for each action what it changes and leaves. One asks for each fact: when is it true afterwards?</p>
 {fxs(fx('Successor state axiom (one per fluent F)', 'Poss(a, s) ⇒ [F(Result(a, s)) ⇔ (a made F true) ∨ (F(s) ∧ a did not make F false)]', 'A fluent is true after an action if the action made it true, or if it was already true and the action did not make it false.', key=True))}
+<p>In words: it is true afterwards if the action made it true. Or if it was true before and the action did not make it false. There is no third way. This is called a successor state axiom, and one needs exactly one for each fact. No longer a thousand, only fifty.</p>
 {steps('The successor state axioms of the robot world', [
     'Holding(Gold, Result(a, s)) ⇔ a = Grab ∨ (Holding(Gold, s) ∧ a ≠ Release).',
     'At(Robot, x, Result(a, s)) ⇔ a = Go(x) ∨ (At(Robot, x, s) ∧ ¬∃y a = Go(y)).',
     'At(Gold, x, Result(a, s)) ⇔ (Holding(Gold, s) ∧ a = Go(x)) ∨ (At(Gold, x, s) ∧ ¬(Holding(Gold, s) ∧ ∃y a = Go(y))). This also handles the ramification: the held gold moves with the robot.',
     'Unique action axioms say different action names are different: Grab ≠ Release, Go(x) ≠ Grab, and Go(x) = Go(y) only if x = y.',
     eq('F successor state axioms replace A × F frame axioms')])}
+<p>Read the first line aloud. &ldquo;I&rsquo;m holding the gold afterwards if I have just grabbed it, or if I was holding it before and have not let go.&rdquo; You would say that to a child too. In the third line the toothbrush is hidden: if I am holding the gold and walk to x, then it is at x as well.</p>
 {code('ssa')}
+<p>In the program each of the three sentences is one line. <code>holding = action == "Grab" or (s["holding"] and action != "Release")</code> is the first one, word for word. Follow the output. In S1 the robot is in B, the gold has stayed where it was. In S2 it is holding it. In S3 both are in A. In S4 it has let go, and the gold stays in A. Nobody has said that explicitly. It follows from &ldquo;it was there, and nobody has moved it&rdquo;.</p>
 ''', kw=['frame problem', 'frame axiom', 'successor state axiom', 'Reiter', 'qualification problem', 'ramification problem', 'unique action axioms'])
 
 K.lesson('deductive', 'Deductive planning: a plan is a proof', f'''
+<h3>A plan that is a proof</h3>
+<p>Now comes a beautiful idea from the year 1969, by Cordell Green. If one can describe everything in logic, one does not need a planner at all. One simply asks a proof machine: &ldquo;Is there a photo on which the gold is lying in room A?&rdquo; If it can prove it, it has to name such a photo. And the name of a photo is, as we know, the story of how one gets there.</p>
 {src('Green, 1969, "Application of theorem proving to problem solving".')}
 {wwh('In deductive planning the goal is a query to a theorem prover: is there a situation s in which the goal holds? A constructive proof must name such an s, and that name is the plan.',
      'It uses one general reasoner for everything: the same prover answers questions and makes plans. Every plan comes with a proof that it works.',
      'Ask ∃s At(Gold, A, s) ∧ ¬Holding(Gold, s). A resolution prover with answer extraction (it keeps track of what the variable s was bound to) returns s = Result(Release, Result(Go(A), Result(Grab, Result(Go(B), S0)))). Read the term from the inside out to get the plan: Go(B), Grab, Go(A), Release.')}
 {code('green')}
+<p>Look at the answer in the output and read it from the inside to the outside. <code>S0</code>, the beginning. <code>Go(B)</code> around it. <code>Grab</code> around that. <code>Go(A)</code>. <code>Release</code>. The name of the photo is the plan. One has asked a question and got a set of instructions.</p>
 {note('The search above is not a resolution prover. It looks through the same situation terms breadth first, which is what a fair prover ends up doing for this small problem, and it finds the same answer term.', 'tip')}
 {table(['Strength of deductive planning', 'Weakness'], [
     ['Very expressive: quantifiers, functions, partial knowledge', 'General theorem provers are slow and have no planning heuristics'],
     ['A proof that the plan works', 'No guarantee of a short plan'],
     ['Clear meaning (semantics)', 'The frame problem must be handled with care, and the search space of proofs is huge']])}
-<p>These weaknesses led Fikes and Nilsson to STRIPS in 1971: keep the idea of preconditions and effects, but drop full logic and search over states directly. That is chapter 8.2.</p>
+<p>As beautiful as it is, it did not catch on. A proof machine does not know that one wants to get anywhere. It tries out everything that can be proved, including that one can walk to and fro between the rooms a hundred times. In addition, it is satisfied with the first proof, even if the plan makes a detour through all the rooms.</p>
+<p>So in 1971 Richard Fikes and Nils Nilsson went a different way. They kept the best part, the condition and the effect of an action. They threw out the rest of the logic. That is the next chapter.</p>
 ''', kw=['deductive planning', 'Green', 'answer extraction', 'constructive proof', 'theorem proving'])
 
 K.lesson('maths', 'The maths: counting axioms and situations', f'''
+<h3>Counting what one saves</h3>
 {fxs(
     fx('Frame axioms needed', 'A × F', 'One for each action and fluent pair that the action does not change. 20 actions and 50 fluents: up to 1,000.', key=True),
     fx('Successor state axioms needed', 'F', 'One per fluent, however many actions there are. 50 fluents: 50 axioms.', key=True),
     fx('Situations up to depth d', '1 + b + b² + ... + b<sup>d</sup>', 'b actions possible in each situation. Situations are terms, so two different action sequences are always two different situations, even when the world looks the same.'))}
+<p>A times F against F. That is the difference between a phone book and a page. And if a new action is added, one does not have to write 50 sentences about what it does not do. One only looks at the few facts that it touches.</p>
+<p>The third box shows why the album gets so thick. The names of the photos keep all the stories apart. Whoever goes to B and back again is standing where they were before, but the photo has a different name.</p>
 {steps('Worked example: 4 actions, depth 3', [
     'Depth 0: 1 situation (S0).',
     'Depth 1: 4. Depth 2: 16. Depth 3: 64.',
     '1 + 4 + 16 + 64 = 85.',
     eq('85 situation terms, but only 6 different world states in the robot world')])}
+<p>85 photos, but only six different states. A proof machine that looks at the names searches among 85. A search that looks at the states, as in chapter 1.2, notices that it has been there before, and looks at six. The deeper, the bigger the difference.</p>
 {steps('Worked example: is Release possible in S2 = Result(Grab, Result(Go(B), S0))?', [
     'Poss(Release, s) ⇔ Holding(Gold, s).',
     'Holding(Gold, Result(Grab, S1)) ⇔ Grab = Grab ∨ ... which is true.',
     'So Holding(Gold, S2) holds.',
     eq('Release is possible in S2')])}
+<p>And here a small proof is carried out by hand. May one let go in S2? One may if one is holding something. One is holding something if one has just grabbed. In S2 one has just grabbed. So yes. Every question of the kind &ldquo;does this plan work?&rdquo; can be settled in this way, backwards, one photo after another.</p>
 ''', kw=['frame axioms count', 'successor state axioms count', 'situation terms', 'worked example'])
 
 K.lesson('compare', 'Situation calculus against other ways to describe actions', f'''
+<h3>Three ways of telling a story</h3>
 {versus('Representing actions', ['', 'Situation calculus', 'STRIPS and PDDL', 'Event calculus'], [
     ['Logic', 'Full first order', 'Ground facts, no quantifiers in states', 'First order, time points'],
     ['Frame problem', 'Solved by successor state axioms', 'Solved by the STRIPS assumption: facts not in the delete list stay', 'Solved by circumscription over events'],
@@ -158,18 +190,33 @@ K.lesson('compare', 'Situation calculus against other ways to describe actions',
     ['Planner speed', 'Slow (theorem proving)', 'Fast (heuristic search)', 'Slow'],
     ['Used for', 'Theory, GOLOG robot programs, reasoning about what is known', 'Practical planners, competitions', 'Narratives, commonsense reasoning']],
     'situation calculus gives the clearest meaning to actions and change. STRIPS keeps the useful part, preconditions and effects, and gives up expressiveness for speed.')}
+<p>Imagine three people telling you about the same day. The first tells it with photos, in order: first this, then that. The second only tells you what has changed, and assumes that you will think of the rest yourself. The third has a clock: &ldquo;From three to five the washing machine was running, and at four the bell rang.&rdquo; For things that happen at the same time, you need the third.</p>
 {scene('Shakey the robot', '<p>Shakey (SRI, 1966 to 1972) was the first mobile robot that reasoned about its own actions. Its first planner, QA3, used Green\'s deductive planning. It was too slow, so the team built STRIPS, and also the A* search algorithm (Hart, Nilsson and Raphael, 1968) to plan its routes.</p>')}
+<p>That is where all this comes from. In the 1960s a tall wobbly thing on wheels rolled through corridors in California, with a camera on its head, and pushed boxes. It thought for a long time. Between two movements one could drink a cup of coffee. But it was the first machine that considered beforehand what it was going to do. The A* from chapter 3.1 was invented for the very same robot.</p>
 ''', kw=['comparison', 'event calculus', 'GOLOG', 'Shakey', 'STRIPS assumption'])
 
 K.lesson('levels', 'From intuition to research', f'''
+<h3>From the photo to the research</h3>
 {ladder(
     '<p>Keep a diary of the world: what is true at the start, and after each action. A rule for each fact says how one action changes it, and everything else stays as it was.</p>',
     '<p>Situations S0, Result(a, s). Fluents take a situation argument. Possibility and effect axioms. The frame problem and Reiter\'s successor state axioms. Green\'s deductive planning extracts a plan from a proof of ∃s Goal(s).</p>',
     '<p>Reiter\'s basic action theories make regression possible: to check if a goal holds after a plan, rewrite it step by step into a question about S0 only. GOLOG (1997) builds a programming language on top of situation calculus, and knowledge fluents describe what the agent knows after sensing.</p>',
     '<p>Research continues on epistemic planning (planning about other agents\' knowledge), verification of GOLOG agent programs, and on mixing logic based action theories with probabilistic and learned models.</p>')}
+<h3>A second example: the film shoot in Poprad</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>A small film is being shot in Poprad, and Zuzana has the job that nobody in the cinema ever notices: continuity. She has to see to it that everything fits together. If somebody has a full glass in their hand in one scene, it must not be empty in the next unless they have drunk something. Films are shot in small pieces and out of order, so she takes a photo after each piece.</p>
+<p>In the first week she writes under each photo everything that is on it. Glass full. Curtain half open. Jacket on the chair. Lamp on. Newspaper on the table, page 3. Clock ten past four. After two days her fingers hurt, and Matej, the assistant, asks: &ldquo;Why do you write down that the lamp is on? It was on before as well.&rdquo; &ldquo;Because somebody will ask,&rdquo; says Zuzana. &ldquo;And if it isn&rsquo;t there, then I don&rsquo;t know whether I forgot it or whether it was off.&rdquo;</p>
+<p>He thinks about it. &ldquo;And if you agree with yourself that everything stays as it was if nothing is there?&rdquo; &ldquo;Then I have to be able to rely on somebody having written down every change.&rdquo; So they do it the other way round. In front there is one list with all the things that matter: glass, curtain, jacket, lamp, newspaper, clock. And for each of them it says by what it can change. The glass: somebody drinks, somebody pours. The jacket: somebody puts it on, somebody takes it off, somebody moves the chair.</p>
+<p>&ldquo;The chair?&rdquo; asks Matej. &ldquo;If the jacket&rsquo;s hanging on the chair and somebody moves the chair, the jacket is somewhere else,&rdquo; says Zuzana. &ldquo;Nobody touched it.&rdquo; She has seen this go wrong three times in her life.</p>
+<p>Now after each take there is only one line: &ldquo;He drinks. She moves the chair.&rdquo; In the evening the director comes. &ldquo;In scene 14, is the jacket on the left or on the right?&rdquo; There is no photo of scene 14, it will not be shot until tomorrow. Zuzana goes through the lines from the front: on the chair at the start. Scene 9, chair moved to the left. Scene 11, he puts it on. Scene 12, he takes it off and hangs it on the door. After that nothing about the jacket. &ldquo;On the door,&rdquo; she says.</p>
+<p>The director looks at her. &ldquo;You wrote that down?&rdquo; &ldquo;No,&rdquo; says Zuzana. &ldquo;I wrote down that nobody has touched it since. That is, I wrote down nothing. That&rsquo;s why I know.&rdquo;</p>
+<h3>A wrong belief: what nobody has mentioned has stayed the same</h3>
+<p>For people that is true, and that is exactly why it is so hard to see that it is an assumption. Between two people it works because both know the world. A machine has to be told: &ldquo;What is not on the list of changes has not changed.&rdquo; And then somebody has to make sure that the list is complete. Many errors in programs are of precisely this kind. Somebody moved the chair and did not think of the jacket.</p>
 ''', kw=['regression', 'basic action theory', 'GOLOG', 'epistemic planning'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<h3>What you should take with you</h3>
+<p>Planning means looking for actions that lead from here to the goal, and one describes only what the actions do. Situation calculus gives each moment its own name, made up of the actions that led there. The hard part is not what changes but what stays the same. The solution is one sentence for each fact: it is true afterwards if the action made it true, or if it was already true and the action did not destroy it. If one asks a proof machine for a moment at which the goal holds, its answer is the plan.</p>
 {recap([
     'Classical planning finds action sequences in a fully observable, deterministic, static and known world.',
     'Situation calculus names situations with S0 and Result(a, s). Fluents take the situation as an extra argument. Possibility and effect axioms describe actions.',
@@ -177,6 +224,7 @@ K.lesson('recap', 'Chapter summary', f'''
     'Deductive planning (Green, 1969) proves ∃s Goal(s). The binding of s, read from the inside out, is the plan.',
     'Theorem proving is slow for planning, which led to STRIPS.'],
     'chapter 8.2 describes actions with STRIPS and searches through states, and shows how sub goals can interact.')}
+<p>Something for today: take three things in your kitchen, such as the kettle, the window and the bread. For each write down by which actions it can change, and also what moves along with it. Then let somebody do five things, only read out the actions to you, and say at the end how everything looks.</p>
 {nbcard('situation-calculus', 'Run successor state axioms on a plan and find the plan term by search, then write the axioms, a plan checker and a planner yourself.')}
 ''', kw=['summary', 'recap'])
 
