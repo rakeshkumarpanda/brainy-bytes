@@ -99,7 +99,7 @@ END""", note='wc prints the file name only when it opened the file itself. With 
 {note('A here document is the usual way for a script to write a whole configuration file in one go. Use &lt;&lt;- (with a dash) to let the closing word and the lines be indented with tab characters.', 'tip')}
 <h3>A second example: the settings for forty screens</h3>
 <p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
-<p>In the railway museum in Halmstad forty screens hang beside the exhibits. Each is driven by a tiny computer with Linux, and each needs a settings file with six lines, which differ only in the number of the room. Agnes had been opening an editor on each of them. After the third she had made two typing errors.</p>
+<p>In a small railway museum on the Swedish west coast forty screens hang beside the exhibits. Each is driven by a tiny computer with Linux, and each needs a settings file with six lines, which differ only in the number of the room. Agnes had been opening an editor on each of them. After the third she had made two typing errors.</p>
 <p>Then she writes a small script. In it there is a here document with the six lines, and where the number of the room belongs it says <code>$ROOM</code>. The shell fills it in. She calls the script forty times with a different number, and it takes four minutes.</p>
 <p>The part that she is proudest of is not the speed. When the colour of the writing is to be changed in the summer, there is one place at which it stands. Before, there were forty. A here document is a letter with a gap for the name, and the shell fills in the gap.</p>
 ''', kw=['<', 'input redirection', 'here document', 'heredoc', '<<', '<<-', 'here string', '<<<'])
