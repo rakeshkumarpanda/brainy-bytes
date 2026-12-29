@@ -60,6 +60,9 @@ K.lesson('why', 'Why services talk with gRPC', f'''
         'gRPC with protobuf', ['Binary, field numbers instead of names', 'Contract in a .proto file, code is generated', 'Streaming in both directions on HTTP/2', 'Great between your own services'])}
 <h3>The two for different doors</h3>
 <p>You will hardly ever find somebody who only uses one of them. To the outside, to browsers, to partners, one speaks JSON, because everybody understands it. Inside, between one&rsquo;s own services, gRPC. Like an office which writes friendly letters to its customers and uses slips with numbers within the building.</p>
+<h3>How fifty conversations add up</h3>
+<p>Follow one booking. The app asks the service for trips. This one asks for the map, 12 thousandths of a second. Then for the price, 8. The price service itself asks for the demand in the area, 5, and for vouchers, 4. Then fraud, 15. If one does all of this one after the other, then it is 44. If map and fraud are asked at the same time, then it is less.</p>
+<p>Each of these conversations has a part that really does something, and a part that is only wrapping: making text, sending, reading text. If the wrapping takes 1 thousandth and there are 50 conversations in a chain, then the customer waits for 50 thousandths for nothing but wrapping paper. This is the place at which gRPC helps. It does not make the map any quicker. It makes the paper thinner.</p>
 ''', kw=['gRPC', 'protobuf', 'HTTP/2', 'microservices', 'proto file'])
 
 K.lesson('proto', 'The contract: a .proto file', f'''
@@ -111,6 +114,9 @@ func main() {
 <p><code>08 96 01</code> is field 1 with 150. 08 is the tag: the 1 pushed three places to the left, makes 8. 96 is written in the way of computers and is 150 in ordinary numbers. This is 22 plus the flag, 128. Then 01. Calculate it back: 22 plus 1 times 128 is 150.</p>
 <p><code>08 2a</code> is 42, without a flag. <code>10 f0 a2 04</code> is field 2 with 70,000. Take away the flags and you have 112, 34 and 4. 112 plus 34 times 128 plus 4 times 16,384. This makes 112 plus 4,352 plus 65,536, and that is 70,000.</p>
 <p>In the last line it says 3 bytes against 10. The fields 1 to 15 get by with one byte for the tag. From 16 on it is two. So give the small numbers to what is needed most often.</p>
+<h3>Changing the form without a meeting</h3>
+<p>You add a field, <code>string language = 2</code>. The old clients do not know it. They do not send it, and your server sees an empty text. So write, &ldquo;if empty, then English&rdquo;. The new clients send it to old servers that do not know it. These skip it. Nothing breaks, on neither side, no matter who is updated first.</p>
+<p>This is why there are three rules with which one gets through years. Add new ones with a new number. Never change the number or the type of an old one. When something goes, reserve its number. <code>buf breaking</code> checks this by itself and compares your form with the one from yesterday. Put it into the build. Then it is not a colleague who has to remember the rule, but a machine.</p>
 ''', kw=['proto3', 'message', 'service', 'field numbers', 'varint', 'wire format'])
 
 K.lesson('code', 'Generate, serve and call', f'''
@@ -250,6 +256,9 @@ func main() {
     ['Bidirectional', '<code>rpc A(stream Req) returns (stream Res)</code>', 'Chat, live games']])}
 <h3>Four ways of holding a conversation</h3>
 <p>One question, one answer: this is what one needs in nine cases out of ten. One question and many answers: &ldquo;Tell me each time my order moves.&rdquo; Many questions and one answer: a measuring device sends 1,000 values and gets one &ldquo;thank you&rdquo; at the end. Both at the same time: a chat. Begin with the first. A stream is an open line, and somebody has to think about what happens when it breaks off in the middle.</p>
+<h3>Trying it out from the outside</h3>
+<p>With HTTP you take curl. For gRPC there is <code>grpcurl</code>. <code>grpcurl -plaintext -d '{{"name":"Asha"}}' localhost:50051 greet.Greeter/SayHello</code>. You write JSON, it translates into the short form, and translates the answer back. For this the server has to be willing to tell what it can do. This is called reflection and is one line when starting, <code>reflection.Register(srv)</code>.</p>
+<p>For tests you do not need a network. <code>bufconn</code> is a pretended line in the memory. Client and server run in the same test, with everything that belongs to it, codes, deadlines and interceptors, and it takes less than a thousandth of a second. Just as <code>httptest</code> does for the web.</p>
 ''', kw=['buf generate', 'protoc-gen-go', 'protoc-gen-go-grpc', 'status codes', 'streaming', 'grpc.NewClient'])
 
 K.lesson('prod', 'gRPC in production', f'''
@@ -284,6 +293,9 @@ srv := grpc.NewServer(grpc.ChainUnaryInterceptor(logging, recoverPanics, checkTo
 <h3>Encryption and one catch</h3>
 <p>In the example it says <code>insecure.NewCredentials()</code>. This is right for trying things out on your own computer. Between real machines use TLS. &ldquo;It is only our internal network&rdquo; is the sentence that stands at the beginning of many a report on a break in.</p>
 <p>And the catch: gRPC opens one connection and keeps it, and sends everything through it. A simple distributor in front of three servers distributes connections and not calls. So one server has all the work, and two are bored. Whoever puts gRPC into Kubernetes runs into this in the first week. The solution is to distribute in the client, with <code>dns:///</code> in front of the address and the setting <code>round_robin</code>, or a distributor that understands gRPC.</p>
+<h3>A deadline for every call</h3>
+<p>The most important habit costs one line. No call without a deadline. Without it, the client waits for ever, and with it everybody who is waiting for the client.</p>
+<p>How long? Not &ldquo;30 seconds, to be on the safe side&rdquo;. Look at how long it normally takes, 20 thousandths for instance, and at how long the slowest of a hundred takes, perhaps 80. Then take 200 or 300. If after that no answer has come, then it is unlikely that one still will. And the customer is given an honest answer after a third of a second, instead of after half a minute.</p>
 ''', kw=['interceptors', 'deadlines', 'TLS', 'retries', 'grpc-gateway', 'Connect'])
 
 K.lesson('levels', 'From beginner to expert', f'''
