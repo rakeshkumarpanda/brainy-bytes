@@ -191,8 +191,15 @@ fn main() {
 ''')
 
 K.lesson('places', 'Everywhere patterns appear', f'''
-{talk('You have used patterns since the first chapter, often without noticing. A pattern describes the shape of a value and can pull out its parts. match arms are patterns. if let and while let use them. A for loop over enumerate uses one to split index and value. Even let x equals 5 is a pattern: x matches anything and binds it. Function parameters are patterns too.')}
+<h3>The sorting board for screws</h3>
+<p>In a workshop there is a board with holes in it. A round hole for the round ones, a slot for the flat ones, a deep one for the long ones. You hold a screw against it, and it either fits or it does not. If it fits, it lies there properly, and you can take hold of its head at once.</p>
+<p>A pattern in Rust is such a hole. It describes a shape. If the value has this shape, then it fits, and at the same time its parts get names, so that you can take hold of them. This double thing, checking and unpacking in one movement, is the whole idea.</p>
+<p>You have been using patterns since the first chapter. Here you will see that they turn up in many more places than only in <code>match</code>.</p>
 {run('places')}
+<h3>Six places in one program</h3>
+<p><code>let (a, b, c) = (1, 2, 3)</code> takes three values out in one go. So with <code>let</code> there is always a pattern on the left. <code>let x = 5</code> is only the simplest one, a hole that everything fits through.</p>
+<p>Then comes a chain of questions. Is there a favourite colour. No. Is it Tuesday. No. Can the age be read as a number. &ldquo;34&rdquo; can, and it is more than 30, so purple. In such a chain each link may look at something completely different. With <code>match</code> that is not possible, for there everything is about the same value.</p>
+<p><code>while let</code> takes from the pile until nothing is there any more: 3, 2, 1. The <code>for</code> loop unpacks a pair each time, the number and the letter. And the last function has the pattern directly in the brackets of its inputs.</p>
 {table(['Place', 'Example'], [
     ['match arms', '<code>match v {{ Some(x) =&gt; .., None =&gt; .. }}</code>'],
     ['if let / else if let', '<code>if let Some(c) = colour {{ .. }}</code>'],
@@ -201,47 +208,119 @@ K.lesson('places', 'Everywhere patterns appear', f'''
     ['let', '<code>let (a, b, c) = (1, 2, 3);</code>'],
     ['Parameters', '<code>fn f(&amp;(x, y): &amp;(i32, i32))</code>'],
 ])}
+<h3>Why this makes programs shorter</h3>
+<p>Without patterns you first ask what it is and then fetch the parts out one by one. <code>if point.x == 0 {{ let y = point.y; ... }}</code>. With two values this is still fine. With an order that has a customer that has an address, three lines of fetching come before the first line that does something. With a pattern you draw the shape once, and everything that you need has a name.</p>
+<h3>Two jobs at once, worked through</h3>
+<p>Take the line <code>if let Some(top) = stack.pop()</code> and look at it in slow motion. <code>stack.pop()</code> gives back a box, <code>Some(3)</code>. Against it the shape <code>Some(top)</code> is held. Does it start with <code>Some</code>, yes. Then what is inside gets the name <code>top</code>, and that is 3. Now the block runs, and in it <code>top</code> is a normal number. When the pile is empty, <code>None</code> comes, the shape does not fit, and nothing is named.</p>
+<p>If you had to do this in two steps, you would first ask <code>is_some()</code> and then call <code>unwrap()</code>. Between the two there is room for an error: somebody changes one line and forgets the other. With a pattern there is no in between.</p>
 ''', kw=['pattern', 'while let', 'if let', 'for pattern', 'let pattern', 'parameter pattern'])
 
 K.lesson('refutable', 'Refutable and irrefutable patterns', f'''
-{talk('Some patterns always match, like a plain name x. They are called irrefutable. Others can fail, like Some of x, which does not match None. They are refutable. let, for and function parameters need patterns that always match, because there is no other branch to go to. if let, while let and match arms accept patterns that may fail. Using a refutable pattern in a plain let is an error, and the compiler suggests let else.')}
+<h3>A hole that something might not fit</h3>
+<p>There are two kinds of agreements. &ldquo;Take what is in the box&rdquo; always works. &ldquo;Take the apple out of the box&rdquo; works only if there is an apple in it.</p>
+<p>A pattern to which everything fits is called irrefutable, one that can also fail is called refutable. The words are clumsy, the idea is simple. <code>x</code> or <code>(a, b)</code> for a pair always fits. <code>Some(x)</code> does not, since the box can be empty.</p>
 {run('refutable')}
 {compiler('error E0005: refutable pattern in local binding. The note says the pattern None is not covered, and the help suggests <code>let Some(x) = some_option_value else {{ todo!() }};</code>.')}
+<h3>Why let is so strict</h3>
+<p>A <code>let</code> line is a promise: after it the name exists. If the value was <code>None</code>, there would be nothing that <code>x</code> could be called. The program would not know how to continue. So the compiler demands that you say what should happen in the other case.</p>
+<p>It suggests <code>let ... else</code>. This is one of the most useful forms in the whole language: take the thing out, and if there is none, leave here. <code>let Some(user) = find(id) else {{ return Err(NotFound) }};</code>. After that line <code>user</code> is simply there, without an additional level of indentation.</p>
+<h3>Which place needs which kind</h3>
+<p><code>let</code> without <code>else</code>, <code>for</code> and the inputs of a function need patterns that always fit. <code>if let</code>, <code>while let</code> and <code>let ... else</code> are made for those that may fail. In <code>match</code> both occur: all arms except the last one may fail, and together they have to cover everything.</p>
+<p>If you use it the other way round, for example <code>if let x = 5</code>, the compiler warns you. A question whose answer is always yes is no question.</p>
 ''', kw=['refutable', 'irrefutable', 'E0005', 'let else'])
 
 K.lesson('destruct', 'Destructuring structs, enums and tuples', f'''
-{talk('Destructuring means taking a value apart into its pieces in one step. For a struct you name the fields, and you can rename them or use the shorthand. Literal values in a pattern act as tests, so Point with y colon 0 only matches points on the x axis. Patterns nest as deep as the data, so one arm can reach into an enum inside another enum.')}
+<h3>Unpacking the lunch box</h3>
+<p>You can take a lunch box apart layer by layer: open the lid, take out the small box, open this one too, there are the grapes. Or you say in one sentence: from the lunch box, in it the small box, from it the grapes.</p>
 {viz('rspat')}
+<h3>The map of the points</h3>
+<p>In the animation you see a field with points from minus 5 to 5 in both directions. That is 11 times 11, so 121 points. Every colour shows which arm catches a point.</p>
+<p>Step through the point (3, 3). It is not the origin, not on one of the axes. The fourth arm has the condition that x and y are equal. That is right, and so it is caught here, &ldquo;on the diagonal&rdquo;.</p>
+<p>It would have fitted the fifth arm too, since 3 lies between 1 and 5. But the fourth is higher up. Swap the two lines in the text field and look at how the colours change. The order is part of the meaning.</p>
+<p>Then move the point to (0, 4) and to (2, minus 1), and see which names are bound.</p>
 {run('destruct')}
+<h3>Reading the program</h3>
+<p><code>let Point {{ x: a, y: b }} = p</code> takes the struct apart and gives the parts new names. In front of the colon is the name of the box, and after it the name that you want to have. If both are to be called the same, <code>Point {{ x, y }}</code> is enough.</p>
+<p>In the <code>match</code> the second arm stands for &ldquo;x has to be 0, and I want to have y&rdquo;. So one half is a condition and the other one is a name. In a pattern a number is always a condition, and a name in small letters is always a new name.</p>
+<p>Then come the messages. <code>Message::ChangeColor(Color::Hsv(h, s, v))</code> looks two levels deep, at the kind of message and at the kind of colour, and takes out three numbers. Without patterns that would be two questions nested in each other.</p>
+<p>And the last line takes a pair and a point apart at once: 3 feet, 10 inches, at (3, minus 10).</p>
+<h3>A trap with names</h3>
+<p>Suppose you have <code>let wanted = 7;</code> and write <code>match n {{ wanted =&gt; ... }}</code>. That does not mean &ldquo;if n is equal to 7&rdquo;. It means "call it <code>wanted</code>, whatever it may be", and it catches everything. The compiler warns that the following arms can never be reached.</p>
+<p>If you want to compare with a variable, take a condition: <code>x if x == wanted</code>. With a fixed value, <code>const WANTED: i32 = 7</code>, it works directly, and here you see what capital letters are good for.</p>
 ''', kw=['destructuring', 'struct pattern', 'enum pattern', 'nested pattern', 'tuple pattern'])
 
 K.lesson('ignore', 'Ignoring parts: _, _name and ..', f'''
-{talk('Often you only care about some of the pieces. An underscore ignores one value and never binds it, so it does not move anything. A name that starts with an underscore, like underscore unused, still binds the value but tells the compiler not to warn that it is unused. Two dots ignore all remaining parts, such as the middle of a tuple or the other fields of a struct.')}
+<h3>Leaving the envelope closed</h3>
+<p>You are looking for the electricity bill in a pile of letters. With the others you do not have to open the envelope. A glance at the sender is enough.</p>
 {run('ignore')}
+<h3>Going through the output</h3>
+<p>From five numbers the first, the third and the fifth are taken, and two underscores stand for the others. With the two dots it gets even shorter: the first and the last, whatever is in between.</p>
+<p>Then a rule from life: if a setting has already been made, a new one must not overwrite it. <code>(Some(_), Some(_))</code> asks whether both are there. What is in them does not matter here.</p>
+<p>The last part is the most interesting one. <code>if let Some(_) = s</code> looks at whether there is something in the box, without taking it out. That is why <code>s</code> can still be printed afterwards. If you had written <code>Some(_s)</code>, with a letter behind the underscore, the text would have moved into <code>_s</code>, and the box would be gone.</p>
 {versus('Three ways to ignore', ['Pattern', 'Binds?', 'Moves the value?', 'Use for'], [
     ['_', 'No', 'No', 'A part you do not need'],
     ['_name', 'Yes', 'Yes, if not Copy', 'A value you keep but do not use yet'],
     ['..', 'No', 'No', 'All the remaining fields or items'],
 ], 'if let Some(_) = s keeps s usable, but if let Some(_s) = s would move the String into _s.')}
+<h3>The dangerous underscore</h3>
+<p>There is one place at which the underscore can cost you hours. Some functions give back something that has to be held on to, such as the key to a lock. <code>let _ = lock();</code> throws it away at once, so the lock is open again in the next line. <code>let _guard = lock();</code> holds on to it until the end of the block. One letter decides. In the chapter on threads you will come across it again.</p>
+<h3>When you should not ignore</h3>
+<p>In a <code>match</code> on your own enum the underscore as the last arm is convenient. If somebody adds a new kind next year, it will silently be treated like &ldquo;all the others&rdquo;. If you write out all the kinds, the compiler will lead you to each place that has to be thought about. With 4 or 5 kinds, write them out. With numbers, of which there are billions, you need the underscore.</p>
+<h3>Two dots also protect the future</h3>
+<p>In the case of structs, the two dots have yet another use. If you write <code>Order {{ id, total, .. }}</code>, then your code stays right when somebody adds a third box to the order next month. If you list all of them without the dots, the compiler reports each place at which the new box is missing.</p>
+<p>Neither is better. If you only want to print something, take the dots. If you turn an order into a line for the tax office, leave them out on purpose. Then nobody can add a field <code>discount</code> without this place being looked at.</p>
 ''', kw=['_', 'underscore', '_name', '..', 'ignore pattern', 'rest pattern'])
 
 K.lesson('guards', 'Match guards and @ bindings', f'''
-{talk('A match guard is an extra if after a pattern, for conditions that a pattern alone cannot say, like whether a number is even. When an arm has several patterns joined with a bar, the guard covers all of them. The at sign lets you test a value against a pattern and keep it in a name at the same time, like checking that an id is between 3 and 7 and still using that id.')}
+<h3>The question at the door</h3>
+<p>In the cinema the ticket is checked by its colour. Blue goes to hall 2. With one film a question is added: &ldquo;Are you sixteen?&rdquo; You cannot see that from the ticket. So there is one thing that can be seen from the shape, and one that has to be asked.</p>
+<p>The question is called a guard, and it is an <code>if</code> behind the pattern.</p>
 {run('guards')}
+<h3>Three things in the output</h3>
+<p>The number 4 fits <code>Some(x)</code>, and the question whether it is even is answered with yes. If the answer were no, the next arm would be tried. A guard that says no is therefore not the end. It goes on below.</p>
+<p>In the second <code>match</code> it says <code>4 | 5 | 6 if y</code>. The 4 fits, but y is false, so &ldquo;no&rdquo;. The question applies to all three numbers.</p>
 {note('In <code>4 | 5 | 6 if y</code> the guard is checked for every alternative, so it reads as (4 or 5 or 6) and y, never as 4 or 5 or (6 and y).', 'exam')}
+<h3>Checking and keeping at the same time</h3>
+<p>With <code>id: 3..=7</code> you find out that the number is in the range, but not which one it is. With <code>id: id_variable @ 3..=7</code> you get both. Read the <code>@</code> as &ldquo;and call it that&rdquo;. 5 is in the range, and it is printed. 11 is in the second one, but no name was given, and so the text can only say &ldquo;another range&rdquo;. 20 falls through to the last one.</p>
+<h3>What the compiler can no longer do for you</h3>
+<p>It checks whether you have thought of all the cases. It cannot look into guards for this. <code>x if x &gt; 0</code> and <code>x if x &lt;= 0</code> together cover everything, as every human sees. The compiler does not calculate that, and it demands another arm. So make the last one without a condition: <code>x =&gt; ...</code>. It is shorter as well.</p>
+<h3>Ranges, and where they meet</h3>
+<p>With numbers and letters you may write whole ranges: <code>0..=9</code>, <code>'a'..='z'</code>, or open to one side with <code>100..</code>. For marks this reads almost like the notice on the board: <code>90..=100</code> is an A, <code>75..=89</code> a B, and so on.</p>
+<p>The compiler calculates along with this. If you leave a gap, for instance because you wrote <code>75..=88</code>, it says that 89 is not covered. If two ranges overlap, it points that out as well. You will hardly find that anywhere else, and it is worth more than it looks. A gap of one single mark could remain undiscovered for years, until somebody gets exactly 89.</p>
+<p>Decimal numbers can be written in ranges too, but here there is no such complete check, since between 88.9 and 89 there are many more values.</p>
 ''', kw=['match guard', 'if guard', '@ binding', 'id_variable', 'or pattern with guard'])
 
 K.lesson('slices', 'Slice patterns and binding modes', f'''
-{talk('Patterns can also take a slice apart by its shape: empty, one item, two items, or first and last with anything between. tail at dot dot binds the rest as a smaller slice. When you match on a reference, Rust binds the parts as references automatically, which is called default binding mode. The older keywords ref and ref mut ask for a borrow explicitly, which is handy in a let.')}
+<h3>The queue at the counter</h3>
+<p>At a counter you can see at a glance: nobody there, one person, two, or a whole queue with a first and a last one. You do not have to count.</p>
 {run('slices')}
+<h3>Patterns for lists</h3>
+<p><code>[]</code> fits the empty list. <code>[one]</code> fits exactly one. <code>[first, second]</code> exactly two. <code>[first, .., last]</code> fits everything with at least two, no matter how long. Since the pair has already been caught above, only the longer ones arrive here. &ldquo;5 items from 3 to 5&rdquo;.</p>
+<p><code>[head, tail @ ..]</code> takes off the first one and calls the rest <code>tail</code>. Nothing is copied here. <code>tail</code> is only a view of the same list beginning one further along, 16 bytes.</p>
+<p>This is worth its weight for commands that somebody types in. You split the line into words and then write <code>match words {{ ["add", name] =&gt; ..., ["remove", name] =&gt; ..., ["quit"] =&gt; ..., _ =&gt; help() }}</code>. That is a complete small command language in five lines, and you will never again reach past the end of a list, since each arm guarantees how many words there are.</p>
+<h3>Borrowing parts</h3>
+<p>The lower part shows <code>ref</code> and <code>ref mut</code>. They mean: do not take this part out, only lend it to me. You will see them in older programs. Today you usually write a <code>&amp;</code> in front of the value instead: <code>match &amp;pair {{ (name, count) =&gt; ... }}</code>. Then the parts are borrowed by themselves.</p>
+<p>This is why in most examples there is no <code>&amp;</code> in the arms, although you only have a reference in your hand. The compiler passes the borrowing on to the inside. It took some years until the language got this, and it has made the code a good deal quieter.</p>
+<h3>A second example: the parcel shelf in the bakery</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>Tevfik has a small bakery in Sinop on the Black Sea, and parcels are handed in there too. In the evening the driver comes with a scanner and reads one line per parcel. The lines look different: <code>IN 4471 Yilmaz</code>, <code>OUT 4471</code>, <code>BACK 4471 damaged</code>, and sometimes there is something unreadable.</p>
+<p>The first program of a niece who is studying went through it with questions. How many words are there. If three, is the first one IN or BACK. If BACK, what does it say at the end. There were 34 lines with five levels, and at one point it reached for the third word in a line that had only two. On this evening the scanner sat there with a black display and the driver stood in the shop with 60 parcels.</p>
+<p>The second version splits the line and writes down what the lines look like. <code>["IN", number, name]</code> goes onto the shelf. <code>["OUT", number]</code> goes away. <code>["BACK", number, "damaged"]</code> goes into the box for complaints. <code>["BACK", number, ..]</code> goes back normally, whatever may be written behind it. <code>[]</code> is an empty line, skip it. And everything else is written into a list with &ldquo;please look at it&rdquo;.</p>
+<p>Six lines, each looks like the thing that it means. The order plays a part: if the line with the two dots stood above the one with &ldquo;damaged&rdquo;, then nothing would ever get into the box for complaints.</p>
+<p>A few weeks later parcels with ice packs are introduced. There a temperature stands at the end, <code>IN 4502 Demir -12</code>. In the evening the list &ldquo;please look at it&rdquo; has four entries, all of the same kind. Nothing has crashed, and nothing has been lost. The niece adds a seventh line with a guard, <code>if temp &gt; -5</code>, and a warning for it. That evening she needs ten minutes.</p>
+<h3>Where you stand</h3>
 {ladder(
     '<p>A pattern describes the shape of a value and can pull out its parts. match, if let, while let, for, let and parameters all use patterns.</p>',
     '<p>let needs irrefutable patterns. Destructure structs, enums and tuples, at any depth. Ignore with _, _name and ...</p>',
     '<p>Guards add conditions. @ binds while testing. Slice patterns match by length. Matching on a reference binds by reference.</p>',
     '<p>The compiler checks exhaustiveness and unreachable arms across nested patterns, slices and ranges. Default binding modes (match ergonomics) were added in edition 2018, and edition 2024 tightened the rules for mixing them with explicit ref and &amp;.</p>')}
+<h3>A wrong belief: a big match is slow because it asks from top to bottom</h3>
+<p>It reads like that, and it also behaves like that. But the compiler does not build a ladder of questions out of it. With an enum it looks at the number of the kind and jumps directly to the right place, as if it were reaching into a drawer. With 3 kinds or with 60 it is the same step.</p>
+<p>So write the arms in the order in which one can understand them best. And if it matters because two of them overlap, the narrower one goes first.</p>
 ''', kw=['slice pattern', '[first, .., last]', 'tail @ ..', 'ref', 'ref mut', 'binding mode', 'match ergonomics'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<p>Something for today: take five receipts or messages from the last few days and write down their shapes. Not the content, only the build: shop, date, some lines, a total. Which part is always the same, which is a condition, and which one do you want to have a name for. Once you see shapes in things, the patterns write themselves.</p>
 {recap([
     '<b>Patterns</b> appear in match, if let, while let, for, let and function parameters.',
     '<b>Irrefutable</b> patterns always match (let, for, parameters). <b>Refutable</b> ones need if let, match or let else (E0005).',
