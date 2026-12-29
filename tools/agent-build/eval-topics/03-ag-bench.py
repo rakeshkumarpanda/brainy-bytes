@@ -146,7 +146,7 @@ K.lesson('limits', 'Why scores can mislead', f'''
     ['Small size', 'Large error bars', 'More tasks, more trials, report error bars'],
     ['Grader bugs', 'Valid answers marked wrong', 'Read transcripts']])}
 <h3>The third row is the most underestimated</h3>
-<p>The scaffold, also called the harness, is everything that is around the model: the loop, the tools, the number of steps that it may take. The same model can get 42 with one and 95 with another. You saw this in the last chapter.</p>
+<p>The scaffold, also called the harness, is everything that is around the model: the loop, the tools, the number of steps that it may take. The same model can get 42 with one and 95 with another. You saw this in the chapter on evaluating.</p>
 <p>So when it says in an announcement, &ldquo;Our model: 71. Theirs: 64,&rdquo; ask with which scaffold. If the first was run with a finely tuned one and the second with the standard one, then you are not comparing two models. You are comparing two evenings of work. In motor racing it would be as if one of the cars had been given new tyres.</p>
 <h3>An exam that nobody can have seen</h3>
 <p>How do you protect your own tasks from all of this? You have an advantage over the big benchmarks. Your tasks come from your own company, and no model has ever read them. Keep it that way.</p>
