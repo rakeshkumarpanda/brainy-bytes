@@ -3904,20 +3904,20 @@ function claudeModules() {
         { id: 'numbers', title: 'Number crunch', emoji: '🧮', group: 'Check yourself' }
       ] }
     ] },
-    { id: "claude-cert", title: "Certification prep", emoji: "🎓", blurb: "Claude 101 from Anthropic Academy lesson by lesson, and how to prepare for the Claude Certified Associate exam.", topics: [
+    { id: "claude-cert", title: "Certification prep", emoji: "🎓", blurb: "Claude 101 from Claude Academy lesson by lesson, and how to prepare for the Claude Certified Associate exam.", topics: [
       { id: "claude-101", title: "Claude 101 and Certification Prep", emoji: "🎓", page: "content/claude/claude-101.html",
-        summary: "The official Claude 101 outline and how to earn its certificate, what Claude is and how to get better results, Chat, Cowork and Code, projects with RAG, artifacts and skills, memory and incognito, connectors, enterprise search and Research, use cases by role, other ways to use Claude, the Claude Certified Associate exam facts and its seven domains, worked exam scenarios, a seven day study plan and a cheat sheet.",
-        keywords: ["Claude 101", "Anthropic Academy", "certificate", "certification", "Claude Certified Associate", "CCAO-F", "exam", "Skilljar", "projects", "artifacts", "connectors", "Research", "Cowork", "study plan"],
+        summary: "The official Claude 101 outline and how to earn its badge, what Claude is and how to get better results, Chat, Cowork and Code, projects with RAG, artifacts and skills, memory and incognito, connectors, enterprise search and Research, use cases by role, other ways to use Claude, the Claude Certified Associate exam facts and its six domains, worked exam scenarios, a seven day study plan and a cheat sheet.",
+        keywords: ["Claude 101", "Claude Academy", "Anthropic Academy", "completion badge", "certificate", "certification", "Claude Certified Associate", "CCAO-F", "exam", "projects", "artifacts", "connectors", "Research", "Cowork", "study plan"],
         added: "2026-10-22",
         sections: [
-        { id: "about", title: "What Claude 101 is and how you earn the certificate", emoji: "🎓", group: "Beginner path", keywords: ["Claude 101", "Anthropic Academy", "Skilljar", "certificate of completion", "course outline", "free course"] },
-        { id: "meet", title: "Module 1: Meet Claude and get better results", emoji: "👋", group: "Beginner path", keywords: ["what is Claude", "large language model", "knowledge cutoff", "first conversation", "better results", "specific prompts", "feedback"] },
-        { id: "desktop", title: "Module 1: Chat, Cowork and Code on your desktop", emoji: "🖥️", group: "Beginner path", keywords: ["Claude Desktop", "Chat", "Cowork", "Code", "permission modes", "usage limits"] },
-        { id: "organise", title: "Module 2: Projects, artifacts and skills", emoji: "🗂️", group: "Beginner path", keywords: ["projects", "project knowledge", "RAG", "artifacts", "skills", "share project", "Can view", "Can edit"] },
+        { id: "about", title: "What Claude 101 is and how you earn the badge", emoji: "🎓", group: "Beginner path", keywords: ["Claude 101", "Claude Academy", "Anthropic Academy", "completion badge", "certificate of completion", "course outline", "free course"] },
+        { id: "meet", title: "Meet Claude and get better results", emoji: "👋", group: "Beginner path", keywords: ["what is Claude", "large language model", "knowledge cutoff", "first conversation", "better results", "specific prompts", "feedback"] },
+        { id: "desktop", title: "Chat, Cowork and Code on your desktop", emoji: "🖥️", group: "Beginner path", keywords: ["Claude Desktop", "Chat", "Cowork", "Code", "permission modes", "usage limits"] },
+        { id: "organise", title: "Projects, artifacts and skills", emoji: "🗂️", group: "Beginner path", keywords: ["projects", "project knowledge", "RAG", "artifacts", "skills", "share project", "Can view", "Can edit"] },
         { id: "memory", title: "Memory, past chats and incognito", emoji: "🧠", group: "Beginner path", keywords: ["memory", "chat search", "incognito", "project memory", "privacy"] },
-        { id: "reach", title: "Module 3: Connectors, enterprise search and Research", emoji: "🔌", group: "Beginner path", keywords: ["connectors", "enterprise search", "Ask your org", "Research", "web search", "permissions", "MCP"] },
-        { id: "roles", title: "Module 4: Claude in action, role by role", emoji: "🧑‍💼", group: "Beginner path", keywords: ["use cases by role", "marketing", "sales", "HR", "finance", "engineering", "operations"] },
-        { id: "other", title: "Module 4: Other ways to work with Claude", emoji: "🧭", group: "Beginner path", keywords: ["claude.ai", "Claude Desktop", "mobile", "Claude Code", "API", "billing", "which feature"] },
+        { id: "reach", title: "Connectors, enterprise search and Research", emoji: "🔌", group: "Beginner path", keywords: ["connectors", "enterprise search", "Ask your org", "Research", "web search", "permissions", "MCP"] },
+        { id: "roles", title: "Claude in action, role by role", emoji: "🧑‍💼", group: "Beginner path", keywords: ["use cases by role", "marketing", "sales", "HR", "finance", "engineering", "operations"] },
+        { id: "other", title: "Other ways to work with Claude", emoji: "🧭", group: "Beginner path", keywords: ["claude.ai", "Claude Desktop", "mobile", "Claude Code", "API", "billing", "which feature"] },
         { id: "exam", title: "The Claude Certified Associate exam (CCAO-F)", emoji: "📝", group: "Lesson", keywords: ["Claude Certified Associate", "CCAO-F", "exam", "Pearson VUE", "domains", "pass mark", "720"] },
         { id: "domains", title: "What each exam domain tests, with one tip each", emoji: "🎯", group: "Lesson", keywords: ["exam domains", "output evaluation", "hallucination", "governance", "model selection", "Haiku", "Sonnet", "Opus"] },
         { id: "scenarios", title: "Exam style scenarios, worked through", emoji: "🧩", group: "Beginner path", keywords: ["exam scenarios", "fact checking", "model choice", "personal data", "responsible use"] },
