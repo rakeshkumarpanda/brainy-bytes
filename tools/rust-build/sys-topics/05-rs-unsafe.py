@@ -149,6 +149,9 @@ K.lesson('why', 'What unsafe means', f'''
 {scene('Android and memory safety', '<p>In 2019, 76% of Android’s security bugs were memory safety bugs, the kind C and C++ allow: reading past a buffer, using freed memory. Google began writing new code in memory safe languages like Rust and Kotlin. Their security blog of 25 September 2024 reported the share had fallen to 24%. Most Rust code in Android has no unsafe at all, and the small unsafe parts are reviewed with extra care. Heartbleed, the 2014 OpenSSL bug that leaked server memory, was exactly this kind of read past the end.</p>')}
 <h3>What goes wrong without protection</h3>
 <p>When something forbidden happens behind the sign, it is called undefined behaviour. This does not mean &ldquo;it crashes&rdquo;. It means that anything may happen. The program may crash. It may calculate correctly, for years. It may give out a neighbour&rsquo;s password. And the compiler, which relied on your word, may have removed lines because of it that you consider important. That is what makes these mistakes so expensive.</p>
+<h3>A story about a zero</h3>
+<p>There is a well known kind of mistake that shows what it is about. A program receives a message: &ldquo;Send me back these four letters, their length is 4.&rdquo; It does so. Then somebody writes: &ldquo;Send me back these four letters, their length is 64,000.&rdquo; The program believes the number, reads four letters and then 63,996 more characters from the memory behind them, whatever may be there. Passwords, keys, letters of other people.</p>
+<p>This is how Heartbleed worked, which is mentioned above. It was not a clever trick. It was a missing question: is the length right. In ordinary Rust this question is asked with each access to a list. The program would have stopped with &ldquo;range end index 64000 out of range&rdquo;, and nothing would have leaked.</p>
 ''', kw=['unsafe', 'undefined behaviour', 'superpowers', 'memory safety', 'Android'])
 
 K.lesson('raw', 'Raw pointers', f'''
@@ -170,6 +173,9 @@ K.lesson('raw', 'Raw pointers', f'''
     ['Borrow rules apply', 'Yes', 'No'],
     ['Reading it', 'Safe', 'unsafe'],
 ], 'The &amp;raw const syntax is stable since Rust 1.82. Older code uses <code>&amp;x as *const i32</code>.')}
+<h3>Crooked addresses</h3>
+<p>One of the words in the message, &ldquo;unaligned&rdquo;, needs an explanation. A processor likes to read a number with four bytes at addresses that can be divided by four, 0, 4, 8, 12. If you force it to read at 5, then some processors do it more slowly, some stop, and in Rust it is forbidden in any case.</p>
+<p>This happens when somebody reads a file and says of a place in the middle: from here on there is a number. For this there is <code>read_unaligned</code>, or better still <code>u32::from_le_bytes([a, b, c, d])</code>, entirely without a pointer. It is just as fast, for the compiler makes the same command out of it, and you do not have to promise anything.</p>
 ''', kw=['raw pointer', '*const', '*mut', '&raw', 'E0133', 'null', 'dereference'])
 
 K.lesson('safe', 'Safe wrappers around unsafe code', f'''
@@ -195,6 +201,9 @@ K.lesson('safe', 'Safe wrappers around unsafe code', f'''
 <p>Above every <code>unsafe</code> block there should be a comment that begins with &ldquo;SAFETY&rdquo;. It does not say what the line does but why it is allowed. &ldquo;mid is at most len, therefore both halves lie inside, and they do not overlap.&rdquo; If you cannot write this sentence, you do not yet know whether it is right.</p>
 <p>It is also a gift to the next person. If somebody removes the <code>assert!</code> in two years because it seems superfluous, they will read directly below it why it is there.</p>
 {note('Writing unsafe fn does not make its body an unsafe block. Since the 2024 edition the compiler warns about unsafe operations inside an unsafe fn that are not wrapped in their own unsafe block.', 'tip')}
+<h3>Try it out under supervision</h3>
+<p>There is a tool with the name Miri. It does not run your program directly but plays it step by step and watches each access. If something reads next to a list, uses an address after it has been given back, or if two mutable references overlap, it stops and shows the place.</p>
+<p>It is slow, perhaps a hundred times slower than normal. Therefore you do not run the whole program under it, only the tests for the part with <code>unsafe</code>. It has a limit, though: it only sees what happens in the run. If no test tries the length 0, it will not notice anything about the length 0. So here the edges are more important than anywhere else.</p>
 ''', kw=['safe abstraction', 'split_at_mut', 'from_raw_parts_mut', 'SAFETY comment', 'Miri', 'assert'])
 
 K.lesson('ffi', 'Calling C and other languages', f'''
@@ -233,6 +242,10 @@ K.lesson('more', 'Mutable statics and unsafe traits', f'''
 <h3>How to tell whether you need it</h3>
 <p>Ask yourself in this order. Is there a function in the standard library that does it, <code>split_at_mut</code> for example really exists. Is there a well tested package. Would it be fast enough with the safe way, and did you measure that. Only if all three get a no do you write <code>unsafe</code>, and then as little of it as possible.</p>
 <p>Many people have worked with Rust for years and have never written the word. That is no lack of skill.</p>
+<h3>Counting how much there is</h3>
+<p>For a program that you did not write, there is a quick way to get a feeling. Search for the word <code>unsafe</code> and count. In a normal web service you often find none at all. If there are 200 in it, you want to know why. The tool <code>cargo geiger</code> does the same for all the packages that you use, and it is named after the device with which one measures radiation.</p>
+<p>Do not draw any wrong conclusions from it. A package that talks to a graphics card needs a lot of it. A package that formats dates needs none, and if there is some in it, a question is justified.</p>
+<p>If you are certain that your own project does without it, write <code>#![forbid(unsafe_code)]</code> at the very top. Then nobody can add any without first deleting this line, and that is noticed when somebody reviews it.</p>
 <h3>A second example: the lock keeper&rsquo;s cable car in Bohinj</h3>
 <p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
 <p>Jernej looks after a small cable car in Bohinj in Slovenia that brings timber down from the mountain. The control unit is from 1996, and there is a library in C for it, and a manual with 40 pages.</p>
