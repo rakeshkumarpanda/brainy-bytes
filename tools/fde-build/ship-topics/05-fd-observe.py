@@ -299,6 +299,9 @@ K.lesson('signals', 'Logs, metrics and traces', f'''
     ['D or E', 'Duration: latency as percentiles, p50 and p95', 'Errors: device or resource errors'],
     ['AI extras', 'Tokens in and out, model errors by type, refusals', 'Rate limit headroom with the provider, GPU memory']],
     'RED for what users feel, USE for what the machines feel.')}
+<h3>Not every average is honest</h3>
+<p>In a village shop nine customers wait one minute and the tenth waits 21. On average they wait three minutes. This number is correct, and nobody has waited three minutes. Nine were content, and one will never come back.</p>
+<p>For this reason one does not look at the average with waiting times but at two other numbers. What did the person in the middle experience? And what did the unlucky ones experience, the slowest five in a hundred? They are called p50 and p95. If the middle is at one second and the unlucky ones are at 20, then you know that something is wrong with a few, long before the average moves. And with 8,000 questions a day &ldquo;a few&rdquo; is 400 people.</p>
 <h3>Two short lists</h3>
 <p>With the first one you ask as a guest: how many are coming, how many leave angry, how long do they wait? With the second as the kitchen: how busy is the oven, how many orders are hanging there, is something broken? If the guests are waiting and the oven is empty, then it is not the oven.</p>
 {field('signals at a customer', [
@@ -351,7 +354,7 @@ K.lesson('slo', 'SLA, SLO, SLI and the error budget', f'''
     ['SLA', 'A contract promise with a remedy', '99.5 percent per month, or a service credit', 'Lawyers and procurement'],
     ['Error budget', '1 minus the SLO', '0.1 percent of requests, about 43 minutes of full outage in 30 days', 'Whoever decides to ship']])}
 <h3>Three words, three readers</h3>
-<p>What was measured: 98.7 on time. What we want: 99. What is in the contract: 97, otherwise there is money back. The three numbers must be different, and in this order. If your own aim is the same as the contract, you only notice that you are too low when the invoice arrives.</p>
+<p>What was measured: 99.2 on time. What we want: 99. What is in the contract: 97, otherwise there is money back. Your own aim has to lie above the promise in the contract. If your own aim is the same as the contract, you only notice that you are too low when the invoice arrives.</p>
 {viz('fdobsbudget')}
 <h3>43 minutes a month</h3>
 <p>In the animation 99.9 percent is agreed. That sounds like &ldquo;always&rdquo;. Converted it is 43.2 minutes in a month in which nothing works. This is your pocket money.</p>
@@ -396,6 +399,9 @@ K.lesson('drift', 'Quality and drift after go live', f'''
     '<b>Score</b>: run the same graders and rubric as the acceptance suite, plus a human check on a small share.',
     '<b>Compare</b>: chart the score against the signed threshold, and the data mix against launch.',
     '<b>Feed back</b>: add new kinds of failure to the eval set, so the next release is tested on them.'])}
+<h3>Write down what normal looks like</h3>
+<p>To notice that something is different, you have to know how it was. That sounds trivial, and it is missing in most projects. In the first month everybody is busy with other things, and in the sixth somebody asks: &ldquo;Did it always take this long?&rdquo;</p>
+<p>So take a photo in the week after the start. How long are the questions, in which languages, how many people, how many good answers out of 200. Half a page. Put it where the customer will find it as well. With this half page every later number means something. &ldquo;91 percent&rdquo; on its own says nothing. &ldquo;91, and in the first month it was 95&rdquo; says a lot.</p>
 <h3>200 answers on a Friday</h3>
 <p>It sounds like work, and it is, two hours. But this is the only way to find out whether it is still good. A machine can score most of them. Have a person look at 20. Not because the machine is bad, but because after a while nobody knows any more whether the machine is still strict.</p>
 {field('drift at a customer', [
