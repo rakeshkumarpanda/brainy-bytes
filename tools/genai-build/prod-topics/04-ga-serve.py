@@ -92,6 +92,9 @@ K.lesson('why', 'When to serve models yourself', f'''
 <h3>Good reasons for a kiln</h3>
 <p>If the data must not leave the house. If you have trained a model of your own that nobody else offers. If you really have a great deal to do, evenly, day and night. If you need to know that nothing about the model changes for three years.</p>
 <p>A bad reason is, &ldquo;It cannot be that expensive.&rdquo; Add to the card the person who gets up when it stops at three in the morning.</p>
+<h3>Renting the kiln by the hour</h3>
+<p>Between the workshop in the village and a kiln of your own there is a third way. Some providers run your own model for you and charge only for the minutes in which it really does something. If nobody asks, it is switched off, and it costs nothing.</p>
+<p>The price for this is the first cup of the day. If it has been cold, then loading it takes half a minute or longer, and somebody is waiting. For a tool that ten colleagues use now and then this is ideal. For a shop with customers at every hour it is not. So there are not only two answers to the question, and for most small teams with a model of their own the one in the middle is the right one to begin with.</p>
 ''', kw=['LLM serving', 'self hosting', 'inference server', 'GPU cost', 'build versus buy'])
 
 K.lesson('inside', 'Inside inference: prefill, decode and the KV cache', f'''
@@ -113,6 +116,9 @@ K.lesson('inside', 'Inside inference: prefill, decode and the KV cache', f'''
 <p>2 for key and value, times 32 layers, times 8 heads, times 128 numbers per head, times 2 bytes. 2 × 32 = 64. Times 8 is 512. Times 128 is 65,536. Times 2 is 131,072 bytes. This is 128 kilobytes. Now you can work it out for every model whose data sheet you find.</p>
 <p>What follows from this: a card with 24 gigabytes takes the model with 16, and there are 8 left for notes, minus something for the machine itself. So about seven people with long conversations at the same time. If you allow only half the length, 14. This is why with your own server the first question is not &ldquo;How clever?&rdquo; but &ldquo;How long may the conversations be?&rdquo;</p>
 {see('genai', 'ga-transformer', 'Attention and the KV cache', 'Foundations 1.4 explains the keys and values that the cache stores.')}
+<h3>Why the second question is quicker</h3>
+<p>If a hundred people use the same assistant, then their conversations all begin with the same two pages of rules. For each one the server would make the same notes anew. So good servers keep the notes on the common beginning and use them for everybody. This is called prefix caching.</p>
+<p>You know this from the last chapter, there it was on the provider&rsquo;s bill. Here you see what is behind it: the notes on the first two pages already exist, and prefill is nearly dropped. With your own server you do not get a discount for it. You get time, and space for a few more guests.</p>
 ''', kw=['prefill', 'decode', 'KV cache', 'time to first token', 'memory bandwidth', 'grouped query attention', 'context length'])
 
 K.lesson('batch', 'Batching, PagedAttention and speculative decoding', f'''
@@ -191,6 +197,9 @@ K.lesson('scale', 'Scaling, cost and reliability', f'''
 {lab('Load test a model server', 'Serve a 1.5B model with vLLM on a cloud GPU. Write a small script that sends 1, 8, 32 and 64 requests at the same time. Record time to first token, tokens per second per user and total tokens per second. Plot them, and compute the cost per million tokens from your GPU’s hourly price at each load.')}
 <h3>Looking again after three months</h3>
 <p>Prices fall here, on both sides. What was right in spring can be wrong in autumn. So put a date in the calendar, calculate what a million tokens really cost you last month, all in, with the person and the reserve, and lay the price list of two providers next to it. Some went back to the workshop in the village after a year and were happy with it. This is no defeat.</p>
+<h3>What happens if one falls over</h3>
+<p>Three cards are running, and one of them stops. The other two now get half as much again. If they were at 90% before, they fall over as well, one after the other, like people on an icy slope who hold on to each other.</p>
+<p>This is why there is a reserve. It is not there for good days. Calculate it like this: can the rest manage it if one is missing? With three cards each may be at two thirds at most. And try it out. Switch one off on a quiet morning and watch. Whoever does this for the first time in an emergency learns it with an audience.</p>
 ''', kw=['capacity planning', 'autoscaling', 'queue length', 'warm replicas', 'cold start', 'API gateway', 'load testing', 'cost per million tokens'])
 
 K.lesson('levels', 'From beginner to expert', f'''
