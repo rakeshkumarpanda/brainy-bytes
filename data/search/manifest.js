@@ -11,7 +11,7 @@ window.LH_SEARCH_MANIFEST = {
  "cyber-security": "31f334cccb",
  "deep-learning": "68832c6ce2",
  "dsa": "781feeb2be",
- "edge-ai": "478b67077d",
+ "edge-ai": "07b2a992e5",
  "ethical-hacking": "7fac214a34",
  "fde": "c8a861a2f3",
  "genai": "2d3905f588",

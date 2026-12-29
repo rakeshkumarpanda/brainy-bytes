@@ -176,6 +176,7 @@ a.cv-chip.cv-sheet{text-decoration:none; color:var(--cv); border-color:var(--cv-
 .as-task{padding:0 16px 8px}
 .as-tests{margin:0; padding:8px 16px; font-family:var(--font-mono); font-size:12.5px; list-style:none; border-top:1px solid var(--line)}
 .as-tests li{padding:3px 0; overflow-wrap:anywhere}
+.note>div{overflow-wrap:anywhere}
 .as-tests li.ok{color:var(--green)} .as-tests li.bad{color:var(--red)}
 .as-more{padding:0 16px 12px}
 .as-more>div{border-top:1px dashed var(--line); padding-top:8px; margin-top:8px}
