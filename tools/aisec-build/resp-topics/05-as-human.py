@@ -75,6 +75,10 @@ K.lesson('bias', 'Automation bias and complacency', f'''
     'Choose the setup from the harm a wrong decision can do, then design the job so the human can really check.')}
 <h3>Choosing the right place</h3>
 <p>The three setups have nothing to do with better or worse. For a dose of medicine somebody belongs in the loop: nothing happens without a yes. For a spam filter with a million mails a day this is impossible, so somebody watches the figures and intervenes if they look strange. And the question whether one should use a system for assessing children at all belongs at the very top, before anything has been built. In most real cases you need two of them at once.</p>
+<h3>An experiment for the office</h3>
+<p>You can show your team how strong this effect is in ten minutes. Give everybody 20 short cases to assess, for instance whether an expense claim is in order. Divide the group into two. The first half gets the cases just like that. The second half sees beside each case: &ldquo;Suggestion of the system: in order&rdquo; or &ldquo;Suggestion of the system: check&rdquo;. What you do not tell them is that 4 of these suggestions are wrong.</p>
+<p>Afterwards count how many of the 4 cases each half got right. In most such experiments the half with the suggestions does better on the 16 correct ones and worse on the 4 wrong ones. Then ask the second half how much they were influenced. Most will say, &ldquo;Hardly at all.&rdquo; This is the moment at which people understand it. Nobody feels it. It does not feel like trusting. It feels like agreeing.</p>
+<p>Do not embarrass anybody with the result. It is not a test of who is clever. It happens to people because their brains are economical, and usually that is a good thing. So the remedy is not &ldquo;Pull yourselves together!&rdquo; but a different arrangement of the work, and this is what the next lesson is about.</p>
 ''', kw=['automation bias', 'complacency', 'Parasuraman', 'Uber Tempe crash', 'UK exam algorithm 2020', 'human on the loop', 'human in command'])
 
 K.lesson('design', 'Designing oversight that works', f'''
@@ -99,6 +103,12 @@ K.lesson('design', 'Designing oversight that works', f'''
     ['Appeal to a human', 'Lets affected people challenge decisions', 'Customer process']])}
 <h3>The way back for the person affected</h3>
 <p>The best supervision in the building does not help if the person outside cannot reach it. In the Netherlands thousands of families had known for years that something was wrong. They called, they wrote letters, they stood at the counter. Nobody was responsible. Those affected often notice a mistake first. So the telephone number belongs in every letter, and at the other end must be somebody who is allowed to change the decision.</p>
+<h3>What belongs on the screen</h3>
+<p>You can recognise from a single screen whether somebody seriously wants supervision. Imagine two of them.</p>
+<p>The first shows: &ldquo;Case 4,711. Recommendation: refuse. 92%.&rdquo; Below it a large green button, &ldquo;Confirm&rdquo;. In the corner in small grey letters, &ldquo;Other decision&rdquo;, and behind it a form with eleven fields that has to be filled in.</p>
+<p>The second shows the case itself first, with the most important documents. Below it are the two reasons that weighed most, and one that speaks against it. Then: &ldquo;The system is unsure about people who are self-employed.&rdquo; And two buttons of the same size, &ldquo;Approve&rdquo; and &ldquo;Refuse&rdquo;, each with one line for the reason.</p>
+<p>In the first screen the agreement costs one click and the objection five minutes. With 60 cases a day nobody needs to be told what to do. The screen has already decided. In the second both cost the same. And the 92 per cent is missing, since most people read it as &ldquo;almost certain&rdquo;, although it often only says that the model is confident of itself.</p>
+<p>So look at your own screen and count the clicks to yes and the clicks to no. If they are different, make them equal. This is perhaps the cheapest improvement in this entire chapter.</p>
 ''', kw=['confidence routing', 'review design', 'seeded cases', 'override rate', 'appeals', 'stop button', 'workload'])
 
 K.lesson('law', 'What the law asks for', f'''
