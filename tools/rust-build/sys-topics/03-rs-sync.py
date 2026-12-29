@@ -206,6 +206,9 @@ K.lesson('mutex', 'Mutex: one thread at a time', f'''
 <h3>Hold it as briefly as possible</h3>
 <p>If somebody at the petrol station reads the newspaper in there, there is a queue outside. Suppose that inside the lock you ask a server, and that takes 50 thousandths of a second. Then your program manages at most 20 per second, no matter whether 2 or 64 threads are working. If you only change a number in there, 50 billionths of a second, it is several million.</p>
 <p>So: go in, get what you need or enter what is finished, go out. The slow part takes place outside. Watch out for <code>match m.lock().unwrap().get(..)</code>: here the guard lives until the end of the whole <code>match</code>. Better to fetch the value into a variable in a line of its own first.</p>
+<h3>How large should what is locked be</h3>
+<p>One lock for everything is simple and never leads to a deadlock. But all of them stand in one queue. One lock per entry lets many work at the same time, but it needs more memory, and you have to think about the order.</p>
+<p>Begin with one. Measure how long somebody waits. If the lock is busy for 100 billionths of a second and is needed 50,000 times per second, it is busy for 5 thousandths of each second, that is, half a per cent. There is nothing to improve there. Only if it is busy for a third of the time or more does splitting it up pay off, for instance into 16 parts according to the last digits of the number.</p>
 ''', kw=['Mutex', 'lock', 'MutexGuard', 'mutual exclusion', 'poisoning', 'into_inner'])
 
 K.lesson('arc', 'Arc: sharing ownership across threads', f'''
