@@ -279,11 +279,15 @@ print(json.dumps({"name": "café"}), json.dumps({"name": "café"}, ensure_ascii=
 WHY_NET = 'It uses the requests library and a small server on your own computer, and the Python inside this page has no network sockets. Install requests once with <code>pip install requests</code>.'
 
 K.lesson('idea', 'What a web API is, and why requests', f'''
+<h3>Ordering by telephone</h3>
+<p>You want a pizza. You could go to the restaurant, look over the cook&rsquo;s shoulder and point at things. Most people ring up. They have a menu with numbers, they say &ldquo;one number 14, extra olives&rdquo;, and half an hour later the bell rings. They do not have to know what the oven looks like or where the flour is kept. The menu is enough.</p>
+<p>Many services on the web have such a menu for programs. It is called an API. A weather service says: ask me at this address, with this town, and you will get back these figures. No page with colours and advertising, only the data. And the telephone with which one rings up from Python is called <code>requests</code>.</p>
 {src('The requests 2.34 documentation (quickstart and advanced usage), RFC 9110 (HTTP semantics) and the Python 3.14 documentation of json and urllib.request.')}
 {wwh('A <b>web API</b> is a website made for programs instead of people. You send an HTTP request to a URL and get data back, usually as JSON. Weather services, payment companies, GitHub and maps all offer one. <b>requests</b> is the most used Python library for calling them.',
      'Python can already call APIs with urllib.request, but you must encode query strings, write JSON bodies and headers, and catch errors by hand. That is a lot of code for something every program does.',
      'requests does those jobs in one call: requests.get(url, params=..., timeout=...) builds the URL, sends the request, reuses connections and returns a <b>Response</b> object with status_code, headers, text and json(). You only write what is special about your call.')}
 {viz('pyreq')}
+<p>Take the GET with parameters first. Each step carries out one line, and next to it you see which HTTP text it produces and what you hold in your hand in Python. The card and the envelope from the chapter on HTTP are there again, only this time somebody else writes them for you.</p>
 {versus('Python libraries for calling APIs', ['', 'urllib.request', 'requests', 'httpx', 'aiohttp'], [
     ['Comes with Python', 'Yes', 'No, pip install requests', 'No, pip install httpx', 'No, pip install aiohttp'],
     ['A JSON call', 'Encode, build a Request, read, json.loads', 'requests.get(url).json()', 'httpx.get(url).json()', 'Inside async with blocks'],
@@ -291,10 +295,17 @@ K.lesson('idea', 'What a web API is, and why requests', f'''
     ['async and HTTP/2', 'No', 'No', 'Both', 'async only'],
     ['Best for', 'Scripts that must not install anything', 'Most scripts and apps', 'The same as requests, plus async code', 'Many calls at once in async servers']],
     'Start with requests: its style is copied by httpx, so what you learn here moves over. Use httpx or aiohttp when you need many calls at the same time, which the next chapter shows.')}
+<h3>What the library takes off your hands</h3>
+<p>You could do all this with the tools that come with Python. In the last but one chapter a request took a dozen lines. <code>requests</code> does it in one. It packs the special signs, sets the headers, turns JSON into dictionaries, follows redirections and keeps cookies. Its motto is &ldquo;HTTP for humans&rdquo;, and that is no exaggeration. Hardly any other package is installed so often.</p>
 ''', kw=['web API', 'requests', 'HTTP client', 'JSON', 'Response', 'urllib.request', 'httpx', 'aiohttp', 'pip install'])
 
 K.lesson('get', 'Your first GET request', f'''
+<h3>The first call</h3>
+<p>In this chapter every program brings its own small service along. It runs on your own computer, so that nothing depends on the internet. The part that matters comes under the line &ldquo;The part to learn&rdquo;.</p>
 {local('first_get', WHY_NET)}
+<p>Take the first call apart. <code>params={{"q": "dune messiah", "page": 1}}</code> are your wishes. In the output you see what became of them: <code>?q=dune+messiah&amp;page=1</code>. The blank has been packed, without your having to think of it.</p>
+<p>What comes back is a Response. Imagine it as the delivered parcel together with the delivery note.</p>
+<ul><li><code>status_code</code> is the stamp, 200.</li><li><code>ok</code> is True if the number is below 400.</li><li><code>headers</code> is the delivery note, among other things with what kind of contents it is.</li><li><code>text</code> is the contents as they came, one long text.</li><li><code>json()</code> unpacks them. Out comes an ordinary list with ordinary dictionaries, and you can calculate with them at once.</li></ul>
 {table(['On the Response', 'Gives', 'Example'], [
     ['r.status_code, r.reason', 'The status number and its words', '200 and OK'],
     ['r.ok', 'True when the status is below 400', 'False for 404'],
@@ -303,23 +314,35 @@ K.lesson('get', 'Your first GET request', f'''
     ['r.content', 'The body as raw bytes, for images and files', 'b&#39;&#92;x89PNG...&#39;'],
     ['r.json()', 'The body parsed from JSON into Python', 'a list or a dict'],
     ['r.url, r.request', 'The final URL, and the request that was really sent', 'r.request.headers']])}
+<h3>Always bring a clock</h3>
 {note('Always pass <b>timeout=</b>. requests has no timeout by default, so a server that never answers keeps your program waiting for ever. A number such as timeout=5 is used for connecting and again for each wait while reading.', 'warn')}
+<p>This is the most important box in the chapter, and most people only learn it through damage. Without <code>timeout</code> there is no limit. If the other side picks up and then says nothing, your program waits. Not a minute, but until somebody switches it off. A nightly script that has been hanging in one line since Tuesday is a classic. Get into the habit of writing <code>timeout=5</code> along with it every time, as you put on the seat belt, even for a short journey.</p>
 ''', kw=['requests.get', 'params', 'timeout', 'status_code', 'ok', 'headers', 'text', 'content', 'json()', 'url'])
 
 K.lesson('send', 'Sending data: POST, PUT, PATCH and DELETE', f'''
+<h3>Sending something along</h3>
+<p>Up to now you have only asked. Now you want to hand something over: a new book, a changed address, an order.</p>
 {local('sending', WHY_NET)}
+<p>The service in this example is an echo. It answers with what it received. In this way you can see exactly what left your computer. Compare the first two lines.</p>
+<p>With <code>json=book</code> a JSON text is in the body, and the header says <code>application/json</code>. With <code>data={{...}}</code> it is a form, <code>user=ann&amp;pw=a+b</code>, just as a web page sends it when you click on &ldquo;Log in&rdquo;. Two different ways of writing the same thing. The service expects one of them, and if you take the wrong one, you usually get a 400 or 422 and rack your brains, because the contents are right after all.</p>
+<p>With <code>params</code> nothing at all is in the body. The wishes stand in the address, and everybody who sees the address can read them. That is why passwords never belong in there. Addresses are recorded in logs.</p>
 {table(['Argument', 'Sends', 'Content-Type it sets', 'Use it for'], [
     ['params=dict', 'The dict in the URL query string', 'None', 'Search words, filters, page numbers'],
     ['json=obj', 'The object as JSON text in the body', 'application/json', 'Almost every modern API'],
     ['data=dict', 'The dict as a web form in the body', 'application/x-www-form-urlencoded', 'HTML forms, OAuth token requests'],
     ['files=dict', 'Files as multipart form data', 'multipart/form-data', 'Uploading pictures and documents'],
     ['headers=dict', 'Extra headers', 'Whatever you set', 'API keys, Accept, a custom User-Agent']])}
+<h3>Replace or change</h3>
+<p>PUT and PATCH are often confused. PUT is a new page in the file: the old one is thrown away, and whatever is not on the new one is gone. PATCH is a correction in pencil: only this one line. If you send only the year with PUT, you may lose the title.</p>
 {note('For a big download use <code>requests.get(url, stream=True, timeout=10)</code> and write <code>for chunk in r.iter_content(64_000)</code> into a file opened with "wb". Then the whole file never has to fit in memory.', 'tip')}
 {scene('a shop sends an order to a delivery company', '<p>When a customer pays, the shop server calls the delivery company API with requests.post(url, json=order, headers=..., timeout=10). The delivery API answers 201 with a tracking number, which the shop stores. If the answer is 422, the address is wrong and the shop asks the customer. If it is 503, the shop tries again a little later.</p>')}
 ''', kw=['POST', 'PUT', 'PATCH', 'DELETE', 'json=', 'data=', 'files=', 'headers=', 'form data', 'multipart', 'stream', 'iter_content'])
 
 K.lesson('errors', 'When a call fails', f'''
+<h3>Four ways in which a call can go wrong</h3>
+<p>You ring up the pizza place. One: nobody picks up, the line is dead. Two: somebody picks up, says &ldquo;one moment&rdquo; and does not come back. Three: &ldquo;We don&rsquo;t have a number 14.&rdquo; Four: somebody says something in a language you do not understand. In each case you are without a pizza, but you do something different each time.</p>
 {local('errors', WHY_NET)}
+<ul><li>Dead line: <code>ConnectionError</code>. Nothing was reached at all. Is the address right? Is the service running?</li><li>One moment: <code>Timeout</code>. Perhaps try again later.</li><li>We don&rsquo;t have that: A 404, and now pay attention. This is not an exception. <code>requests</code> considers the conversation a success, because there was an answer. Whether you like the answer is your business.</li><li>Foreign language: <code>JSONDecodeError</code>. You expected JSON and got a web page. This often happens when a service is being repaired and shows a friendly page for people instead of data.</li></ul>
 {table(['Exception', 'Means', 'Parent'], [
     ['requests.HTTPError', 'raise_for_status() found a 4xx or 5xx status', 'RequestException'],
     ['requests.ConnectionError', 'No connection: the server is down, the name is wrong, no network', 'RequestException'],
@@ -327,6 +350,9 @@ K.lesson('errors', 'When a call fails', f'''
     ['requests.TooManyRedirects', 'Redirects went round in a circle', 'RequestException'],
     ['requests.JSONDecodeError', 'r.json() on a body that is not JSON', 'RequestException and ValueError'],
     ['requests.RequestException', 'The parent of all of them', 'OSError']])}
+<h3>One line that you should never forget</h3>
+<p><code>r.raise_for_status()</code> turns bad stamps into an exception. If you leave it out, this happens: the service answers with 500 and an error text, your program unpacks the text, finds no field called &ldquo;price&rdquo;, and crashes ten lines further on with a KeyError. You look for the error in your code, and it is on the other side.</p>
+<p>At the end of the program there is a function <code>get_json</code> that catches everything and returns either the data or a short sentence. Look at the order of the <code>except</code> lines. First the special ones, at the end the general one, <code>RequestException</code>, the parent of all of them. The other way round the parent would catch everything, and the others would never get their turn.</p>
 {steps('A safe way to call an API', [
     'Pass a timeout to every call.',
     'Call r.raise_for_status() right away, or check r.status_code yourself when some errors are normal (a 404 can mean "no such user").',
@@ -336,7 +362,12 @@ K.lesson('errors', 'When a call fails', f'''
 ''', kw=['raise_for_status', 'HTTPError', 'ConnectionError', 'Timeout', 'ReadTimeout', 'JSONDecodeError', 'RequestException', 'error handling'])
 
 K.lesson('session', 'Sessions, cookies and authentication', f'''
+<h3>The regular guest</h3>
+<p>If you come into a café for the first time, you are asked everything. On the tenth visit the waiter says: &ldquo;As usual?&rdquo; He knows your table, your coffee and that you take no sugar.</p>
+<p>A <code>Session</code> is this relationship. It remembers three things between the calls: the cookies, the headers which you always want to send along, and the line itself.</p>
 {local('session_auth', WHY_NET)}
+<p>Go through the output. Without a session <code>/me</code> answers with 401, &ldquo;please log in&rdquo;. After logging in, the session has the cookie, and the same question gives &ldquo;ann&rdquo;.</p>
+<p>Then come the numbers. Three questions with a session used one connection. Three questions without used three. Each new connection means a greeting and an agreement about the encryption, and that costs time that you do not see. If you ask the same service more than twice, take a session.</p>
 {table(['Way to log in', 'How requests sends it', 'Notes'], [
     ['API key in a header', 'headers=&#123;"X-API-Key": key&#125;', 'Simple. Keep the key out of your code, read it from an environment variable'],
     ['Bearer token', 'headers=&#123;"Authorization": f"Bearer &#123;token&#125;"&#125;', 'Most modern APIs, often an OAuth 2 access token'],
@@ -344,11 +375,19 @@ K.lesson('session', 'Sessions, cookies and authentication', f'''
     ['Session cookie', 'A Session keeps Set-Cookie and sends it back', 'Websites that have a login form'],
     ['OAuth 2', 'Get a token first, then send it as Bearer', 'Libraries such as requests-oauthlib do the steps for you']])}
 {note('A <b>Session</b> keeps cookies and default headers, and it reuses the TCP (and TLS) connection for every request to the same host. The example shows 3 requests over 1 connection. That saves one or two round trips each time, so use a Session whenever you make more than a couple of calls.', 'exam')}
+<h3>The key under the doormat</h3>
+<p>Many services want a key, a token. It is sent along as a header with each request: <code>Authorization: Bearer ...</code>. Whoever has it is you, as far as the service is concerned.</p>
 {note('Never put a real token or password in code that you share or commit to git. Read it with os.environ["API_TOKEN"] and keep it in a .env file that git ignores.', 'warn')}
+<p>This is not a theoretical danger. There are programs that do nothing but look through public code for keys, day and night. Between the upload and the first misuse there are often only minutes. If it has happened to you, deleting the line does not help, because it is still in the history. Declare the key invalid and get a new one. Immediately, before you do anything else.</p>
 ''', kw=['Session', 'cookies', 'connection reuse', 'keep alive', 'authentication', 'API key', 'Bearer token', 'Basic auth', 'OAuth 2', 'environment variable'])
 
 K.lesson('json', 'Working with JSON answers', f'''
+<h3>Unpacking the parcel with care</h3>
+<p>The answer is there and has been unpacked. Now you have boxes within boxes and need three things out of them.</p>
 {run('json_work')}
+<p>Go carefully with it as with somebody else&rsquo;s suitcase. Look first at what is on top: <code>type(data)</code> and <code>list(data)</code>. A dictionary with three keys. Then one level deeper.</p>
+<p>The rain shows how data looks in real life. The first day has <code>"rain": null</code>. The second has 2.4. The third has no rain at all, not even the key. All three cases occur, sometimes in the same answer. <code>day.get("rain") or 0.0</code> deals with all of them.</p>
+<p>But stop for a moment here. Is &ldquo;unknown&rdquo; the same as &ldquo;0 millimetres&rdquo;? For a small display, perhaps. For a farmer who is calculating the average it would be wrong. Do not replace missing values out of habit. Decide.</p>
 {table(['JSON', 'Python after json.loads', 'Watch out'], [
     ['object &#123;...&#125;', 'dict', 'Keys are always str'],
     ['array [...]', 'list', ''],
@@ -357,9 +396,13 @@ K.lesson('json', 'Working with JSON answers', f'''
     ['true, false', 'True, False', ''],
     ['null', 'None', 'A missing key and a null value are different. dict.get covers both']])}
 {note('Use data["key"] when the key must be there (a missing key is a bug you want to see), and data.get("key", default) when it is optional. The next chapter shows pydantic, which checks the whole shape of an answer at once.', 'tip')}
+<h3>Getting to know an unknown service</h3>
+<p>If you want to use a new service, do not write a program at once. Open the documentation and look for four things: the address, how one logs in, an example answer, and how many calls are allowed. Then make one call in the interactive window and print it prettily with <code>json.dumps(data, indent=2)</code>. Store this answer in a file. While you are building your program, you can read from the file and do not need to bother the service a hundred times.</p>
 ''', kw=['JSON', 'json.loads', 'json.dumps', 'indent', 'ensure_ascii', 'dict.get', 'nested data', 'datetime.fromisoformat', 'null'])
 
 K.lesson('maths', 'The maths: round trips, timeouts and limits', f'''
+<h3>Calculating how long it will take</h3>
+<p>2,000 records, 100 per page. That makes 20 calls. If each one takes a tenth of a second, it is two seconds. Without a session each call has to greet afresh, and then it is more like four or five.</p>
 {fxs(fx('Pages to fetch', 'pages = &lceil;items / page size&rceil;', '95 items, 20 per page: &lceil;4.75&rceil; = 5 requests.', key=True),
      fx('Time without a Session', 'n &times; (handshake RTTs + 1) &times; RTT', '10 calls, 2 handshake RTTs, RTT 50 ms: 10 &times; 3 &times; 50 = 1,500 ms.'),
      fx('Time with a Session', '(handshake RTTs + n) &times; RTT', '(2 + 10) &times; 50 = 600 ms, so 900 ms saved.', key=True),
@@ -372,9 +415,11 @@ K.lesson('maths', 'The maths: round trips, timeouts and limits', f'''
     'One after another that is 20 &times; 100 = 2,000 ms, plus 120 ms for the first handshake.',
     'Without a Session each call adds 2 handshake round trips: 20 &times; (100 + 120) = 4,400 ms.',
     eq('Session: about 2.1 s, no Session: about 4.4 s')])}
+<p>Do this calculation before you begin. If the result is &ldquo;three days&rdquo;, you know that you need a different way, for example a file with everything in it, which many services offer for this purpose.</p>
 ''', kw=['pagination maths', 'RTT', 'connection reuse', 'timeout', 'rate limit', 'probability', 'retries'])
 
 K.lesson('levels', 'From beginner to expert', f'''
+<h3>From the first call to a client of your own</h3>
 {ladder(
     '<p>Call requests.get with params and a timeout, read status_code and r.json(), and send JSON with requests.post.</p>',
     '<p>Handle every kind of error, use a Session with auth headers, send forms and files, and read nested JSON safely.</p>',
@@ -382,6 +427,18 @@ K.lesson('levels', 'From beginner to expert', f'''
     '<p>Add retries with backoff, pagination, rate limits, validation and async clients (next chapter), and keep secrets out of code.</p>')}
 {grow('Make calls and read JSON.', 'Handle errors, sessions and auth.', 'Build reliable, testable API clients.')}
 {deep('What requests is made of', '<p>requests sits on top of <b>urllib3</b>, which keeps a pool of open connections for each host and does the TLS work with Python&#39;s ssl module. Certificates are checked against the certifi bundle by default. That is why verify=False is dangerous: it turns off the check that you really talk to the right server.</p>')}
+<h3>A second example: the glasshouse in Mechelen</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>In Mechelen in Belgium Lander grows tomatoes in a glasshouse. In the evening he wants to know whether there will be frost, so that he can switch on the heating. A weather service has an API. He writes twelve lines, and on the first evening the answer is: 4 degrees. He is delighted.</p>
+<p>In November he finds the plants frozen. The program had run at six in the evening and is still running. The service had taken the call and never answered. For eleven hours it had said nothing, and he had not noticed. <code>timeout=10</code> goes in, and with every error a message to his telephone: &ldquo;No weather. Look yourself.&rdquo;</p>
+<p>A week later the message says: minimum 0 degrees. He heats. In the morning it had been 7. The service had changed the name of a field, <code>min</code> was now called <code>min_temp</code>, and his line <code>data.get("min", 0)</code> had obligingly filled in a zero. A made-up value looks just like a real one. Since then he has written <code>data["min"]</code>, and if the field is missing, it crashes and he gets his message.</p>
+<p>In spring he shows his program to a colleague and puts it on the internet, together with the key. Two days later the service blocks him because of 40,000 calls. Somebody had found it. He fetches a new one, puts it in an environment variable and in the file that Git ignores.</p>
+<p>Today there are four short rules on the door of the glasshouse: time limit, raise the alarm, invent nothing, hide the key. His daughter thinks they apply to life in general.</p>
+<h3>A wrong belief: if it works today, it is finished</h3>
+<p>A program that talks to somebody else is never quite finished. The other side changes a name, limits the number of calls, moves to a new address or closes down. You have no influence on this. What you can influence is how you notice it. A good program does not fail quietly. It says which service, which address, which stamp and at what time. Then you repair it in ten minutes instead of looking for half a day.</p>
+<h3>What you should take with you</h3>
+<ul><li>An API is a menu for programs. <code>requests</code> is the telephone.</li><li>Always <code>timeout</code>. Without one your program waits for ever.</li><li><code>params</code> in the address, <code>json</code> in the body, <code>data</code> as a form.</li><li>A 404 is not an exception. <code>raise_for_status()</code> turns it into one.</li><li>Several calls to the same service: a <code>Session</code>.</li><li>Keys in environment variables, never in the code.</li><li>Do not fill in missing values without having decided to.</li><li>Do one call by hand first and look at the answer.</li></ul>
+<p>Something for today: choose a free service that needs no key, for instance one with public holidays or exchange rates, and write a function that returns one single value. Then switch off the internet and see what your function says.</p>
 ''', kw=['beginner', 'expert', 'urllib3', 'connection pool', 'certifi', 'verify', 'TLS'])
 
 PLAY = '''
@@ -557,6 +614,7 @@ class SummaryRanges:
 K.lesson('leetcode', 'LeetCode practice', leet('<p>API code spends most of its time on the data that comes back: sorting records, counting by a key, grouping by time, ranking, building feeds and spreading requests over servers. These problems practise exactly those jobs.</p>'), kw=['LeetCode', 'sorting', 'counting', 'heap', 'design', 'time buckets', 'ranking', 'load balancing'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<h3>The chapter in short</h3>
 {recap([
     'A web API is HTTP for programs. requests.get, post, put, patch and delete call it and return a Response.',
     'params= goes into the URL, json= sends a JSON body, data= a form, files= uploads. Always pass timeout=.',
