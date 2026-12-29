@@ -79,6 +79,10 @@ func main() {
 }
 """}, cmd=(('go', 'vet', '.'),), notes={'main.go': {6: 'The value for "user" is missing.', 7: 'A number where a key should be.'}}, title='go vet catches broken key value pairs', want_error=True)}
 <p>The compiler does not notice a missing value, since it only sees a list of things. <code>go vet</code> does. Two reports here, one for the missing value and one for the number in the place of a name. This is one more reason for letting it run each time.</p>
+<h3>What a line needs so that it can be found</h3>
+<p>Imagine the night shift. Somebody rings, &ldquo;Asha cannot pay.&rdquo; You type in user = asha and see everything. Then reason. Then at what time it started. Then whether other users have the same thing. Four questions in one minute.</p>
+<p>For this to work, everybody has to use the same names. If one writes <code>user</code>, the next <code>user_id</code>, and the third <code>customer</code>, then you find a third. Agree on a short list, one page: request_id, user, path, status, ms. Write it as constants in one file. This is more boring than any new tool and has more effect.</p>
+<p>And units belong in the name, <code>ms=2300</code> or <code>duration_ms</code>. <code>time=2300</code> could be anything. Somebody will have to guess, and it will be at night.</p>
 ''', kw=['log/slog', 'structured logging', 'Go 1.21', 'TextHandler', 'JSONHandler', 'log levels', 'key value pairs', 'go vet', '!BADKEY'])
 
 K.lesson('levels', 'Levels and handlers', f'''
@@ -94,6 +98,9 @@ K.lesson('levels', 'Levels and handlers', f'''
 <p>There is one trap. <code>log.Debug("cart", "content", expensiveSummary(cart))</code>. What stands in the brackets is worked out by Go before it calls Debug. So the expensive function runs, and then the result is thrown away. In such a case ask first, <code>if log.Enabled(ctx, slog.LevelDebug)</code>.</p>
 <h3>Turning it up while it is running</h3>
 <p>At three o&rsquo;clock at night something is odd. You want to see the debug lines. If you had to restart the program for this, then perhaps the fault would be gone, and you would learn nothing. With a <code>LevelVar</code> one can turn the knob while it is running. Through a small page that only you may open. Ten minutes on Debug, then back again. If one forgets the turning back, then the disk is full in the morning. This also happens.</p>
+<h3>One control per part</h3>
+<p>In a larger program one often wants only one part to be loud. The payment on Debug, everything else on Info. One gives each part a logger of its own with a <code>LevelVar</code> of its own. Three or four are enough. With forty nobody can find the right knob any more.</p>
+<p>Another way is to turn it up for one person only. If in the request there is a certain mark, which only you can set, then your handler lets everything through for this one request. So you see everything about a single case, while the 200 others per second are as quiet as before. The next lesson but one shows where one builds in such a thing.</p>
 ''', kw=['slog levels', 'HandlerOptions', 'Level', 'LevelVar', 'Enabled', 'debug logs'])
 
 K.lesson('attrs', 'Context fields, groups and hiding secrets', f'''
@@ -150,6 +157,9 @@ func main() {
 {note('India\'s data protection law of 2023 and card rules such as PCI DSS treat logs like any other stored data. A full card number or Aadhaar number in a log file is a leak, even if nobody meant to keep it.', 'warn')}
 <h3>What never belongs in it</h3>
 <p>Passwords, whole card numbers, keys, tokens with which one can log in. What somebody has typed into a form for a doctor. Logs are copied, sent on to a service, and kept for months. More people can read them than the database. Imagine that the line hangs in the canteen. If that would be unpleasant for somebody, then it does not belong there.</p>
+<h3>Which stamp when</h3>
+<p><code>With</code> for what applies to the whole request: number, user, path. Attributes in the line for what applies to this one moment: how many, how long, which one. If you attach everything to the stamp, then each line becomes as long as a novel, and you pay for it by the gigabyte.</p>
+<p>There are also things that belong to the whole program: the name of the service, the version, the name of the computer. These one attaches once in main. When on Thursday after a release the errors go up, you group by version, and in ten seconds you see that only the new one has them. Whoever has forgotten the version will look at the graph and make guesses.</p>
 ''', kw=['Logger.With', 'slog.Group', 'WithGroup', 'LogValuer', 'LogValue', 'masking secrets', 'PII in logs', 'request id'])
 
 K.lesson('handler', 'Custom handlers, context and many outputs', f'''
@@ -218,6 +228,10 @@ func main() {
 <h3>Report once</h3>
 <p>One of the habits deserves a second look. An error is reported where somebody deals with it, and only there. If each floor writes it down and passes it on, then the same fault stands there five times, and at night somebody counts five faults. The lower floors add their words with <code>%w</code>. The uppermost one writes a single line, with the whole chain in it.</p>
 {see('golang', 'go-docker', 'Logs in containers', 'The Docker and cloud chapter shows JSON logs going to standard output for the platform to collect.')}
+<h3>Testing that nothing leaks out</h3>
+<p>You can give a handler a <code>bytes.Buffer</code> to write into instead of the screen. Then you have everything that was logged as text in your test. Hand over a card with the number 4111111111111111, let the payment run, and look whether these 16 digits appear anywhere in the buffer. If they do, the test is red.</p>
+<p>This is one of the tests with the best relation between effort and benefit that exist. Ten lines. It catches the colleague who adds a quick debug line in a hurry in eight months. And it catches you.</p>
+<p>For your own handlers there is <code>testing/slogtest</code>. It checks the unwritten rules, for example that an empty group is not written and that <code>With</code> does not change the old logger. Whoever writes a handler nearly always forgets one of these.</p>
 ''', kw=['slog.Handler', 'custom handler', 'InfoContext', 'context', 'NewMultiHandler', 'Go 1.26', 'DiscardHandler', 'Go 1.24', 'slog.SetDefault', 'testing/slogtest', 'LogAttrs'])
 
 K.lesson('ladder', 'From beginner to expert', f'''
