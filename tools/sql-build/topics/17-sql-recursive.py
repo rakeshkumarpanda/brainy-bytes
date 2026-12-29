@@ -79,6 +79,10 @@ SELECT n, val FROM p;""", db='', title='Powers of two, carrying two columns alon
 {K.lab('l-cal', 'm', 'Orders per day in early July', 'Make a calendar from <code>2025-07-01</code> to <code>2025-07-07</code> and show each day <code>d</code> with its number of orders as <code>orders</code>, zero included.',
 """WITH RECURSIVE days(d) AS (SELECT '2025-07-01' UNION ALL SELECT date(d, '+1 day') FROM days WHERE d < '2025-07-07')
 SELECT d, COUNT(o.id) AS orders FROM days LEFT JOIN orders o ON o.order_date = d GROUP BY d;""", hint="Change the dates of the June example. COUNT(o.id) gives 0 when nothing matches.", why='Only 2 and 5 July have orders, the other five days show 0.')}
+<h3>Checking the stop rule by hand</h3>
+<p>Before you run a recursive query for the first time, go through the first round, the second and the last one on paper. The first two show whether the step is right. The last one shows whether it stops.</p>
+<p>For the calendar this looks as follows. Beginning: 1 June. First round: is 1 June smaller than 10 June, yes, so 2 June. Last round: is 9 June smaller than 10 June, yes, so 10 June. Next: is 10 June smaller than 10 June, no. Nothing comes, the end. Ten days, exactly as wanted.</p>
+<p>If you do the same with <code>d &lt;= '2025-06-10'</code>, the 10th is let through too, and the 11th comes out. One day too many. In a report it would be at the very bottom, with a zero, and at first sight it would look like a quiet day. Such mistakes by one are so common that they have a name of their own, and the only reliable remedy is to look at the last round with your own eyes.</p>
 ''', kw=['generate series', 'calendar table', 'date series', 'missing dates', 'zero rows', 'generate_series'])
 K.talk('series', '''A recursive CTE is also a factory for numbers and dates. Start with the first of June, and each round add one day, until you reach the tenth. Then
 left join the orders, and every day appears in the report, even quiet days with zero orders, which a plain GROUP BY would leave out. A CTE can carry

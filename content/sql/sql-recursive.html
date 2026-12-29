@@ -65,6 +65,10 @@
 <p>If a company makes many reports, it is worth printing the calendar once and keeping it. That means a table with one row for each day for ten years, which is about 3,650 rows, so practically nothing. In further columns stand the weekday, the calendar week, whether it is a public holiday and whether the shop was open.</p>
 <p>After that many difficult questions become simple. &ldquo;Sales per working day&rdquo; is then a join and a condition. Without this table each report would have to work out anew when Easter is.</p>
 <div class="sq-lab" data-lab="l-cal"></div>
+<h3>Checking the stop rule by hand</h3>
+<p>Before you run a recursive query for the first time, go through the first round, the second and the last one on paper. The first two show whether the step is right. The last one shows whether it stops.</p>
+<p>For the calendar this looks as follows. Beginning: 1 June. First round: is 1 June smaller than 10 June, yes, so 2 June. Last round: is 9 June smaller than 10 June, yes, so 10 June. Next: is 10 June smaller than 10 June, no. Nothing comes, the end. Ten days, exactly as wanted.</p>
+<p>If you do the same with <code>d &lt;= '2025-06-10'</code>, the 10th is let through too, and the 11th comes out. One day too many. In a report it would be at the very bottom, with a zero, and at first sight it would look like a quiet day. Such mistakes by one are so common that they have a name of their own, and the only reliable remedy is to look at the last round with your own eyes.</p>
 <nav class="cv-lnav"></nav></article><article class="cv-lesson" id="tree" data-l="tree" hidden><div class="cv-lno">Lesson 3 of 5</div><h2>Walking hierarchies</h2>
 <h3>Russian dolls and the question of who belongs to whom</h3>
 <p>In the big doll there is a smaller one, and in this there is a still smaller one. If you want to know how many there are altogether, you have to open one after the other. From the outside you cannot see it.</p>
