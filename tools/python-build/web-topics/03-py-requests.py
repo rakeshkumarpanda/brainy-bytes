@@ -321,6 +321,10 @@ K.lesson('get', 'Your first GET request', f'''
 <p>The documentation of a service often looks like the manual for an aeroplane. Look for four things and ignore the rest at first.</p>
 <ul><li>The base address, for example <code>https://api.example.com/v1</code>.</li><li>How one shows who one is: a header, a parameter, nothing at all.</li><li>One example of a request with its answer. If there is a line with <code>curl</code>, try exactly this first. If it does not work, the fault is not in your Python.</li><li>The limits: how many calls per minute, how many per day, what it costs.</li></ul>
 <p>Then make the smallest call you can think of. No loop, no class, no function. One line, one answer, and have a look at it. Most people go wrong because they build the whole house first and only then find out that the key does not fit the lock.</p>
+<h3>The three things you should look at first</h3>
+<p>When an answer does not look as you expected, there are three places that nearly always give the reason. Print them before you think any further.</p>
+<ul><li><code>answer.status_code</code>. Perhaps it was not a success at all, and you are trying to read an error page as JSON.</li><li><code>answer.url</code>. Perhaps you were redirected and have ended up at the login page. The library follows without saying anything.</li><li><code>answer.text[:300]</code>. The first three hundred characters. If <code>&lt;html&gt;</code> stands there, then no JSON will come.</li></ul>
+<p>Beginners print the whole answer, get four thousand lines and are none the wiser. Experienced people look at these three and know in ten seconds which direction to go in. It is as with a doctor. Temperature, pulse and &ldquo;since when&rdquo; first. The large examination comes afterwards.</p>
 ''', kw=['requests.get', 'params', 'timeout', 'status_code', 'ok', 'headers', 'text', 'content', 'json()', 'url'])
 
 K.lesson('send', 'Sending data: POST, PUT, PATCH and DELETE', f'''
@@ -367,6 +371,10 @@ K.lesson('errors', 'When a call fails', f'''
 <p>Your function has caught an error. What now? There are three possibilities, and it depends on who is waiting.</p>
 <p>If a person is sitting in front of it, tell them in one sentence what they can do. &ldquo;The weather service is not answering at the moment. Please try again in a few minutes.&rdquo; If a script is running at night, write it in the log and carry on with the next thing, provided that the next one does not depend on it. If everything depends on it, stop, and stop loudly.</p>
 <p>What helps nobody is an <code>except: pass</code>. Then the program finishes, everybody believes that all is well, and on Friday somebody notices that since Monday nothing has arrived.</p>
+<h3>A list of who may be asked again</h3>
+<p>If you build repeated attempts, decide for each kind of mistake whether they make sense. A short table in your head is enough.</p>
+<ul><li>Nobody answers, or it takes too long: try again, after a pause.</li><li>500, 502, 503, 504: the other side has a problem of its own. Try again, after a pause.</li><li>429: you are asking too often. Wait for as long as <code>Retry-After</code> says.</li><li>400, 401, 403, 404, 422: you have made a mistake or are not allowed to. Trying again changes nothing. You could ring the same wrong number a hundred times, and nobody would pick up.</li></ul>
+<p>And lengthen the pauses each time, one second, two, four, with a little bit of chance in it. If a thousand programs all come back after exactly one second, they knock over the server that had just got up again.</p>
 ''', kw=['raise_for_status', 'HTTPError', 'ConnectionError', 'Timeout', 'ReadTimeout', 'JSONDecodeError', 'RequestException', 'error handling'])
 
 K.lesson('session', 'Sessions, cookies and authentication', f'''
@@ -429,6 +437,9 @@ K.lesson('maths', 'The maths: round trips, timeouts and limits', f'''
     'Without a Session each call adds 2 handshake round trips: 20 &times; (100 + 120) = 4,400 ms.',
     eq('Session: about 2.1 s, no Session: about 4.4 s')])}
 <p>Do this calculation before you begin. If the result is &ldquo;three days&rdquo;, you know that you need a different way, for example a file with everything in it, which many services offer for this purpose.</p>
+<h3>Being a polite visitor</h3>
+<p>If you take pages from other people&rsquo;s websites, you are a guest. Read what stands in <code>robots.txt</code>, and read the terms of use. If there is an official interface, use it, even if one has to register for it. It changes less often, and one is welcome there.</p>
+<p>Do not ask more often than necessary. Keep what you have already fetched. Once an hour is enough for the weather, and once a day is plenty for a list of holidays. Say in the <code>User-Agent</code> what your program is, so that somebody who is disturbed by it knows what they are dealing with. Small sites are often run by a single person in their spare time. Ten thousand requests in one night can cost them real money. Whoever keeps this in mind seldom gets blocked.</p>
 ''', kw=['pagination maths', 'RTT', 'connection reuse', 'timeout', 'rate limit', 'probability', 'retries'])
 
 K.lesson('levels', 'From beginner to expert', f'''
