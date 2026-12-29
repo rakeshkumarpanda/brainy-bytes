@@ -88,6 +88,11 @@ K.lesson('why', 'Why test a database directly', f'''
 <p>And the fifth is comparing: the same question with and without an index. An index is what the unsorted cellar lacks, a card file that says on which shelf something is. You will see that it often makes the difference between 800 ms and 2.</p>
 {note('Load a database only in a test environment the team owns, never production. A heavy query run can lock tables real customers need.', 'warn')}
 <p>A word of warning before you begin. Down here there is no door that asks whether you are sure. A DELETE without a condition empties the shelf. So never work on the real cellar, always on a copy, and with a user who is allowed to do no more than necessary.</p>
+<h3>Two views of the same second</h3>
+<p>Take a page that shows the orders of a customer. From above, with an HTTP Request, it takes 900 ms. What happens in this time? The request travels to the server, 5 ms. The program checks the pass, 10 ms. It asks the database for the customer, 2 ms. It asks for the orders, 850 ms. It builds the page, 30 ms. It travels back, 3 ms.</p>
+<p>5 + 10 + 2 + 850 + 30 + 3 = 900 ms</p>
+<p>From above you only see the 900. If you take the one question for the orders and ask it directly, 850 comes out. Now you know that nobody has to work on the page, on the network or on the check of the pass, even if somebody has very good ideas for it. All of these together are 50 ms.</p>
+<p>This is why you should have a small plan with the five heaviest questions of your system lying ready. You do not need it every day. But if somebody says, &ldquo;The site is slow,&rdquo; you know within five minutes on which floor the search begins.</p>
 ''', kw=['JDBC', 'database testing', 'slow query', 'index', 'test data'])
 
 K.lesson('setup', 'Set up the driver and the connection', f'''
@@ -127,6 +132,10 @@ K.lesson('setup', 'Set up the driver and the connection', f'''
 <p>&ldquo;Variable Name for created pool&rdquo; is the word that connects everything. You give it a name, shopdb, and each single question later says, &ldquo;Please by way of shopdb.&rdquo; If you have written &ldquo;shopDB&rdquo; in one place, then JMeter says that this pool does not exist. Capital letters count.</p>
 <p>&ldquo;Max Number of Connections: 0&rdquo; looks like a mistake, and you will read about it in the last lesson. Leave it at 0.</p>
 <p>&ldquo;Auto Commit: True&rdquo; means that everything is valid immediately. You will also see this again, with a surprise.</p>
+<h3>Trying out the connection first</h3>
+<p>Before you build a large plan, build a tiny one: a connection and one single question, SELECT 1. This is the shortest question there is. It means &ldquo;say one&rdquo;. It needs no table and no rights.</p>
+<p>If the 1 comes back, then the driver is in the right place, the address is right, the door is open, and the name and the password are correct. All four at once. If it does not come, the message tells you which of the four it is. &ldquo;No suitable driver&rdquo; is the adapter, or a typing mistake at the beginning of the address. &ldquo;Connection refused&rdquo; is the address or the door. &ldquo;Access denied&rdquo; or &ldquo;password authentication failed&rdquo; is the name or the password.</p>
+<p>And the password does not belong in the plan. Write ${{__P(dbpass)}} into the field and give it when you start, as with the interface in the last chapter. A password to a database is worth more than one to a website.</p>
 ''', kw=['JDBC driver', 'lib folder', 'JDBC Connection Configuration', 'pool name', 'Max Number of Connections', 'H2', 'driver class', 'database URL'])
 
 K.lesson('request', 'The JDBC Request in detail', f'''
@@ -216,6 +225,11 @@ K.lesson('pool', 'Connection pools and what the numbers mean', f'''
 {deep('Why not test the database only through the website', '<p>Through the website you see the total. Straight to the database you see the database part alone. When the page takes 900 ms and the same query takes 850 ms alone, you know where to look. Both views are useful, and good teams keep a small JDBC plan for the five heaviest queries next to the web test.</p>')}
 <h3>A small number for thinking about</h3>
 <p>Many people think that a larger pool makes everything quicker. It does so only until the database itself has its hands full. If it has 8 processors, then it can really work on about 8 to 20 questions at once. With 200 connections it runs to and fro between them and gets slower overall. More wheelchairs do not help if there are only two lifts.</p>
+<h3>What a queue at the pool looks like in the results</h3>
+<p>You do not see the queue directly, but it leaves traces. The first trace: the time rises evenly with the number of users, although the question is the same. With 6 users 80 ms, with 12 users 140, with 18 users 200, always about 60 more. A question that is really slow would also be slow with one single user.</p>
+<p>The second trace: the shortest time stays short. Somebody always gets a connection at once and finishes after 40 ms. If Min is 40 and the average is 140, then the work takes 40, and the rest is waiting.</p>
+<p>The third: in the log of the database the same question has 40 ms. This is the proof. Ask for it, since it costs the colleagues two minutes, and it saves you a day of arguing.</p>
+<p>If all three are there, you have found something, and it can often be repaired in one line of a settings file.</p>
 ''', kw=['connection pool', 'pool exhausted', 'latency', 'Preinit Pool', 'index', 'query plan'])
 
 K.lesson('levels', 'From beginner to expert', f'''
