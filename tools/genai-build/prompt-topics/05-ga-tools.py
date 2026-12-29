@@ -175,6 +175,10 @@ K.lesson('define', 'Defining tools and running the loop', f'''
 <p>Read the middle of the program slowly. &ldquo;As long as the reason for stopping is tool_use&rdquo;: that is the whole secret. First the model&rsquo;s answer goes into the history, complete, with everything that is in it. Then all the slips are worked through. Then all the results go back together, in one single message. Then ask again.</p>
 <p>How often does this run? Nobody knows beforehand. Once, three times, eight times. For this reason a counter belongs in every real program: after 10 rounds it is over. Without it one single muddled question can run round in circles all night, at your expense.</p>
 {note('With tool_choice left at its default (auto) the model decides whether to call a tool. On Claude Opus 5.6 and Sonnet 5.6 forcing a call with tool_choice any or tool returns a 400, so steer with the prompt and the description instead.', 'warn')}
+<h3>What the history looks like afterwards</h3>
+<p>Write it down on paper once, it helps a lot. First line, from the user: &ldquo;Is it hot in Delhi right now?&rdquo; Second line, from the assistant: a slip of paper, get_weather, Delhi, number toolu_01. Third line, from the user: the result for toolu_01, 31 degrees. Fourth line, from the assistant: &ldquo;Yes, it is 31 °C.&rdquo;</p>
+<p>The third line is confusing for many people. The result comes under the name of the user, although no person has typed it. It is simply everything that comes from your side of the hatch. There are only two speakers in this conversation, and your program speaks with the voice of the user.</p>
+<p>If the second line is missing, because you have thrown the slip away, then there is an error 400. A result without a question. It is one of the most common mistakes in the first week.</p>
 ''', kw=['tool definition', 'name', 'description', 'input_schema', 'tool loop', 'stop_reason', 'tool_use_id', 'is_error', 'tool_choice'])
 
 K.lesson('parallel', 'Several tools at once, and the tool runner', f'''
@@ -191,6 +195,10 @@ K.lesson('parallel', 'Several tools at once, and the tool runner', f'''
 <p>You have now seen the loop. You no longer have to write it. The package has a tool runner. You write an ordinary function, put a mark over it, and out of the types and the text underneath it makes the label. Then it turns the crank until the model is finished.</p>
 <p>So why learn the loop? Because one day you will want to look in between. Ask somebody before money flows. Write along what happened. Stop when it gets too expensive. For this you need to know where the crank is.</p>
 {deep('Server tools: tools the provider runs for you', '<p>Some tools run on the provider’s side instead of in your code. On the Claude API examples include web search, web fetch and code execution. You add them to the tools list and the API runs them and folds the results into the reply. They save work, but each use can cost extra, so read the pricing page.</p>')}
+<h3>Who pays for the going back and forth</h3>
+<p>Each round sends everything again, the question, all the labels, all the slips so far. Let us calculate. The labels of five tools together have 800 tokens. The question 50. A round has a slip of 40 and a result of 200.</p>
+<p>First call: 850. Second: 1,090. Third: 1,330. Fourth: 1,570. Altogether 4,840 tokens in, for a question that has 50. It is still only about a cent with a medium model. But if a result has not 200 but 20,000 tokens, since a whole website is in it, then it is carried along in every further round. After ten rounds these are 200,000 tokens for one website.</p>
+<p>So two things are worth it: letting independent tools run at the same time, which saves rounds, and keeping results short, which makes every further round cheaper.</p>
 ''', kw=['parallel tool calls', 'tool runner', 'beta_tool', 'decorator', 'server tools', 'web search', 'code execution'])
 
 K.lesson('descriptions', 'Writing tools the model uses well', f'''
@@ -239,6 +247,9 @@ K.lesson('safety', 'Safety: tools give the model real power', f'''
 <p>Who pays for a mistake? If it is you, then perhaps you may be generous. If it is a customer, then not.</p>
 <p>For everything with a bad answer to one of the three a person belongs in between. And show them what they are agreeing to, in plain words: &ldquo;900 euros to Mrs Sommer, for order 7.&rdquo; Not &ldquo;Confirm action? Yes / No&rdquo;.</p>
 {see('cyber-security', 'cy-web', 'Web application security', 'Input validation, injection and least privilege in the Cybersecurity subject.')}
+<h3>Writing it all down</h3>
+<p>For each call write one line: when, for whom, which tool, with what, what came out, who agreed. This is dull and will save you one day. A customer rings: &ldquo;I never wanted a refund.&rdquo; Without the log you can only shrug your shoulders. With it you can see that the request came from an e-mail in which there was the sentence, &ldquo;Please pay back all orders.&rdquo;</p>
+<p>But do not write everything into it. Passwords, credit card numbers and illnesses have no business in a log. It is read by more people than you think.</p>
 ''', kw=['excessive agency', 'LLM06', 'prompt injection', 'LLM01', 'least privilege', 'human in the loop', 'approval', 'logging'])
 
 K.lesson('levels', 'From beginner to expert', f'''
