@@ -303,7 +303,7 @@ PARTS = [
     part('event-loop', '🔄', 'One thread and the event loop', '''
 <h3>The café with one waiter</h3>
 <p>A small café in Trogir has eight tables and one waiter. He takes an order, hands it to the kitchen and goes to the next table. He does not stand in front of the stove for ten minutes until the omelette is ready. When the kitchen rings, he brings the plate, but only after he has finished what he is doing at the moment.</p>
-<p>JavaScript is this waiter. There is one <b>thread</b>, which means one pair of hands. Slow things such as a request to a server, a timer or reading a file go to the kitchen, that is, to the browser or to Node.js. When something is ready, a small function is placed in a queue. The <b>event loop</b> is the habit of looking at the queue as soon as the hands are free.</p>
+<p>JavaScript is this waiter. There is one thread, which means one pair of hands. Slow things such as a request to a server, a timer or reading a file go to the kitchen, that is, to the browser or to Node.js. When something is ready, a small function is placed in a queue. The event loop is the habit of looking at the queue as soon as the hands are free.</p>
 <div class="viz" data-viz="lanes" data-k="loop"></div>
 <p>Follow the five lines through the animation. &ldquo;1 start&rdquo; is printed at once. The timer goes into the queue on the right, the promise and the microtask into the one in the middle. &ldquo;2 end&rdquo; is printed at once. Now the hands are free, and it becomes clear that the two queues have different priority.</p>
 [[order]]
@@ -322,7 +322,7 @@ PARTS = [
 ''', kw=['event loop', 'single thread', 'call stack', 'microtask', 'macrotask', 'task queue', 'setTimeout', 'queueMicrotask', 'blocking', 'non-blocking']),
     part('callbacks', '📞', 'Callbacks', '''
 <h3>&ldquo;Ring me when it is ready&rdquo;</h3>
-<p>You take your shoes to the cobbler and leave him your telephone number. &ldquo;Ring me when they are ready.&rdquo; You go home and do something else. That is a <b>callback</b>: a function that you hand over so that somebody can call it later.</p>
+<p>You take your shoes to the cobbler and leave him your telephone number. &ldquo;Ring me when they are ready.&rdquo; You go home and do something else. That is a callback: a function that you hand over so that somebody can call it later.</p>
 <p>This was the first way of dealing with slow things, and for a single step it is excellent. In Node.js there is a fixed form for it. The first argument is always the error, and the second one the result. If the error is empty, everything went well.</p>
 [[callbacks]]
 <p>The first part tries to read a file that does not exist. The code <code>ENOENT</code> means that there is no such entry. The line <code>if (err) return</code> deals with the error first.</p>
@@ -335,12 +335,14 @@ PARTS = [
     part('promises', '🤝', 'Promises', '''
 <h3>The cloakroom ticket for something that does not exist yet</h3>
 <p>You order a birthday cake for Saturday. The baker gives you a slip of paper. The cake does not exist yet, but the slip is real. You can put it in your pocket, show it or give it to your brother. On Saturday one of two things happens. Either there is a cake, or the baker says: &ldquo;I am sorry, the oven broke down.&rdquo; After that nothing changes any more. A cake that has been handed over does not turn back into an order.</p>
-<p>This slip is a <b>promise</b>. It has three states. At first it is <b>pending</b>. Then it becomes either <b>fulfilled</b>, with a value, or <b>rejected</b>, with an error. And then it stays that way.</p>
+<p>This slip is a promise. It has three states. At first it is pending. Then it becomes either fulfilled, with a value, or rejected, with an error. And then it stays that way.</p>
 [[promise]]
 <p>In the first line of the output you see the slip itself: pending. With <code>then</code> you say what is to happen when the cake is there. With <code>catch</code> you say what happens if the oven has broken down. <code>finally</code> runs in both cases.</p>
 <p>The important thing stands in the middle. If a <code>then</code> gives back a new promise, the chain waits for it. So the steps stand below each other and no longer inside each other. And a single <code>catch</code> at the end is responsible for all of them. The third step fails, and the program jumps straight there.</p>
 <div class="viz" data-viz="lanes" data-k="states"></div>
 <p>Step through and watch the column &ldquo;State&rdquo;. Each <code>then</code> creates a new slip of its own. That is why one can pass something to the next.</p>
+<p>One mistake happens to nearly everybody at the start of a chain. In a <code>then</code> they start a second slow step and forget the word <code>return</code>. The chain does not know anything about this step and runs on. It is like ordering the candles as well and not telling the baker that you want to collect both together. The cake is there, the candles are not, and nobody reports an error. With an arrow function without curly brackets this cannot happen, because it returns its value by itself.</p>
+<p>One mistake happens to nearly everybody at the start of a chain. In a <code>then</code> they start a second slow step and forget the word <code>return</code>. The chain does not know anything about this step and runs on. It is like ordering the candles as well and not telling the baker that you want to collect both together. The cake is there, the candles are not, and nobody reports an error. With an arrow function without curly brackets this cannot happen, because it returns its value by itself.</p>
 <p class="key">A promise stands for a result that will come later. It is pending, then fulfilled or rejected once and for all, and then passes results along a flat chain.</p>
 <h3>When somebody else decides</h3>
 [[with-resolvers]]
@@ -355,6 +357,8 @@ PARTS = [
 <p>With <code>async</code> and <code>await</code> a program can sound like that again. <code>async</code> stands in front of a function and means: something in here will take a while. <code>await</code> stands in front of a promise and means: wait here until it is ready, and give me the value.</p>
 [[async-await]]
 <p><code>await login("asha")</code> looks like an ordinary line. The second login fails, and an ordinary <code>catch</code> picks up the error. But look at the first line of the output: <code>true</code>. It was printed before the login was complete. When a function waits, only this function waits. The waiter leaves the table and serves the others. An <code>async</code> function therefore always returns a promise, even if a simple text stands behind <code>return</code>.</p>
+<p>There is one more place where people like to forget the word. If you write <code>return login(user)</code> inside a <code>try</code>, without <code>await</code>, the promise leaves the block before it has failed. The <code>catch</code> never sees the error. With <code>return await login(user)</code> it does. In most places <code>return</code> alone is fine. Inside a <code>try</code> it makes the difference between caught and lost.</p>
+<p>There is one more place where people like to forget the word. If you write <code>return login(user)</code> inside a <code>try</code>, without <code>await</code>, the promise leaves the block before it has failed. The <code>catch</code> never sees the error. With <code>return await login(user)</code> it does. In most places <code>return</code> alone is fine. Inside a <code>try</code> it makes the difference between caught and lost.</p>
 <p class="key">await pauses only the function in which it stands and hands you the finished value. Everything else goes on running.</p>
 <h3>One after the other or both at once</h3>
 <p>Two pots of water have to boil. You can put one on, wait, take it off and then put the second one on. Or you put both on at the same time.</p>
@@ -386,7 +390,7 @@ PARTS = [
 <h3>Calling something off</h3>
 <p>You have ordered a taxi, and then a friend takes you along. If you simply drive off with him, the taxi still comes. You have to ring and cancel.</p>
 [[abort]]
-<p>An <code>AbortController</code> is the telephone for this. You hand its <b>signal</b> along with the request, and with <code>abort()</code> you cancel. In the first example a user leaves the page. In the second the signal cancels by itself after 100 milliseconds. In the third two signals are combined, and whichever comes first counts. Without this your page goes on loading data for a view that has long been closed.</p>
+<p>An <code>AbortController</code> is the telephone for this. You hand its signal along with the request, and with <code>abort()</code> you cancel. In the first example a user leaves the page. In the second the signal cancels by itself after 100 milliseconds. In the third two signals are combined, and whichever comes first counts. Without this your page goes on loading data for a view that has long been closed.</p>
 ''', qa=['Playwright', 'Jest'], qa_why='Clicking and waiting for a response together, checking many endpoints, and timeouts all use these helpers.',
         kw=['Promise.all', 'Promise.allSettled', 'Promise.race', 'Promise.any', 'AggregateError', 'AbortController', 'AbortSignal', 'AbortSignal.timeout', 'AbortSignal.any', 'cancel', 'timeout']),
     part('waiting', '⏱️', 'Retries, polling and waiting the right way', '''
@@ -396,12 +400,14 @@ PARTS = [
 <div class="viz" data-viz="wait"></div>
 <p>Move the slider and compare the two rows. The fixed sleep is right only by chance. The one that looks again and again is always just late enough.</p>
 [[poll]]
-<p><code>waitFor</code> receives a check and looks every 50 milliseconds. As soon as the check delivers something, it is returned. If the time runs out, an error is thrown, and it says <b>what</b> was being waited for: &ldquo;a button that never appears&rdquo;. This text costs you ten seconds when writing and saves somebody an hour later on.</p>
+<p><code>waitFor</code> receives a check and looks every 50 milliseconds. As soon as the check delivers something, it is returned. If the time runs out, an error is thrown, and it says what was being waited for: &ldquo;a button that never appears&rdquo;. This text costs you ten seconds when writing and saves somebody an hour later on.</p>
 [[retry]]
 <p>Repeating is something different from waiting. Here a call has failed, and it is tried again. After 20 milliseconds, then after 40. The pauses grow, so that a service that is just getting up is not immediately run over by everybody at once.</p>
+<p>How long should the limit be? Take the slowest case you would still accept as normal, and double it. A limit that is too short makes healthy things look ill. One that is too long only costs time when something is really broken. And vary the pauses for repeats a little. If a thousand programs all ask again after exactly 40 milliseconds, they all arrive at the door together once more.</p>
+<p>How long should the limit be? Take the slowest case you would still accept as normal, and double it. A limit that is too short makes healthy things look ill. One that is too long only costs time when something is really broken. And vary the pauses for repeats a little. If a thousand programs all ask again after exactly 40 milliseconds, they all arrive at the door together once more.</p>
 <p class="key">Look again and again until a condition is true, with a limit and a clear message. Repeat failed calls with growing pauses.</p>
 [[pw-waits]]
-<p>The good test tools do all this for you. Pay attention to the block with <code>Promise.all</code>. The waiting for the response begins <b>before</b> the click. If you clicked first, the answer could already have come and gone by the time you start listening. It is like opening the letterbox before the postman comes.</p>
+<p>The good test tools do all this for you. Pay attention to the block with <code>Promise.all</code>. The waiting for the response begins before the click. If you clicked first, the answer could already have come and gone by the time you start listening. It is like opening the letterbox before the postman comes.</p>
 <div class="qa-box">Retrying a whole test hides flakiness. Use retries for setup calls to unstable services and report retried tests as flaky, but fix the cause: a missing wait for a response, a fixed sleep, or shared test data.</div>
 ''', qa=['Playwright', 'Cypress', 'Selenium', 'WebdriverIO'], qa_why='Waiting correctly is the difference between a stable suite and a flaky one.',
         kw=['wait', 'polling', 'waitFor', 'sleep', 'fixed sleep', 'retry', 'exponential backoff', 'auto-waiting', 'expect.poll', 'waitForResponse', 'flaky']),
