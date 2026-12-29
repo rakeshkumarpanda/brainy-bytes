@@ -230,7 +230,7 @@ PARTS = [
 <tr><td>5. Configuration and knowledge management (15%)</td><td>set up project instructions, knowledge and connectors, keep them current, find the layer that makes the quality drop</td><td>Instructions say how. Knowledge holds facts. Change one thing at a time.</td></tr>
 <tr><td>6. Responsible use, data protection and governance (17%)</td><td>follow data rules and company AI policy, know unsuitable uses</td><td>Remove or mask personal data before you upload when policy says so.</td></tr></table></div>
 <p>Work it out in questions, since that is easier to grasp than percentages. Of the 60 that count, about 12 are about checking, about 11 about workflows, about 10 about responsible use, and 9 each about the other three.</p>
-<p>In November there was still a list with seven areas in circulation, with one of its own for troubleshooting. Since 7 December it has been part of the fifth. If your learning material still names seven, it is about the older version.</p>
+<p>In November there was still a list with seven areas in circulation, with one of its own for troubleshooting. Since 7 December there are six, and the old seventh area no longer stands on its own. If your learning material still names seven, it is about the older version.</p>
 <p>The middle column is worth learning as a set of verbs. Spot, decide, break down, pick, explain, keep current. In each question of the exam one of them is hidden.</p>
 ''', kw=['exam domains', 'output evaluation', 'hallucination', 'governance', 'model selection', 'Haiku', 'Sonnet', 'Opus']),
     part('scenarios', '🧩', 'Exam style scenarios, worked through', '''
