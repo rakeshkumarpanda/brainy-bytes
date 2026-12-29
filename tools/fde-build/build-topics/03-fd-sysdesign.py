@@ -209,7 +209,9 @@ onprem:                     # silo: the whole stack inside the customer
 
 # ------------------------------------------------------------------------------------------------ lessons
 K.lesson('size', 'Back of the envelope sizing', f'''
-{talk('Before a school trip, a teacher counts the children, multiplies by two sandwiches each and adds a few spare. Nobody needs the exact number, but the teacher needs to know whether it is one bag or ten. Sizing a system is the same habit. You start from people: how many staff could use the tool, how many use it on a normal day, how many times each one asks, and how many working hours that spreads over. That gives requests per second. Then you remember that people do not ask evenly. They all ask after the morning meeting and after lunch, so the busiest minute is several times the average. Rough numbers in five minutes stop you from building a tool for 10 people when 2,000 will use it, or a cluster for 2,000 when 10 will.')}
+<h3>Potato salad for the street party</h3>
+<p>Forty people are coming to the street party, and you have promised potato salad. Nobody weighs potatoes for each guest. You think: everybody eats a good spoonful, that is 150 grams, so six kilos. A few do not eat any, others take two helpings. Six kilos. One big pot, not three.</p>
+<p>You did not need an exact number. You needed to know if one pot is enough.</p>
 {wwh('System design for an FDE is deciding how an app inside one customer will handle its real load, its slow parts and its failures, using rough numbers first and detail only where it matters.',
      'A demo serves one person. A department serves hundreds at once, at the same busy times, through the customer\u2019s network, model quotas and old systems. Most production surprises are load, latency and retry problems that rough sizing would have shown.',
      'Turn people into requests per second at the peak, add up the latency of every hop, decide what is synchronous and what can wait in a queue, respect every rate limit, make retries safe, and choose how isolated each customer must be.')}
@@ -221,19 +223,37 @@ K.lesson('size', 'Back of the envelope sizing', f'''
     '<b>The peak</b>: multiply by a peak factor, for example 3, because people ask at the same times.',
     '<b>What each request costs</b>: tokens per request and seconds it holds a worker, which gives tokens per minute and requests in flight.'])}
 {run('sizing')}
+<h3>From 2,000 people to five places</h3>
+<p>The program begins with people, because you can ask about people. 2,000 may use it. Four out of ten do on a normal day, so 800. Each asks twelve times: 9,600 questions a day. Eight hours have 28,800 seconds. Thus a question comes in every three seconds, 0.33 per second.</p>
+<p>Then the peak. After the morning meeting everybody asks at once, three times the average, so one per second.</p>
+<p>And now the number that is really about something. Each question takes four seconds. If one comes in per second and each stays for four, there are always four inside at the same time. So you need four places, and with a little reserve five.</p>
+<p>2,000 employees sounds like a big system. Five places at once is a small one. Whoever does not do this calculation builds for 2,000 at the same time, and the customer pays for it every month.</p>
+<p>The third number, 150,000 tokens per minute, is what you ask the provider for: 60 questions a minute times 2,500.</p>
 {table(['Number', 'Where to get it at the customer', 'If nobody knows'], [
     ['Staff in scope', 'The sponsor or the HR headcount for the team', 'Ask for the size of the pilot group, then the full rollout'],
     ['Active share and asks per day', 'Usage of the tool it replaces, ticket counts, call volumes', 'Use a range, low and high, and size for the high one'],
     ['Peak factor', 'Hourly logs of the current system', 'Look at the busiest hour of a normal week in any log they have'],
     ['Tokens per request', 'Your own prototype traces', 'Count the prompt, the retrieved text and a typical answer once by hand'],
     ['Seconds per request', 'Your latency budget, in the next lesson', 'Time ten real requests in the prototype']])}
+<h3>Where to find the numbers</h3>
+<p>Nobody at the customer knows the answer to &ldquo;How many requests per second do you need?&rdquo;. But everybody can say how many people work in the department. And somebody knows how many calls come in on a Monday. Ask questions that people can answer, and do the converting yourself.</p>
 {note('Write the inputs next to the answer. A sizing sheet that says 2,000 staff, 40 percent active, 12 asks, 8 hours, peak 3 can be argued with and corrected. A bare number cannot.', 'tip')}
 {see('python', 'py-api-data', 'APIs and data in Python', 'The Python side of serving data over an API, which these numbers will load.')}
 ''', kw=['sizing', 'back of the envelope', 'requests per second', 'peak factor', 'tokens per minute', 'Fermi estimate'])
 
 K.lesson('latency', 'The latency budget, streaming and the first token', f'''
-{talk('Imagine a relay race. The team\u2019s time is the sum of every runner\u2019s leg, so one slow runner ruins it even if the others are fast. A request inside an AI app is a relay too: the gateway, the sign in check, the search over documents, a lookup in the customer\u2019s records, the model and a final safety check. A latency budget writes down how many milliseconds each leg may take, so the total stays under what users accept. Two more ideas matter for AI apps. Slow days are much slower than typical days, so you check the p95, the time that 95 in 100 requests beat. And with streaming the user sees the first words while the rest is still being written, so the wait that matters most is the time to the first token.')}
+<h3>The morning until the door</h3>
+<p>Get up, shower, get dressed, coffee, find the keys, out. 45 minutes. If you want to be out 10 minutes earlier, it does not help to tie your shoes faster. That takes 20 seconds. The shower takes 14 minutes.</p>
+<p>And you can do two things at once. The coffee machine runs while you are in the shower. Those five minutes disappear completely.</p>
 {viz('fdsyslatency')}
+<h3>Six stops, one culprit</h3>
+<p>In the animation a question travels through six stations. Entrance 30 milliseconds, sign in 40, searching 250, first word of the model 700, the rest of the answer 2,200, check 120. Together 3,340. The target is 4,000. It fits.</p>
+<p>It fits on an ordinary day. On a bad one everything takes almost twice as long, 6,012, and it no longer fits. This is what p95 is for: the time that 95 out of 100 questions stay under. Five out of a hundred sounds like few. If somebody asks twelve times a day, it hits them nearly every second day.</p>
+<p>Then the animation names the largest part. The rest of the answer, 66 percent. If you make the sign in check twice as fast, you save 20 milliseconds, and nobody notices.</p>
+<h3>The first word</h3>
+<p>And then there is something that costs nothing and still changes everything. If the words appear while they are being written, the person begins to read after one second. The answer does not get finished any sooner. But nobody is waiting.</p>
+<p>It is like with a waiter who brings bread. The meal takes exactly as long.</p>
+<p>Untick &ldquo;Stream the answer as it is written&rdquo; and compare what the last but one step says.</p>
 {table(['Technique', 'What it saves', 'Watch out'], [
     ['Stream the answer', 'The user reads while the model writes, so the felt wait drops to the time to first token', 'Every proxy on the path must pass the stream through without buffering it'],
     ['Run independent hops in parallel', 'Retrieval and a record lookup at the same time cost the slower one, not the sum', 'Only for hops that do not need each other\u2019s output'],
@@ -241,6 +261,8 @@ K.lesson('latency', 'The latency budget, streaming and the first token', f'''
     ['Cache repeated work', 'Frequent searches and fixed prompt prefixes skip work', 'Every cache needs an invalidation rule'],
     ['Cap the answer length', 'Fewer output tokens means less time writing', 'Make sure the answer is still complete']])}
 {ts('budget.ts', BUDGET_TS, {2: 'Hops in the same group run at the same time.', 13: 'In a row, the total is the sum of every hop.', 15: 'In parallel, each group costs only its slowest hop.', 22: 'The first words appear when the first token hop ends, which is what streaming users feel.', 28: 'Running retrieval and the record lookup together saves 250 ms here.'})}
+<h3>Two errands at the same time</h3>
+<p>The program calculates two versions. In a row it takes 3,580 milliseconds. If the search in the documents and the look into the customer&rsquo;s records run at the same time, 3,330. 250 saved, because of two things that do not need each other only the slower one still counts. That is the coffee machine during the shower.</p>
 {field('streaming through the stack', [
     ['Answers arrive all at once after ten seconds at the customer, but stream fine in your office', 'Their proxy buffers server-sent events. Ask the network team to pass text/event-stream through, or fall back to short polling'],
     ['The stream stops after about a minute on long answers', 'An idle timeout on a load balancer or proxy. Send a small keep alive comment line every few seconds'],
@@ -251,9 +273,20 @@ K.lesson('latency', 'The latency budget, streaming and the first token', f'''
 ''', kw=['latency budget', 'p95', 'time to first token', 'streaming', 'server-sent events', 'parallel calls', 'hot path'])
 
 K.lesson('queues', 'Queues, Little\u2019s law and batch jobs', f'''
-{talk('At a bakery with two people serving, a queue forms when more customers arrive than the servers can handle. If customers keep arriving faster than they are served, the queue grows all day, however polite everyone is. If they arrive faster only for a short rush, the queue grows and then shrinks. Software works the same way. A queue between the user and the slow work lets the app accept a request now and finish it a bit later, which smooths out rushes. But a queue cannot fix a system that is too slow on average. Little\u2019s law gives the key number: the requests in flight equal the arrival rate times the time each one spends inside.')}
+<h3>The counter at the post office</h3>
+<p>Two counters are open. Each customer takes two minutes. So 60 people an hour get served. If 40 come, nobody waits. If 70 come, there is a queue, and after each hour it is ten people longer. No friendliness helps, no sign, no number to pull. Only a third counter.</p>
+<p>If 90 come in one hour, however, and 30 in the next, it is something else. Then the queue is long at twelve and gone at two. Here a few chairs are enough.</p>
+<p>You have to know which of the two it is.</p>
 {viz('fdsysqueue')}
+<h3>The rush at lunch</h3>
+<p>Four workers, half a second per question: eight per second. That is the capacity, and it is the first thing you should ask about each system.</p>
+<p>On a normal day six come in. Then in seconds three to five it is twelve. The line grows: 4, 8, 12. After that there are six again, and because eight get served, two disappear each second: 10, 8, 6. It empties by itself.</p>
+<p>Now choose the slower model. It takes a whole second. The capacity falls to four, and six are coming in, without any rush. Look at how the line never becomes shorter. With this, chairs do not help. It is the 70 people at the post office.</p>
+<h3>A little law</h3>
+<p>At the end there is a sentence with a big name. The number of people in the shop is the number who come in per minute times the minutes that each stays. If three come in per minute and each stays for ten, there are thirty in there. You know it without counting them.</p>
+<p>Here: 6 per second times half a second is 3. With an answer that takes four seconds and four questions per second it is 16. So you need at least 16 places, even if the computer has nothing to do during these four seconds except wait for the model.</p>
 {run('queuesim')}
+<p>The program shows both days in rows. On the calm one there is a 0 at the end of every line. With the rush the queue gets up to 12 and falls again, and the last one waits a second.</p>
 {versus('Synchronous or through a queue', ['', 'Synchronous (the user waits)', 'Asynchronous (a queue and a worker)'], [
     ['User sees', 'The answer in the same request', 'A job id, then a notification or a refresh'],
     ['Good for', 'Short answers, under a few seconds', 'Long jobs, bursts, anything that calls slow systems'],
@@ -261,6 +294,7 @@ K.lesson('queues', 'Queues, Little\u2019s law and batch jobs', f'''
     ['Failure handling', 'The user sees the error', 'The job is retried by the worker, safely if it is idempotent'],
     ['Cost', 'Simple', 'A queue, a worker, a status table and a way to tell the user']],
     'Keep the chat turn synchronous and streamed. Move document processing, summaries of many records and slow integrations to a queue.')}
+<h3>Nobody has to wait for some things</h3>
 {table(['Online or batch inference', 'Online (a person waits)', 'Batch (overnight or every hour)'], [
     ['Example', 'A handler asks a question about one claim', 'Summarise every claim updated today before 7 in the morning'],
     ['Latency target', 'Seconds', 'Hours'],
@@ -268,11 +302,13 @@ K.lesson('queues', 'Queues, Little\u2019s law and batch jobs', f'''
     ['Failure', 'Visible to the user at once', 'Retried quietly, reported in the morning'],
     ['Choose it when', 'The question depends on what the user is doing now', 'The same work is needed for many records and can wait']])}
 {note('When the customer says they want a chat bot, ask what they will do with the answers. Many times the real need is a report ready at 8 in the morning, and an overnight batch job is cheaper, simpler and easier to check than a chat interface.', 'tip')}
+<p>Think about the last remark in particular. If somebody says &ldquo;chat&rdquo;, they often mean &ldquo;I would like to know this&rdquo;. If it is the same question every morning for all the new claims, nobody has to ask it. Let it run at night. It is there at seven, costs half as much, and if something goes wrong there is time to do it again.</p>
 {see('k6', 'k6-model', 'Workload models in k6', 'Little\u2019s law derived properly, and how arrival rate, wait time and concurrency relate in a load test.')}
 ''', kw=['queue', 'Little\u2019s law', 'capacity', 'utilisation', 'asynchronous', 'batch inference', 'online inference'])
 
 K.lesson('limits', 'Rate limits, 429 and backpressure', f'''
-{talk('A water tap only lets so much water through per second, however hard you turn it. Every model provider and most customer systems have taps like that, called rate limits. A model provider limits requests per minute and tokens per minute for your account. The customer\u2019s old order system may allow only a few calls per second before it slows down for everyone. When you go over, the server answers with HTTP status 429, too many requests, often with a Retry-After header that says how long to wait. A good app slows itself down before it hits the limit, waits politely when it does, and when the line gets too long it turns some work away early with a friendly message instead of letting every user time out.')}
+<h3>The lift with the sign</h3>
+<p>&ldquo;Maximum 8 persons.&rdquo; If eleven get in, it does not go faster. It does not go at all. And if all eleven get out and all get in again at once, still nothing happens. Somebody has to say: &ldquo;You three take the next one.&rdquo;</p>
 {table(['Term', 'Meaning', 'What your code does'], [
     ['RPM, requests per minute', 'How many calls your account may make each minute', 'Count calls in the gateway and queue the extra ones'],
     ['TPM, tokens per minute', 'How many input and output tokens you may use each minute', 'Estimate tokens before the call and hold big ones back'],
@@ -282,7 +318,14 @@ K.lesson('limits', 'Rate limits, 429 and backpressure', f'''
     ['Backpressure', 'A full queue tells the senders to slow down', 'Return busy to the caller, or pause reading from the queue'],
     ['Load shedding', 'Turning some requests away on purpose when overloaded', 'Reject low priority work first, with a clear message to retry later']])}
 {run('ratelimit')}
+<h3>Twelve people, five places</h3>
+<p>The program sends twelve requests at the same moment to a provider that takes five per second. Five get through straight away. Seven are told 429 and &ldquo;come back in one second&rdquo;. They wait. In the next second five of them get through. Two are left, and because they have already tried twice, they give up and tell the user so.</p>
+<p>Two out of twelve got nothing. It looks bad, and it is good. If all had tried again and again without waiting, there would have been hundreds of requests in the first second, and in the second one perhaps nobody would have got through at all.</p>
+<h3>A little chance</h3>
+<p>If seven people are told &ldquo;come back in one second&rdquo;, they all come back at the same time in one second. That is no better than before. So each adds a small random amount of time. One comes after 1.1, the next after 1.4. This is what the word &ldquo;jitter&rdquo; means, and it is one of the few places in computing where disorder helps.</p>
 {cfg('gateway.yaml', LIMITS_YAML, {2: 'The provider quota for your account. Read it from the provider console, these numbers are made up.', 5: 'Honour the Retry-After header from the provider.', 8: 'Full jitter: wait a random time between zero and the current backoff ceiling.', 11: 'A bounded queue. Beyond this, the gateway sheds load instead of piling up timeouts.', 14: 'Each team gets its own share, so one busy team cannot use up the whole quota.', 20: 'When shedding, low priority work goes first.'})}
+<h3>Who gets sent away first</h3>
+<p>Look at the last lines in the file. If it is too full, somebody is refused. This happens in any case. The only question is whether you decided who. The night-time summary of old files can wait. The handler with a customer on the phone cannot.</p>
 {field('limits at a customer', [
     ['Your load test passes, but production hits 429 at 9 in the morning', 'Every team shares one provider quota. Add per team limits in the gateway and ask for a higher quota or provisioned throughput early'],
     ['The customer\u2019s CRM slows down when your app reads it', 'Agree a call rate with the CRM owner, cache records for the length of a session, and back off on any 429 or 503'],
@@ -292,14 +335,23 @@ K.lesson('limits', 'Rate limits, 429 and backpressure', f'''
 ''', kw=['rate limit', 'HTTP 429', 'Retry-After', 'exponential backoff', 'jitter', 'backpressure', 'load shedding', 'RPM', 'TPM'])
 
 K.lesson('reliable', 'Safe retries: idempotency and the outbox', f'''
-{talk('If you press a lift button five times, the lift still comes once. That button is idempotent: doing it again has no extra effect. Retries are only safe when the thing you retry is idempotent. If a network blip hides the reply to create a refund, and your code retries, the customer may get two refunds. The fix is an idempotency key: a unique id sent with the request, so the server can say, I have already done this one, here is the same answer. A second, quieter problem is saving a change and telling other systems about it. If you save the claim as closed and then crash before sending the event, nobody hears about it. The transactional outbox fixes that by writing the change and the event in one database transaction, and sending the event afterwards.')}
+<h3>Did I water the plants</h3>
+<p>You are on holiday and call the neighbour. &ldquo;Could you water the plants?&rdquo; The line breaks. Did they hear it? You call again: &ldquo;Please water the plants.&rdquo; With the plants nothing bad happens, they get water once or twice. If you had said &ldquo;Please transfer 500 to me&rdquo;, it would be different.</p>
+<p>Doing something again is only safe if doing it twice is the same as doing it once.</p>
 {steps('Make a write safe to retry', [
     '<b>Create a key</b>: the client makes a unique idempotency key for each intended action, such as refund-claim-7-attempt-1.',
     '<b>Send it with every try</b>: the same key goes with the first call and every retry.',
     '<b>Store it on the server</b>: the first time, do the work and store the key with the result.',
     '<b>Answer repeats from the store</b>: a repeated key returns the stored result and does nothing new.',
     '<b>Expire keys</b>: keep them long enough to cover every retry window, then clean up.'])}
+<h3>A number for each intention</h3>
+<p>The trick is a number. &ldquo;Transfer 500, order 7731.&rdquo; If the neighbour hears 7731 a second time, they say: &ldquo;Done already.&rdquo; It does not matter how many times you call.</p>
+<p>The important part is where the number comes from. It has to be made when you decide on the action, and not with each attempt. If you call twice and say 7731 the first time and 7732 the second, the money has gone twice, with perfect numbering.</p>
 {run('outbox')}
+<h3>The crash in the wrong second</h3>
+<p>The second difficulty is quieter. You close a claim and want to tell the payment department. If the program saves and then crashes before it has sent the message, the claim is closed and nobody pays. Nobody notices, since nowhere does it say that something is missing.</p>
+<p>So write both down in the same breath. The claim and a slip of paper: &ldquo;still to be told&rdquo;. Either both are there or neither. Somebody else goes round regularly, takes the slips and delivers them.</p>
+<p>In the program this somebody crashes after delivering, before they have crossed out the slip. So they deliver it again. There are two messages on the way. The receiver looks at the number and says &ldquo;duplicate ignored&rdquo;. Closed once, two messages, handled once.</p>
 {versus('Two ways to save and announce a change', ['', 'Save, then publish', 'Transactional outbox'], [
     ['Steps', 'Write the database, then send the event', 'Write the change and an outbox row in one transaction, a relay sends it later'],
     ['Crash between the two', 'The change is saved but nobody hears about it', 'The outbox row is still there, so the relay sends it after restart'],
@@ -311,28 +363,40 @@ K.lesson('reliable', 'Safe retries: idempotency and the outbox', f'''
 ''', kw=['idempotency key', 'idempotent', 'retries', 'transactional outbox', 'at least once', 'exactly once', 'relay'])
 
 K.lesson('tenancy', 'Single tenant, multi tenant and noisy neighbours', f'''
-{talk('Think of where people live. A house is one family with its own walls, door and garden. A block of flats shares the roof, the stairs and the pipes, but each flat has its own lock. A big shared house shares nearly everything. Software products serve customers in the same three ways. A silo gives each customer their own full stack. A pool puts many customers on one shared stack and keeps them apart with a tenant id on every row and every request. A bridge shares some layers and separates others, often the database. In a shared building, one noisy neighbour can keep everyone awake. In a shared system, one customer\u2019s huge batch job can slow everyone down, so each tenant gets its own quota.')}
+<h3>House, flat, shared flat</h3>
+<p>In your own house nobody hears your music. It costs the most, and you repair the roof yourself. In a flat you share the roof and the stairwell, and there is a door with a lock. In a shared flat you share the fridge as well, and there it depends on everyone writing their name on the yoghurt.</p>
 {table(['Model', 'What is separate', 'Good for', 'Cost and effort'], [
     ['Silo', 'Everything: app, database, keys, sometimes the whole cloud account', 'Regulated customers, on premises installs, strict data residency', 'Highest, one stack to run per customer'],
     ['Bridge', 'Some layers, often the database or the keys, while the app tier is shared', 'Customers that need their own data store but not their own servers', 'Medium'],
     ['Pool', 'Only data rows, separated by tenant id and access rules', 'Many smaller customers on one product', 'Lowest per customer, highest need for careful isolation code']])}
+<h3>The name on the yoghurt</h3>
+<p>In the cheapest version all customers live in the same table, and in each row there is a name of who it belongs to. As long as every query says &ldquo;only mine&rdquo;, nobody sees anybody else&rsquo;s things. One single query that somebody writes on a Friday afternoon and in which it is missing, and bank A sees the contracts of bank B.</p>
+<p>So one puts a second lock on it, in the database itself. It adds &ldquo;only mine&rdquo; on its own, even if the programmer forgot it. And then a test which tries exactly what must not work: customer A asks for something of customer B. It has to get nothing.</p>
 {field('tenancy at a customer', [
     ['A bank demands its own install, then another bank does too', 'Offer fixed tiers built from one artifact with per customer values, never a hand made fork for each'],
     ['One customer\u2019s nightly import slows every other customer', 'A noisy neighbour. Give each tenant its own queue share and token quota in the gateway'],
     ['Security asks how you stop customer A seeing customer B', 'Show the tenant id on every query, row level security in the database and a test that tries a cross tenant read'],
     ['The customer wants to hold its own encryption key', 'A per tenant key in a key service, or a customer managed key in the bridge or silo tier']])}
 {cfg('values-tiers.yaml', TIERS_YAML, {2: 'Pool: the cheapest tier, with isolation done in code and in the database.', 4: 'Row level security in the database is a second wall behind the application check.', 8: 'Bridge: the app tier is shared, the data is not.', 13: 'Silo: everything runs inside the customer, built from the same artifact.'})}
+<h3>Three sizes, one cut</h3>
+<p>If the first bank wants a system of its own, one quickly builds it by hand. The second does too, but a bit differently. After five banks there are five programs, and each repair has to be done five times.</p>
+<p>A tailor who offers three sizes sews from the same pattern each time. In the file it is always the same program, and only a few settings are different.</p>
 {note('The AWS SaaS Lens uses the names silo, pool and bridge for these models. The names are handy in a design review because security teams often know them already.', 'tip')}
 {see('fde', 'fd-containers', 'Containers and Kubernetes for customer installs', 'How one artifact with per customer values becomes a shared, dedicated or on premises install.')}
 ''', kw=['multi tenant', 'single tenant', 'silo', 'pool', 'bridge', 'noisy neighbour', 'tenant quota', 'tenant isolation'])
 
 K.lesson('cache', 'Caches, invalidation and the design interview', f'''
-{talk('A cache is a notebook where you write down answers you looked up, so next time you read the notebook instead of walking to the library. It is the fastest way to make a slow system feel quick. The hard part is knowing when the notebook is wrong because the book changed. That is called invalidation. Every cache needs a rule for it: a time limit, a delete when the source changes, or both. FDE interviews test the whole of this chapter in one round. Palantir is reported to ask candidates to design a system that ingests sensor data in JSON, CSV and XML and shows predictions to a non technical user. The method is the same as at a real customer: clarify, size, sketch, find the slow and failing parts, and say what you would build first.')}
+<h3>The number on the fridge door</h3>
+<p>The number of the pizza service is on the fridge. Before, somebody looked it up each time. Now it takes one second. That is all a cache is. And one day somebody else answers, because the pizza service has moved, and the slip of paper does not know it.</p>
+<p>Attaching a slip of paper is easy. Knowing when to take it down is the work.</p>
 {table(['What to cache', 'Invalidation rule', 'Risk if wrong'], [
     ['Search results for frequent questions', 'A time limit, and a delete when the indexed documents change', 'A stale answer after a policy update'],
     ['Customer records during one call or session', 'End of the session', 'Acting on an old address or status'],
     ['The fixed start of a long prompt (prompt caching at the provider)', 'Changes when the prompt text changes', 'None for correctness, only cost and speed'],
     ['A model answer to the exact same question', 'A short time limit, never across users with different access', 'Leaking an answer to someone who may not see its sources']])}
+<h3>Whose slip of paper it is</h3>
+<p>Look at the last row. Two people ask the same thing: &ldquo;What did the customer in case 88 complain about?&rdquo; One is allowed to see the file, the other is not. If you save the answer under the question alone, the second one gets it from the fridge, and nobody checked them.</p>
+<p>So the slip always needs to have on it for whom it is valid. Many leaks did not come about because somebody broke in, but because somebody wanted to save time.</p>
 {story('A reported Palantir system design prompt', 'reported in 2026', '<p>The Aced interview guide reports that Palantir\u2019s FDE system design round asks candidates to ingest sensor data arriving as JSON, CSV and XML and to show predictions to a non technical user. The same guide reports that Anthropic\u2019s technical rounds include a rate limiter, streaming, a job queue and LLM system design. Both come from a single prep vendor, so treat them as reported, not confirmed by the companies.</p>', 'https://www.aced.io/guides/palantir-forward-deployed-engineer-interview')}
 {steps('Answer a design prompt the FDE way', [
     '<b>Clarify</b>: who uses it, what decision it supports, how fresh the data must be, and what failure costs.',
@@ -340,6 +404,27 @@ K.lesson('cache', 'Caches, invalidation and the design interview', f'''
     '<b>Sketch</b>: ingest and validate each format into one schema, store, predict in batch or online, serve a simple screen.',
     '<b>Find the hard parts</b>: bad and late records, slow hops, rate limits, retries and who may see what.',
     '<b>Build first</b>: the thinnest end to end slice on one format and one user, then widen.'])}
+<h3>Going through a question in the interview</h3>
+<p>&ldquo;Sensors send data in three formats, and somebody without technical knowledge should see predictions.&rdquo; With the five steps: What does this person decide? Perhaps whom to send to which pump in the morning. So it does not have to be there in milliseconds, but at six o&rsquo;clock.</p>
+<p>How much? 200 sensors, one value a minute, 288,000 a day. This is a small table. The difficult part is not the quantity. It is the broken XML file at three in the morning. Where does it go, and who hears about it?</p>
+<p>And first build one format, one pump, one mail in the morning. Whoever answers like this has used no magic words, and it sounds like somebody who has done it before.</p>
+<h3>What sizing saves</h3>
+<p>Suppose somebody plans for 2,000 people at the same time. That needs perhaps 40 machines at 150 euros a month, so 72,000 a year. The calculation with five places leads to two machines and one in reserve, 5,400 a year.</p>
+<p>The calculation took 20 minutes. And if it is wrong by a factor of three, you add four machines on a Tuesday.</p>
+<h3>A second example: the cable car of Dilijan</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>At a cable car above Dilijan in Armenia there was one ticket window, and on Sundays people stood down to the road. The operator wanted an app for buying tickets, and Gevorg Manukyan was to say what it needs. The offer that was already on the table was for a system for 100,000 visitors at the same time.</p>
+<p>He began with people. On the best Sunday of last year 3,100 passengers. Let us say 60 percent buy on their phone, in groups of 2.5 people: 744 purchases. Most between ten and one, so in three hours. This is one purchase every 14 seconds. He tripled it for the moment in which a bus arrives: one every five seconds. A single small computer yawns at that.</p>
+<p>&ldquo;But then why are people waiting?&rdquo; the operator asked. Gevorg drew the queue. A cabin takes 30 people and goes every six minutes. That is 300 an hour. On that Sunday 420 an hour came. No app in the world changes this. If everybody buys their ticket faster, they stand in a queue at the top of the steps and not at the bottom.</p>
+<p>So he suggested something else. The ticket gets a time. &ldquo;Your cabin leaves at 12:40.&rdquo; It is only sold as long as there are places in it. Whoever comes at eleven gets 12:40 and goes for a coffee until then.</p>
+<p>There were two more difficulties. Up in the valley the mobile network drops out. People press &ldquo;Pay&rdquo;, nothing comes back, they press again. So each purchase got a number as soon as somebody opened the page, and whoever pressed four times paid once. And the bank which handled the payments only took ten requests a second and became unfriendly beyond that. Behind the button there was now a small queue with a limit of eight.</p>
+<p>The screen at the valley station showed the next free time. At first it asked for it at each glance. Then the number was kept for ten seconds. Nobody noticed any difference, except the computer.</p>
+<p>On the first Sunday in May 3,400 came. The longest wait on the steps was nine minutes. The café next to the station took on two more people. And the bill for the servers was 31 euros for the month.</p>
+<p>At the opening the operator showed Gevorg the old offer once more. He had had it framed.</p>
+<h3>A wrong belief: one has to build large from the beginning</h3>
+<p>&ldquo;We want it to be scalable.&rdquo; This sentence is in almost every request. It sounds like foresight, and nobody dares to object.</p>
+<p>But size costs something from the first day on: more parts, more places where something breaks, more people who have to understand it. And you are paying for a crowd that has not come yet and perhaps never will.</p>
+<p>Do it differently. Calculate what is needed today, times three. Write down from which number on it will no longer be enough, and what you will do then. &ldquo;From 15 per second on we will need a second worker, that takes one day.&rdquo; This is foresight. Building it in advance is only expensive.</p>
 {ladder(
     '<p>System design means counting the users, adding up the waiting time and planning what happens when it gets busy or breaks.</p>',
     '<p>Size the peak, write a latency budget with p95, choose sync or queue, and respect every rate limit.</p>',
@@ -352,6 +437,9 @@ K.lesson('cache', 'Caches, invalidation and the design interview', f'''
 ''', kw=['cache', 'invalidation', 'prompt caching', 'design interview', 'sensor ingest', 'Palantir system design'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<h3>What you should take with you</h3>
+<p>Start with people and calculate down to places. Add up the stations and shorten the longest one. Check if the queue comes from a rush or if it is simply always too much. Wait politely when somebody says &ldquo;too much&rdquo;, with a little chance in it. Give each intention a number so that twice is the same as once. Know what the customers share with each other. And with each slip on the fridge decide when it comes down.</p>
+<p>Something for today: at the next queue you stand in, count how many people come in per minute and how many are served. Then you know whether it will get shorter.</p>
 {recap([
     '<b>Size first</b>: staff, active share, asks per day, working hours and a peak factor give peak requests per second and tokens per minute.',
     '<b>Latency budget</b>: add every hop, check the p95, stream so users see the first token early, run independent hops in parallel.',
