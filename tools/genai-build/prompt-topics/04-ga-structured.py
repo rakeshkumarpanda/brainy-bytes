@@ -254,7 +254,7 @@ K.lesson('design', 'Designing good schemas', f'''
     'Clear names, enums, honest optional fields and a sensible order.')}
 <h3>Four rules with the reasons for them</h3>
 <p>Clear names. d could be date, distance or discount. delivery_date can only be one thing. The names are part of the prompt! The model reads them and orients itself by them. You may also write a sentence to it as a description: &ldquo;Date on which the goods arrived, not the date of the invoice.&rdquo;</p>
-<p>Fixed words. If the label is free text, then you get &ldquo;positive&rdquo;, &ldquo;Positive&rdquo;, &ldquo;good&rdquo;, &ldquo;very positive&rdquo; and &ldquo;👍&rdquo;. For counting, this is five different things.</p>
+<p>Fixed words. If the label is free text, then you get &ldquo;positive&rdquo;, &ldquo;Positive&rdquo;, &ldquo;good&rdquo; and &ldquo;very positive&rdquo;. For counting, this is four different things.</p>
 <p>An honest way out. If something may be missing, allow null. &ldquo;Phone number, or null if none is mentioned.&rdquo; Without this it invents one.</p>
 <p>The right order. The model fills the form in from top to bottom, piece by piece. If the label comes first and the reason after it, then it decides and afterwards looks for a reason. If the reason comes first, it has thought before it decides. It costs nothing to swap two lines.</p>
 <h3>How big a form may be</h3>
