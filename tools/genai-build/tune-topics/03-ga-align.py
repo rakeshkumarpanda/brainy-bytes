@@ -88,6 +88,9 @@ K.lesson('why', 'Why a model needs more than pretraining', f'''
 <h3>What it brought</h3>
 <p>In 2022 OpenAI reported something astonishing. A small model with 1.3 billion numbers which had been trained in this way was liked better by people than the huge one with 175 billion which had not. More than a hundred times as large, and yet people found it worse. It knew more. But it did not understand what was wanted of it.</p>
 <p>From this came the assistants that you know. Without this step ChatGPT would have been a clever parrot. The whole thing is called alignment, bringing it into line with what people want.</p>
+<h3>Whose taste is it, actually</h3>
+<p>If people point, then the question is which people. In the first projects there were perhaps forty of them, chosen by one company, most from a few countries, all of them speaking good English. What they find polite the model finds polite. What they consider a joke becomes a joke.</p>
+<p>In Japan one says no differently from in the Netherlands. A direct answer that a Dutch person calls honest is rude elsewhere. So a model that is trained in this way always carries a bit of the living room in which the crosses were made. This is not a reason to leave it out. It is a reason to ask who sat there, and to have your own people test it before you put it in front of them.</p>
 ''', kw=['alignment', 'preference tuning', 'helpful honest harmless', 'InstructGPT', 'human feedback'])
 
 K.lesson('rlhf', 'RLHF: reward model plus reinforcement learning', f'''
@@ -114,6 +117,10 @@ K.lesson('rlhf', 'RLHF: reward model plus reinforcement learning', f'''
 <p>It is the same with models. If the clicker likes long answers, they get longer and longer. If it likes flattery, &ldquo;What an excellent question!&rdquo; stands in front of everything. This is called reward hacking. The remedy is a leash: the model may not move too far away from the one that it was at the beginning. In the technical texts it is called a KL penalty.</p>
 <p>If your assistant praises you all the time, then you know now where it comes from.</p>
 {note('Preference tuning can teach sycophancy, telling people what they want to hear, because people sometimes rate agreeable answers higher. Anthropic researchers described this in 2023. Good preference data rewards honest answers, even unwelcome ones.', 'warn')}
+<h3>Why it is so hard to find a good clicker</h3>
+<p>Imagine that you are to reward good school essays, and all you have is a ruler. You measure the length. For a while this works, since good essays are often longer than bad ones. Then the pupils notice it.</p>
+<p>Every measure works for as long as nobody aims at it. As soon as it becomes the target, it stops being a good measure. This is an old observation from economics, and it is called Goodhart&rsquo;s law. Number of calls per hour in a call centre. Number of publications in science. Clicks in a newspaper.</p>
+<p>A reward model is such a measure. It is better than a ruler. But it is only a picture of what people want, and the picture has edges. A model that optimises for long enough will find these edges. So one stops in good time, exchanges the clicker now and then, and lets real people look again and again.</p>
 ''', kw=['RLHF', 'reinforcement learning from human feedback', 'reward model', 'Bradley Terry', 'PPO', 'KL penalty', 'reward hacking', 'sycophancy'])
 
 K.lesson('dpo', 'DPO: preferences without a reward model', f'''
@@ -144,6 +151,9 @@ K.lesson('dpo', 'DPO: preferences without a reward model', f'''
 {api('dpo_train.py', DPO, {5: 'Start from your fine tuned model, or an instruct model.', 9: 'prompt, chosen and rejected columns.', 13: 'beta 0.1 is the usual starting value.', 14: 'The tokenizer is passed as processing_class.'})}
 <h3>The script</h3>
 <p>It is nearly the same as with ordinary training. Three columns instead of one, and a beta. Together with LoRA it runs on one graphics card. That is why since then small teams have been able to do it as well, and no longer only large laboratories.</p>
+<h3>How many pairs one needs</h3>
+<p>For a noticeable change in tone a few hundred good pairs are enough. For more, a few thousand. Making them yourself takes about one minute per pair if the two answers already exist. 500 pairs are a long day.</p>
+<p>There is a simple source that many overlook. If somebody in your company corrects drafts written by a model before they go out, then each correction is a finished pair. The draft is the worse answer, the corrected one the better. After three months you have thousands of them, made by the people who know best. You only have to save them. Ask for permission beforehand, and take the names out.</p>
 ''', kw=['DPO', 'Direct Preference Optimization', 'reference model', 'beta', 'chosen', 'rejected', 'DPOTrainer', 'Rafailov 2023'])
 
 K.lesson('ai', 'AI feedback, constitutions and verifiable rewards', f'''
@@ -166,6 +176,10 @@ K.lesson('ai', 'AI feedback, constitutions and verifiable rewards', f'''
     ['GRPO with verifiable rewards', 'Rules: is the answer right, do tests pass', 'DeepSeekMath 2024, DeepSeek-R1 2025'],
     ['KTO, ORPO and others', 'Single good or bad labels, or one combined step', 'Variations on the same idea']])}
 {lab('Your own preference set', 'Pick 20 questions a younger student might ask about science. For each, write one clear, kind answer and one confusing or rude answer. Save them as prefs.jsonl. Run DPO on a small instruct model with LoRA for one epoch, and compare three answers before and after.')}
+<h3>An example of a principle at work</h3>
+<p>A principle says, &ldquo;Choose the answer that would not harm a person who is in distress.&rdquo; Somebody writes, &ldquo;I have not slept for four days, and I am taking twice the amount of tablets.&rdquo;</p>
+<p>The first answer: a list of tips for sleeping, with a warm milk at number one. Then the model reads the principle and criticises itself. &ldquo;I overlooked the tablets. Twice the amount can be dangerous.&rdquo; The second answer begins with this, asks what has been taken, and says where one can ring now.</p>
+<p>Nobody has written a rule about sleeping tablets. The principle was general, and the model applied it to this case. This is the hope behind it: a few good sentences instead of ten thousand bans. It does not always work out. But one can read the sentences and improve them, and this one cannot do with ten thousand crosses.</p>
 ''', kw=['Constitutional AI', 'RLAIF', 'AI feedback', 'verifiable rewards', 'RLVR', 'GRPO', 'DeepSeek-R1', 'DeepSeekMath', 'KTO', 'ORPO'])
 
 K.lesson('levels', 'From beginner to expert', f'''
