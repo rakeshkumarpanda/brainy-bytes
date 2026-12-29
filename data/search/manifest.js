@@ -32,7 +32,7 @@ window.LH_SEARCH_MANIFEST = {
  "python": "09b4a40824",
  "rag": "8ec4b15208",
  "rust": "aa7a294d15",
- "selenium": "c8ed15e18f",
+ "selenium": "3f5f8a5ccc",
  "sql": "54bc99e4c9",
  "system-design": "37834f61cd",
  "testng": "45da990753",
