@@ -401,6 +401,10 @@ K.lesson('pydantic', 'Pydantic: data that checks itself', f'''
 <h3>Two kinds of checks of your own</h3>
 <p><code>field_validator</code> looks at one field. Here it tidies up the name. <code>model_validator</code> looks at everything together and can say things such as: &ldquo;the end must not be before the beginning&rdquo;. Take the second whenever a rule needs two fields.</p>
 {note('Pydantic converts when it is safe: "3" becomes 3, but "3.5" for an int is an error, and so is the 13th month. Every problem is listed with its location, such as address.zip_code, which is exactly what FastAPI sends back in a 422 answer.', 'tip')}
+<h3>Where the messages come from, and how to make them pleasant</h3>
+<p>The messages of pydantic are written for programmers. &ldquo;Input should be greater than 0&rdquo; is clear to you. Somebody who wants to order cake would rather read &ldquo;Please choose at least one piece.&rdquo;</p>
+<p>Nevertheless do not translate them on the server. Each message has a field <code>type</code>, such as <code>greater_than</code>, and a field <code>loc</code> with the place. These two are stable. The app looks at them and shows its own sentence, in the language of the person. It is as with the warning lamps in a car. The engine reports a code. What is written about it in the manual depends on the country.</p>
+<p>What you should think about is whether the answer gives too much away. By default the 422 also contains the value that was sent, under <code>input</code>. With a password field that is unpleasant, because answers can end up in logs. In such cases one writes one&rsquo;s own handler which leaves it out.</p>
 ''', kw=['Pydantic', 'BaseModel', 'Field', 'Literal', 'field_validator', 'model_validator', 'ValidationError', 'model_dump', 'JSON Schema'])
 
 K.lesson('first', 'Your first API: parameters, bodies and errors', f'''
@@ -429,6 +433,9 @@ K.lesson('first', 'Your first API: parameters, bodies and errors', f'''
 {note('Run the real server with <code>fastapi dev main.py</code> while you develop (it reloads on every save) and <code>fastapi run main.py</code> or <code>uvicorn main:app --workers 4</code> in production. Then open http://127.0.0.1:8000/docs.', 'exam')}
 <h3>The page that writes itself</h3>
 <p>Open <code>/docs</code>. There you will find every address of your program, with the fields, the limits and a button with which one can try it out. Nobody has written this page. It comes from the slips. When you change something, it is changed too. For the people who are to use your interface this is worth more than a twenty-page document from last year.</p>
+<h3>Several files, one application</h3>
+<p>An application with four addresses fits into one file. With forty it becomes a drawer into which everything has been thrown. FastAPI has <code>APIRouter</code> for this. Each area gets a file of its own with a router of its own, books, customers, orders, and in the main file you hang them in: <code>app.include_router(books.router, prefix="/books")</code>.</p>
+<p>If you know Flask&rsquo;s blueprints, you already know this one. The nice extra is that one can attach a dependency to a whole router. <code>APIRouter(dependencies=[Depends(admin_only)])</code> and all the addresses in it are locked, also the one that somebody adds next year in a hurry. A door in front of the corridor is safer than one in front of each room, because one cannot forget it.</p>
 ''', kw=['path parameters', 'query parameters', 'request body', 'response_model', 'status_code', 'HTTPException', '422', 'Query', 'OpenAPI', 'uvicorn'])
 
 K.lesson('depends', 'Dependencies', f'''
@@ -453,6 +460,10 @@ K.lesson('depends', 'Dependencies', f'''
 <h3>The replaced assistant</h3>
 <p>The last part of the program shows why this is so pleasant for tests. <code>app.dependency_overrides[current_user] = lambda: "bob"</code>. For this one test somebody else hands over the instruments. You do not need a real login, no token, no second server. Bob is simply there. In the same way you replace the real database with an empty one in memory.</p>
 {note('For real logins FastAPI has OAuth2PasswordBearer, which reads "Authorization: Bearer ..." and also adds an Authorize button to /docs. The token is usually a JWT signed with a secret key (chapter 6.1).', 'tip')}
+<h3>What happens when the application starts and stops</h3>
+<p>Some things are needed once and not for every request: the pool of database connections, a model that takes twenty seconds to load. If you did that per request, everybody would wait for twenty seconds.</p>
+<p>For this there is the lifespan. You write a function with a <code>yield</code> in it. What stands in front is done once on starting, before the first visitor is let in. What stands behind is done once on stopping, after the last one has gone. A theatre works like this. The heating is turned on before the doors open and not separately for each guest.</p>
+<p>The part after the <code>yield</code> is easily forgotten. When you update a server, it is stopped, and there may still be requests on their way. Closing connections in an orderly way there means that nobody notices anything of the update.</p>
 ''', kw=['Depends', 'dependency injection', 'yield', 'Annotated', 'Header', 'dependency_overrides', 'OAuth2PasswordBearer', 'Bearer token'])
 
 K.lesson('async', 'async def, background tasks and start up', f'''
@@ -493,6 +504,9 @@ K.lesson('testing', 'Testing a FastAPI app with pytest', f'''
 {scene('a team that ships an API every day', '<p>A team runs a price API. Every pull request runs pytest in CI: about 300 tests with TestClient finish in a few seconds because no server or network is involved. The OpenAPI JSON is saved as a CI artifact, and the mobile team generates its client code from it, so a renamed field breaks the build at once instead of the app in production.</p>')}
 <h3>What you do not have to test</h3>
 <p>That an <code>int</code> is a number is what pydantic checks, and pydantic has thousands of tests of its own. Test your rules: that nobody can order for somebody else, that the discount only counts once, that an order without a delivery address is rejected. Whoever tests the framework feels industrious and has not found a single one of their own mistakes.</p>
+<h3>Checking what must never happen</h3>
+<p>Besides the tests for things that work, write a small group with the name &ldquo;never&rdquo;. For each address with a lock: call it without a login and expect 401. Call it as a different user and expect 404 or 403. Look into the answer for a user and make sure that the word <code>password</code> does not occur in it.</p>
+<p>These tests are boring. They are green on the first day and on every day afterwards. Until somebody changes the class <code>UserOut</code> in a hurry and adds a field. Then this one test turns red, before anybody outside has seen anything. A seat belt is boring too on all days but one.</p>
 ''', kw=['pytest', 'TestClient', 'fixture', 'dependency_overrides', 'parametrize', 'CI'])
 
 K.lesson('maths', 'The maths: concurrency, workers and timeouts', f'''
