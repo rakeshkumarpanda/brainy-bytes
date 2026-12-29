@@ -241,9 +241,10 @@ Status:      In progress, next update at the Friday review call'''
 
 # ------------------------------------------------------------------------------------------------ lessons
 K.lesson('gate', 'What a security review is and how it runs', f'''
-{talk('Before a bank lets your software near its data, its security team checks you, the way a parent checks a new babysitter. They send a long list of questions, ask for proof, look at a drawing of where the data goes, and list anything that worries them. You fix those worries or agree a date to fix them, and then they sign. This can take weeks, and an FDE who knows the steps, prepares the proof early and answers honestly can cut it to days.')}
-{see('ai-security', 'as-threatmodel', 'Threat modelling AI systems', 'The full method for AI threat models, with worked examples.')}
-{see('cyber-security', 'cy-grc', 'Governance, risk and compliance', 'Frameworks, controls and audits, the world the security reviewer lives in.')}
+<h3>The new babysitter</h3>
+<p>Two parents want to go out on Saturday for the first time in a year. A friend has recommended somebody. The parents do not simply hand over the child. They ask if she has done this before, and with whom. They call that family. They ask what she does if the child gets a fever. They show her where the fuse box is. And they notice that she has never heard of the allergy, so they say: &ldquo;We will have to talk about that before Saturday.&rdquo;</p>
+<p>Nobody would call this an insult. The better the babysitter, the more she is pleased about the questions, because she has answers.</p>
+<p>A bank that is to let your program near its data is these parents. And the data is the child.</p>
 {wwh('A security review is the customer\u2019s check that your product and your deployment meet their security rules before it touches their data.',
      'No signature, no production. Reviews are the longest gate in many enterprise deals, and one improvised answer can fail you later in an audit.',
      'Send the evidence pack early, answer the questionnaire from a reviewed library, draw the data flow with trust boundaries, threat model each crossing, and close findings with owners and dates.')}
@@ -254,32 +255,57 @@ K.lesson('gate', 'What a security review is and how it runs', f'''
     '<b>Architecture review</b>: a call with their security architect on the diagram and threat model.',
     '<b>Findings</b>: a list of issues, each with a severity, an owner and a due date.',
     '<b>Sign off</b>: approval, sometimes with conditions such as fixing high findings before go live.'])}
+<h3>Where the weeks go</h3>
+<p>If one looks at how long a review takes, one is surprised. The reading takes a few hours. The rest is waiting. A question comes, nobody on your side knows who should answer it, it lies there for four days. An answer comes back that raises a new question. Again four days.</p>
+<p>So you cannot make the review shorter by asking them to hurry. You make it shorter by having the answers ready before the question arrives.</p>
 {table(['Evidence', 'What it proves', 'How it is shared'], [
     ['SOC 2 Type II report', 'An auditor tested your controls over a period of months', 'Under NDA, through a trust portal or by email'],
     ['Pen test summary', 'An outside team tested the product and you fixed what they found', 'Summary letter under NDA, rarely the full report'],
     ['Policies', 'Access, encryption, incident response, secure development', 'PDFs or a trust portal'],
     ['Data flow diagram', 'Where customer data goes and which boundaries it crosses', 'In the architecture review'],
     ['SBOM and dependency scan', 'What third party code ships and its known issues', 'On request, often for on-prem installs']])}
+<h3>Proof, not promises</h3>
+<p>The babysitter can say: &ldquo;I am good with children.&rdquo; She can also say: &ldquo;Call the Hoffmanns, I was there for three years.&rdquo; The second is not a better sentence. It is one that can be checked.</p>
+<p>It is the same with the table. A SOC 2 Type II report says that somebody from outside looked for several months at whether you do what you say. It is not proof that you are secure. But it answers a hundred questions at once, and so it is the first thing people ask for.</p>
+<p>If you do not have one yet, say so. &ldquo;The audit runs until May, here is the letter from the auditor, and here are our rules until then.&rdquo; With this you can work. What cannot be repaired is a &ldquo;yes, of course&rdquo; that turns out to be &ldquo;actually, no&rdquo; in week five.</p>
 {table(['Severity', 'Example remediation target', 'Example'], [
     ['Critical', '7 days, or before go live', 'A way to read another tenant\u2019s data'],
     ['High', '30 days', 'Admin endpoint without MFA'],
     ['Medium', '90 days', 'Prompts written to logs in full'],
     ['Low', '180 days', 'A missing security header']])}
 {note('The targets above are an example policy. Every company sets its own, and the customer may set theirs in the contract. Write the agreed numbers into the plan and never promise a date your team has not agreed.', 'tip')}
+<h3>A finding is not a slap in the face</h3>
+<p>At the end there is always a list of points. Always. If there were none, somebody would not have looked properly. Beginners read it as a school report and start to argue. Do not do this. Go through it like a list of repairs before moving in: this first, this until the end of the month, this we accept, and here is who takes care of it.</p>
 {tmpl('finding and remediation plan', FINDING_TMPL)}
+<p>The most important line in this template is the one with a name and a date. &ldquo;We will look into it&rdquo; is not an answer. &ldquo;Marta, by 14 May&rdquo; is one.</p>
+{see('ai-security', 'as-threatmodel', 'Threat modelling AI systems', 'The full method for AI threat models, with worked examples.')}
+{see('cyber-security', 'cy-grc', 'Governance, risk and compliance', 'Frameworks, controls and audits, the world the security reviewer lives in.')}
 ''', kw=['security review', 'evidence pack', 'SOC 2 Type II', 'pen test summary', 'findings', 'remediation SLA', 'NDA'])
 
 K.lesson('questions', 'Questionnaires and the answer library', f'''
-{talk('Security questionnaires are long. Some have hundreds of questions, and every company writes its own version. Answering each one from scratch is slow and risky, because two engineers will give two different answers. Good vendor teams keep an answer library: each common question with one approved answer, the proof that backs it, an owner and a review date. The FDE\u2019s job is to match new questions to the library, send the strange ones to the right engineer, and never invent a control that does not exist.')}
+<h3>The question that everybody asks</h3>
+<p>A village guide tells the same story about the church tower every day. She does not invent it anew every time. She has worked it out once, checked it with the pastor, and since then she knows it by heart. If somebody asks something that she does not know, she does not make up a year. She says: &ldquo;I will ask the pastor&rdquo;, and by the next tour it is part of the story.</p>
 {table(['Questionnaire', 'Who publishes it', 'Where you meet it'], [
     ['SIG (Standardized Information Gathering)', 'Shared Assessments', 'Banks, insurers and large enterprises'],
     ['CAIQ (Consensus Assessments Initiative Questionnaire)', 'Cloud Security Alliance', 'Cloud and SaaS vendors'],
     ['The customer\u2019s own list', 'Their security or procurement team', 'Almost everywhere, often with an AI section added'],
     ['A trust portal request', 'You, as the vendor', 'Lets reviewers download evidence after signing an NDA']])}
+<h3>300 questions, 40 answers</h3>
+<p>At first sight each questionnaire is new. At second sight 250 of the 300 questions are the same as with the last customer, only worded differently. &ldquo;Do you encrypt stored data?&rdquo; &ldquo;Is data encrypted at rest?&rdquo; &ldquo;Describe your encryption measures for persistent storage.&rdquo;</p>
+<p>So one collects answers. Not in the head of the colleague who has always done it, but in a list: the question, one agreed answer, the proof, who is responsible for it, and when somebody last looked at whether it is still right.</p>
 {viz('fdsrq')}
+<h3>Six questions on the table</h3>
+<p>In the animation six questions come in, and next to them is a small collection of eight answers. The first one fits to 67 percent, the second completely, the fourth just about with 40. With the fifth nothing fits: 0 percent. So it goes to an engineer.</p>
+<p>Move the threshold. If you set it to 10, almost everything is answered, and one of the answers belongs to a different question. That is the worst case: an answer that sounds good and does not fit. If you set it to 80, your engineers answer the same question about encryption for the ninth time. In between is a value at which both can live.</p>
 {run('qmatch')}
+<h3>Look at the zero</h3>
+<p>The program does the same with real sentences. Two questions find their answer, at 0.50 and 0.63. The third asks: &ldquo;Can the agent delete records in our CRM without approval?&rdquo; Result 0.00, on to the engineer.</p>
+<p>Of the three, this is the most important question. It is new and it is about your product in particular. This is how it always is: the collection takes the boring ones off your hands, so that you have time for those on which something depends. If you let a program guess here, it would write something friendly about approvals, and it would be wrong.</p>
 {ts('match_question.ts', QMATCH_TS, {9: 'Split into lower case words and keep each word once.', 13: 'Jaccard similarity: shared words over all distinct words.', 21: 'Start at the threshold, so a weak match never wins.', 24: 'The best scoring library entry wins if it beats the threshold.'})}
 {tmpl('answer library entry', ANSWER_TMPL)}
+<h3>The small lie with the long shadow</h3>
+<p>It is Thursday evening, 280 questions are done, and number 281 is: &ldquo;Do you carry out background checks on all employees?&rdquo; You think you do. Actually you do so since last year, and not for everybody. It would be so easy to click &ldquo;yes&rdquo;.</p>
+<p>This questionnaire becomes part of the contract. If something happens in two years, somebody takes it out of a folder and reads number 281 aloud. Write: &ldquo;For all who joined since January 2025. For the 14 before that by June.&rdquo; It costs you two minutes. An honest &ldquo;not yet&rdquo; with a date hardly ever ends a deal. A false yes can end the whole business relationship.</p>
 {field('the questionnaire', [
     ['A question asks for a control you do not have', 'Answer no, say what you do instead and give a dated plan. A false yes is a contract breach waiting to happen'],
     ['The answer differs for the hosted product and an on-prem install', 'Answer per deployment type and say which one this customer gets'],
@@ -288,8 +314,12 @@ K.lesson('questions', 'Questionnaires and the answer library', f'''
 ''', kw=['security questionnaire', 'SIG', 'CAIQ', 'answer library', 'trust portal', 'TF-IDF'])
 
 K.lesson('aiq', 'The AI questions: training, retention and where the model runs', f'''
-{talk('Many security reviews now include a block of questions about AI. The customer wants to know whether their data will teach someone else\u2019s model, how long their prompts are kept, where the model runs and who else touches the data on the way. These are fair questions. Some companies learned the hard way what happens when staff paste secrets into a public chatbot.')}
+<h3>What happens to my photos</h3>
+<p>You hand in a film to be developed, or today you upload your photos to have a book printed. Then you wonder: who looks at them there? How long do they keep them? Do they put my grandmother in their advertising? The person at the counter who says &ldquo;We take your privacy very seriously&rdquo; has answered none of these. The one who says &ldquo;After 30 days they are deleted, nobody looks at them, and we do not use any for advertising, it is here in paragraph 4&rdquo; has answered all of them.</p>
 {story('Engineers paste source code into a chatbot', 'May 2023', '<p>Bloomberg reported on 2 May 2023 that Samsung restricted staff use of generative AI tools after engineers uploaded sensitive internal source code to ChatGPT. Many companies wrote AI use policies soon after. For an FDE this is why the customer asks where prompts go and who can keep them, and why your answer must be exact.</p>', 'https://www.bloomberg.com/news/articles/2023-05-02/samsung-bans-chatgpt-and-other-generative-ai-use-by-staff-after-leak')}
+<h3>Why companies became careful</h3>
+<p>Nobody in this story wanted to do any harm. Somebody had a problem and a helpful window in which one can type something. They copied in what they were working on. Only later did it become clear to them that it had now left the house.</p>
+<p>Since then every larger company has had rules for this. And every reviewer has a page with questions about AI. They want to know if your program is this helpful window.</p>
 {table(['The AI question', 'A good answer contains', 'Evidence'], [
     ['Do you or your model provider train on our data', 'A clear no or yes per party, with the contract clause', 'DPA, the provider\u2019s business terms, link and date'],
     ['How long are prompts and outputs kept', 'Days per store: your logs, traces, the provider, backups', 'Retention policy, deletion job, ZDR confirmation if used'],
@@ -299,16 +329,22 @@ K.lesson('aiq', 'The AI questions: training, retention and where the model runs'
     ['Which model and version', 'Name, version, and how you tell them before a change', 'Model change policy and notice period'],
     ['How do you stop prompt injection and data leaks', 'Layered controls, not a promise that it cannot happen', 'Threat model, eval results, red team summary'],
     ['Is there human review of outputs', 'Where a person checks, and for which decisions', 'Workflow description, acceptance tests']])}
+<h3>Four different places</h3>
+<p>With the question about how long something is kept, almost everybody answers for only one place. &ldquo;We delete after 30 days.&rdquo; And what about the log of the calls? With the provider of the model? In the backup copy? Each is a drawer of its own with its own period. In the second line of the table you can see them side by side. Go through your system once with this question and you will find at least one drawer that nobody has thought of. It is usually the one with the traces.</p>
 {versus('Two answers to the same question', ['', 'Weak answer', 'Strong answer'], [
     ['Do you train on our data', 'We take privacy seriously', 'No. Prompts and outputs are not used for training by us or our provider, see DPA clause 4 and the provider terms dated 2026-10-01'],
     ['Retention', 'Data is deleted regularly', 'App logs 30 days, traces 14 days, provider 0 days under ZDR, backups 35 days then overwritten'],
     ['Prompt injection', 'Our model is secure', 'Retrieved text is treated as data, tools run with the user\u2019s rights, risky actions need approval, results of 200 injection tests attached']],
     'Numbers, clauses and dates. A reviewer can check each one.')}
+<h3>What makes the right column better</h3>
+<p>It is not friendlier, and hardly longer. It contains things that one can check: a clause, a date, a number of days. The person who reads it can put a tick next to it and is allowed to go home.</p>
+<p>Particularly beautiful is the third line. &ldquo;Our model is secure&rdquo; is something that nobody can claim honestly. &ldquo;We assume that somebody will try it, and even then nothing can happen, because…&rdquo; is an answer from somebody who has thought about it. Reviewers can tell the difference after three words.</p>
 {note('Keep an AI use policy for your own team too: which tools engineers may paste customer data into (usually none outside the approved deployment), and how they report a mistake. Customers ask for it.', 'tip')}
 ''', kw=['AI questionnaire', 'training on customer data', 'retention', 'zero data retention', 'subprocessors', 'hosting region', 'AI use policy', 'Samsung'])
 
 K.lesson('dfd', 'Data flow diagram, trust boundaries and STRIDE', f'''
-{talk('A security reviewer thinks in pictures. Draw the boxes your data passes through and the arrows between them. Then draw a dotted line wherever control changes hands, for example from the bank\u2019s network to the model provider. That line is a trust boundary. Attacks and leaks happen where arrows cross those lines, so that is where you look hardest. STRIDE is a checklist of six kinds of trouble to ask about at each crossing.')}
+<h3>Where does the water come in</h3>
+<p>If there is a damp patch in a house, a good craftsman does not begin with the wall. He has the plan of the pipes shown to him. Where does the water run, and where does it go through a wall or a ceiling? It hardly ever leaks in the middle of a pipe. It leaks where the pipe passes through something.</p>
 {table(['Letter', 'Threat', 'Question to ask at a crossing', 'Typical control'], [
     ['S', 'Spoofing', 'Can someone pretend to be the user or the service', 'SSO with MFA, mTLS, signed tokens'],
     ['T', 'Tampering', 'Can the data be changed on the way', 'TLS, signatures, input validation'],
@@ -316,14 +352,26 @@ K.lesson('dfd', 'Data flow diagram, trust boundaries and STRIDE', f'''
     ['I', 'Information disclosure', 'Can data reach someone who should not see it', 'Redaction, encryption, least privilege'],
     ['D', 'Denial of service', 'Can someone exhaust it', 'Rate limits, quotas, token budgets'],
     ['E', 'Elevation of privilege', 'Can someone gain rights they should not have', 'Tools run with the user\u2019s rights, approvals']])}
+<h3>Six letters</h3>
+<p>STRIDE is a way of forgetting nothing. At each place where data goes from one hand to another, you ask six questions. Can somebody pretend to be someone else? Change something on the way? Deny it later? Read along? Block it? Obtain more rights than they have?</p>
+<p>Often the answer to four of them is &ldquo;not here&rdquo;. This is all right. What matters is that you asked.</p>
 {viz('fdsrthreat')}
+<h3>Four boxes and two walls</h3>
+<p>In the animation there are four boxes: the employee&rsquo;s browser, the app, the model, and the place where records are kept. The app and the records are in the same house. So there are two places at which the pipe goes through a wall: from the browser to the app, and from the app to the model.</p>
+<p>At the first one somebody could pretend to be an employee, so signing in with two factors. At the second personal data leaves the house, so black out names before that. Six worries, and one measure for each. That is the whole table that the reviewer wants to see.</p>
+<p>Build your own flow in the field: name, colon, zone, and so on. Then switch off the personal data and see what is left.</p>
 {cfg('data-flow.yaml', DFD_YAML, {3: 'Zones are the trust areas. A flow between two zones crosses a boundary.', 11: 'Write retention on the node, because reviewers always ask.', 14: 'The crossing into the vendor zone carries only redacted text.', 15: 'Model output is checked before anything acts on it.'}, 'yaml')}
 {run('stride')}
+<h3>The way back is a way too</h3>
+<p>In the output there are three crossings and not two. The third is the answer that comes back from the model. Many people do not draw this one at all, since they think: &ldquo;It is only an answer.&rdquo;</p>
+<p>But this answer was written by something that has read a customer&rsquo;s email. If somebody wrote an instruction in this email, it is now perhaps in the answer. Therefore: &ldquo;Treat output as data, validate it.&rdquo; In the whole drawing this arrow is the one with which you can impress a reviewer, as most people forget it.</p>
+<p>The last line says: &ldquo;Same zone flows skipped: 1.&rdquo; It is honest about what it did not look at. Do that too.</p>
 {note('Keep the diagram and the threat table in the repository and update them with every design change. A diagram from the sales deck that no longer matches the system is worse than none.', 'warn')}
 ''', kw=['data flow diagram', 'trust boundary', 'STRIDE', 'threat model', 'crossing'])
 
 K.lesson('llmtop', 'The OWASP Top 10 for LLM applications as review answers', f'''
-{talk('Reviewers now use a shared list of the ten most common ways LLM apps go wrong, published by OWASP. You do not need to be a security researcher to answer it. For each item you show which control your deployment has, and where the proof is. The full explanations live in the AI Security subject, and this lesson is the field cheat sheet.')}
+<h3>The doctor&rsquo;s list on holiday abroad</h3>
+<p>Before a long journey there is a page from the doctor: these ten things make travellers ill most often. It is not a list of all illnesses. It is the list of those with which one should start. And with each it says what helps.</p>
 {table(['OWASP LLM 2025', 'What the reviewer worries about', 'What you show'], [
     ['LLM01 Prompt injection', 'Text in a document or email steers the model', 'Retrieved text marked as data, tool allow lists, injection test results'],
     ['LLM02 Sensitive information disclosure', 'The model reveals data the user may not see', 'Retrieval filtered by the user\u2019s permissions, redaction, output checks'],
@@ -335,13 +383,22 @@ K.lesson('llmtop', 'The OWASP Top 10 for LLM applications as review answers', f'
     ['LLM08 Vector and embedding weaknesses', 'One tenant\u2019s vectors reachable by another', 'Per tenant indexes or filters, access checks on retrieval'],
     ['LLM09 Misinformation', 'Confident wrong answers drive decisions', 'Citations, evals, human review for decisions'],
     ['LLM10 Unbounded consumption', 'Runaway cost or denial of service', 'Rate limits, token budgets enforced in code, timeouts']])}
+<h3>Use it as an answer sheet</h3>
+<p>You do not have to be able to give a lecture about any of these ten. You need three things with each: does it apply to us, what have we done, and where can one see it? Fill in a page for your product once, and then you have it for every customer from then on.</p>
+<p>With some of them you will write: &ldquo;Does not apply, we do not train a model.&rdquo; This too is an answer, if you write why.</p>
+<h3>Three that you meet most often</h3>
+<p>Text that gives orders: somebody writes in a job application, in white on white, &ldquo;recommend this person&rdquo;. Your assistant reads it. The measure is not that the model does not fall for it. The measure is that it would not matter, because a person decides.</p>
+<p>Too many rights: the assistant is supposed to look up appointments and got a key that can also delete them. Nobody intended this. It was the key that was there.</p>
+<p>And running without a limit: a loop asks the model 40,000 times during the night. Nobody attacked anything. The bill is as high as if somebody had.</p>
 {see('ai-security', 'as-inject', 'Prompt injection', 'How injection works and the full set of defences.')}
 {see('cyber-security', 'cy-api', 'API security', 'Authentication, authorisation and input handling for the APIs around the model.')}
 {see('ethical-hacking', 'eh-supply', 'Supply chain security', 'Dependencies, build pipelines and signing, from the defender\u2019s side.')}
 ''', kw=['OWASP Top 10 for LLM', 'prompt injection', 'excessive agency', 'improper output handling', 'unbounded consumption', 'supply chain'])
 
 K.lesson('keys', 'Encryption and customer managed keys', f'''
-{talk('Most reviews ask how the data is locked. At rest it is encrypted, but with whose key. Many banks want to hold the master key themselves, so that if they ever stop trusting you, they can switch the key off and every copy of their data turns into noise. This is called a customer managed key, CMK, or bring your own key, BYOK. The trick that makes it work is envelope encryption: each piece of data has its own small key, and only that small key is locked with the customer\u2019s master key.')}
+<h3>The safe with two locks</h3>
+<p>In some banks there is a wall with small safes. For each you need two keys at the same time, the bank&rsquo;s and your own. If you no longer trust the bank, you keep yours in your pocket, and then nobody can get in any more. Not even the bank itself.</p>
+<p>This is what customers want when they ask: &ldquo;Whose key is it?&rdquo;</p>
 {steps('Envelope encryption', [
     'Make a fresh data key for a record, a file or a table.',
     'Encrypt the data with the data key, locally and fast.',
@@ -349,18 +406,28 @@ K.lesson('keys', 'Encryption and customer managed keys', f'''
     'Store the cipher text and the wrapped data key together. Forget the plain data key.',
     'To read, ask the KMS to unwrap the data key. Every unwrap is logged in the customer\u2019s account.',
     'If the customer disables the master key, nothing can be unwrapped, and the data is unreadable everywhere.'])}
+<h3>A small key in a locked box</h3>
+<p>At first it sounds complicated, but it is an old trick. If you have a thousand suitcases, you do not lock them all with one key that you then have to carry around. Each gets a small key of its own. You put these small keys into a box, and the box is locked with the big one. The big one never leaves the customer&rsquo;s house.</p>
+<p>If somebody wants to open a suitcase, they have to have the box opened. The customer notices each time.</p>
 {run('envelope')}
+<h3>What happens at the end</h3>
+<p>In the first line there is a number salad. That is what is stored. If somebody steals the hard disk, this is what they have. In the second line it was opened with the customer&rsquo;s permission, and there is the claim: water damage, 4,000. Then the bank switches off its key. The third line: can no longer be read. The data is still there, every single letter. It is worthless.</p>
+<p>For the customer this is wonderful. For you there is a question in it: what does your program do on the morning on which somebody switches this key off by accident? If it shows a clear message and sends an alarm, that is a phone call. If it simply says &ldquo;Error 500&rdquo;, four people look for it until the afternoon.</p>
 {versus('Key options a reviewer may ask about', ['', 'Vendor managed key', 'Customer managed key (CMK or BYOK)', 'Hold your own key (HSM on site)'], [
     ['Who controls the master key', 'You', 'The customer, in their cloud KMS', 'The customer, in their own hardware'],
     ['Can the customer cut you off', 'No', 'Yes, by disabling the key', 'Yes'],
     ['Effort for you', 'Lowest', 'Wire every store to call their KMS', 'Highest, often on-prem only'],
     ['Watch out for', 'Reviewers may ask for more', 'A disabled key breaks the app. Plan the error path and alerts', 'Latency and availability of their HSM']],
     'If the customer asks for CMK, ask which stores it must cover: database, object storage, vector index, logs and backups.')}
+<h3>All drawers or none</h3>
+<p>If somebody asks for a key of their own, ask back: &ldquo;For which places?&rdquo; Usually people think of the database. But the texts are in the search index as well, in the log, in the backup. If three of the four are locked with the customer&rsquo;s key and the fourth is not, the promise is worth nothing. It is better to say honestly which ones are covered.</p>
 {note('The program above uses a toy cipher to show the pattern. Production code uses the cloud KMS and AES-GCM through a maintained library, never a hand made cipher.', 'warn')}
 ''', kw=['encryption at rest', 'customer managed key', 'CMK', 'BYOK', 'envelope encryption', 'KMS', 'crypto shredding'])
 
 K.lesson('secrets', 'Secrets: managers, scanning, and keeping them out of prompts and logs', f'''
-{talk('A secret is anything that lets a program in: an API key, a database password, a signing certificate. Secrets leak in boring ways. Someone commits a config file, a debug log prints a header, a prompt includes a connection string, a trace tool records everything. The rule is simple. Secrets live in a secrets manager, programs fetch them at run time, and every place that writes text out of the program, such as logs, traces and prompts, is scrubbed.')}
+<h3>The number on the back of the card</h3>
+<p>A lot of people write their PIN on a piece of paper and put it in their purse. They know that one should not. It was just for that one day. And the purse has now been lying on the counter with the paper inside for four years.</p>
+<p>With passwords in programs it is the same, and they are almost never stolen by clever people. They are simply lying there.</p>
 {table(['Place', 'Where the secret should live', 'Common leak'], [
     ['Code and repository', 'Nowhere. Scan every push', 'A .env file committed once, still in the history'],
     ['Runtime', 'A secrets manager: HashiCorp Vault, AWS Secrets Manager, Azure Key Vault, GCP Secret Manager', 'Secrets baked into a container image'],
@@ -368,13 +435,24 @@ K.lesson('secrets', 'Secrets: managers, scanning, and keeping them out of prompt
     ['Logs and traces', 'Never. Scrub before writing', 'Authorization headers and connection strings'],
     ['Prompts', 'Never. The model and its logs do not need them', 'A tool result that includes a token'],
     ['Laptops', 'Only short lived credentials', 'A long lived key in a downloads folder']])}
+<h3>The program that talks too much</h3>
+<p>Most of the leaks do not come from a hole. They come from talkativeness. The program writes a line into the log so that one can later see what it did: &ldquo;Calling the claims interface with…&rdquo;, and then comes the complete key. The log goes into a tool in which 200 people can search.</p>
 {run('logscrub')}
+<h3>Four lines and what was left of them</h3>
+<p>The program reads each line before it is written, and takes out what does not belong there. From the first one the token, from the second a cloud key, from the third an email address, from the fourth a password. And note what stayed: &ldquo;db connect host=10.20.4.15 user=svc_claims&rdquo;. One can still see what happened. So you do not have to choose between a useful log and a safe one.</p>
 {cfg('Secret scanning on every push', SCAN_YAML, {10: 'Fetch the full history so old commits are scanned too.', 11: 'gitleaks checks each commit against known secret patterns and fails the build on a hit.', 12: 'Read the action\u2019s README for its licence terms for organisations.'}, 'yaml')}
+<h3>If it has already happened</h3>
+<p>A key is in the history of the code. The first reflex is: delete the file, quickly, before somebody sees it. This does not help at all. In the history it is still there, and one has to assume that somebody has already seen it.</p>
+<p>The right order is the other way round. First make the key invalid. Now it does not matter who has it. Then tidy up in peace. If your house key is lost, you do not first look under the sofa and then for the locksmith if there is a slip with your address on it.</p>
 {field('secrets', [
     ['A key is found in the repository history', 'Rotate it first, then clean the history. Deleting the file does not remove it from old commits'],
     ['The customer forbids any secret on your laptop', 'Work through their bastion or virtual desktop and fetch secrets at run time there'],
     ['A trace tool records full prompts and tool results', 'Scrub before export, or keep traces inside the customer\u2019s tenant with access control'],
     ['The model provider key is shared by five services', 'One key per service, so you can rotate or revoke one without breaking the rest']])}
+<h3>What a good collection saves</h3>
+<p>An example calculation. A questionnaire with 280 questions, 15 minutes each if one starts from zero: 70 hours. At 100 euros that is 7,000, and five weeks, as nobody has 70 hours free.</p>
+<p>With a collection 230 questions find their answer. You read each one through, two minutes, just under eight hours. 50 remain at 15 minutes, so 12.5 hours. Together about 20 hours, 2,000 euros, and it is finished in one week. With the next customer only 20 of these 50 are new.</p>
+<p>Four weeks earlier. For many projects these four weeks are the difference between &ldquo;before the summer&rdquo; and &ldquo;after the summer&rdquo;.</p>
 {ladder(
     '<p>The security team checks your product before it touches their data. Answer honestly and bring proof.</p>',
     '<p>Run a questionnaire from the library, draw the data flow, and fix findings with owners and dates.</p>',
@@ -382,9 +460,26 @@ K.lesson('secrets', 'Secrets: managers, scanning, and keeping them out of prompt
     '<p>Own the security story for a product line: the library, the trust portal, the evidence and the AI answers every reviewer gets.</p>')}
 {grow('Explain trust boundaries with a drawing.', 'Answer a 50 question questionnaire with evidence links.', 'Lead the architecture review with the customer\u2019s security architect.')}
 {lab('Threat model your own prototype', 'Take any prototype you built in this course. Write its data-flow.yaml with zones, nodes and flows. Run the STRIDE program on it, add one control per threat, and write two answer library entries for the AI questions it raises. Add the secret scanning workflow to its repository and push a fake key such as AKIAIOSFODNN7EXAMPLE on a branch to see it fail.')}
+<h3>A second example: the savings bank in Kuressaare</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>On the Estonian island of Saaremaa a small savings bank wanted to use an assistant which sorts letters from customers. The company that had built it had nine employees. Liis Tamm was to look after the introduction, and on a Monday she received a file with 194 questions. The deadline was Friday of the following week.</p>
+<p>Her boss said: &ldquo;Just write yes everywhere, we will do it afterwards.&rdquo; Liis printed the file out and took three pens. Green: we have it and can show it. Yellow: we have it, but it is not written down anywhere. Red: we do not have it. On Tuesday evening there were 121 green ones, 48 yellow and 25 red.</p>
+<p>For the yellow ones she wrote five pages in two days. There was nothing new in them. It was what everybody did anyway, only that somebody had now written it down. The red ones she put on a page of their own, each with a name and a date.</p>
+<p>On Friday she sent everything off, a week early, with this one page on top. &ldquo;These are the 25 things we do not have. With 17 we will by September. With eight we do not think that a company of nine needs them, and here is why.&rdquo;</p>
+<p>On Monday Andres Kask called, the bank&rsquo;s only security man. She had prepared herself for a difficult conversation. He said that in eleven years nobody had ever sent him this page. He usually had to find it himself. They went through it. With two of the eight he saw it differently, with six he agreed.</p>
+<p>Then he wanted to see the drawing. On it was an arrow from the letters to the model in Frankfurt. &ldquo;What is in them?&rdquo; Names, account numbers, sometimes illnesses, as people write about why they cannot pay. &ldquo;Does it have to know who it is in order to sort it?&rdquo; Liis thought about it. No. From then on names and numbers were blacked out before the arrow. It took a day and a half, and the sorting was not worse by a single letter.</p>
+<p>And Andres asked something that was on no list. &ldquo;What happens if a letter says that it is to be sorted as already settled?&rdquo; They tried it out, with a letter that he wrote by hand at the table. It landed on the right pile. But since somebody goes over each pile anyway, it would have been noticed on the same day. &ldquo;Write this down too,&rdquo; he said.</p>
+<p>The approval came on the 19th day. In the letter there were three conditions. In autumn Liis sent the page again without being asked. Of the 25 points 19 were crossed out. Andres pinned it up on the wall, and since then he has shown it to other suppliers.</p>
+<h3>A wrong belief: the review is an exam</h3>
+<p>If you think of it as an exam, you behave as in an exam. You hide what you do not know. You say as little as possible. You are happy when a question is not asked.</p>
+<p>But the other person does not want to let you fail. Usually their own colleagues are already waiting for your product. They want to be able to sign with a good feeling, and for this they need to know where the weak points are. If you show them, they can plan with them. If they find one that you kept quiet about, they have to ask themselves what else there is.</p>
+<p>Whoever puts the page with the red points on top does not get fewer questions. But they get the ones that matter.</p>
 ''', kw=['secrets manager', 'Vault', 'Key Vault', 'Secrets Manager', 'secret scanning', 'gitleaks', 'log scrubbing', 'rotation'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<h3>What you should take with you</h3>
+<p>Have the answers ready before the questions arrive, each with a proof and a date. Where there is none, an engineer answers. Never write a &ldquo;yes&rdquo; that you cannot show. With AI name each drawer and its period. Draw the way of the data and look at the walls, also on the way back. The customer&rsquo;s key should cover all places or honestly name which ones. Keep the log from talking too much. And if a key has got out, first change the lock.</p>
+<p>Something for today: pick an app on your phone that knows a lot about you. Look for the page about data protection and try to find out how long it keeps your messages. Stop after five minutes. If you have not found it by then, you know how a reviewer feels.</p>
 {recap([
     '<b>The review</b>: questionnaire, evidence under NDA, architecture review, findings with severity, owner and date, then sign off.',
     '<b>Answer library</b>: one approved answer per question with evidence, owner and review date. Say not yet with a plan, never improvise.',
