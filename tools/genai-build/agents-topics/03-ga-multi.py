@@ -135,6 +135,10 @@ K.lesson('shapes', 'Ways to organise agents', f'''
 <p>The subagent is a single call with a strict instruction: do only your task, return short findings with sources. It gets the smaller model.</p>
 <p>The leader uses the large model and makes a plan, as a proper list, two to four tasks. gather sends all of them off at the same time. Then the leader gets only the findings, not the searching, and writes the answer.</p>
 <p>Look at what does not happen here. The searchers do not talk to each other. They do not know that there are others. This keeps the whole thing simple, and it is enough for most purposes.</p>
+<h3>An example calculated through</h3>
+<p>&ldquo;How are Indian cities adopting electric buses?&rdquo; The leader makes four tasks out of it: Delhi, Mumbai, Bengaluru, and the subsidies from the state.</p>
+<p>Each searcher reads perhaps 30,000 tokens and gives back 400. The leader reads 4 × 400 = 1,600 tokens and writes. If the leader had done everything itself, then at the end 120,000 tokens would lie on its desk, and every further step would send them along again.</p>
+<p>This is where the actual profit lies. 120,000 have been read, and only 1,600 of them reach the place where the thinking is done. In time it is a gain too. Four searches of three minutes each at the same time are three minutes, one after the other they are twelve.</p>
 ''', kw=['orchestrator', 'supervisor', 'hierarchy', 'handoffs', 'debate', 'Agent2Agent', 'A2A', 'OpenAI Agents SDK'])
 
 K.lesson('pitfalls', 'What goes wrong with many agents', f'''
@@ -178,6 +182,10 @@ K.lesson('memory', 'Memory: short term and long term', f'''
 <h3>Three drawers in the cabinet</h3>
 <p>The program has three facts about Asha, each with key words. &ldquo;Book a dinner restaurant for Friday&rdquo;: the vegetarian food comes up. &ldquo;Find a flight to Delhi&rdquo;: flights only after nine, and that she lives in Pune. The rest stays in the cabinet, which is important. Whoever is asked about a flight does not need to know anything about lentils.</p>
 <p>People have more than one kind of memory, and this has been carried over. What happened: &ldquo;Last week the booking failed.&rdquo; This is called episodic. What is so: &ldquo;Asha is a vegetarian.&rdquo; Semantic. How one does something: &ldquo;For refunds first look at the date.&rdquo; Procedural. The third kind is nothing but instructions and tools, by the way. You have been working on it since the first chapter.</p>
+<h3>Notes that the agent writes for itself</h3>
+<p>There is a quite simple method that works surprisingly well. Give the agent a file called notes and tell it: &ldquo;Write down what you find out that is important. Read it before you begin.&rdquo; After each tidying up of the desk it reads its own notes and knows again where it was.</p>
+<p>It is what a sailor does with the logbook. &ldquo;14.20, wind turning, sail reefed.&rdquo; Nobody has to remember it any more. If another one takes over the watch, they read the last page.</p>
+<p>For long tasks this is often better than any clever memory system. A person can open the file too and see what the agent thinks it knows. And they can cross something out.</p>
 ''', kw=['memory', 'short term memory', 'context window', 'compaction', 'summarisation', 'long term memory', 'episodic', 'semantic', 'procedural', 'CoALA', 'MemGPT'])
 
 K.lesson('memrisk', 'Using memory well and safely', f'''
