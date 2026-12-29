@@ -172,10 +172,10 @@ K.lesson('schema', 'JSON and JSON Schema in five minutes', f'''
 <p>JSON Schema is the cube with the holes. It is itself written in JSON and describes what the pieces have to look like.</p>
 {table(['JSON Schema keyword', 'Meaning', 'Example'], [
     ['type', 'Kind of value', '"string", "number", "integer", "boolean", "array", "object"'],
-    ['properties', 'The fields of an object', '{{"name": {{"type": "string"}}}}'],
+    ['properties', 'The fields of an object', '{"name": {"type": "string"}}'],
     ['required', 'Fields that must be present', '["name", "age"]'],
     ['enum', 'Only these exact values', '["positive", "negative", "mixed"]'],
-    ['items', 'The type of each list element', '{{"type": "string"}}'],
+    ['items', 'The type of each list element', '{"type": "string"}'],
     ['additionalProperties', 'Allow fields not listed', 'false for strict data']])}
 <h3>Going through the six words</h3>
 <p>type: which hole. Text, number, whole number, yes or no, list, object.</p>
@@ -194,13 +194,16 @@ K.lesson('schema', 'JSON and JSON Schema in five minutes', f'''
 <p>Try out the other suggestions, and then type something mean yourself. Age minus 5. Age 12.5. A name of nothing but a space. The last one is interesting. For the form it is right. For a person it is not. A schema checks the shape and never whether something is true.</p>
 <h3>Nobody writes this by hand</h3>
 <p>In Python one writes a small class with Pydantic, in TypeScript a few lines with Zod. Both make the JSON Schema out of it by themselves, and both check the answer. So you describe your form once and get three things for it.</p>
+<h3>From the object to the list</h3>
+<p>Most real forms have one more level. An invoice has a vendor and a date, once each. But it has several items, and each of them again has a name and a price. In the schema this is called: items is of the type array, and each element is of the type object with two boxes.</p>
+<p>Read it like a shopping bag. The bag has a receipt stuck to the outside, and that is the upper level. Inside there are things, and each has a little price label. If you can describe a bag, you can write nearly every schema that you will need in the first year.</p>
 ''', kw=['JSON', 'JSON Schema', 'type', 'properties', 'required', 'enum', 'additionalProperties', 'Pydantic', 'Zod', 'validation'])
 
 K.lesson('native', 'Structured output modes in the APIs', f'''
 <h3>A stencil instead of a request</h3>
 <p>Somebody is to write letters into a form. You can ask them, &ldquo;Please stay inside the lines.&rdquo; Mostly they will. Or you lay a metal stencil on top, with holes only where writing is allowed. Now it is not possible any other way.</p>
 <p>If you write &ldquo;Please answer only in JSON&rdquo; in the prompt, it is a request. It is followed in perhaps 98 out of 100 cases. With 10,000 letters a night that means 200 that break something. The structured mode is the stencil.</p>
-{deep('How constrained decoding works', '<p>The schema is turned into a grammar, a set of rules for which characters may come next. At each step the model computes probabilities for every token as usual. Before sampling, every token that would break the grammar is given zero probability. For example, right after <code>{{"label": "</code> only tokens that start one of the enum values survive. Willard and Louf (2023) showed how to do this efficiently with a finite state machine, the idea behind the Outlines library. llama.cpp offers the same idea with GBNF grammars for local models.</p>')}
+{deep('How constrained decoding works', '<p>The schema is turned into a grammar, a set of rules for which characters may come next. At each step the model computes probabilities for every token as usual. Before sampling, every token that would break the grammar is given zero probability. For example, right after <code>{"label": "</code> only tokens that start one of the enum values survive. Willard and Louf (2023) showed how to do this efficiently with a finite state machine, the idea behind the Outlines library. llama.cpp offers the same idea with GBNF grammars for local models.</p>')}
 <h3>How the stencil works</h3>
 <p>You remember: at each step the model has a list with a number for each possible next piece. With the stencil the program looks at the list before anything is drawn. What would break the form gets the number zero. After &ldquo;label&rdquo;: only the pieces are left with which one of the permitted words begins. The model still chooses, but only between what is allowed.</p>
 <p>This is why it cannot forget a bracket. It does not have to pay attention. There simply is no other hole there.</p>
@@ -216,6 +219,12 @@ K.lesson('native', 'Structured output modes in the APIs', f'''
 <h3>Two things that can still happen</h3>
 <p>If max_tokens is too small, the scissors cut the form in the middle. Half a form is no form. So look at stop_reason here as well before you use anything. With the newest models there is also a reason of its own, &ldquo;schema_enforcement_failed&rdquo;, for the rare case that it did not work out. Then throw it away and ask again.</p>
 <p>And the stencil does not make anything true. If the letter contains no telephone number and your form demands one, then a number will be there. A very neat one. An invented one.</p>
+<h3>The same letter three times</h3>
+<p>Let us send one review through all of it. &ldquo;Fast delivery but the shirt tore in a week.&rdquo;</p>
+<p>Without any form you get: &ldquo;The customer was happy with the delivery, but unfortunately the quality...&rdquo; It is right, and useless for the table.</p>
+<p>With a request for JSON you mostly get: {{&ldquo;sentiment&rdquo;: &ldquo;Mixed&rdquo;, &ldquo;comment&rdquo;: &ldquo;...&rdquo;}}. Nearly good. But your box was called label, and &ldquo;Mixed&rdquo; has a capital letter. So your program finds nothing.</p>
+<p>With the stencil: {{&ldquo;label&rdquo;: &ldquo;mixed&rdquo;, &ldquo;score&rdquo;: 0.4, &ldquo;reasons&rdquo;: [&ldquo;fast delivery&rdquo;, &ldquo;shirt tore after a week&rdquo;]}}. The names are right, the word is on the list, and the reasons are a real list with two entries.</p>
+<p>The model understood the review equally well all three times. The only difference is whether the understanding arrives in a place where it can be used.</p>
 ''', kw=['structured outputs', 'output_config', 'json_schema', 'messages.parse', 'parsed_output', 'Pydantic', 'Zod', 'constrained decoding', 'grammar', 'Outlines', 'strict mode'])
 
 K.lesson('fallback', 'When there is no structured mode: extract, validate, retry', f'''
@@ -240,6 +249,9 @@ K.lesson('fallback', 'When there is no structured mode: extract, validate, retry
 {note('Libraries such as Instructor wrap this validate and retry loop around many providers for Pydantic models.', 'tip')}
 <h3>When to stop</h3>
 <p>After two attempts, at most three. If it has not worked by then, it is not due to chance. Perhaps the letter is in a language that the model hardly knows. Perhaps your form does not fit what is in the letter. Such cases go to a pile for a person. Look at this pile once a week. It tells you more about your form than all those that worked.</p>
+<h3>What this costs</h3>
+<p>Asking again is not free. Suppose 8 out of 100 letters fail at the first attempt. Then you have 108 calls instead of 100, plus the extra text with the complaints. So about 10% more. If 40 out of 100 fail, it is 40% more and it also takes twice as long for those people. At that point do not work on the asking again but on the form or the prompt.</p>
+<p>Write down each night how many needed a second attempt. If the number suddenly rises from 8 to 25, then something has changed. A new version of the model. A new kind of letter. You will notice it here before anybody complains.</p>
 ''', kw=['JSON extraction', 'parse error', 'validate and retry', 'fallback', 'Instructor', 'human review'])
 
 K.lesson('design', 'Designing good schemas', f'''
