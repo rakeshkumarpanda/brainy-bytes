@@ -223,6 +223,10 @@ K.lesson('sql', 'SQL in one lesson: SELECT, WHERE, JOIN, GROUP BY', f'''
     'Use LEFT JOIN with COALESCE(SUM(...), 0) when rows without a partner must still appear with 0.')}
 {note('An UPDATE or DELETE without WHERE changes EVERY row. Write the WHERE first, and try it as a SELECT before you run it.', 'warn')}
 <p>This box describes the most expensive mistake that one can make with four words. <code>DELETE FROM orders</code> without a WHERE is not an error. It is a complete, valid sentence, and the librarian carries it out: all of them. Make it a habit to write the condition first as a SELECT. If the right rows appear, replace the front part by DELETE.</p>
+<h3>Building a question up slowly</h3>
+<p>A question with three tables and a grouping looks frightening if one sees it finished. Nobody writes it finished. You build it like a sandwich, and after each layer you have a look.</p>
+<ul><li>First <code>SELECT * FROM orders LIMIT 5</code>. What does a row look like at all?</li><li>Then the JOIN. Are there now as many rows as before? If there are suddenly more, one order has found several partners, and the condition after ON is not right.</li><li>Then the WHERE. Have the right ones disappeared?</li><li>Only at the end GROUP BY with the sums.</li></ul>
+<p>If you do the sums first, you see one wrong number and do not know where it comes from. If you do them last, you have seen the rows that are added up. The most common wrong total in the world comes from a JOIN that quietly doubled some of the rows.</p>
 ''', kw=['SELECT', 'WHERE', 'ORDER BY', 'GROUP BY', 'HAVING', 'JOIN', 'LEFT JOIN', 'COUNT', 'SUM', 'COALESCE', 'LIMIT', 'INSERT', 'UPDATE', 'DELETE', 'CREATE TABLE'])
 
 K.lesson('params', 'Placeholders and SQL injection', f'''
@@ -266,6 +270,9 @@ K.lesson('txn', 'Transactions and rules on the data', f'''
     ['CHECK (balance &gt;= 0)', 'Values that break your rule', 'IntegrityError: CHECK constraint failed'],
     ['REFERENCES other(col)', 'A link to a row that does not exist', 'IntegrityError: FOREIGN KEY constraint failed (after PRAGMA foreign_keys = ON)']])}
 {note('"with conn:" commits or rolls back, but it does NOT close the connection. Since Python 3.12 you can also pass autocommit=False to sqlite3.connect for the transaction rules of the database standard (PEP 249).', 'tip')}
+<h3>What nobody else sees in the meantime</h3>
+<p>While a transfer is running, another part of the program might want to know the balances. Would it see the 570 that existed for a moment? No. Until the commit the change is only visible to the connection that is making it. Everybody else sees the state before it. It is like a shop window that is being rearranged: as long as the work is going on, a cloth hangs in front of it.</p>
+<p>From this comes a practical piece of advice. Keep transactions short. As long as one is writing, with SQLite the others have to wait with their writing. So first fetch everything from the internet and calculate everything, and only then open the transaction, write and close it. Whoever asks a person a question in the middle of a transaction, &ldquo;Really save?&rdquo;, blocks everybody else while that person is having lunch.</p>
 ''', kw=['transaction', 'commit', 'rollback', 'with conn', 'ACID', 'atomic', 'IntegrityError', 'CHECK', 'UNIQUE', 'NOT NULL', 'foreign key', 'PRAGMA', 'autocommit'])
 
 K.lesson('rows', 'Friendlier rows and fast lookups with indexes', f'''
@@ -282,6 +289,9 @@ K.lesson('rows', 'Friendlier rows and fast lookups with indexes', f'''
 {deep('ORMs: databases without writing SQL', '<p>An ORM (object relational mapper) turns tables into classes and rows into objects. SQLAlchemy is the most used one, and Django has its own ORM, which the web part of this course uses. ORMs still create SQL for you, so knowing SQL helps you find slow queries and the "N+1 queries" problem, where a loop runs one query per row instead of one JOIN.</p>')}
 <h3>A wrong belief: a database is only for large things</h3>
 <p>&ldquo;I only have three hundred entries, a JSON file will do.&rdquo; It will, until two parts of the program write at the same time. Or until the program is interrupted while writing and half a file remains. Or until somebody asks for the total per month. With SQLite you get protection against all three for the price of an <code>import</code>. The question is not how much data you have. It is whether the data changes and whether you want to put questions to it.</p>
+<h3>The table that has to change</h3>
+<p>After half a year you notice that a column is missing. The database is full of real data, and you cannot simply start again. With <code>ALTER TABLE books ADD COLUMN language TEXT</code> a column is added, and for the old rows it is empty.</p>
+<p>Write such changes down. A numbered file for each, <code>001_create.sql</code>, <code>002_language.sql</code>, and in the database a note about which number was carried out last. Then every copy of the program can bring itself up to date, on your computer, on your colleague&rsquo;s and in real operation. This is known as a migration, and larger frameworks do it for you. The idea is just this list with numbers. And before each change there is a copy of the file. With SQLite that is one single command.</p>
 ''', kw=['row_factory', 'sqlite3.Row', 'dict rows', 'index', 'CREATE INDEX', 'EXPLAIN QUERY PLAN', 'B-tree', 'ORM', 'SQLAlchemy', 'N+1'])
 
 K.lesson('maths', 'The maths: indexes, joins and estimates', f'''
