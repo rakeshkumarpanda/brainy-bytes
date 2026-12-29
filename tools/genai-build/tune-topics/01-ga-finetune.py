@@ -127,6 +127,10 @@ K.lesson('what', 'What fine tuning is, and when to use it', f'''
 <h3>Four questions, four answers</h3>
 <p>The program is a tiny decision aid. Does the prompt already work? Then leave it. New or changing facts? The folder. A fixed style and many good examples? Then train. A fixed style and no examples? Then first improve the prompt, and collect examples while doing so.</p>
 <p>The last case is the most frequent one. People ask, &ldquo;Can we fine tune?&rdquo; and the honest counter-question is, &ldquo;Have you got 300 answers that you would sign?&rdquo; Mostly there is silence then.</p>
+<h3>A calculation with 200,000 letters</h3>
+<p>A large model sorts 200,000 letters a month. Each one has 800 tokens going in, 500 of them only the instruction with its examples, and 20 come out. At 4 dollars and 20 dollars per million this is 640 for reading and 80 for writing: 720 dollars a month.</p>
+<p>A small model that has been trained no longer needs the long instruction. It has it in its fingers. 300 tokens in, 20 out, at 0.10 and 0.50: 6 dollars for reading and 2 for writing. Eight dollars.</p>
+<p>So 712 are saved per month. If the training with all the preparation has cost two weeks of somebody&rsquo;s time, then it has paid for itself after half a year. With 5,000 letters a month it would be 18 dollars saved. Then leave it.</p>
 ''', kw=['fine tuning', 'when to fine tune', 'prompting versus RAG versus fine tuning', 'behaviour', 'format', 'style', 'small model'])
 
 K.lesson('data', 'Data: the part that matters most', f'''
@@ -175,6 +179,9 @@ K.lesson('train', 'Training: epochs, learning rate and overfitting', f'''
 <p>300 examples with 400 tokens each, three passes: 360,000 tokens. With a hosted service at, let us say, 8 dollars per million it is less than three dollars. The money is not the problem. The 300 examples are.</p>
 <p>On a computer of your own it is about memory. A model with 8 billion numbers needs about 16 bytes for each while learning. That is 128 gigabytes. It would not fit on any graphics card that you can buy in a shop. In the next chapter you will see the trick with which it fits on one all the same.</p>
 {note('Fine tuning can make a model forget other skills, called catastrophic forgetting. Test the tuned model on general tasks too, not only your own.', 'exam')}
+<h3>What one sees in reality</h3>
+<p>In reality the curves are not so smooth. They jump. One epoch 0.71, the next 0.74, then 0.69. With 60 examples put aside three strange ones are enough for a jump. So do not stop at the first hiccup, and do not look at the third decimal place.</p>
+<p>And look at real answers as well as at numbers. After each epoch have five of the ones put aside answered and read them. The number says 0.58. The answers tell you that it now ends every sentence with an exclamation mark. No loss in the world shows you that.</p>
 ''', kw=['epoch', 'learning rate', 'training loss', 'validation loss', 'overfitting', 'early stopping', 'checkpoint', 'catastrophic forgetting'])
 
 K.lesson('how', 'Doing it: hosted APIs and open source tools', f'''
@@ -200,6 +207,9 @@ K.lesson('how', 'Doing it: hosted APIs and open source tools', f'''
 <p>You do not need to understand each line. Look at five of them. Where the files are. How many passes, three. The learning rate, a very small number, since one does not want to rebuild the house, only move the furniture. That the ones put aside are to be measured after each pass. And that at the end the best one is kept and not the last one.</p>
 <p>The model has half a billion numbers. By today&rsquo;s standards it is tiny. For learning this is just right. It runs for free on a borrowed graphics card in the browser, and after a quarter of an hour you have something that answers differently from before. The moment when you see your own tone coming back is worth it.</p>
 {see('genai', 'ga-lora', 'Train less, save more', 'LoRA and QLoRA make open source fine tuning fit on one GPU.')}
+<h3>The evening on which nothing works</h3>
+<p>At the first attempt something will go wrong, for everybody. Three things are the most frequent. &ldquo;Out of memory&rdquo;: then make the batch smaller, or take a smaller model. The loss does not fall at all: then the learning rate is too low, or the format of your file is wrong and it is learning something quite different. The loss is 0.01 after one pass: then the answers are probably already in the question.</p>
+<p>Begin with 20 examples and one minute of training. It will not be any good. But you will see whether everything runs through, from the file to the finished answer. Only then the 300. Whoever starts with the large run finds the typing mistake after three hours.</p>
 ''', kw=['hosted fine tuning', 'TRL', 'SFTTrainer', 'SFTConfig', 'Unsloth', 'Axolotl', 'Hugging Face', 'Colab', 'open weight model'])
 
 K.lesson('distil', 'Distillation and judging the result', f'''
