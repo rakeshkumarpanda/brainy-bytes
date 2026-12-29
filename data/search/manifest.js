@@ -16,7 +16,7 @@ window.LH_SEARCH_MANIFEST = {
  "fde": "c8a861a2f3",
  "genai": "aacbe203de",
  "git": "28647cefaf",
- "golang": "3c9b35623a",
+ "golang": "e2d57eee52",
  "java": "a15245da18",
  "javascript": "35cb19a9a1",
  "jmeter": "826a00d3a3",
