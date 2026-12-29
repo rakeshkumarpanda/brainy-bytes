@@ -130,6 +130,10 @@ K.lesson('bm25', 'BM25: smart keyword search', f'''
 {note('BM25 needs no training and no GPU, and it is strong on ids, codes, names and rare terms. That is exactly where embeddings are weakest.', 'tip')}
 <h3>What it cannot do</h3>
 <p>It does not know that &ldquo;car&rdquo; and &ldquo;vehicle&rdquo; are the same. It does not know &ldquo;running&rdquo; if you type &ldquo;run&rdquo;, unless somebody has taught it. A typing mistake, and it finds nothing. In return it is quick, it costs nothing, it needs no model, and you can always say why something was found. With an embedding you can never say that.</p>
+<h3>A second calculation, with a long text</h3>
+<p>What does the third rule do? Imagine a text with 60 words in which E42 occurs once, and an average of 6. The brake then becomes 1 + 1.5 × (0.25 + 0.75 × 10) = 12.6. So E42 brings 0.693 × 2.5 ÷ 12.6 = 0.14 instead of 0.693. A fifth of it.</p>
+<p>This is fair. In a text with 60 words an E42 can stand somewhere by the way. In one with six words it is what it is about.</p>
+<p>And the second rule? If E42 occurs three times in a text of average length, then it brings 0.693 × 7.5 ÷ 4.5 = 1.155. Not three times 0.693, but only 1.7 times. Whoever writes the word a hundred times gets at most 2.5 times as much. In the early days of the internet people wrote &ldquo;cheap flights&rdquo; 500 times in white letters on a white background. It is against this that the brake helps.</p>
 ''', kw=['BM25', 'keyword search', 'IDF', 'term frequency', 'k1', 'b', 'Lucene', 'Elasticsearch', 'rank_bm25'])
 
 K.lesson('hybrid', 'Hybrid search with reciprocal rank fusion', f'''
@@ -174,6 +178,10 @@ K.lesson('rerank', 'Reranking with cross encoders', f'''
 <p>A common setup: 50 are fetched, 25 from each sister. The reranker looks at all 50. The best 5 go to the model. You have widened the net at the front and narrowed the gap at the back.</p>
 <p>This also saves money. Five good pieces instead of 20 mediocre ones, that is a quarter of the text with each question. The reranker often pays for itself.</p>
 <p>And it gives you something that the other searches do not have: a number that you can rely on to some extent. If even the best one has only 0.1, then there is probably nothing in your documents about it. Then rather say so.</p>
+<h3>Where the time goes</h3>
+<p>Let us add up for one question. Turning the question into numbers: 20 thousandths of a second. Search by meaning: 10. Search by words: 5. Putting together: nothing worth mentioning. Reranking 50 texts: 200. Then the model writes for two seconds.</p>
+<p>So the reranker is by far the slowest part of the search, and yet it is only a tenth of the whole. Nobody will notice it. If you wanted to rerank 500, it would be two seconds. That one would notice.</p>
+<p>It is similar in many programs. Before you make something faster, add up where the time goes. Whoever turns the 5 into 3 has worked hard and achieved nothing.</p>
 ''', kw=['reranking', 'cross encoder', 'bi encoder', 'two stage retrieval', 'ColBERT', 'late interaction', 'MS MARCO', 'Cohere Rerank'])
 
 K.lesson('query', 'Smarter queries and diverse results', f'''
@@ -200,6 +208,9 @@ K.lesson('query', 'Smarter queries and diverse results', f'''
 <p>A, B, C and D have 0.90, 0.89, 0.70 and 0.60. The simple way takes A, B, C. But A and B are nearly the same, 0.98 similar. B tells you nothing new.</p>
 <p>MMR takes away points for repetition. A is first. Then: B gets half of 0.89 minus half of 0.98, that is minus 0.045. C gets half of 0.70 minus half of 0.20, that is 0.25. D: 0.15. So C is next. Then D. Out come A, C, D, three different facts instead of two and a half.</p>
 <p>In companies this happens constantly. The same paragraph is in the handbook, in the e-mail, in the slides and in the handbook from last year. Four of your five places are taken by it.</p>
+<h3>What can go wrong when rewriting</h3>
+<p>A helper who rewrites questions can also rewrite them wrongly. Somebody asks, &ldquo;And if I am under 18?&rdquo; The conversation was about opening an account. The helper makes &ldquo;Opening an account for minors&rdquo; out of it. Good. But if the last subject was cash cards, it may guess wrong, and then everything that follows is very precise and about the wrong thing.</p>
+<p>So keep the original question, and search with both. If the rewriting was good, both lists agree. If not, then at least the original is still there. And write the rewritten question into your log. When somebody complains, it is the first line that you should look at.</p>
 ''', kw=['query rewriting', 'multi query', 'query decomposition', 'HyDE', 'metadata filters', 'MMR', 'maximal marginal relevance', 'diversity'])
 
 K.lesson('levels', 'From beginner to expert', f'''
