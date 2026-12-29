@@ -126,6 +126,9 @@ K.lesson('chain_route', 'Prompt chaining and routing', f'''
 <p>And always have a drawer called &ldquo;not clear&rdquo;. Without it something is pushed into one of the others. &ldquo;I was charged twice and then the app crashed&rdquo; belongs in two. Decide what is to happen with such messages before they come.</p>
 <h3>Gates cost nothing</h3>
 <p>Between two links of a chain you can put an ordinary check. Does the outline have at least three points? Is the text shorter than 200 words? Is there a price in it that is not in the list? For this you need no model, only two lines of code. They are quick, they never have a bad day, and they catch mistakes before three further steps have been built on them.</p>
+<h3>A calculation about the length of a chain</h3>
+<p>Each link is right in 97 of 100 cases. With three links it is 0.97 × 0.97 × 0.97 = 0.91. With six it is 0.83. So a chain should be as short as possible.</p>
+<p>Now put a gate behind the second link that catches half of its mistakes and has it repeated. Then this link is right in about 98.5 cases instead of 97. It does not sound like much. With four such gates in a chain of six you get from 0.83 to about 0.88. Every one of these gates is two lines of code. There is hardly anything in this subject that brings so much for so little.</p>
 ''', kw=['prompt chaining', 'gates', 'routing', 'classifier', 'model routing', 'specialised prompts'])
 
 K.lesson('parallel', 'Parallelisation: sectioning and voting', f'''
@@ -181,6 +184,9 @@ K.lesson('evalopt', 'Evaluator and optimiser loops', f'''
 <h3>Reading the small table</h3>
 <p>Always the same kind of input and a clear sequence: chaining. Several kinds: routing. A large task that can be divided up beforehand: parallel. One that can only be divided up on the spot: orchestrator. One for which there is a good yardstick: evaluator. And if none of this fits, an agent.</p>
 <p>They can also be combined. First routing, and in one of the branches a chain, and at the end of it a check with two rounds. Only do not begin with that.</p>
+<h3>Who should be the critic</h3>
+<p>The same model as the writer can do it, with a different instruction. Mostly it is enough. But it likes its own style, as you know from the chapter on measuring. If you notice that everything is being waved through, take a different model as the critic, or make the yardstick harder: not &ldquo;Is it good?&rdquo; but &ldquo;Name the three weakest places.&rdquo;</p>
+<p>A critic that has to name three weak places will find some. A critic that may say &ldquo;good&rdquo; says &ldquo;good&rdquo;. And where a program can be the critic, a test, a calculation, a list of forbidden words, take the program. It is stricter than any model, and it costs nothing.</p>
 ''', kw=['evaluator', 'optimiser', 'feedback loop', 'rubric', 'revision', 'round limit'])
 
 K.lesson('tools', 'Designing the agent computer interface', f'''
