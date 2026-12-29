@@ -238,7 +238,10 @@ const chrome = require('selenium-webdriver/chrome');
 ''', expect='%PDF-')
 
 K.lesson('navigate', 'Navigate and ask where you are', f'''
-<p>Four commands move a tab around, and they match the buttons a person uses: the address bar, Back, Forward and Reload. Two more questions tell you where you ended up: the title and the current URL.</p>
+<h3>The stack of postcards on the kitchen table</h3>
+<p>An aunt is looking at her holiday postcards. They lie in a pile in front of her. She puts one after another to the left, Venice, Trieste, Ljubljana. If she wants to see Trieste again, she takes Ljubljana off and lays it to the right. She can put it back at any time. But then a new card arrives in the post, from Zagreb. She puts it on Trieste. What was lying on the right no longer belongs there, and it goes into the box.</p>
+<p>This is exactly how a browser tab remembers where you have been. There is a pile behind you and a pile in front of you. &ldquo;Back&rdquo; takes a card from the left to the right, &ldquo;Forward&rdquo; does the opposite. And whoever goes to a new address in the middle of it loses everything that was lying in front.</p>
+<p>With Selenium you move through this pile with four commands. They correspond to what a person has at the top of the window: the address line, the arrow to the left, the arrow to the right and the round arrow.</p>
 {table(['What you want', 'Java', 'Python', 'JavaScript'], [
     ['Open an address', '<code>driver.get(url)</code> or <code>navigate().to(url)</code>', '<code>driver.get(url)</code>', '<code>driver.get(url)</code> or <code>navigate().to(url)</code>'],
     ['Back', '<code>navigate().back()</code>', '<code>driver.back()</code>', '<code>navigate().back()</code>'],
@@ -246,16 +249,25 @@ K.lesson('navigate', 'Navigate and ask where you are', f'''
     ['Reload', '<code>navigate().refresh()</code>', '<code>driver.refresh()</code>', '<code>navigate().refresh()</code>'],
     ['Page title', '<code>getTitle()</code>', '<code>driver.title</code>', '<code>getTitle()</code>'],
     ['Current address', '<code>getCurrentUrl()</code>', '<code>driver.current_url</code>', '<code>getCurrentUrl()</code>']])}
+<p>The first row has two ways of writing the same thing. <code>get</code> and <code>navigate().to</code> do exactly the same. In Python there is only <code>get</code>. Take the short one. Two further rows are questions and not movements: the title of the page and its address. Without them you would be walking through a strange town with your eyes closed.</p>
 {NAV}
+<p>Five steps, and after each it is asked where we are. First the form page. Then the second page. Back, and there is the form again. Forward, the second one. Reload, still the second. Follow the numbers in the output with your finger and move the postcards in your mind while you do so.</p>
 {viz('se-history')}
-<p>History works the way it does for a person. A new <code>get</code> after going back throws away the pages that were ahead. Back on the first page does nothing at all, and raises no error, so a test that needs to know where it is should check the title or the URL.</p>
+<p>Choose the plan &ldquo;Shopping trip&rdquo; in the animation. At one point somebody goes back and then opens a new address. Watch what happens to the card that was in front. After that take &ldquo;Pressing too far&rdquo;. There somebody presses &ldquo;Back&rdquo; although they are already on the first page. What happens is: nothing. No error either. This is polite for a person and dangerous for a test. Your program believes it has gone back a page and is still standing in the same place.</p>
+<p>That is why experienced people always ask after a movement where they have landed. The address is better suited for this than the title, as many pages have the same title.</p>
 {scene('a login redirect', '<p>A test opens the account page of a shop. The shop is not logged in, so it redirects to the login page. The test checks <code>current_url</code> and sees <code>/login?next=/account</code>. After logging in it expects to land back on <code>/account</code>. Reading the address after each step is how the test proves the redirect works.</p>')}
+<p>This test proves something that you cannot see by clicking. After the login a person lands on some page and thinks &ldquo;that will be right&rdquo;. The program compares the address letter by letter.</p>
 {note('After refresh or any navigation, the elements you found before belong to the old page. Using them raises stale element reference. Find them again on the new page. Chapter 5.4 covers this error in depth.', 'warn')}
+<p>This box announces an error that sooner or later everybody meets. Imagine that you have written down the number of a seat in a train. Then you change trains. The number is still on your slip, but it belongs to the old train. If you reload a page, all the elements are new, even if they look exactly the same. You have to find them again.</p>
 ''', kw=['navigate', 'get', 'navigate to', 'back', 'forward', 'refresh', 'title', 'current url', 'history', 'redirect'])
 
 K.lesson('windowsize', 'Window size and position', f'''
-<p>A page can look different at different sizes. A menu turns into a hamburger button on a narrow screen, and a table hides columns. The documentation reminds us that screen resolution can change how your application renders, so WebDriver lets you set the size and position of the window.</p>
+<h3>The poster on two walls</h3>
+<p>A printer has designed a poster for a theatre. In his workshop it hangs on a big wall, and everything can be read. Then somebody hangs it in the narrow corridor beside the cash desk. The names of the actors at the edge disappear behind the door frame. The poster has not changed. The wall is a different one.</p>
+<p>Web pages are cleverer than posters. They notice how wide the wall is and rearrange themselves. A menu with six entries turns into three lines, a table leaves out columns, pictures slip under one another. This also means that there is not one page but several, and that a test sees only the one that belongs to its width.</p>
+<p>So decide for yourself how wide the window is. Otherwise chance decides, or the machine on which the test happens to run.</p>
 {WIN}
+<p>The program makes the window 1024 wide and 768 high and moves it 40 to the right and 30 down. Then it asks. That is not mere politeness. Not every wish is granted. A window cannot be made as narrow as you like, and on a small screen it cannot be as wide as you like. If the size matters to your test, ask for it afterwards and compare.</p>
 {table(['Command', 'What it does'], [
     ['Set window size', 'Restores the window if it was maximised, then sets width and height in pixels'],
     ['Set window position', 'Moves the top left corner to x and y on the screen'],
@@ -263,24 +275,37 @@ K.lesson('windowsize', 'Window size and position', f'''
     ['Maximize', 'Makes the window fill the screen, without covering the system menus'],
     ['Minimize', 'Hides the window, usually to the taskbar. The exact result depends on the window manager. Selenium 4 and later.'],
     ['Fullscreen', 'Fills the whole screen, like pressing F11']])}
+<p>The first three are the ones you need. &ldquo;Maximize&rdquo; sounds practical, and in many examples on the internet it stands in the second line. Think about what it means: &ldquo;as large as possible&rdquo;. On your screen this is something different from what it is on that of your colleague, and on the build machine something else again. Three machines, three widths, perhaps three layouts of the page.</p>
 {note('Maximize and minimize need a desktop window manager. On a bare Linux build server they can fail with an unknown error, which is what happened when this page was built. Setting an exact size with Set Window Rect or the --window-size switch works everywhere and gives the same layout on every machine.', 'warn')}
+<p>The note tells of something that really happened when this page was being made. On a machine without a desktop there is nobody who can make a window large. An exact size works everywhere.</p>
 {scene('testing the mobile menu', '<p>A news site shows a full menu above 768 pixels and a hamburger button below. One test sets the window to 1280 by 800 and checks the full menu. Another sets it to 375 by 800 and checks that the hamburger opens the menu. Same page, two layouts, two sizes.</p>')}
+<p>A page usually has two or three widths at which it jumps. Developers call them breakpoints. Ask for them, and then test one width on either side. In between nothing exciting happens.</p>
 ''', kw=['window size', 'window position', 'window rect', 'maximize', 'minimize', 'fullscreen', 'responsive', 'Dimension', 'Point'])
 
 K.lesson('screenshots', 'Screenshots', f'''
-<p>A screenshot is the most useful thing a failed test can leave behind. WebDriver has two commands: <b>Take Screenshot</b> for the visible part of the page and <b>Take Element Screenshot</b> for one element. Both return a PNG encoded as base64 text, and each binding gives you helpers to save it.</p>
+<h3>The instant photo at the scene</h3>
+<p>Two cars have touched in a car park. Nobody is hurt. One driver takes out a phone and takes a photo before anybody moves anything. A week later at the insurance company the two describe the accident differently, and the photo settles in five seconds what would otherwise have taken five letters.</p>
+<p>A test that fails at night has no witnesses. In the morning you find a line in the log: an element was not there. Why not. Was the page empty. Was there an error message on it. Was it a completely different page. If somebody has taken a photo at the moment of the accident, you look at it and know.</p>
 {SHOT}
-<p>The page screenshot is the size of the viewport, the part of the window that shows the page. Here it is 1024 by 625, smaller than the 1024 by 768 window, because the window also holds the tab strip and toolbar. The button screenshot is cut to the button.</p>
+<p>There are two kinds of picture. One of the page and one of a single element. In the example both are taken, then the files are opened and measured.</p>
+<p>Look at the first number. The window is 1024 wide and 768 high. The picture is 1024 wide and only 625 high. Where are the missing 143? They are the tabs and the address line. Only what belongs to the page is photographed, the so-called viewport. This is the window pane without the frame. Whatever is further down on the page and would only appear after scrolling is not in the picture either.</p>
+<p>The second one is 79 by 38, precisely the button and nothing else. Such a small picture is good if you want to compare how one part looks today and how it looked yesterday.</p>
 {table(['Language', 'Page screenshot to file', 'Element screenshot to file'], [
     ['Java', '<code>((TakesScreenshot) driver).getScreenshotAs(OutputType.FILE)</code>', '<code>element.getScreenshotAs(OutputType.FILE)</code>'],
     ['Python', '<code>driver.save_screenshot("page.png")</code>', '<code>element.screenshot("el.png")</code>'],
     ['JavaScript', '<code>driver.takeScreenshot()</code> gives base64', '<code>element.takeScreenshot()</code> gives base64']])}
+<p>In Python it is one line. In JavaScript you get a long text back. This is because the picture has to travel in a postcard on which there is only room for text. For that the bytes of the picture are translated into letters, a method called base64. In Python and Java somebody has already done the translating back for you. In JavaScript you write it yourself, <code>Buffer.from(text, 'base64')</code>, and save the result.</p>
 {note('Take a screenshot in the teardown of a failing test, before quit. Name the file after the test, so the report can link to it. Chapter 5.1 wires this into JUnit, pytest and Mocha.', 'tip')}
+<p>This box is one of the most useful in the whole chapter. When a test fails, the picture has to be taken before the browser is closed. That sounds obvious, and it is done wrong again and again. In chapter 5.1 it is built in so that you do not have to think of it any more.</p>
+<p>One word of caution. On a screenshot there may be things that are nobody else&rsquo;s business: a name, an address, an account balance. In your tests use invented people. Then the pictures can lie about without doing any harm.</p>
 ''', kw=['screenshot', 'take screenshot', 'element screenshot', 'png', 'base64', 'TakesScreenshot', 'save_screenshot', 'viewport'])
 
 K.lesson('print', 'Print a page to PDF', f'''
-<p>The W3C <b>Print Page</b> command turns the current page into a PDF. You describe the paper with PrintOptions and get the PDF back as base64. The documentation notes that Chromium browsers need headless mode for this.</p>
+<h3>The box with receipts under the bed</h3>
+<p>Some people keep every receipt in a shoebox. Once a year they need three of them, and then they are happy. On the internet there are often no receipts any more. There is a page on which the invoice can be seen, and next year the page may be different or gone.</p>
+<p>The browser can put any page on paper, and paper today means a PDF file. For people there is the print menu. For your program there is a command of its own.</p>
 {PDF}
+<p>First the form for the browser is filled in: without a window. With Chrome printing works only in this mode. Then the settings for the paper, here in landscape. The answer comes as text again, for the same reason as with the picture. It is translated back and written into a file. At the end the program looks at the first five characters of the file: <code>%PDF-</code>. Every PDF begins like that. It is a cheap check that really a PDF has come out and not an error page.</p>
 {table(['PrintOptions setting', 'Example'], [
     ['Orientation', 'portrait or landscape'],
     ['Page ranges', '"2-4"'],
@@ -289,12 +314,26 @@ K.lesson('print', 'Print a page to PDF', f'''
     ['Scale', '1.0 is 100 %, 0.25 is 25 %'],
     ['Background', 'whether background colours and images print'],
     ['Shrink to fit', 'whether wide content is shrunk to the page']])}
+<p>These settings are the same as in the print menu, and you know them from there. One that is often forgotten is the last but one. By default colours in the background are left out, to save ink. If your invoice has a coloured header with white writing on it, then without the background you get white writing on white paper. The picture looks empty, and nobody understands why.</p>
 {scene('archiving invoices', '<p>An accounts team must keep a copy of every invoice page the system shows on the last day of each month. A scheduled Selenium job logs in, opens each invoice and prints it to PDF in landscape with backgrounds on. No person clicks Print a hundred times.</p>')}
+<p>Here Selenium is not used for testing at all but takes over a piece of boring work. When you do something like this, think of two things. Is the program allowed to. And what happens if one invoice is missing. A job that quietly skips the 73rd of a hundred is worse than one that stops and says so.</p>
 {ladder(
     '<p>You can tell the browser where to go, ask where it is, change its size, take a picture and print the page, all from code.</p>',
     '<p>Each of these is one W3C command: Navigate To, Back, Forward, Refresh, Get Title, Get Current URL, Set Window Rect, Take Screenshot and Print Page. Images and PDFs travel as base64 text inside the JSON answer.</p>',
     '<p>Navigation commands wait according to the page load strategy, but history and refresh can change the page under any element references you hold. Screenshots show the viewport only, so full page captures need a browser specific feature, such as Firefox full page screenshots.</p>',
     '<p>WebDriver BiDi adds a browsingContext module with navigate, print and captureScreenshot commands that can also report navigation events as they happen. Chapter 6.2 introduces BiDi.</p>')}
+<h3>A second example: the tide calendar of Marennes</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>Solenn and Mathis have a small oyster farm near Marennes on the French Atlantic coast. Every evening they need the tides and the wind for the next day, and they need them on paper, because out on the water nobody has a hand free for a phone. For years Mathis has opened the page of a weather service every evening, pressed Print, chosen landscape, and hung the sheet on the door.</p>
+<p>Solenn writes a small program for him. She looks at the terms of use first: private use is permitted, once a day is no problem. The program opens the page, goes to the right harbour and prints it. Five minutes later the first sheet is hanging there, and it is almost blank. The curve of the tide is white on white. She switches on the background.</p>
+<p>On the third evening Mathis says that the times are not right. The heading says La Rochelle. The program had gone to the page of the harbour, the service had asked about cookies, and the page behind that was the front page with a different harbour. No error had been reported. The PDF began with <code>%PDF-</code>, just as it should.</p>
+<p>Now she adds a question. After opening the page the program checks whether &ldquo;Marennes&rdquo; stands in the address and in the title. If not, it takes a photo of the page and writes &ldquo;Attention, not the right harbour&rdquo; on the sheet in large letters. It has happened twice since then. Both times it could be seen from the picture within seconds what had been lying in front of the page.</p>
+<p>In winter Mathis says that he would rather have the sheet in portrait format, as then it fits better on the door. This is one word in one line.</p>
+<h3>A wrong belief: if no error comes, I am where I wanted to be</h3>
+<p>Selenium reports whether a command has been carried out. It does not report whether the result makes sense. &ldquo;Back&rdquo; on the first page is carried out. A detour to a login page is carried out. An error page that says &ldquo;Sorry, something went wrong&rdquo; loads without any problem and has a title and an address. For a program all these are successes. That you have arrived is something you must ask: by the address, by a heading, by a word that stands only there.</p>
+<h3>What you should take with you</h3>
+<p>A tab keeps two piles of postcards, and a new address throws away the one in front. Ask after each movement where you are. Decide for yourself how wide the wall is, as otherwise chance does. Take the photo before the cars are moved. And put the background on the paper too, if the writing is white.</p>
+<p>Something for today: write a program that goes through three pages of your choice, then back twice, and prints the address after every step. Before you start it, write down on a sheet what you expect. Then take a screenshot in two widths, 1280 and 400, and lay them side by side. Look for everything that is different.</p>
 ''', kw=['print page', 'pdf', 'PrintOptions', 'headless', 'orientation', 'landscape', 'base64', 'archive'])
 
 # ---------------------------------------------------------------- quiz
