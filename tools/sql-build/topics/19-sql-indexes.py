@@ -33,6 +33,10 @@ SELECT name FROM products WHERE price = 850;""", title='The same query before an
     ['1,000,000,000', '1,000,000,000 rows', '30 comparisons']])}
 <p>Look at the last line. A thousand million rows and only thirty comparisons. This is because at each step half falls away. Think of a number between 1 and 1000, and somebody guesses it in ten questions, if you say &ldquo;higher&rdquo; or &ldquo;lower&rdquo; each time. With 2000 they need eleven. Twice as much data costs a single step more.</p>
 {note('The numbers in the right column are log₂ of the row count, the steps of a binary search. Real B-tree indexes need even fewer disk reads, because each page holds hundreds of keys.', 'tip')}
+<h3>What stands in an index and what does not</h3>
+<p>It helps to imagine a single entry. In the index on the price there stands for the football: 850, row 8. For the desk lamp: 1250, row 9. No name, no category. Two small numbers for each product, and they are sorted by the first.</p>
+<p>If you now ask for the name of the product at 850, two trips are necessary. The first into the index, there the row 8 is found. The second into the table, there row 8 is opened and the name is read. For one single row that is wonderful. For half of the table it means going back and forth half a million times, and this is slower than reading everything through in one go. The planner knows this, and so it sometimes leaves your index lying there. It is not being stupid. It has calculated.</p>
+<p>An index also takes up room. For each row of the table there is one entry. With ten million rows and a text column this is quickly several hundred megabytes. So the question for each new index is not only &ldquo;does it help&rdquo;, but also &ldquo;is it worth its place&rdquo;.</p>
 ''', kw=['index', 'full table scan', 'CREATE INDEX', 'binary search', 'log n', 'EXPLAIN QUERY PLAN', 'slow query'])
 K.talk('why', '''With ten products every query is instant, but with ten million, a query that reads every row can take seconds. Reading every row is called a full
 table scan. An index fixes this. It is a separate, sorted copy of one or more columns, where each entry points at its row, just like the index at the
@@ -149,6 +153,10 @@ EXPLAIN QUERY PLAN SELECT * FROM products WHERE upper(name) = 'FOOTBALL';""", ti
 {K.lab('l-expr', 'h', 'Case insensitive lookups', 'Create an expression index <code>idx_lname</code> on <code>products(lower(name))</code>, then find the <code>id</code> and <code>name</code> of the product whose lower case name is <code>desk lamp</code>.',
 """CREATE INDEX idx_lname ON products(lower(name));
 SELECT id, name FROM products WHERE lower(name) = 'desk lamp';""", hint="CREATE INDEX idx_lname ON products(lower(name)), then WHERE lower(name) = 'desk lamp'.", why='The WHERE uses exactly the indexed expression, so SQLite can use idx_lname.')}
+<h3>Which ones exist already</h3>
+<p>Before you create one, look at what is there. In SQLite you see it with <code>PRAGMA index_list('products')</code>, with PostgreSQL with <code>\\d products</code>. Two kinds have come by themselves: one for the primary key and one for each <code>UNIQUE</code> rule. A second one on the same column is superfluous.</p>
+<p>Superfluous too is an index on <code>customer_id</code> if there is already one on <code>customer_id, order_date</code>. The longer one can do everything that the shorter one can, since it is sorted by customer first. You find such pairs in nearly every database that several people have worked on.</p>
+<p>What is missing just as often are indexes on the foreign keys. Go through your tables and look at each column that ends in <code>_id</code>. If you join by it or delete the parent, an index on it is nearly always worthwhile. With this one walk through the schema you often achieve more than with an entire day of measuring.</p>
 ''', kw=['index not used', 'sargable', 'leading wildcard', 'write amplification', 'ANALYZE', 'index maintenance', 'selectivity'])
 K.talk('costs', '''An index is not free, and it is not always used. Wrap the column in a function, such as upper of name, and the index sorted by name no longer matches.
 A search for words ending in box cannot use sorted order either. For a tiny table, or a filter that matches most rows, reading everything is cheaper
