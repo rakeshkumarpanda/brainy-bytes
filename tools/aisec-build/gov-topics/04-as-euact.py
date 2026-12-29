@@ -85,6 +85,12 @@ K.lesson('tiers', 'The four risk tiers', f'''
 <p>The program does the same thing with four examples. Look at the last one: recognising feelings at work is forbidden. The same technology that checks whether a lorry driver is falling asleep can be allowed, because it serves safety. The same camera, the same computing, a different purpose. The law asks what for.</p>
 <h3>The exception that you should not count on</h3>
 <p>There is a small door: even if something is on the list, it is not high risk if it only does a narrow, preparatory task, for example sorting files by date. But as soon as it assesses people by building a profile of them, the door is closed. Whoever wants to use it has to write down the reasons and register the system. So &ldquo;we just call it a preparatory task&rdquo; is not a plan.</p>
+<h3>Three cases that are not so easy</h3>
+<p>The clear cases are quickly sorted. In practice people argue about the others. Here are three of them.</p>
+<p>A school uses a program that suggests exercises to pupils. Is this high risk because education is on the list? If it merely suggests the next exercise, probably not. If its result decides who gets into the advanced course, then yes. The same software, and the difference is what the school does with it.</p>
+<p>A bank uses AI to discover forged cards. Loans are on the list, but the law expressly makes an exception for detecting financial fraud. So it does not belong to the second shelf for this reason. Other laws still apply.</p>
+<p>A company writes job advertisements with a language model. Applications are on the list. But the model does not select anybody, it only writes. As long as this is so, it is hardly high risk. If the same tool decides to whom the advertisement is shown, for example only to men under 40, then this is expressly named in the law.</p>
+<p>What do the three have in common? You cannot decide by the name of the product. You need one sentence that says what comes out and what somebody does with it. Write this sentence down for each of your systems, with your reasons. If you are unsure, note that down too and ask somebody who does this for a living.</p>
 ''', kw=['prohibited practices', 'Article 5', 'high risk', 'Annex I', 'Annex III', 'Article 50', 'limited risk', 'minimal risk', 'social scoring'])
 
 K.lesson('high', 'Duties for high risk systems', f'''
