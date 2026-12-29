@@ -141,6 +141,11 @@ K.lesson('why', 'What an agent framework gives you', f'''
 <h3>And what it costs</h3>
 <p>You have to learn its language. Between you and the model there are now several layers, and if something odd comes out, you search in all of them. Some frameworks put sentences into the prompt that you have never seen. And they change. What was right in the spring is called something else in the autumn.</p>
 <p>So the advice that comes from Anthropic itself, among others, is: begin with the bare interface. If you are writing the third thing yourself that every framework has, then change over. And be able to show at any moment what is really sent to the model. If a framework does not let you see this, take another one.</p>
+<h3>Three sentences that show that it is time</h3>
+<p>&ldquo;We have lost the state again.&rdquo; If this happens for the third time because a computer was restarted, then you want checkpoints.</p>
+<p>&ldquo;What did it actually do there?&rdquo; If nobody can answer this without reading for an hour, then you want tracing.</p>
+<p>&ldquo;It has to wait for a signature.&rdquo; As soon as waiting comes in that is longer than the program is running, writing it yourself gets awkward.</p>
+<p>If you have not yet heard any of these sentences, then you probably do not need one yet. This is not a matter of size. There are companies with a million calls a day and a loop of 200 lines, and there are little tools with three users that need a graph, since a person has to sign.</p>
 ''', kw=['agent framework', 'persistence', 'human in the loop', 'tracing', 'observability', 'build versus buy'])
 
 K.lesson('graphs', 'State graphs: the LangGraph way', f'''
@@ -169,6 +174,10 @@ K.lesson('graphs', 'State graphs: the LangGraph way', f'''
     ['Run the graph', 'Save the code as refund_graph.py and run <code>python refund_graph.py</code>. No API key is needed, because these nodes are plain Python.'],
     ['Add a model', '<code>pip install langchain-anthropic</code>, set ANTHROPIC_API_KEY, and call the model inside a node.'],
     ['Watch it', 'LangGraph Studio or LangSmith show each node, the state and the timings.']])}
+<h3>Trying out what happens when it breaks</h3>
+<p>A good exercise with a plan like this. Take the paper with the stations, point at one, and say, &ldquo;Here the power goes off.&rdquo; What happens?</p>
+<p>If the station had only read something, it is simple: begin it again. But if it had just sent a letter and the power went off before that was noted down, then on starting again the letter is sent a second time. With a refund the money goes out twice.</p>
+<p>So each station that does something outside needs a mark that it carries along, for instance the order number, and before doing it one checks whether it has already been done. In the subject on system design this is called idempotent. A framework helps you with remembering the state. It cannot take this thought off your hands.</p>
 ''', kw=['LangGraph', 'StateGraph', 'state', 'node', 'edge', 'conditional edge', 'checkpointer', 'interrupt', 'human in the loop', 'START', 'END'])
 
 K.lesson('landscape', 'The main frameworks in one place', f'''
@@ -200,6 +209,10 @@ K.lesson('landscape', 'The main frameworks in one place', f'''
 <p>The small program shows what many of them have in common. A first desk reads and passes on. &ldquo;Where is my parcel?&rdquo; goes to orders. &ldquo;I see an error after login&rdquo; to tech. &ldquo;Why was I charged twice?&rdquo; to billing. &ldquo;Hello there&rdquo; stays where it is, since there is nothing to pass on.</p>
 <p>If you now think, &ldquo;But this is simply routing&rdquo;, then you are right. Many impressive words in this field are old acquaintances with a new hat. If you do not know a word, ask, &ldquo;What does it do with the list of messages?&rdquo; The answer nearly always fits on one line.</p>
 {note('Frameworks change quickly. Names, versions and APIs from a year ago may already be out of date, so always check the current documentation before you start a project.', 'warn')}
+<h3>Reading the first page of a framework properly</h3>
+<p>If you look at a new one, there are four things that you should look for before the pretty pictures. How old is it, and how many changes have there been in the last months? If nothing for half a year, it is probably dead. If a new large version every four weeks, then you will be doing nothing but updating.</p>
+<p>Is there a page on which it says how one sees the complete message to the model? How do you save the state, and where? And are there examples with an error in them, or only ones in which everything goes well?</p>
+<p>A quarter of an hour is enough for this. It spares you from most of the wrong decisions, and it works for libraries of every kind and not only for this one.</p>
 ''', kw=['LangChain', 'LlamaIndex', 'CrewAI', 'AutoGen', 'Microsoft Agent Framework', 'Semantic Kernel', 'OpenAI Agents SDK', 'handoffs', 'guardrails', 'Google ADK', 'Pydantic AI', 'smolagents', 'code agents'])
 
 K.lesson('claude', 'The Claude Agent SDK', f'''
@@ -223,6 +236,10 @@ K.lesson('claude', 'The Claude Agent SDK', f'''
     ['Best when', 'Simple loops, learning, strict needs', 'Long runs, approvals, many tools, teams']])}
 <h3>The workshop or your own bench</h3>
 <p>If your agent works with files, texts and commands, take the workshop. The hundred small things that go wrong there have already gone wrong for somebody else. If your agent answers customers in a web shop and has three tools of your own, then you do not need a saw. A loop of your own or a small framework is lighter.</p>
+<h3>A small task to begin with</h3>
+<p>Take a folder with 30 of your old text files, and have the agent only read. &ldquo;Which of these files are about holidays? Give me a list with one sentence for each.&rdquo; Watch it. It will probably list the folder first, then search for a few words, and then open the ones that look right. If it opens all 30, one after the other, then your task was too vague, or it really was necessary.</p>
+<p>Then a second one: &ldquo;Which two of these files contradict each other?&rdquo; This one is harder. You will see it jumping back and forth, and perhaps being wrong. After this hour you know more about it than from any description.</p>
+<p>Only then give it the permission to write, in a copy of the folder. Not in the folder itself. One does this with a new employee too: first watch, then practise on a copy, then for real.</p>
 ''', kw=['Claude Agent SDK', 'Claude Code SDK', 'query', 'ClaudeAgentOptions', 'allowed_tools', 'max_turns', 'permissions', 'subagents'])
 
 K.lesson('choose', 'Choosing a framework', f'''
