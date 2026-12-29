@@ -88,6 +88,12 @@
 <p>Tools in a changing order. Sort them.</p>
 <p>Clearing up in the middle. If you take away old results, as in the chapter on context, the beginning is no longer the same from this place on. Then it has to be stored anew. So clear up seldom and then thoroughly.</p>
 <p>And look at whether it really works. In each answer there is a number saying how many tokens came from the cache. If there is a zero there, although you have switched it on, then something at the front is changing. Look for it. It is nearly always something tiny.</p>
+<h3>The bookmark, worked out by hand</h3>
+<p>The program gives you finished sums. Here is a small one that you can check in your head. The beginning of your request, so the instructions and the labels of the tools, is 10,000 tokens long. The agent makes ten calls. The price is 2 dollars per million tokens of input.</p>
+<p>Without the bookmark: 10 × 10,000 = 100,000 tokens. At 2 dollars per million this is 0.20 dollars.</p>
+<p>With it: the first call writes it, for one and a quarter times the price. 10,000 × 2.50 ÷ 1,000,000 = 0.025 dollars. The other nine read it for a twentieth, so 0.10 dollars per million. 9 × 10,000 × 0.10 ÷ 1,000,000 = 0.009 dollars. Together 0.034.</p>
+<p>From 0.20 to 0.034, so 83 per cent less for this part.</p>
+<p>When is it not worth it? If there is no second call. Then you have paid 0.025 in place of 0.020 and got nothing for it. And if the second one comes too late. The bookmark is kept for five minutes, and each time it is used the five minutes start anew. An agent that waits for a person for an hour comes back, and the bookmark has fallen out. For this there is the version for an hour, at which the writing costs double. Work it out: from the second reading on it has paid for itself as well.</p>
 <nav class="cv-lnav"></nav></article><article class="cv-lesson" id="route" data-l="route" hidden><div class="cv-lno">Lesson 4 of 7</div><h2>Right sized models and fewer steps</h2>
 <h3>You do not take the surgeon for a plaster</h3>
 <p>In a doctor&rsquo;s practice somebody at the reception takes the names. A nurse takes blood. The doctor makes the diagnosis. If the doctor did all of it herself, it would not get any better. It would only be more expensive, and the waiting room would be full.</p>
@@ -104,6 +110,13 @@
 <p>Before you turn to discounts look at how your agent works. Does it call a tool three times when once would have been enough? Then build a better one, as in the chapter on tools. Does it get 5,000 tokens back where 200 would do? Does it ask one after another what it could ask at the same time?</p>
 <p>A step that does not take place costs nothing, takes no time and cannot go wrong. No discount in the world is as good as that.</p>
 <div class="ml-link ga-see"><div><b>Agent design: context engineering</b><span>Trimming and compacting context saves tokens on every step.</span></div><a class="ck-nb-a" href="../../subject.html?s=agents&amp;t=ag-context" target="_top">Open that chapter</a></div>
+<h3>Counting per solved task</h3>
+<p>Here is the calculation that is so often left out. Suppose that with the cheap mixture a run costs 0.03 dollars and succeeds in 80 of 100 cases. With the large model it costs 0.15 and succeeds in 95. If it fails, a person has to step in, and this costs 2 dollars in working time.</p>
+<p>Cheap: 0.03 + 0.20 × 2 = 0.03 + 0.40 = 0.43 dollars per request.</p>
+<p>Large: 0.15 + 0.05 × 2 = 0.15 + 0.10 = 0.25 dollars per request.</p>
+<p>The model that is five times as expensive is the cheaper one, by a wide margin. The bill for the tokens is higher, and the bill for everything together is lower. If you only look at the page of the provider, you make the wrong decision and are even proud of it.</p>
+<p>Now turn it round. If a failure costs only 0.10 dollars, because the user simply types it again, then it is 0.03 + 0.02 = 0.05 against 0.15 + 0.005 = 0.155. Now the cheap one wins clearly.</p>
+<p>So the first number that you need is not on any price list. It is, &ldquo;What does it cost us when it goes wrong?&rdquo; Ask the people who clear up afterwards. They know it, and usually nobody has ever asked them.</p>
 <nav class="cv-lnav"></nav></article><article class="cv-lesson" id="budget" data-l="budget" hidden><div class="cv-lno">Lesson 5 of 7</div><h2>Budgets and runaway agents</h2>
 <h3>The tap that nobody turned off</h3>
 <p>Somebody goes on holiday for two weeks and leaves the tap running a little. Nothing breaks. No alarm. When they come back, there is a bill.</p>
