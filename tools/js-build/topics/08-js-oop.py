@@ -428,7 +428,7 @@ PARTS = [
     part('prototypes', '🧬', 'Objects and prototypes', '''
 <h3>Ask your mother</h3>
 <p>A girl in Röros wants to know how to bake flatbread. She does not know it herself. She asks her mother. The mother does not know either, but she asks the grandmother, and the grandmother knows. The girl bakes the bread with her own hands and her own flour. Only the knowledge came from further up. If the grandmother does not know either, there is nobody left to ask, and the answer is: we do not know.</p>
-<p>Objects in JavaScript do the same. Every object has a hidden link to another object, its <b>prototype</b>. If you ask an object for something it does not have, it passes the question on to its prototype, and that one passes it on in turn. This row is called the <b>prototype chain</b>. At the end stands <code>Object.prototype</code>, and behind it there is only <code>null</code>.</p>
+<p>Objects in JavaScript do the same. Every object has a hidden link to another object, its prototype. If you ask an object for something it does not have, it passes the question on to its prototype, and that one passes it on in turn. This row is called the prototype chain. At the end stands <code>Object.prototype</code>, and behind it there is only <code>null</code>.</p>
 <div class="viz" data-viz="flow" data-k="chain"></div>
 <p>Follow the question for <code>breathe</code> in the picture. The dog itself does not have it. One step further, at the animal, it is found. A question for something that nobody has walks through to the end and comes back as <code>undefined</code>.</p>
 [[proto]]
@@ -443,10 +443,10 @@ PARTS = [
     part('classes', '🏛️', 'Classes', '''
 <h3>The baking tin</h3>
 <p>With a baking tin you make one cake after the other. All have the same shape. But each one is a cake of its own. If you put cherries on one, the others remain without. The tin itself you cannot eat.</p>
-<p>A <b>class</b> is such a tin. With <code>new</code> you make an object from it, which is called an <b>instance</b>. The class says what each instance will look like and what it can do.</p>
+<p>A class is such a tin. With <code>new</code> you make an object from it, which is called an instance. The class says what each instance will look like and what it can do.</p>
 [[class]]
-<p>Let us go through the parts. <code>items = []</code> is a <b>field</b>. Every cart gets a list of its own. The <code>constructor</code> runs at the moment of making and receives what stands in the brackets after <code>new</code>. <code>add</code> is a method. It returns <code>this</code> at the end, so that several calls can be hung one behind the other: Pen, then Book.</p>
-<p><code>get total()</code> is a <b>getter</b>. You read it like a property, without brackets, and behind it a sum is worked out each time. Three pens at 20 and a book at 250 make 310.</p>
+<p>Let us go through the parts. <code>items = []</code> is a field. Every cart gets a list of its own. The <code>constructor</code> runs at the moment of making and receives what stands in the brackets after <code>new</code>. <code>add</code> is a method. It returns <code>this</code> at the end, so that several calls can be hung one behind the other: Pen, then Book.</p>
+<p><code>get total()</code> is a getter. You read it like a property, without brackets, and behind it a sum is worked out each time. Three pens at 20 and a book at 250 make 310.</p>
 <p>Two things belong to the tin and not to the cake: <code>static currency</code> and <code>static fromJSON</code>. You call them on the class itself, <code>Cart.fromJSON(...)</code>. This makes sense for things that exist before there is any cart, such as the instructions for building one from a text.</p>
 <div class="viz" data-viz="lanes" data-k="new"></div>
 <p>In the animation you see the four steps behind the word <code>new</code>. An empty object is created. It is linked to <code>Cart.prototype</code>. The fields are filled and the constructor runs. The finished object is handed back. Note that <code>add</code> stands in the right-hand column the entire time and is never copied.</p>
@@ -456,6 +456,8 @@ PARTS = [
 <tr><td>getter or setter</td><td>the prototype, used like a property</td><td><code>get total()</code></td></tr>
 <tr><td>static</td><td>the class itself</td><td><code>Cart.fromJSON(json)</code></td></tr>
 </table></div>
+<p>Compare a getter with a field once more. The total is not stored anywhere. It is worked out anew at each reading. That sounds wasteful, but it has a great advantage: it can never be out of date. If the total were a field, every method that changes the cart would have to remember to correct it. Sooner or later one of them would forget. What can be worked out from other values should be worked out and not stored.</p>
+<p>Compare a getter with a field once more. The total is not stored anywhere. It is worked out anew at each reading. That sounds wasteful, but it has a great advantage: it can never be out of date. If the total were a field, every method that changes the cart would have to remember to correct it. Sooner or later one of them would forget. What can be worked out from other values should be worked out and not stored.</p>
 <p class="key">A class is a template. Fields belong to each object, methods are shared through the prototype, and static members belong to the class itself.</p>
 <h3>Two places where people stumble</h3>
 [[class-traps]]
@@ -469,7 +471,7 @@ PARTS = [
 <p>For a long time JavaScript had no lock. People wrote <code>_balance</code> with a line in front, which meant: please do not touch. Most people kept to it. With the hash sign, <code>#balance</code>, there is now a real lock. Only code inside the class can see such a field.</p>
 [[private]]
 <p>500 is paid in, and the balance says 500. Then the program looks from outside. <code>Object.keys</code> shows only the owner. In the JSON text the balance does not appear either. The attempt to set <code>acc.balance</code> to a million fails, because there is only a getter and no slot to put something in. The attempt to pay in minus 5 fails at the clerk, that is, at the private method <code>#check</code>. At the end there are still 500 in the account.</p>
-<p>This is called <b>encapsulation</b>. The object looks after its own order. Every change passes through a door at which somebody checks. If the balance is ever wrong, you need to look in only one place, namely inside this class.</p>
+<p>This is called encapsulation. The object looks after its own order. Every change passes through a door at which somebody checks. If the balance is ever wrong, you need to look in only one place, namely inside this class.</p>
 <p class="key">A name with a hash sign is visible only inside the class. All changes then go through methods that can check them.</p>
 <p>Do not lock everything away on principle, though. If a value may be read and changed by everybody without harm, a simple field is fine.</p>
 <h3>What happens once at the beginning</h3>
@@ -480,7 +482,7 @@ PARTS = [
     part('inheritance', '🌳', 'Inheritance with extends and super', '''
 <h3>The apprentice and the master</h3>
 <p>An apprentice takes over his master&rsquo;s workshop. He does nearly everything as she did. For some jobs he has a way of his own. And sometimes he does it her way first and then adds something. If you ask who he is, he is a carpenter like her, and also himself.</p>
-<p>With <code>extends</code> a class takes over another one. The new one is called the <b>subclass</b>, the old one the <b>parent class</b>. Every method of the parent is there without your writing it again. If the subclass writes one with the same name, its own counts. That is called <b>overriding</b>. And with <code>super</code> you reach the version of the parent.</p>
+<p>With <code>extends</code> a class takes over another one. The new one is called the subclass, the old one the parent class. Every method of the parent is there without your writing it again. If the subclass writes one with the same name, its own counts. That is called overriding. And with <code>super</code> you reach the version of the parent.</p>
 [[extends]]
 <p><code>Dog</code> has its own <code>speak</code>. In it stands <code>super.speak()</code>, so first comes the sentence of the parent, &ldquo;Rex makes a sound&rdquo;, and then the addition, &ldquo;then barks&rdquo;. The dog did not write <code>toString</code> itself. It comes from the parent, and still it says <code>[Dog Rex]</code>, because <code>this</code> is the dog.</p>
 <p>The last line lifts the curtain. Behind <code>extends</code> is nothing new. The prototype of one class is linked to that of the other. It is the grandmother with the flatbread again.</p>
@@ -497,18 +499,20 @@ PARTS = [
     part('composition', '🧩', 'Composition over inheritance', '''
 <h3>The kitchen that is built from single parts</h3>
 <p>You can buy a fitted kitchen in which stove, sink and cupboards are made of one piece. If the stove breaks, everything has to go. Or you put it together from separate parts. If the stove breaks, a new stove comes, and the sink stays where it is.</p>
-<p>Inheritance is the fitted kitchen. With one level it is comfortable. With five levels nobody knows any more in which one the light switch is, and a change at the top is felt by everybody below. <b>Composition</b> means building an object from parts that it <b>has</b>, instead of from parents that it <b>is</b>.</p>
+<p>Inheritance is the fitted kitchen. With one level it is comfortable. With five levels nobody knows any more in which one the light switch is, and a change at the top is felt by everybody below. Composition means building an object from parts that it has, instead of from parents that it is.</p>
 [[composition]]
-<p>In the upper part there are two abilities, logging and repeating. Each is a function that takes a class and gives back an extended one. This is called a <b>mixin</b>. <code>ApiClient</code> puts on both, like two jackets. After two failed attempts the third one works, and the two failures stand in the log.</p>
-<p>The lower part is even simpler. An <code>Uploader</code> gets a logger handed in. It does not know what kind it is. In real operation it is the console. In the example it is a small object that writes into a list. This handing in is called <b>dependency injection</b>, and it is the reason why you can test something without really printing, sending or paying.</p>
+<p>In the upper part there are two abilities, logging and repeating. Each is a function that takes a class and gives back an extended one. This is called a mixin. <code>ApiClient</code> puts on both, like two jackets. After two failed attempts the third one works, and the two failures stand in the log.</p>
+<p>The lower part is even simpler. An <code>Uploader</code> gets a logger handed in. It does not know what kind it is. In real operation it is the console. In the example it is a small object that writes into a list. This handing in is called dependency injection, and it is the reason why you can test something without really printing, sending or paying.</p>
 <div class="vs"><div><b>Inheritance: "is a"</b>A <code>CheckoutPage</code> is a <code>BasePage</code>. Good for one shallow level of shared behaviour.</div><div><b>Composition: "has a"</b>A <code>CheckoutPage</code> has a <code>Header</code> and a <code>CartSummary</code> component. Good for parts that appear on many pages.</div></div>
+<p>Look at how the test of the <code>Uploader</code> works. No file is uploaded, no console is needed. The small object with a <code>log</code> method pretends to be the logger, and afterwards the program looks at what it has written down. If the class had created its logger itself, you could not have got at it. So hand in from outside whatever talks to the outside world: the network, the clock, the disk, the printer.</p>
+<p>Look at how the test of the <code>Uploader</code> works. No file is uploaded, no console is needed. The small object with a <code>log</code> method pretends to be the logger, and afterwards the program looks at what it has written down. If the class had created its logger itself, you could not have got at it. So hand in from outside whatever talks to the outside world: the network, the clock, the disk, the printer.</p>
 <p class="key">Say &ldquo;is a&rdquo; for inheritance and &ldquo;has a&rdquo; for composition. When you hesitate, take composition, because parts can be exchanged one at a time.</p>
 <p>A test for the right choice is to say the sentence aloud. &ldquo;A login page is a page.&rdquo; Good. &ldquo;A login page is a menu bar.&rdquo; That does not sound right. It has one.</p>
 ''', kw=['composition', 'mixin', 'dependency injection', 'has a', 'is a', 'component', 'logger', 'retry']),
     part('pom', '📄', 'The Page Object Model', '''
 <h3>The receptionist who knows every room</h3>
 <p>In a large office building you say at the reception: &ldquo;I have an appointment with Mrs Rao.&rdquo; You do not say: &ldquo;Third floor, second corridor, fourth door on the left.&rdquo; When Mrs Rao moves to another office, only the receptionist needs a new note. The visitors go on saying the same sentence as before.</p>
-<p>A test of a web page also has to find rooms, namely fields and buttons. If the path to the login button stands in 60 tests and the button moves, there are 60 places to repair. The <b>Page Object Model</b> puts a receptionist in front. For each page there is a class. It knows where everything is, and outwards it offers sentences such as <code>loginAs</code>.</p>
+<p>A test of a web page also has to find rooms, namely fields and buttons. If the path to the login button stands in 60 tests and the button moves, there are 60 places to repair. The Page Object Model puts a receptionist in front. For each page there is a class. It knows where everything is, and outwards it offers sentences such as <code>loginAs</code>.</p>
 [[pom]]
 <p>At the top of the class stand five getters, one for each element. This is the only place in which selectors occur. <code>loginAs</code> fills in the two fields and clicks. The two lines at the bottom are then the actual test, and they read like something a person would do. Log in with a wrong password: the error appears. Log in with the right one: the error is gone, and the greeting is there.</p>
 <p class="key">A page object keeps all selectors of a page in one class and offers methods in the language of the user. When the page changes, only this class changes.</p>
@@ -524,7 +528,7 @@ PARTS = [
 <h3>The sandwich bar and the messenger</h3>
 <p>At a sandwich bar you say: &ldquo;The usual one, but without onions.&rdquo; You do not recite the whole list. There is a sensible standard, and you name only the difference. And when several customers want to have something delivered, not everybody runs through the town. There is one messenger, and he knows the streets.</p>
 <div class="scenario"><b>The situation</b>Your API tests create many users with small differences, and every test repeats the same HTTP code. You want readable test data and one place that knows how to call the API.</div>
-<p>The first part is the sandwich bar, a <b>builder</b>.</p>
+<p>The first part is the sandwich bar, a builder.</p>
 [[builder]]
 <p><code>new UserBuilder().withName("Asha").withRole("admin").build()</code> reads like an order. Each method changes one thing and returns the builder. <code>build</code> makes the finished user, with a new number and therefore a new address. The second order names only two differences, not confirmed and in Bhubaneswar. The rest is standard.</p>
 <p><code>structuredClone</code> in <code>build</code> makes sure that nobody gets hold of the inner object of the builder. The sandwich goes over the counter, the ingredients stay behind it.</p>
