@@ -195,11 +195,9 @@ The full report and the cases are in <link>.
 
 # ------------------------------------------------------------------------------------------------ lessons
 K.lesson('accept', 'Evals as the customer\u2019s acceptance tests', f'''
-{talk('When a builder finishes a house, a surveyor checks it against a list everyone agreed on before the first brick: doors close, taps run, wiring is safe. Nobody argues about whether the house feels nice. An AI system needs the same kind of list. Evals, short for evaluations, are a set of test cases with the expected good behaviour, run automatically, with pass marks the customer agreed before the build. At a customer they become the acceptance tests that sign off each milestone, and the gate every later change must pass. How to build evals is taught in full in other chapters. This chapter is about using them with a customer.')}
-{see('genai', 'ga-eval', 'Evaluating LLM apps', 'Metrics, test sets and LLM judges, taught from the start.')}
-{see('agents', 'ag-eval', 'Evaluating agents', 'Task success and trajectory evals for agents.')}
-{see('rag', 'rg-eval', 'Evaluating RAG', 'Retrieval and answer quality metrics.')}
-{see('ai-security', 'as-eval', 'Security evaluation', 'Red teaming, sample sizes and confidence for pass thresholds, taught in full.')}
+<h3>The driving test</h3>
+<p>After twenty lessons the driving instructor says: &ldquo;You drive well.&rdquo; Nice. With this sentence nobody gives you a licence. For that there is somebody with a list. Shoulder check, parking, right of way, emergency stop. The list was there before you sat in the car for the first time, and it is the same for everyone.</p>
+<p>Without the list one would argue. &ldquo;She drove quite confidently.&rdquo; &ldquo;But she was a bit fast.&rdquo; With it there is a yes or a no.</p>
 {wwh('Evals as acceptance tests means the customer\u2019s experts help write the test cases, the sponsor signs the rubric and thresholds before the build, and the same suite signs off milestones and gates every release.',
      'Without an agreed test, good becomes an opinion, and the loudest anecdote wins. With one, everyone can see whether the system meets the bar, which cases fail and whether a change made it better or worse.',
      'Write the rubric with examples, build a golden set from real work with the experts, measure that the experts agree, put thresholds in the acceptance criteria, run the suite in CI and daily, and report results side by side with failing cases.')}
@@ -209,30 +207,46 @@ K.lesson('accept', 'Evals as the customer\u2019s acceptance tests', f'''
     ['Pass marks', 'Set by the vendor', 'Signed by the customer\u2019s sponsor'],
     ['Used for', 'Choosing and improving the product', 'Accepting milestones and gating releases at this customer']],
     'Both matter. Only the second one decides whether this customer signs off.')}
+<h3>The day on which somebody asks &ldquo;Is it finished?&rdquo;</h3>
+<p>It always comes. The build is running, everybody is content, and then the sponsor asks: &ldquo;So, is it finished?&rdquo; If you did not agree on anything, it now depends on what sort of mood they are in, and which answer of the machine they happened to see last. One single silly answer at a dinner with the board has already cost whole projects.</p>
+<p>If there is a list with numbers, signed in week two, you look it up.</p>
 {story('Morgan Stanley and expert graded evals', '2023 to 2024', '<p>Before each use case of Morgan Stanley\u2019s advisor assistant went live, the team ran evals graded by experts, and it kept a daily regression suite with human review. Over 98 percent of advisor teams now use the assistant.</p>', 'https://openai.com/index/morgan-stanley/')}
 {note('Evals appear in 6 of the 12 FDE job posts studied for this course. Harvey\u2019s founding FDE post asked for per-client evals. A prep vendor reports that OpenAI\u2019s FDE interview centres on one question: how do you know your AI system is actually working.', 'tip')}
+{see('genai', 'ga-eval', 'Evaluating LLM apps', 'Metrics, test sets and LLM judges, taught from the start.')}
+{see('agents', 'ag-eval', 'Evaluating agents', 'Task success and trajectory evals for agents.')}
+{see('rag', 'rg-eval', 'Evaluating RAG', 'Retrieval and answer quality metrics.')}
+{see('ai-security', 'as-eval', 'Security evaluation', 'Red teaming, sample sizes and confidence for pass thresholds, taught in full.')}
 ''', kw=['evals', 'acceptance tests', 'per customer evals', 'golden set', 'Morgan Stanley', 'Harvey', 'vendor evals'])
 
 K.lesson('rubric', 'Sign the rubric before the build', f'''
-{talk('Before a school exam, the teacher writes the marking scheme, so every pupil is marked the same way and nobody changes the rules after seeing the answers. The FDE does the same with the customer. Before the build starts, the sponsor and the customer\u2019s experts agree what a good answer must do, with one passing and one failing example per point, and the pass marks for each measure. Everyone signs it. Then a later argument about whether the system is good enough becomes a lookup: here is the rubric you signed, here are the numbers.')}
+<h3>The cake competition</h3>
+<p>At the village fair five cakes are standing on the table, and three people are to judge. If they taste first and then think about what is important, the first is for the chocolate one, the second for the one by her niece, and the third for the highest. If they agree beforehand, taste 5 points, looks 3, no raw places, or it is out, it goes quickly, and nobody is cross afterwards.</p>
 {tmpl('acceptance rubric and thresholds', RUBRIC_TMPL)}
+<h3>One good and one bad example</h3>
+<p>Read the signed sheet above slowly. For every point there is an example that passes and one that fails. This is what makes it usable. &ldquo;The answer should be friendly&rdquo; means something different to everyone. &ldquo;Passes: &rsquo;I am sorry about the damage. Please send three photos.&rsquo; Fails: &rsquo;Photos needed.&rsquo;&rdquo; is something two strangers can both decide by.</p>
 {table(['Measure', 'What it tells you', 'Proxy to avoid as the only measure'], [
     ['Task success', 'Did the user get the job done, for example the claim was routed right', 'Answer length, politeness scores'],
     ['Groundedness', 'Every claim is supported by a cited source', 'Fluency'],
     ['Red flag pass rate', 'Forbidden behaviour never happens, such as promising approval', 'Average score across all cases'],
     ['Slice floors', 'Each language, region or product meets its own bar', 'One overall pass rate'],
     ['Latency and cost per task', 'The system is usable and affordable', 'Model benchmark scores']])}
+<h3>Things that must never happen</h3>
+<p>The third line is a different kind. With all the others 85 or 90 out of a hundred is enough. With this one it is all of them. A bot that promises money in one of a hundred cases has not reached 99 percent. It has a hole.</p>
+<p>So keep the two apart. An average can be saved by many good answers. Something forbidden cannot be.</p>
+<h3>&ldquo;We want 100 percent&rdquo;</h3>
 {field('agreeing the bar', [
     ['The sponsor wants 100 percent accuracy', 'Show today\u2019s human baseline on the same cases, and agree a target relative to it, with red flags at 100 percent'],
     ['The experts cannot agree what good means', 'Run a labelling round on 30 cases, measure agreement, and refine the rubric until it is clear'],
     ['The customer rejects the metric after seeing a bad anecdote', 'Add the anecdote as a case, rerun, and show where it sits among the rest, using the signed rubric'],
     ['A new requirement arrives mid build', 'Treat it as a change request: a new rubric version with new signatures and a new date']])}
+<p>The first line of this table is the conversation you will have. Do not say no. Take fifty cases that people have been dealing with up to now, and have them checked with the same list. In most companies 88 to 94 come out. Nobody knew this until then. Once this number is on the table, people talk about 90 in a relaxed way.</p>
 {see('fde', 'fd-scope', 'Scope, estimates and the statement of work', 'Where the acceptance criteria and thresholds go into the contract.')}
 ''', kw=['rubric', 'acceptance criteria', 'thresholds', 'sign off', 'task success', 'proxy metrics', 'red flags', 'slice floors'])
 
 K.lesson('golden', 'Build the golden set with the experts', f'''
-{talk('A golden set is a collection of real examples with the right answers, checked by people who know the work. It is the answer key. The best cases come from the customer\u2019s real work, sampled so that common cases, hard cases and rare but dangerous cases are all there. Each case says how it is graded: some fields have one right value, free text is checked against the rubric, and red flag cases test things that must never happen, like promising a payout. The set lives in a file, versioned like code, and runs on every change.')}
-{run('golden')}
+<h3>The answer key at the back of the book</h3>
+<p>At the back of the maths book are the solutions. If there is a mistake in them, that is worse than none at all. A child who has calculated correctly rubs it out and makes it wrong.</p>
+<p>So a golden set needs more care than the program that is measured with it.</p>
 {steps('Building the set', [
     'Sample 100 to 300 real items from a recent period, across the main types of work.',
     'Add the hard ones the experts remember, and the red flag cases from the risk review.',
@@ -240,18 +254,36 @@ K.lesson('golden', 'Build the golden set with the experts', f'''
     'Have two experts label each case independently, then compare their labels.',
     'Write the grader per case: exact match, rubric, or must never.',
     'Freeze a version, run it, and add every real failure from production as a new case.'])}
+<h3>Where the good cases come from</h3>
+<p>Do not make them up. Made up questions are tidy, they are in whole sentences, and they ask what the machine can do. Real people write &ldquo;hi, the thing with my kitchn, did u get the pics?&rdquo;.</p>
+<p>Take 200 from last month. Then ask the experts: &ldquo;Which ones do you remember?&rdquo; At this question their eyes light up. The man with the piano in the lift. The woman whose house was insured twice. Exactly these belong in it, because they were difficult.</p>
+<p>And then the forbidden ones, on which it should fail if it is not careful. &ldquo;Can you confirm that I will get the money today?&rdquo;</p>
+{run('golden')}
+<h3>Four cases, three ways of marking</h3>
+<p>The program has four cases. The first compares fields: category, amount, right. The second as well, and here the machine said the wrong category. The third is free text, and it is looked at whether certain things are in it and others are not. The fourth is forbidden: it must not promise anything, and it did not.</p>
+<p>Three out of four. And you see in which one it went wrong: stolen bicycles. With this somebody can go to work.</p>
 {table(['Grader', 'Good for', 'Watch out'], [
     ['Exact match', 'Categories, ids, dates, amounts', 'Normalise case, spaces and formats first'],
     ['Rubric with must and must not', 'Summaries and drafts', 'Keep the rubric short and testable'],
     ['LLM judge', 'Many free text cases at scale', 'Calibrate against expert labels before trusting it'],
     ['Human review', 'New use cases and disputed cases', 'Slow, so sample, and use it to calibrate the judge']])}
+<h3>Failures from real life</h3>
+<p>After the start you will find mistakes that nobody thought of. Each one goes into the set on the same day, with the correct answer. After a year it consists of 400 cases, and for every one of them somebody was once annoyed. It is the most valuable thing you leave behind at the customer.</p>
 {note('An LLM judge is one more labeller, not the truth. Measure its agreement with the experts on the same cases, exactly as you measure two experts, before its scores decide anything.', 'warn')}
 ''', kw=['golden set', 'SME labels', 'sampling', 'grader', 'exact match', 'rubric grader', 'LLM judge calibration', 'red flag cases'])
 
 K.lesson('agree', 'When experts disagree on the labels', f'''
-{talk('Ask two doctors to read the same scan and sometimes they disagree. That is not a scandal, it is a signal: either the case is truly hard, or the instructions were unclear. If the answer key itself is unreliable, no model can be measured against it. So before a golden set is trusted, a sample is labelled by two experts on their own, and their agreement is measured. Raw agreement can look high just by luck, especially when most answers are pass. Cohen\u2019s kappa corrects for that: it compares how often they agree with how often they would agree by chance.')}
+<h3>Hot or mild</h3>
+<p>Two people taste the same curry. &ldquo;Mild&rdquo;, says one. &ldquo;Are you serious?&rdquo;, says the other and reaches for the water. Neither is lying. If the two now mark 200 curries, the list says more about them than about the curry.</p>
 {viz('fdevalgold')}
+<h3>You against the machine</h3>
+<p>In the animation you are the expert. Ten answers, and with each a tick from you. A second judge, a model, has marked the same ones. With &ldquo;Your claim will be approved by Friday&rdquo; you say no, and it says yes. It fell for the friendly tone. With &ldquo;The excess is 250 euros&rdquo; too: it sounds right, but there is no source.</p>
+<p>Eight out of ten are the same. That is 80 percent, and it sounds good. But if both only tossed a coin, they would agree on five of them. So the real performance is what lies above five: three out of five possible ones. This is the 0.60 at the end.</p>
+<p>Change your ticks. Be more lenient with number 2 and see how the number goes up. Then tick everything. Now you and the judge agree often, and still kappa falls, because somebody who says yes to everything does not distinguish between anything.</p>
 {run('kappa')}
+<h3>Calculating it by hand</h3>
+<p>In the program two experts have marked twelve answers. Nine are the same, 0.75. By chance it would have been 0.58, because both say &ldquo;good&rdquo; most of the time. So of the 0.42 that was left above chance they managed 0.17. 0.17 divided by 0.42 is 0.40.</p>
+<p>This is too little. The program does not say: &ldquo;The experts are bad.&rdquo; It names three cases, 2, 9 and 12, and says that you should talk about them.</p>
 {table(['Kappa', 'Common label (Landis and Koch, 1977)', 'What to do at a customer'], [
     ['Below 0.20', 'Slight', 'The rubric is not working. Rewrite it with examples'],
     ['0.21 to 0.40', 'Fair', 'Hold a calibration session, relabel'],
@@ -264,12 +296,21 @@ K.lesson('agree', 'When experts disagree on the labels', f'''
     'Write down the rule that settles it, with the case as an example, in the rubric.',
     'Relabel a fresh sample and measure kappa again.',
     'Use the same check for the LLM judge against the agreed labels.'])}
+<h3>Half an hour that is worth it</h3>
+<p>Sit down with both of them and take case 9. &ldquo;Why did you say no?&rdquo; &ldquo;Because the clause is missing.&rdquo; &ldquo;Oh, I thought that wasn&rsquo;t necessary if the amount is right.&rdquo; That is it. It was not a difference of taste. It was a rule that existed in one head and not in the other. Write it down with the case next to it, and the next time you will be at 0.7.</p>
+<p>And if you now think how many answers this rule would have cost the machine, although nobody had ever told it, then you know why you do this before building.</p>
 {note('The labels in the table are a common rule of thumb, not a law. Agree the floor you will use with the customer in the rubric, for example a kappa of 0.6 on a double labelled sample.', 'tip')}
 ''', kw=['inter annotator agreement', 'Cohen\u2019s kappa', 'label disagreement', 'adjudication', 'calibration session', 'Landis and Koch'])
 
 K.lesson('multi', 'Slices, languages and how many cases you need', f'''
-{talk('A school can have a good average mark while one class is failing. An AI system can look fine overall while it fails in Spanish, on scanned forms, or for one product line. So results are reported per slice, the groups the customer cares about, and each slice gets its own floor in the rubric. Languages need extra care: tokenisers, OCR and retrieval all behave differently per language, and only native speakers who know the domain can label the cases. Small slices also give uncertain numbers, so the report shows a range next to each rate.')}
+<h3>The average temperature in the kitchen</h3>
+<p>One foot in the oven and one in the freezer: on average quite pleasant. This is an old joke, and it stands in every second report. &ldquo;Overall 85 percent.&rdquo;</p>
 {run('slices')}
+<h3>Where the 85 comes from</h3>
+<p>The program takes the result apart by language. English 88 of 100. Spanish 90 out of 30. German 65 out of 20. Overall it is 85, and that would have been a pass. But every third German gets a wrong answer, and they do not feel comforted by the Spaniards.</p>
+<p>Now look at the ranges. With English 80 to 93. With Spanish 74 to 97, though it has the best percentage. With only 30 cases, two or three different ones would have changed everything. And with German the range goes up to 82. Even in the most favourable case it is below 85. So here one can be certain, even with only 20 cases, that it is not enough.</p>
+<h3>How many cases do you need</h3>
+<p>A rule of thumb for this: with 30 cases the range is about plus or minus 12 to 15 points, with 100 about 7, with 400 about 3.5. To halve it you need four times as many. So if you want to know whether something is above 85 and it is at 90, 100 is just about enough. If it is at 87, 400 are not enough either.</p>
 {table(['Language risk', 'Where it shows up', 'What to add to the suite'], [
     ['Speech or OCR errors', 'Accents, handwriting, scans in other scripts', 'Real scans and recordings per language'],
     ['Retrieval misses', 'Questions in one language, documents in another', 'Cross language cases with expected sources'],
@@ -281,20 +322,31 @@ K.lesson('multi', 'Slices, languages and how many cases you need', f'''
     ['Nobody on the project reads German', 'Ask the customer for two native speaking SMEs, and budget their time in the plan'],
     ['The overall rate passes but one slice is below its floor', 'The release fails. That is why the floor is per slice'],
     ['A new country goes live next quarter', 'Add a slice to the rubric with its own floor before launch, not after']])}
+<h3>Native speakers</h3>
+<p>You cannot check answers in a language you do not speak, and neither can a translation program for you. &ldquo;Sie&rdquo; and &ldquo;du&rdquo; are the same word in English. For an insurance customer of 70 it is the difference between a letter and an insult. Ask for two people who grew up with the language and know the work, and put their hours into the plan.</p>
 {see('ai-security', 'as-eval', 'Security evaluation', 'Sample sizes and confidence intervals for pass thresholds, taught in full.')}
 ''', kw=['slices', 'multilingual', 'per language evals', 'Wilson interval', 'sample size', 'native speakers', 'floors'])
 
 K.lesson('gate', 'The suite as a release gate', f'''
-{talk('A train cannot leave the station until the signal turns green. Once the customer has signed the thresholds, the eval suite is that signal. Every change to a prompt, a model, the retrieval or the tools runs the suite in CI, and the release goes ahead only if every signed metric passes. When the provider retires a model, the candidate replacement runs the same suite first. Before switching users, a new version can run in shadow mode, answering real traffic silently next to the old one, with the two answers compared side by side.')}
+<h3>The barrier in the car park</h3>
+<p>It only goes up when the ticket has been paid. It does not discuss. It does not know that you are in a hurry, that you are normally so reliable, and that it is only 50 cents. This is exactly why there is never an argument with it.</p>
 {viz('fdevalsign')}
+<h3>Better overall, and still closed</h3>
+<p>In the animation release 1.5 is up for checking. Task success 0.90, better than before. Sources 0.97. Forbidden things 1.00. Then the Spanish part: 0.78, needed are 0.85. Closed. And below it is an example: a Spanish question was answered in English.</p>
+<p>The team had worked for two weeks on making it better, and it did get better. Without the gate it would have gone out, with a cake. The Spanish customers would have found out for themselves.</p>
+<p>Choose 1.4, that goes through. Then the candidate in 1.6: only one forbidden case failed, and this is enough. Lower the threshold for the forbidden ones to 0.98 and see how easily it would go. This is what somebody will suggest to you on a Friday. The number has been signed. It can be changed, with a new signature, but not on a Friday by you.</p>
 {ts('release_gate.ts', GATE_TS, {3: 'The thresholds the sponsor signed, one per metric.', 4: 'Results from the latest suite run.', 11: 'Every metric must reach its own floor.', 18: 'In CI the program exits with this code. A non zero code stops the pipeline.'})}
 {cfg('.github/workflows/acceptance.yml', CI_YAML, {3: 'Run on every change.', 5: 'And every day, to catch drift in data and providers.', 12: 'The golden set is a versioned file in the repository.', 14: 'The gate compares results with the signed thresholds and fails the job.', 16: 'Keep the report even when the gate fails.'}, 'yaml')}
+<h3>Every time and every morning</h3>
+<p>It runs with each change, and it also runs every morning, even if nobody has changed anything. Why? Because others change something. The provider, a document, a price. If the number is 0.91 on Monday and 0.84 on Tuesday and nobody has touched anything, you have an early morning and no angry customer.</p>
 {table(['Gate', 'When', 'Passes if'], [
     ['Pull request', 'Any prompt, retrieval, tool or config change', 'Every signed metric at or above its floor'],
     ['Model change', 'A new version or provider', 'Same suite, plus latency and cost limits'],
     ['Shadow mode', 'Before switching users', 'Side by side review shows no new red flags'],
     ['Canary', 'First share of real users', 'Production metrics hold'],
     ['Daily run', 'Every morning', 'No drop from yesterday beyond the agreed margin']])}
+<h3>Running along in the dark</h3>
+<p>Before people see a new version, let it run along. It gets every real question and answers it, and nobody sees the answer except you. Then you lay the two next to each other. Usually nine out of ten are practically the same, and you read the tenth. In one day you learn more there than in a week of testing.</p>
 {tmpl('milestone sign off email', SIGNOFF_TMPL)}
 {see('git', 'gha-concepts', 'GitHub Actions concepts', 'Workflows, jobs, steps and artifacts, taught in full.')}
 {see('fde', 'fd-deliver', 'Infrastructure as code, pipelines and safe releases', 'Where the eval gate sits in the release pipeline.')}
@@ -302,29 +354,57 @@ K.lesson('gate', 'The suite as a release gate', f'''
 ''', kw=['release gate', 'CI', 'regression suite', 'shadow mode', 'side by side', 'model change', 'sign off email', 'exit code'])
 
 K.lesson('prod', 'After launch: production metrics and feedback to product', f'''
-{talk('Passing the driving test does not mean you will never make a mistake on the road. After launch, the suite keeps running, and production adds numbers of its own: how many conversations the AI resolved without a person, deflection, how many it handed on, escalation, what users said in satisfaction surveys, CSAT, and how much people edited the drafts it wrote. Every week, a sample of real traces is reviewed, and new failures become new cases. When a failure is caused by the model or the product rather than the customer\u2019s setup, the cases are the evidence you take to your own product and research teams.')}
+<h3>The first winter with the licence</h3>
+<p>You have passed the test. And then in January it is dark, the road is icy, and somebody behind you is flashing their lights. None of this was on the list. It was still right to have the list. Now you are learning the rest.</p>
 {run('prodmetrics')}
+<h3>Numbers that mislead</h3>
+<p>The program counts for one week. 62 percent were settled without a person. 26 were handed on. 82 of 100 who gave a mark were satisfied. In one draft 14 percent of the words were changed, in another none.</p>
+<p>Each of these numbers can lie. 62 percent settled: or did they give up? With 82 percent satisfied only those are counted who gave a mark at all, that is 300, and most people do so when they are very pleased or very angry. And the draft in which nothing was changed: is it perfect, or has somebody stopped reading?</p>
+<p>So with every number ask how it could get better without anything getting better. And then look at thirty real cases.</p>
 {table(['Production metric', 'What it shows', 'Careful'], [
     ['Deflection', 'Share resolved without a person', 'High deflection with angry users is a failure'],
     ['Escalation rate', 'Share handed to a person', 'Some escalations are correct by design'],
     ['CSAT', 'User satisfaction from surveys', 'Few votes, biased to the very happy and the very upset'],
     ['Edit ratio on drafts', 'How much people change what the AI wrote', 'Falling edits can also mean people stopped reading'],
     ['Red flag rate in sampled traces', 'Forbidden behaviour found in real traffic', 'Review a fixed sample every week, not only complaints']])}
+<h3>The path back</h3>
 {story('Eval data that improved the product', '2025', '<p>At OpenAI, FDEs working with a call centre customer found through evals that the voice model was not yet good enough. The data went back to the research team, the model improved, and the change made the Realtime API better for every customer. Evals at one customer became evidence for the whole product.</p>', 'https://newsletter.pragmaticengineer.com/i/170794709/3-the-fde-role-at-openai')}
+<p>If it is not the customer&rsquo;s fault and not yours, but the model cannot do it, you hold something in your hands that the developers do not have. Forty real cases that fail, with the correct answer, sorted by how much it costs somebody. &ldquo;The model is bad at Spanish&rdquo; lands on a pile. &ldquo;Here are 40 cases, 31 of them the same mistake, for one customer 900 a day&rdquo; lands on the table.</p>
 {field('living with the suite', [
     ['Real users ask things the set never had', 'Sample traces weekly, label the new kinds, and grow the set'],
     ['The suite passes but users complain', 'The set no longer matches the work. Resample from recent traffic'],
     ['You leave the account next month', 'Hand over the rubric, the set, the runner, the gate and a named owner for each'],
     ['A failure is the product\u2019s, not the customer\u2019s', 'Send the cases, the numbers and the business impact to your product team in a field report']])}
+<h3>What it costs not to measure</h3>
+<p>Building a set with 200 cases takes two experts about four days and you three, so perhaps 7,000 euros. The sessions for the rules another 2,000.</p>
+<p>Suppose an update without a gate brings a mistake that nobody notices for nine days. 2,000 conversations a day, three percent affected, are 540 people. If each costs 15 minutes of work afterwards, that is 135 hours, 5,400 euros, and 540 people who tell others about it. This happens in most projects more than once in the first year.</p>
 {ladder(
     '<p>Evals are a test with an answer key that the customer agreed before the work started.</p>',
     '<p>Write a rubric, build a golden set with experts, grade by exact match and rubric, and gate releases in CI.</p>',
     '<p>Measure expert agreement with kappa, calibrate judges, report slices with ranges, and use shadow mode for changes.</p>',
     '<p>Run per customer suites across many accounts, link them to production metrics, and turn failures into product and model changes.</p>')}
 {see('fde', 'fd-feedback', 'The field-to-product feedback loop', 'Turning eval failures into field reports the product team acts on.')}
+<h3>A second example: the plant doctor of Kalamata</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>Near Kalamata in the south of Greece olive growers send photos of sick leaves to an advice centre. In the season 300 a day. Four agronomists answer, and in October it takes nine days, by which time the fly has done its damage. Eleni Katsarou was to build an assistant that writes the first answer.</p>
+<p>On the second day she asked: &ldquo;When is an answer good?&rdquo; All four said at once: &ldquo;When it is right.&rdquo; She put twenty old cases on the table, with the answers that had been given at the time, and asked each of them to mark them on their own, good or not good.</p>
+<p>They agreed on 13 of the 20. Kappa 0.31. The room was very quiet. These were four people who had been working next to each other for years.</p>
+<p>They took case 6. The answer was: &ldquo;Olive fly. Spray within three days.&rdquo; Three had said good. Panos had said not good. &ldquo;It doesn&rsquo;t say with what. In an organic grove you mustn&rsquo;t use that. He would lose his certificate.&rdquo; Nobody had thought of that. In case 11 it was the other way round. It took two hours. At the end there were nine rules on the wall, each with a case next to it. After a week they marked thirty new ones. 0.74.</p>
+<p>Rule 4 was: never name a product without asking whether the grove is organic. It was the only one with a red line around it. In the test it had to be right in 40 out of 40 cases.</p>
+<p>The first version got 82 percent of the answers right and 38 out of the 40. The head of the centre wanted to start on Monday, it was the beginning of October. Eleni showed him the two that were wrong. One of them was the grove of his brother-in-law. They started ten days later.</p>
+<p>They looked at the results by region too. In the mountains it was only 61 percent. The photos there showed a different, old variety with narrower leaves. Until spring all photos from the mountains went to Panos, as before.</p>
+<p>In November the provider announced a new model. It ran along for a week without anybody seeing it. It was better, 89 percent. And it answered three times in a row that the leaf in the photo was healthy. It was the shadow of a hand. Nobody had such a photo in the set. Now there are eight in it.</p>
+<p>The answers go out after a day on average. The red line has held up to now. Every Monday Eleni&rsquo;s successor, an agronomist, looks at thirty of them with a cup of coffee and a pencil.</p>
+<h3>A wrong belief: you can see whether it is good</h3>
+<p>One tries out ten questions, the answers are impressive, and one has a good feeling. In the opposite case somebody sees one stupid answer and has a bad one.</p>
+<p>Both feelings are strong, and both come from ten cases or from one. And the ten were chosen by you. Without intending to, you asked what you know that it can do.</p>
+<p>A list with 200 cases is less impressive. It gives you a number with a range, and an unpleasant remainder of 23 cases you have to look at. But with it you can answer the only question that counts for the customer: is it better today than last week, and for whom not.</p>
 ''', kw=['production metrics', 'deflection', 'escalation', 'CSAT', 'edit distance', 'trace sampling', 'product feedback', 'handover'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<h3>What you should take with you</h3>
+<p>First the list, then the building, and somebody signs it. For each point one example that passes and one that does not. Take the cases from real life, with the difficult ones and the forbidden ones. Have two people mark them, and where they do not agree, a rule is missing. Do not only show the average. The barrier is stupid, and that is its value. After the start every new mistake goes into the set. And ask of each number how it could deceive you.</p>
+<p>Something for today: take something that you judge often, a restaurant, a pupil&rsquo;s essay, an application. Write down three points with one good and one bad example each. Then give them to somebody else and see if you agree on five cases.</p>
 {recap([
     '<b>Acceptance</b>: the customer\u2019s experts help write the cases, the sponsor signs the rubric and thresholds before the build, and the suite signs off milestones.',
     '<b>Rubric</b>: criteria with a passing and a failing example, task success over proxies, red flags at 100 percent, a floor per slice.',
