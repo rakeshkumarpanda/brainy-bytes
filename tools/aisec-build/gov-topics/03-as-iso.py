@@ -93,6 +93,11 @@ K.lesson('structure', 'How the standard is built', f'''
 <p>This list has a complicated name, Statement of Applicability, or SoA.</p>
 {run('soa')}
 <p>The program shows one. Four measures are applied. One has been left out, with a reason: &ldquo;We build no AI for customers.&rdquo; That is fine. The last one has been left out without a reason, and the program reports a PROBLEM. An auditor does not find it bad if you leave something out. They find it bad if you did not think about it.</p>
+<h3>The internal audit without fear</h3>
+<p>The word audit makes most people think of an examination with a red pencil. In fact the internal one is a conversation between colleagues, and with practice you can do it in an afternoon.</p>
+<p>You choose one topic, for example &ldquo;Do we check data before we train with them?&rdquo; Then you go to the person who does it and say, &ldquo;Show me the last one.&rdquo; Not &ldquo;Do you do that?&rdquo;, since everybody says yes to this. They show it: a data set from May, the test protocol, the signature. Good. Then you say, &ldquo;And the one before that.&rdquo; There the protocol is missing. &ldquo;We were in a hurry.&rdquo;</p>
+<p>Now you write down three sentences. What does the rule say? Every data set is checked. What did I see? One of two had no protocol. What follows? Find out how often this happens and why. You do not write &ldquo;Ravi was careless&rdquo;. Perhaps the form is so long that anybody would leave it out when in a hurry. Then the form is the fault and not Ravi.</p>
+<p>A person may not audit their own work, that is the only strict rule. In a small company two departments simply audit each other. And if you find nothing three times in a row, do not be pleased too soon. Ask for older cases, or for those from the week in which half the team was ill.</p>
 ''', kw=['clauses 4 to 10', 'Annex A controls', 'Statement of Applicability', 'PDCA', 'management review', 'internal audit'])
 
 K.lesson('family', 'The rest of the family', f'''
@@ -135,6 +140,10 @@ K.lesson('cert', 'Getting certified', f'''
 <h3>The danger of paper</h3>
 <p>One can also pass with a mountain of documents that nobody reads. Then the company has a certificate and the same problems as before. You recognise the difference by a simple question to someone in the third row: &ldquo;What would you do if our chatbot told a customer something dangerous?&rdquo; In a good company they know whom to call. In the other one they look for the folder.</p>
 <p>So write as little as possible, and write it in such a way that people use it. One page that everybody knows beats fifty that are in order.</p>
+<h3>What it costs in time</h3>
+<p>Let us calculate it for a company with 40 employees and three AI systems. The comparison with the standard takes a week. Writing the policy and distributing the roles, one week. Assessing risks and effects for three systems, three weeks. Choosing the measures and filling in the SoA, one week. Then four months in which it is lived, with perhaps half a day a week for looking after it. The internal audit three days, the management review one afternoon. Then the two visits from outside, together four or five days. Afterwards repairing small findings, a week.</p>
+<p>So it is about half a year from the first day to the certificate, and about ten weeks of real work for one person. Whoever promises you a certificate in three weeks is selling you a folder. And whoever already has ISO 27001 can count on around half.</p>
+<p>These are rough numbers for a made up example, and they vary with every company. But they show where the time goes. It is not the writing. It is the living by it.</p>
 ''', kw=['gap analysis', 'Stage 1 audit', 'Stage 2 audit', 'surveillance audit', 'major finding', 'minor finding', 'corrective action'])
 
 K.lesson('levels', 'From beginner to expert', f'''
