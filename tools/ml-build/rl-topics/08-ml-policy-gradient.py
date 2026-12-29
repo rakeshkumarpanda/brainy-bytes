@@ -215,13 +215,20 @@ for use_clip in [True, False]:
 ''', long=True)
 
 K.lesson('idea', 'Learning the policy directly: REINFORCE', f'''
+<h3>Rock, paper, scissors</h3>
+<p>Two children are playing rock, paper, scissors. What is the best move? If one of them always takes rock, the other notices after three rounds and wins from then on. Scissors is no better, nor is paper. There is no best move. But there is a best way of playing: each one a third of the time, without a pattern. The best is a mixture.</p>
+<p>None of the methods in the last chapters can do this. They put a number on each door and take the best one. Always the same one. Mixtures do not occur in this way of thinking. So now comes a second great family. It does not ask how much a door is worth. It adjusts directly how often one goes through which door.</p>
+<p>Imagine a mixing desk with one slider for each action. All of them are in the middle. You play one round. If it went well, you push up a little the sliders for everything you did in that round. If it went badly, you pull them down. Then the next round. More is not behind it.</p>
 {src('Sutton and Barto (2018) sections 13.1 to 13.3 and example 13.1, and Williams, Simple statistical gradient-following algorithms (1992).')}
 {viz('mlcorridorpg')}
+<p>In the animation there is a corridor with three cells and a nasty trick. In the middle one left and right are swapped. And the walker cannot see in which cell they are standing. Whoever always presses right goes from the first cell into the second and from there back into the first, for ever. Always left is no better. Only somebody who mixes gets through. On the right you see how good each mixture is, a hill with its summit at about 0.6. On the left you see how the slider wanders. Start it at 0.1, then at 0.9. It finds its way to the same hill from both sides. Then turn off the baseline and see how much more wildly it wanders.</p>
 {wwh('A <b>policy gradient</b> method keeps a parameterised policy &pi;(a|s, &theta;), for example a softmax over action preferences, and adjusts &theta; by gradient ascent on the expected return J(&theta;). It needs no value table to choose actions. <b>REINFORCE</b> is the simplest such method: after each episode it raises the log probability of every action taken in proportion to the return that followed.',
      'Policies can be simpler than value functions, they handle continuous actions naturally, and they can learn <b>stochastic</b> policies. In the short corridor the agent cannot tell its states apart, and the best policy presses right with probability 0.59. A greedy value based method can only press always right or always left, and both never finish.',
      'Run an episode with the current policy. For each step t compute the return G<sub>t</sub> and update &theta; += &alpha;G<sub>t</sub>&nabla;ln &pi;(A<sub>t</sub>|S<sub>t</sub>, &theta;). For a softmax policy the gradient of ln &pi;(a) with respect to the preferences is one hot(a) minus the probabilities.')}
 {run('reinforce_corridor')}
+<p>The best mixture is to press right in 59 per cent of the cases, and then one needs 11.66 steps on average. The walker began with half and half, which is minus 12. After 2,000 rounds the slider is on average at 0.593 over the last 500 of them. But look at the individual lines: 0.632, 0.421, 0.691, 0.576. It staggers back and forth around the summit. A single round tells you very little, since perhaps you were just lucky.</p>
 {note('Solving the Bellman equations for every p shows the best policy is p(right) = 0.59, worth &minus;11.66 per episode, while p = 0.5 is worth &minus;12. REINFORCE starts at 0.5 and, averaged over its last 500 episodes, sits at p = 0.593. Single episodes are noisy, so p wanders around the best value.', 'exam')}
+<p>The method is called REINFORCE, and it is from 1992. In the formula there is a logarithm that you do not have to be afraid of. It takes care of something that is only fair: if you do something rare and it goes well, this slider gets a large push. If you do something you do anyway all the time, only a small one. Otherwise the frequent actions would be praised over and over again, simply because they are frequent.</p>
 {fxs(fx('Softmax policy', '&pi;(a|s, &theta;) = e<sup>h(s, a, &theta;)</sup> / &Sigma;<sub>b</sub> e<sup>h(s, b, &theta;)</sup>', 'h are action preferences.', key=True),
      fx('REINFORCE update', '&theta; &larr; &theta; + &alpha; G<sub>t</sub> &nabla; ln &pi;(A<sub>t</sub>|S<sub>t</sub>, &theta;)', 'Monte Carlo policy gradient, Williams (1992).', key=True),
      fx('Softmax log gradient', '&nabla;<sub>h</sub> ln &pi;(a) = one hot(a) &minus; &pi;', 'For two actions: a &minus; p.', key=True))}
@@ -229,28 +236,40 @@ K.lesson('idea', 'Learning the policy directly: REINFORCE', f'''
 ''', kw=['policy gradient', 'REINFORCE', 'softmax policy', 'stochastic policy', 'short corridor', 'Williams'])
 
 K.lesson('theorem', 'The policy gradient theorem and baselines', f'''
+<h3>Better than what?</h3>
+<p>A pupil comes home with a 7 out of 10. Should one praise them? That depends. If they usually get a 4, then this is a party. If they usually get a 9, one will ask gently what happened. The number alone says nothing. What says something is the comparison with what could be expected.</p>
+<p>Our mixing desk does not know this so far. In the corridor every round is negative, minus 8, minus 15, minus 11. So all the sliders are pulled down after every round, the good ones too. In the end it still works, since the bad ones are pulled down more. But it is a lot of noise about nothing.</p>
 {src('Sutton, McAllester, Singh and Mansour (NeurIPS 1999), and Sutton and Barto (2018) sections 13.2 and 13.4.')}
 {wwh('The <b>policy gradient theorem</b> gives the gradient of J without differentiating the state distribution: it is the expected value of q<sub>&pi;</sub>(s, a)&nabla;ln &pi;(a|s). Subtracting any <b>baseline</b> b(s) that does not depend on the action leaves this expectation unchanged but can make each sample far less noisy.',
      'Changing the policy changes which states are visited, and that effect is hard to compute. The theorem shows we can ignore it, which is what makes sampling the gradient possible. Raw returns are very noisy, so a good baseline, usually the state value v(s), is the cheapest way to speed up learning.',
      'Use G<sub>t</sub> &minus; b(S<sub>t</sub>) in place of G<sub>t</sub>. A learned v&#770;(s, <b>w</b>) is the usual choice, trained like gradient Monte Carlo. The quantity G<sub>t</sub> &minus; v(S<sub>t</sub>) estimates the <b>advantage</b>: how much better this action was than the policy’s average.')}
+<p>So one subtracts what was to be expected. This is called the baseline. Minus 8, when minus 12 was usual, becomes plus 4: praise. Minus 15 becomes minus 3: criticism. And now comes something that has to be proved, because it sounds suspicious: one is allowed to subtract anything one likes, as long as it does not depend on the action. On average the direction stays exactly the same.</p>
 {run('baseline_variance')}
+<p>20,000 rounds. The true direction is 8.48. Without the baseline the average is 8.53, with it 8.59. Both are practically right. But how far do the individual rounds scatter? Without it 39.65, with it 25.33. The noise is five times as large as the thing one is looking for. And one has got rid of more than a third of it, at no cost at all. In rounds that means that one needs only about 40 per cent as many for the same certainty.</p>
 {note('For the fixed policy p = 0.3 the true gradient is 8.48. Over 20,000 episodes the plain REINFORCE estimate averages 8.53 with a standard deviation of 39.65, and with the baseline b(s) = v(s) it averages 8.59 with a standard deviation of 25.33. Same direction on average, about 36% less noise per episode.', 'exam')}
 {steps('Why a baseline adds no bias', [
     'The extra term is E<sub>a ~ &pi;</sub>[b(s)&nabla;ln &pi;(a|s)] = b(s) &Sigma;<sub>a</sub> &pi;(a|s)&nabla;ln &pi;(a|s).',
     eq('&pi; &nabla;ln &pi; = &nabla;&pi;, so the sum is b(s) &nabla; &Sigma;<sub>a</sub> &pi;(a|s)'),
     eq('&Sigma;<sub>a</sub> &pi;(a|s) = 1 for every &theta;, so its gradient is 0'),
     'The baseline term averages to exactly 0. It only changes the noise, never the expected direction.'])}
+<p>The proof in one sentence: the sliders together always give 100 per cent. If one of them goes up, the others have to go down. If I add the same amount of praise to all of them, then nobody moves. That is why the constant part falls out.</p>
 {fxs(fx('Policy gradient theorem', '&nabla;J(&theta;) &prop; &Sigma;<sub>s</sub> &mu;(s) &Sigma;<sub>a</sub> q<sub>&pi;</sub>(s, a) &nabla;&pi;(a|s, &theta;)', 'No derivative of &mu;(s) needed.', key=True),
      fx('Score function form', '&nabla;J(&theta;) = E<sub>&pi;</sub>[G<sub>t</sub> &nabla;ln &pi;(A<sub>t</sub>|S<sub>t</sub>, &theta;)]', 'Uses the log derivative trick &nabla;&pi; = &pi;&nabla;ln &pi;.', key=True),
      fx('With baseline', '&theta; += &alpha;(G<sub>t</sub> &minus; b(S<sub>t</sub>))&nabla;ln &pi;(A<sub>t</sub>|S<sub>t</sub>, &theta;)', 'Unbiased for any b that ignores the action.', key=True))}
 ''', kw=['policy gradient theorem', 'baseline', 'variance reduction', 'advantage', 'log derivative trick', 'score function'])
 
 K.lesson('ac', 'Actor critic methods', f'''
+<h3>The actor and the critic</h3>
+<p>An actor is rehearsing alone in a hall. Only at the end of the evening does the audience clap, or not. What was good? The first act? The way he raised his hand? He does not know. Now a critic is sitting in the front row and says after every sentence: &ldquo;Better than I expected.&rdquo; &ldquo;Weaker.&rdquo; The actor can improve immediately, in the middle of the scene.</p>
 {src('Sutton and Barto (2018) section 13.5, Konda and Tsitsiklis (NeurIPS 1999), Mnih and colleagues, Asynchronous methods for deep RL (ICML 2016), and Schulman and colleagues, Generalized advantage estimation (ICLR 2016).')}
 {wwh('An <b>actor critic</b> method learns two things: the <b>actor</b> is the policy, and the <b>critic</b> is a value function. After each step the critic’s TD error &delta; = r + &gamma;v&#770;(s&prime;) &minus; v&#770;(s) tells the actor whether the action turned out better or worse than expected, and the actor moves in that direction.',
      'REINFORCE must wait for the end of an episode and suffers from noisy returns. Bootstrapping from the critic lets the actor learn after every step, with much lower variance, at the cost of some bias from an imperfect critic. A2C, A3C, PPO, DDPG and SAC are all actor critic methods.',
      'Each step: compute &delta;, update the critic <b>w</b> += &alpha;<sub>w</sub>&delta;&nabla;v&#770;(s), and update the actor &theta; += &alpha;<sub>&theta;</sub>&delta;&nabla;ln &pi;(a|s). In deep RL both are networks, often sharing layers. <b>Generalised advantage estimation</b> (GAE) mixes n step advantages with a parameter &lambda; to trade bias against variance.')}
+<p>These are two learners at the same time. The actor has the sliders. The critic has the values of the places from the chapter on TD, and learns them alongside. After each step the critic compares what they expected and what came, and calls out the surprise. This surprise is the praise for the actor. One does not have to wait for the end of the round any more, and the baseline is built in, since surprise is already &ldquo;better than expected&rdquo;.</p>
+<p>At the beginning, however, the critic has no idea either. The actor listens to somebody who is guessing. Both get better together, and it is the art of this method that the critic learns somewhat faster than the actor. In the program the critic&rsquo;s step is five times as large.</p>
 {run('actor_critic_cliff')}
+<p>The cliff once more. In the first hundred attempts minus 47.1, then minus 19 and it stays there. Compare that with Q learning, which was at minus 70, and SARSA at minus 24. It takes a way of 19 steps, far up and around, although 13 would be enough. It has never been told that it stumbles. But its own mixture is always a little random, and so it keeps away from the edge.</p>
+<p>But look at the end: minus 19.1, minus 19.2. It does not find the shorter way any more. All the sliders are at the top for the long way, and hardly anything else is tried out. This is the weakness of this family. It climbs the hill on which it happens to be standing.</p>
 {note('On the cliff walk from chapter 2.3, a tabular actor critic improves from an average reward of &minus;47.1 in its first 100 episodes to about &minus;19 in later blocks. Its most likely path takes 19 moves and visits every row, keeping well away from the cliff edge, much like SARSA. Like SARSA it learns about the policy it actually follows, and as its policy sharpens it explores less, so it earns more than SARSA’s &minus;24.42 while learning.', 'exam')}
 {table(['Method', 'Year', 'Key idea'], [
     ['A3C', '2016', 'Many actors run in parallel threads and update a shared network asynchronously'],
@@ -263,19 +282,29 @@ K.lesson('ac', 'Actor critic methods', f'''
 ''', kw=['actor critic', 'critic', 'TD error advantage', 'A2C', 'A3C', 'GAE', 'TRPO'])
 
 K.lesson('ppo', 'PPO: small, safe policy updates', f'''
+<h3>Not too much at once</h3>
+<p>You are learning to cook, and one evening the soup with a bit more salt was better. Do you now put in five times as much salt? What you know is only that a little more was good. The further you go from what you have tried, the less your experience is worth.</p>
+<p>With sliders this is especially dangerous. One step that is too large, and the behaviour is ruined. Then you collect new experiences with the ruined behaviour, and they are all bad, and you do not get out again. With the methods with doors a mistake is only a wrong sign. Here one falls off the path altogether.</p>
 {src('Schulman and colleagues, Trust Region Policy Optimization (ICML 2015) and Proximal Policy Optimization Algorithms (2017), and Ouyang and colleagues, Training language models to follow instructions with human feedback (2022).')}
 {viz('mlppoclip')}
+<p>PPO has a wonderfully simple answer to this. It compares for each action: how likely was it before, and how likely is it now? If it has become more than 20 per cent more likely, it says: &ldquo;Enough. No more points for this.&rdquo; In the second animation you see the curve for it. It goes up and then has a bend, from which it is flat. Where it is flat, there is nothing more to be gained, so nobody pushes any further. Switch to the bad action. There the bend is on the other side. Then change the clip range and see where the bend moves to.</p>
 {wwh('<b>Proximal policy optimisation</b> (PPO) collects a batch with the current policy, then takes several epochs of gradient steps on that batch. To stop the new policy drifting too far from the one that collected the data, it clips the probability ratio r = &pi;<sub>new</sub>(a|s) / &pi;<sub>old</sub>(a|s) to [1 &minus; &epsilon;, 1 + &epsilon;] inside a pessimistic minimum.',
      'Plain policy gradient uses each sample once and can collapse after one large step. TRPO solved this with a KL constraint but needs second order optimisation. PPO gets most of the benefit with a few lines of code. It became the default on policy algorithm and was used for OpenAI Five and for the RLHF stage of InstructGPT.',
      'Compute advantages with GAE and normalise them. For K epochs, maximise the average of min(r A, clip(r, 1 &minus; &epsilon;, 1 + &epsilon;) A), with &epsilon; = 0.2 in the paper, plus a value loss and often an entropy bonus. Samples on the flat part of the minimum give no gradient.')}
 {run('ppo_cartpole')}
+<p>The same pole on the same cart, but this time only four sliders and not a whole network. After fifteen rounds it lasts 172.8 steps. On the right you see how far the probabilities have moved within a round: with the brake from 0.79 to 1.23, without it from 0.55 to 1.34, and at the very beginning even from 0.11.</p>
+<p>And now honestly: without the brake it was better here, 186.2. How does that fit together? The problem is so small and good-natured that boldness pays. With large networks and difficult tasks that is different, there it is the brake that prevents one bad round from ruining everything. But it is good to have seen it. A safety belt does not make you faster.</p>
 {note('With the clip, average episode length grows from 23.4 to 172.8 in 15 iterations of about 1000 steps, reusing each batch 10 times. The ratios still leave [0.8, 1.2] a little, because the clip only silences samples already outside the range while the others keep pushing. Without the clip this easy, linear problem also learns, but the ratios swing from 0.11 to 1.92 in the first iteration: the new policy moves far from the data, which with neural networks often ends in collapse.', 'exam')}
 {fxs(fx('PPO clipped objective', 'L(&theta;) = E[min(r<sub>t</sub>(&theta;)A&#770;<sub>t</sub>, clip(r<sub>t</sub>(&theta;), 1 &minus; &epsilon;, 1 + &epsilon;)A&#770;<sub>t</sub>)]', 'r<sub>t</sub> = &pi;<sub>&theta;</sub>(a<sub>t</sub>|s<sub>t</sub>) / &pi;<sub>old</sub>(a<sub>t</sub>|s<sub>t</sub>).', key=True),
      fx('TRPO', 'max E[r<sub>t</sub>A&#770;<sub>t</sub>] subject to E[KL(&pi;<sub>old</sub> || &pi;<sub>&theta;</sub>)] &le; &delta;', 'A trust region on the policy.', key=True),
      fx('Full PPO loss', 'L = L<sup>CLIP</sup> &minus; c<sub>1</sub>(V<sub>&theta;</sub>(s) &minus; V<sup>target</sup>)<sup>2</sup> + c<sub>2</sub> H(&pi;<sub>&theta;</sub>)', 'Value loss and entropy bonus.'))}
+<p>PPO is by far not the cleverest thing that has ever been invented. But it is easy to write, it does not break easily, and it needs little fine tuning. That is why it is used in so many places, for robots, in games, and for years in the fine tuning of language models too.</p>
 ''', kw=['PPO', 'proximal policy optimization', 'clipped objective', 'probability ratio', 'TRPO', 'KL divergence', 'RLHF'])
 
 K.lesson('continuous', 'Continuous actions: Gaussian policies, DDPG, TD3 and SAC', f'''
+<h3>How far do I turn the wheel</h3>
+<p>So far there were a few buttons: left, right, jump. But a steering wheel has no buttons. You can turn it by 3 degrees or by 3.2. With numbers on doors you would need infinitely many doors here.</p>
+<p>For the mixing desk it is no problem. It simply does not say which button but &ldquo;about 3 degrees, give or take 1&rdquo;. That is a small bell. Then one draws from it. If it was 4 and turned out well, the middle moves a little towards 4. If with time it becomes clear that it always has to be fairly exact, the bell becomes narrower by itself.</p>
 {src('Sutton and Barto (2018) section 13.7, Silver and colleagues, Deterministic policy gradient algorithms (ICML 2014), Lillicrap and colleagues (ICLR 2016), Fujimoto, van Hoof and Meger (ICML 2018), and Haarnoja and colleagues (ICML 2018).')}
 {wwh('For a continuous action such as a motor torque, a policy can output the mean &mu;(s) and standard deviation &sigma;(s) of a <b>Gaussian</b>, and the agent samples from it. Off policy actor critic methods for continuous control learn a Q function as the critic: <b>DDPG</b> uses a deterministic actor, <b>TD3</b> fixes its overestimation, and <b>SAC</b> adds an entropy bonus to keep exploring.',
      'Robots, cars and many control problems have continuous actions, where taking a max over actions, as Q learning does, is itself an optimisation problem. These methods reuse replay data, so they need far fewer environment steps than on policy methods such as PPO.',
@@ -286,12 +315,14 @@ K.lesson('continuous', 'Continuous actions: Gaussian policies, DDPG, TD3 and SAC
     ['DDPG', 'Deterministic plus noise', 'Off', 'Deterministic policy gradient through Q'],
     ['TD3', 'Deterministic plus noise', 'Off', 'Clipped double Q, delayed actor, target smoothing'],
     ['SAC', 'Stochastic', 'Off', 'Maximum entropy objective']])}
+<p>The table has four names that look like registration plates. What you need to know about them: DDPG, TD3 and SAC keep a box with index cards as in DQN and therefore need far fewer attempts than PPO. This is important if every attempt costs time on a real machine. SAC also has a charming trait. It gets extra points for not committing itself. As long as several ways are equally good, it keeps them all open. If one of them is blocked later on, it already knows another.</p>
 {fxs(fx('Gaussian policy gradient', '&nabla;<sub>&mu;</sub> ln &pi;(a|s) = (a &minus; &mu;(s)) / &sigma;(s)<sup>2</sup>', 'Push the mean towards good actions.', key=True),
      fx('Deterministic policy gradient', '&nabla;J = E[&nabla;<sub>a</sub>Q(s, a)|<sub>a = &mu;(s)</sub> &nabla;<sub>&theta;</sub>&mu;(s)]', 'Silver and colleagues (2014).'),
      fx('Maximum entropy objective', 'J(&pi;) = E[&Sigma;<sub>t</sub> r<sub>t</sub> + &alpha; H(&pi;(&middot;|s<sub>t</sub>))]', 'SAC.'))}
 ''', kw=['continuous actions', 'Gaussian policy', 'DDPG', 'TD3', 'SAC', 'deterministic policy gradient', 'maximum entropy'])
 
 K.lesson('versus', 'Value based, policy based and actor critic compared', f'''
+<h3>Signs on doors or sliders</h3>
 {versus('Three families of RL methods', ['', 'Value based (DQN)', 'Policy based (REINFORCE)', 'Actor critic (PPO, SAC)'], [
     ['Learns', 'Q(s, a)', '&pi;(a|s)', 'Both &pi; and V or Q'],
     ['Actions', 'Discrete, needs a max', 'Discrete or continuous', 'Discrete or continuous'],
@@ -299,9 +330,12 @@ K.lesson('versus', 'Value based, policy based and actor critic compared', f'''
     ['Variance', 'Low', 'High', 'Medium'],
     ['Sample efficiency', 'Good, uses replay', 'Poor, on policy', 'PPO medium, SAC good']],
     'use DQN style methods for discrete actions and plenty of logged data, PPO as a robust default, and SAC or TD3 for continuous control when samples are expensive.')}
+<p>If you have a few buttons and experience is expensive, take the signs, because they can learn from old index cards. If you have a steering wheel, or if you need a mixture, take sliders. If you want both, take an actor with a critic, which is what most people do today.</p>
+<p>And if you are wondering whether you have to choose one at all: begin with PPO from a ready-made library. If it learns anything at all, your task has been set up correctly. If it learns nothing, then nine times out of ten it is not the method. It is the reward, or the description of the place.</p>
 ''', kw=['value based vs policy based', 'actor critic comparison', 'choosing an RL algorithm'])
 
 K.lesson('maths', 'The maths, all in one place', f'''
+<h3>Everything on one card</h3>
 {fxs(fx('Objective', 'J(&theta;) = v<sub>&pi;<sub>&theta;</sub></sub>(s<sub>0</sub>) = E<sub>&pi;<sub>&theta;</sub></sub>[G<sub>0</sub>]', 'Expected return from the start.', key=True),
      fx('Log derivative trick', '&nabla;<sub>&theta;</sub> &pi;(a|s, &theta;) = &pi;(a|s, &theta;) &nabla;<sub>&theta;</sub> ln &pi;(a|s, &theta;)', 'Turns a gradient of a sum into an expectation.', key=True),
      fx('REINFORCE with baseline', '&theta; += &alpha;(G<sub>t</sub> &minus; b(S<sub>t</sub>))&nabla;ln &pi;(A<sub>t</sub>|S<sub>t</sub>)', 'Unbiased, lower variance.', key=True),
@@ -314,15 +348,29 @@ K.lesson('maths', 'The maths, all in one place', f'''
     eq('h += 0.1 &times; (&minus;4) &times; 0.5 = &minus;0.2, so p(right) falls to 0.450'),
     'With a baseline b = &minus;6, the same step uses G &minus; b = 2, so h += 0.1 &times; 2 &times; 0.5 = +0.1 and p(right) rises to 0.525.',
     'Without a baseline every return here is negative, so every action taken is pushed down, and only the size of the push separates good from bad. The baseline makes better than average actions go up and worse ones go down.'])}
+<p>Go through it once. The slider is at 0, so half and half. The walker pressed right, and it went badly, minus 4. The push is 0.1 times minus 4 times 0.5, so minus 0.2. Now right is only at 45 per cent. If minus 4 was better than usual, for instance minus 6, then with the baseline it would have been plus 2, and the slider would have gone up. The same round, praise instead of criticism. This is how important the question &ldquo;better than what?&rdquo; is.</p>
 {deep('Natural gradients and why trust regions work', '<p>Ordinary gradient ascent measures a step by how far &theta; moves, but two policies with nearby parameters can behave very differently, and two with distant parameters can behave alike. The <b>natural policy gradient</b> (Kakade 2001) measures the step by how much the policy itself changes, using the KL divergence. To second order, KL(&pi;<sub>&theta;</sub> || &pi;<sub>&theta;+&Delta;</sub>) &asymp; &frac12;&Delta;<sup>T</sup>F&Delta;, where F is the Fisher information matrix, so the natural gradient is F<sup>&minus;1</sup>&nabla;J. TRPO takes the largest natural gradient step whose average KL stays below &delta;, using conjugate gradients to avoid forming F, and it comes with a bound that guarantees improvement of a lower bound on J. PPO drops the second order machinery and keeps only the idea of staying close, through the clip.</p>')}
+<p>The box asks what a small step is anyway. If a slider is at 99 per cent, half a turn hardly changes anything. If it is at 50 per cent, the same half turn changes a lot. So one should not measure how far the hand moves but how much the behaviour changes. That is the idea of a trust region, and the brake in PPO is the cheap version of it.</p>
+<h3>A second example: the ice cream seller of Piran</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>In Piran, on the harbour, Nejc sells ice cream from a cart. Every morning he has to decide where he will stand at eleven: by the lighthouse, on the big square, or at the bus stop. In the last few summers he always stood on the square. There is the most going on there, and by now three others are standing there too.</p>
+<p>His sister Zala suggests a mixture. &ldquo;Every morning you draw a slip from a bag. At the beginning there are ten of each.&rdquo; In the evening he counts the takings and puts slips in or takes them out. On the first day it is the lighthouse, 210 euros. &ldquo;Great, five more lighthouse slips!&rdquo; says Nejc. &ldquo;Why is that great?&rdquo; asks Zala. &ldquo;How much do you usually take?&rdquo; &ldquo;About 260.&rdquo; &ldquo;Then it was bad.&rdquo;</p>
+<p>So they write 260 on the bag, and what counts is only the difference. After three weeks there are 9 slips for the square, 6 for the lighthouse and 15 for the bus stop. Nejc is astonished at the bus stop. The buses arrive at twenty past eleven, and nobody had ever stood there.</p>
+<p>He gets excited. One Tuesday he takes 480 euros at the bus stop and wants to throw away all the other slips. Zala holds on to the bag. &ldquo;One day. And that was the day when three buses came because the train was cancelled.&rdquo; They agree on a rule: never more than three slips in or out in one evening, no matter how wonderful it was. &ldquo;And if it&rsquo;s a disaster?&rdquo; &ldquo;Not then either.&rdquo;</p>
+<p>In August one of the others from the square turns up at the bus stop. After a week there are two of them, and takings fall. But because there are still seven slips for the lighthouse in the bag, Nejc ends up there every fourth day, and he notices that the lighthouse has become better, since on the hottest days people walk out there for the wind. The bag shifts by itself.</p>
+<p>Zala understands something from this which she had not seen before. If Nejc were at the best place every day, the others would find him there. Because he draws, they never know where he will be in the morning. And his regular customers? They complain. So he now writes it on a board at eight o&rsquo;clock.</p>
+<h3>A wrong belief: chance in a plan is a sign of not knowing</h3>
+<p>Often it is. If you are standing in front of two doors and toss a coin, you probably do not know better. But there are situations in which the mixture is the knowledge. Against an opponent who watches you. When you cannot see where you are. When you want to go on learning. Then somebody who always does the same is easier to beat, gets stuck more easily, and stops finding out anything new.</p>
 ''', kw=['log derivative trick', 'advantage', 'GAE formula', 'natural gradient', 'Fisher information'])
 
 K.lesson('levels', 'From beginner to expert', f'''
+<h3>From the bag of slips to the steering wheel</h3>
 {ladder(
     '<p>Instead of scoring every action, the agent keeps a set of probabilities for what to do and nudges them up for actions that worked out well and down for those that did not.</p>',
     '<p>Implement REINFORCE with and without a baseline, a tabular actor critic, and PPO with the clipped objective and GAE.</p>',
     '<p>Derive the policy gradient theorem, prove that baselines add no bias, explain GAE’s bias and variance trade off, and compare PPO, TRPO, DDPG, TD3 and SAC.</p>',
     '<p>Study natural gradients and the Fisher matrix, monotonic improvement bounds, convergence of policy gradient for softmax policies, and the implementation details that decide PPO results in practice.</p>')}
+<p>First you push the sliders up after good rounds and down after bad ones. Then you ask &ldquo;better than what?&rdquo; and get rid of a lot of noise. After that a critic sits in the front row and speaks after every sentence. Then you learn to take small steps, no matter how enthusiastic you are. And in the end the buttons turn into a steering wheel.</p>
 {grow('Explain how an agent can learn its probabilities of acting directly.',
       'Build and tune policy gradient and actor critic agents.',
       'Analyse variance, bias and stability in policy optimisation.')}
@@ -400,6 +448,8 @@ K.lesson('leetcode', 'LeetCode practice', leet('<p>Policy learning is about whic
          kw=['LeetCode', 'jump game', 'greedy', 'sliding window maximum', 'breadth first search'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<h3>What you should take with you</h3>
+<p>One can learn directly how often to do what, without putting a number on every door. Good rounds push the sliders up, bad ones down. Praise only means something in comparison with what was expected, and subtracting it costs nothing. A critic makes it possible to learn at every step. PPO does not let the behaviour move too far in one go. And sometimes the best answer is a mixture.</p>
 {recap([
     '<b>Policy gradient</b> methods learn &pi;(a|s, &theta;) directly by gradient ascent on the expected return, and can learn <b>stochastic</b> and continuous policies.',
     '<b>REINFORCE</b>: &theta; += &alpha;G<sub>t</sub>&nabla;ln &pi;(A<sub>t</sub>|S<sub>t</sub>). In the short corridor it finds the best p(right) of 0.59.',
@@ -408,6 +458,7 @@ K.lesson('recap', 'Chapter summary', f'''
     '<b>PPO</b> reuses each batch for several epochs and clips the probability ratio to keep updates small. TRPO uses a KL trust region.',
     'Continuous control: Gaussian policies, <b>DDPG</b>, <b>TD3</b> and <b>SAC</b>.'],
     'Reinforcement 3.3 looks at RL in practice: models and planning, learning from fixed datasets, RLHF for language models, and safety.')}
+<p>Something for today: praise somebody, and add what you are comparing it with. &ldquo;That was a good dinner&rdquo; says little. &ldquo;That was the best rice you have made since the summer&rdquo; says a great deal. You will notice how differently it is received. That is the difference between a return and an advantage.</p>
 {files('Three tasks: the softmax log gradient, generalised advantage estimates, and the PPO clipped objective.')}
 ''', kw=['summary', 'recap'])
 
