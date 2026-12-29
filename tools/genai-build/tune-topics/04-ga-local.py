@@ -101,6 +101,10 @@ K.lesson('open', 'Open weight models', f'''
 <p>If it is a great deal and always the same. A machine that runs day and night costs the same whether it does one thing or a million.</p>
 <p>And if you want to be sure that it is still there tomorrow in the same form. An online model gets replaced at some point. The file on your disk does not.</p>
 <p>The reasons against it are just as honest. The very best models are not among them. You have to look after everything yourself. And for a hundred questions a day an interface costs a few cents, while the graphics card costs 1,500 dollars and hums.</p>
+<h3>What it costs, worked out honestly</h3>
+<p>Take a small law office with 400 letters a day. Each has 3,000 tokens going in and 500 out. That is 1.2 million in and 0.2 million out per day. With a small online model at 0.10 and 0.50 dollars per million this is 22 cents a day, so about five dollars a month.</p>
+<p>The graphics card costs 1,500 dollars, and the electricity perhaps 15 a month. In terms of money the own machine never catches up here. The office buys it all the same, because in the letters there are divorces, debts and names. This is a good reason. It is only not a cheap one.</p>
+<p>So say honestly to yourself which reason it is. Whoever says &ldquo;to save money&rdquo; should have calculated it. Whoever says &ldquo;because of the data&rdquo; does not need to calculate at all.</p>
 ''', kw=['open weight', 'open source AI definition', 'Llama', 'Qwen', 'Mistral', 'Gemma', 'DeepSeek', 'Phi', 'gpt-oss', 'licence', 'Apache 2.0', 'MIT'])
 
 K.lesson('quant', 'Quantization: making models smaller', f'''
@@ -125,6 +129,9 @@ K.lesson('quant', 'Quantization: making models smaller', f'''
 <h3>The names on the files</h3>
 <p>Q4_K_M, Q8_0, Q5_K_S. The number after the Q is the bits. The rest says how cleverly it was rounded. Take Q4_K_M if you do not want to think about it. If there is room, Q5 or Q8. Below 4 rather take a smaller model with 4 bits than a larger one with 2. A complete small dictionary is better than a large one in which every second letter is missing.</p>
 {note('Quantization makes the model smaller and faster but a little less accurate. Very low bits, such as 2 or 3, can hurt quality a lot, especially for small models. Test on your own task.', 'tip')}
+<h3>Why the model does not get confused by it</h3>
+<p>It is surprising that one may round so roughly. Think of a large choir. If a single singer is a little out of tune, nobody hears it. If 4,000 of them are each a tiny bit off, some too high and some too low, then together one still hears the right note, only a bit softer at the edges.</p>
+<p>In a layer thousands of products are added up for each result. One was rounded up, the next one down. In the sum most of this cancels out. The errors only become a problem if they all go in the same direction, or if one single voice is so loud that everything else depends on it. The good methods look for these loud voices beforehand and treat them with care.</p>
 ''', kw=['quantization', 'GGUF', 'Q4_K_M', 'GPTQ', 'AWQ', 'bitsandbytes', '4 bit', '8 bit', 'memory estimate'])
 
 K.lesson('run', 'Run a model on your own computer', f'''
@@ -151,6 +158,10 @@ K.lesson('run', 'Run a model on your own computer', f'''
 <p>For each new word the whole model has to be read once from the memory. All of it. With 4.1 gigabytes and a memory that manages 60 per second, that makes about 15 times a second. More is not possible, however good the processor is. An Apple M3 Pro with 150: 37. A large graphics card with 1,008: 246.</p>
 <p>It is like a clerk who has to leaf through the complete file from the first page to the last before each word. It is of little use if they can think faster. They have to be able to leaf faster.</p>
 <p>15 words a second is roughly twice as fast as you read. For one person that is wonderful. If ten people want something at the same time, it is too little. And if you only remember one thing about buying a computer for this: not the processor, not the number of cores. The speed of the memory, and how much of it there is.</p>
+<h3>The first evening and what usually happens</h3>
+<p>The first answer takes twenty seconds, and you think that something is broken. It is not. The model is being loaded from the disk into the memory. From the second one on it is quick. If you leave it alone for a while, it is cleared away again.</p>
+<p>If everything is very slow, one word every two seconds, then it did not fit on the graphics card, and a part has landed in the ordinary memory. Take the next smaller one. A small model that fits is nearly always nicer than a large one that crawls.</p>
+<p>And if it forgets what you said ten minutes ago, then the window is set too small. Many programs begin with a few thousand tokens in order to save memory. One can raise this, and it costs memory, since each token leaves something behind. You will calculate this precisely in the chapter on serving.</p>
 ''', kw=['Ollama', 'ollama run', 'LM Studio', 'llama.cpp', 'local LLM', 'port 11434', 'Hugging Face pipeline', 'Apple silicon', 'memory bandwidth', 'tokens per second'])
 
 K.lesson('choose', 'Choosing an open model', f'''
@@ -172,6 +183,9 @@ K.lesson('choose', 'Choosing an open model', f'''
 <h3>Distrust round numbers</h3>
 <p>Sometimes a new model is right at the top of a list and turns out to be mediocre when one uses it. It may be that the questions on the list were in its reading matter. Nobody has to have cheated. The internet is full of these questions. This is why your 30 are worth more. Do not put them on the internet.</p>
 {lab('Local model bake off', 'Install Ollama and pull three small models, for example llama3.2, qwen3:4b and gemma3:4b. Write ten questions from your own studies, including two in an Indian language you know. Ask each model, score the answers from 0 to 2, and time each answer. Write which model you would keep and why.')}
+<h3>Writing down why</h3>
+<p>When you have decided, write four lines. Which model, with its exact name and the version. Where the file came from, and on which day. Which licence it had on that day. And how many points it got with your 30 questions.</p>
+<p>This looks like office work. In half a year somebody will ask why it is precisely this one, whether one may use it in the shop, and whether the new one is better. Then you take out the sheet, let the new one answer the same 30 questions, and have an answer by lunchtime. Without the sheet you begin from the beginning.</p>
 ''', kw=['choosing a model', 'leaderboards', 'Indian languages', 'AI4Bharat', 'Sarvam AI', 'mixture of experts', 'context length'])
 
 K.lesson('levels', 'From beginner to expert', f'''
