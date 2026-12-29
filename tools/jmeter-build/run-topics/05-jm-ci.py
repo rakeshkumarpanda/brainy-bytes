@@ -148,6 +148,11 @@ K.lesson('why', 'Why run load tests in a pipeline', f'''
 <h3>Small and often, large and seldom</h3>
 <p>With each change, one to five minutes. Longer than that and people begin to go round it. &ldquo;I will just quickly push it through without.&rdquo; Every night the full load, half an hour. Before a big release the long ones that take hours.</p>
 <p>And never against the real system. Not even &ldquo;only a little&rdquo;. A pipeline runs without anybody watching, also at eleven in the morning, when the customers are there.</p>
+<h3>The first week with such a pipeline</h3>
+<p>Do not switch everything on in one day. On the first day let the test run along, without a gate, and only look. Does it work every time? How long does it take? Do the numbers jump about?</p>
+<p>On the third day switch the gate on, but so that it only warns and does not stop anything. Collect the cases. How often would it have been shut? Was it justified each time?</p>
+<p>After a week or two, when the warnings are nearly always right, let it really stop. By then everybody has seen it several times and knows what it means. If you had begun with this, the first false alarm would have hit somebody who wanted to go home at six, and that person would have been against it for ever.</p>
+<p>This slow way costs you ten days. It decides whether the gate will still exist in a year.</p>
 ''', kw=['CI/CD', 'pipeline', 'shift left', 'performance gate', 'exit code'])
 
 K.lesson('gate', 'The performance gate', f'''
@@ -177,6 +182,10 @@ K.lesson('gate', 'The performance gate', f'''
 <p>Too strict, and the gate is shut three times a week because of nothing. After a month nobody takes it seriously any more. Somebody writes into the script, &ldquo;just for today&rdquo;, a higher number, and it stays there. Too lax, and it lets everything through.</p>
 <p>A good way: run the test ten times without a change. Look at the worst of the ten. Put the line a bit above it, perhaps 20%. Then a shut gate really means something.</p>
 {note('Agree the goals with the product team before you build the gate, and write them down, for example: checkout 95th under 800 ms, errors under 1 percent, at 200 orders per minute. A gate without agreed goals only creates arguments.', 'tip')}
+<h3>Goals that somebody can explain</h3>
+<p>&ldquo;95% under 800 ms&rdquo; should not come from the script but from a sentence that a person has said. Go to those who know the customers and ask, &ldquo;At what point do people complain?&rdquo; Perhaps they say, &ldquo;If the search takes longer than a second, people press the button a second time, and then it gets really bad.&rdquo; There is your goal, and there is its reason.</p>
+<p>Write both down next to each other, in the same folder as the script. &ldquo;Search: 95% under 800 ms, since above one second people click twice. Agreed on 12 March with Ines from sales.&rdquo; If somebody wants to raise the number in a year&rsquo;s time, they read this and know whom they have to ask.</p>
+<p>A goal without a reason is changed the first time it is in the way. A goal with a name and a sentence survives.</p>
 ''', kw=['perf_gate.py', 'statistics.json', 'errorPct', 'pct2ResTime', 'goals', 'exit code 1'])
 
 K.lesson('github', 'GitHub Actions, step by step', f'''
@@ -198,6 +207,11 @@ K.lesson('github', 'GitHub Actions, step by step', f'''
 <h3>What you should not expect of it</h3>
 <p>The computers on which this robot works are small, and you share them with others. Today it is a quick one, tomorrow a slow one. If you see 640 ms today and 710 tomorrow, then this may have nothing to do with your change.</p>
 <p>So use it for large differences and for errors. &ldquo;Has it become twice as slow?&rdquo; it can answer. &ldquo;Has it become 5% slower?&rdquo; it cannot. For this you need a computer of your own on which nothing else is running.</p>
+<h3>The bill at the end of the month</h3>
+<p>A robot does not work for nothing. Each minute counts, and for private projects one pays from a certain number on. Work it out once. A test of 4 minutes including the setting up, 30 changes per day, 20 working days:</p>
+<p>4 × 30 × 20 = 2,400 minutes per month</p>
+<p>If you test in addition with each intermediate state, it quickly becomes 10,000. So think about when it is really needed. Only for suggested changes and not for every saved line. Only if something in the program has changed, and not when somebody corrects a typing mistake in the instructions. There is a small setting for this called &ldquo;paths&rdquo;, with which you say which folders matter.</p>
+<p>And the fetching of JMeter, about 90 MB each time, can be put into a cache. Then it comes from next door and no longer from the other side of the world, and it is politer towards those who provide it for nothing.</p>
 ''', kw=['GitHub Actions', 'workflow', 'setup-java', 'sha512', 'upload-artifact', 'if always'])
 
 K.lesson('jenkins', 'Jenkins, Docker and Maven', f'''
@@ -245,6 +259,11 @@ K.lesson('trend', 'Track the trend, not one run', f'''
 <p>&ldquo;A failed gate is treated like a failed unit test: someone owns it the same day.&rdquo; This is not a technical sentence. It is the most important one in the chapter. You can build the most beautiful gate. If it is red and somebody says, &ldquo;Oh, that is only the performance test, just carry on,&rdquo; then it has been dead since that day.</p>
 <p>So agree on it with the team before you switch it on. Who looks when it is red? Within what time? What happens if nobody finds anything? Three answers on half a page.</p>
 {see('jmeter', 'jm-monitor', 'Send every run to InfluxDB', 'Run 2.2: tags per build and a Grafana trend.')}
+<h3>Two questions before you sound the alarm</h3>
+<p>If the comparison says SLOWER, do not write to anybody yet. Ask two things first.</p>
+<p>Does it happen again? Let the same run go a second time. If it is gone, it was a wobble. Note it down all the same. If the same thing wobbles every week, then it is not a wobble.</p>
+<p>Was it really the same test? Same number of users, same duration, same computer, same data. If somebody has doubled the number of products in the test system yesterday, then the search is slower and nobody has done anything wrong.</p>
+<p>If both are answered with yes, then you have something good in your hands: a change of which you know when it happened. Look at what came in between the last good run and this one. In a small pipeline these are two or three changes. Go to the person who made one of them, with the numbers, and without reproach. &ldquo;The report takes 16% longer since your change on Tuesday. Shall we look at it together?&rdquo;</p>
 ''', kw=['trend', 'regression', 'baseline', 'nightly', 'compare runs'])
 
 K.lesson('levels', 'From beginner to expert', f'''
