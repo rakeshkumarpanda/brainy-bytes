@@ -299,7 +299,7 @@ K.lesson('maths', 'The maths, all in one place', f'''
      fx('Gradient descent', 'w<sub>t+1</sub> = w<sub>t</sub> &minus; &eta; &nabla;L(w<sub>t</sub>)', 'One step for every parameter at once.', key=True),
      fx('Steps on f(x) = a x<sup>2</sup>', 'x<sub>t+1</sub> = (1 &minus; 2 a &eta;) x<sub>t</sub>', 'Converges when |1 &minus; 2a&eta;| &lt; 1, so &eta; &lt; 1/a.'),
      fx('Central difference', 'f′(x) &asymp; (f(x + h) &minus; f(x &minus; h)) / 2h', 'Error shrinks like h<sup>2</sup>. Used for gradient checks.'))}
-<p>If you want to take only one line from this card with you, take the last but one of the important ones: new position equals old position minus learning rate times gradient. The minus is the whole trick. The gradient points uphill, and we want to go down.</p>
+<p>If you want to take only one line from this card with you, take the third: new position equals old position minus learning rate times gradient. The minus is the whole trick. The gradient points uphill, and we want to go down.</p>
 {steps('Worked example: two steps of gradient descent by hand', [
     'Minimise L(w) = (w &minus; 5)<sup>2</sup>, start w = 1, learning rate 0.25.',
     'L′(w) = 2(w &minus; 5). At w = 1: slope = &minus;8. New w = 1 &minus; 0.25 &times; (&minus;8) = 3.',
