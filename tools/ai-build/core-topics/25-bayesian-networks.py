@@ -120,6 +120,7 @@ K.lesson('bn', 'Bayesian networks: a graph plus small tables', f'''
     ['JohnCalls', 'Alarm', 'a: 0.90, ¬a: 0.05'], ['MaryCalls', 'Alarm', 'a: 0.70, ¬a: 0.01']])}
 <p>Read the table like a small story. Burglars come on one day in a thousand. Earthquakes on two. If both happen, the alarm goes off almost always. Even if nothing at all happens, it goes off once in a thousand days, just like that. John rings in nine out of ten cases, but also in five out of a hundred when there is nothing. Mary likes listening to loud music, so she only notices it in seven out of ten cases. In return she hardly ever rings for nothing.</p>
 <p>There are ten numbers. The big table would need 31. With thirty things there would be a few hundred instead of a thousand million. That is the difference between &ldquo;somebody can fill this in&rdquo; and &ldquo;nobody can&rdquo;.</p>
+<p>Something else is hidden in this picture that one easily overlooks: what is missing from it. That John sometimes confuses the telephone with the alarm is not drawn. That Mary listens to music is not either. All this has been packed into the numbers 0.05 and 0.70. Nobody has to list all the reasons for which somebody does not ring. One number collects them. This is how the network copes with not knowing everything, and still says something useful.</p>
 {code('alarm')}
 {steps('Worked example: P(j, m, a, ¬b, ¬e)', [
     'Take one entry from each table: P(j | a) = 0.90, P(m | a) = 0.70, P(a | ¬b, ¬e) = 0.001.',
@@ -188,6 +189,7 @@ K.lesson('undirected', 'Undirected models: Markov networks', f'''
      fx('Hammersley Clifford theorem', 'a positive distribution has the independencies of the graph exactly when it factorises over the cliques', 'Links the graph to the formula.'),
      fx('Log linear (energy) form', 'P(x) = (1 ÷ Z) exp(Σ wᵢ fᵢ(x))', 'Used by conditional random fields and Boltzmann machines.'))}
 <p>And at the end one has to turn points into probabilities. For that one adds up the points of all the worlds. This sum is called Z, and one divides by it. It sounds harmless. But with thirty circles there are a thousand million worlds to be added up, and that is the real trouble with these networks.</p>
+<p>A nice example is a photo with noise. Each dot has a slightly wrong colour. Two things are true: the real colour is probably close to the one that one sees, and it is probably the same as that of its neighbours. Both are lines with points. If one looks for the world with the most points, one gets a clean picture. No dot is the cause of another. They only hold each other in place, like people in a crowded bus.</p>
 {viz('markovnet')}
 <p>In the animation there are four students who study in pairs, and each pair talks about something they misunderstood in the lecture. Two of the pairs like to agree. The pair C and D quarrels nearly always. The worlds come one after another with their points, and at the bottom the sum grows.</p>
 {code('mrf')}
