@@ -4162,13 +4162,13 @@
   const { trace } = MLZ;
   const { cbox, D, f2 } = CYZ;
   const EX = {
-    sec: { name: 'Security+ SY0-701', d: [
-      ['General security concepts', 12, 'What cybersecurity is, the cryptography section, Authentication'],
-      ['Threats, vulnerabilities, mitigations', 22, 'Network attacks, Malware, Vulnerabilities, Injection, XSS and CSRF'],
-      ['Security architecture', 18, 'Firewalls and IDS, Wireless, Cloud security, PKI and TLS'],
-      ['Security operations', 28, 'Logging and SIEM, Incident response, Digital forensics, Access control'],
-      ['Program management and oversight', 20, 'Risk in numbers, Governance and law, Threat intelligence']] },
-    cissp: { name: 'CISSP (ISC2, 2024 outline)', d: [
+    sec: { name: 'Security+ SY0-801', d: [
+      ['General security concepts', 16, 'What cybersecurity is, the cryptography section, Authentication'],
+      ['Threats, vulnerabilities, attacks', 24, 'Network attacks, Malware, Vulnerabilities, Injection, XSS and CSRF, Attacks on ML'],
+      ['Security architecture', 19, 'Firewalls and IDS, Wireless, Cloud security, PKI and TLS'],
+      ['Security operations', 27, 'Logging and SIEM, Incident response, Digital forensics, Access control'],
+      ['Program management and oversight', 14, 'Risk in numbers, Governance and law, Threat intelligence']] },
+    cissp: { name: 'CISSP (ISC2 outline until 14 April 2027)', d: [
       ['Security and risk management', 16, 'Risk in numbers, Governance and law'],
       ['Asset security', 10, 'Governance and law (classification), Differential privacy'],
       ['Security architecture and engineering', 13, 'The cryptography section, Memory safety, Cloud security'],
@@ -4177,26 +4177,36 @@
       ['Security assessment and testing', 12, 'Vulnerabilities, Secure development'],
       ['Security operations', 13, 'Logging and SIEM, Incident response, Digital forensics'],
       ['Software development security', 10, 'Web security, Injection, XSS and CSRF, Secure development']] },
-    cysa: { name: 'CySA+ CS0-003', d: [
-      ['Security operations', 33, 'Logging and SIEM, Threat intelligence, ML for security'],
-      ['Vulnerability management', 30, 'Vulnerabilities, Secure development, Cloud security'],
-      ['Incident response and management', 20, 'Incident response, Digital forensics'],
-      ['Reporting and communication', 17, 'Governance and law, Incident response (reports)']] }
+    cissp27: { name: 'CISSP (ISC2 outline from 15 April 2027)', d: [
+      ['Governance and risk management', 13.6, 'Risk in numbers, Governance and law'],
+      ['Asset security', 12, 'Governance and law (classification), Differential privacy'],
+      ['Security architecture and engineering', 12.8, 'The cryptography section, Post quantum, Cloud security'],
+      ['Communication and network security', 12.8, 'Networks, Network attacks, Firewalls and IDS, Wireless'],
+      ['Identity and access management', 13.6, 'Authentication, Access control'],
+      ['Security assessment and testing', 11.2, 'Vulnerabilities, Secure development'],
+      ['Security operations', 12.8, 'Logging and SIEM, Incident response, Digital forensics'],
+      ['Software development security', 11.2, 'Web security, Injection, XSS and CSRF, Secure development']] },
+    cysa: { name: 'CySA+ CS0-004', d: [
+      ['Security operations', 34, 'Logging and SIEM, Threat intelligence, ML for security'],
+      ['Vulnerability management', 26, 'Vulnerabilities, Secure development, Cloud security'],
+      ['Incident response and management', 24, 'Incident response, Digital forensics'],
+      ['Reporting and communication', 16, 'Governance and law, Incident response (reports)']] }
   };
   trace('cyexammap', {
     title: 'Exam map: domains, weights and where this subject teaches them',
     sub: 'An exam outline splits the questions into domains, each with a share of the exam. Spend your revision time in proportion to the weight, and start with the chapters that cover the heaviest domain.',
     W: 600, H: 340,
-    params: [{ k: 'ex', label: 'Exam', type: 'select', v: 'sec', opts: [['sec', 'CompTIA Security+'], ['cysa', 'CompTIA CySA+'], ['cissp', 'ISC2 CISSP']] }],
+    params: [{ k: 'ex', label: 'Exam', type: 'select', v: 'sec', opts: [['sec', 'CompTIA Security+'], ['cysa', 'CompTIA CySA+'], ['cissp', 'ISC2 CISSP (until 14 April 2027)'], ['cissp27', 'ISC2 CISSP (from 15 April 2027)']] }],
     tips: [
-      { t: 'Play Security+. Security operations is the biggest domain at 28%, so the operations chapters repay the most time.', play: true },
+      { t: 'Play Security+. Security operations is the biggest domain at 27%, so the operations chapters repay the most time.', play: true },
       { t: 'Switch to CISSP. Eight domains with weights from 10% to 16%: a broad, manager level exam with no single dominant area.', set: { ex: 'cissp' }, play: true },
-      { t: 'Try CySA+. Two domains, operations and vulnerability management, make up 63% of an analyst exam.', set: { ex: 'cysa' }, play: true }
+      { t: 'Then play the new CISSP outline. The domains stay, and their shares move even closer together.', set: { ex: 'cissp27' }, play: true },
+      { t: 'Try CySA+. Two domains, operations and vulnerability management, make up 60% of an analyst exam.', set: { ex: 'cysa' }, play: true }
     ],
     frames(p) {
       const E = EX[p.ex], n = E.d.length, top = E.d.reduce((a, b) => (b[1] > a[1] ? b : a));
       const out = E.d.map((row, i) => ({ st: i + 1, E, n, say: `<b>${row[0]}</b>: ${row[1]}% of ${E.name}. Revise with: ${row[2]}.` }));
-      out.push({ st: n + 1, E, n, done: true, top, say: `The weights add up to ${E.d.reduce((s, r) => s + r[1], 0)}%. The heaviest domain is ${top[0].toLowerCase()} (${top[1]}%). Outlines change every few years, so check the current one on the official exam page before you book.` });
+      out.push({ st: n + 1, E, n, done: true, top, say: `The weights add up to ${Math.round(E.d.reduce((s, r) => s + r[1], 0) * 10) / 10}%. The heaviest domain is ${top[0].toLowerCase()} (${top[1]}%). Outlines change every few years, so check the current one on the official exam page before you book.` });
       return out;
     },
     paint(z, f) {
