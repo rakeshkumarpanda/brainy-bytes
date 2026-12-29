@@ -208,6 +208,15 @@ export default function () {
 
 K.lesson('levels', 'From beginner to expert', f'''
 <h3>Where you stand</h3>
+<h3>A second example: testing a new lift</h3>
+<p>A house with 20 storeys gets a new lift. Before the first residents move in, somebody has to find out whether it is any good. Let us use the five shapes from this chapter for this, one after the other, and in the right order.</p>
+<p>First, one person presses the button on the ground floor, goes up to the fifth, gets out, comes back. This takes two minutes. If the door does not close now, you can save yourself everything else. This is the smoke test.</p>
+<p>Then an ordinary Tuesday. Between half past seven and half past eight 90 people leave the house, in the evening they come back. In between there is somebody now and then with shopping. People wait for 25 seconds on average. The rule says 40. This is the average test, and it answers the question that the residents will ask every day.</p>
+<p>Then the moving day. Three families are moving in at the same time, everybody has boxes, children are holding the door open. That is perhaps twice as much as on a Tuesday. The waiting time rises to 90 seconds. Nobody is happy, but it works, and in the evening everything is as it was before. This is the stress test. What you look at in it is above all the last sentence: is it as it was before? If it still takes 90 seconds on Wednesday, something has jammed.</p>
+<p>Then the fire alarm that turns out to be a false one, and everybody wants to go back up at the same moment. 200 people in one minute in the entrance hall. This is the spike. Of course they do not all fit in. The question is whether it takes ten minutes until they are upstairs or whether the lift breaks down because of overload, with eight people inside.</p>
+<p>And finally the long run: a normal load, but for a whole weekend without a break. On Sunday afternoon it begins to squeak. The motor has become hot, little by little, and in none of the short tests would anybody have noticed. This is the soak test.</p>
+<p>There is a sixth one, which the manufacturer does and not the landlord: put in more and more weight until the brake grips. After this one knows where the limit is, and writes on the sign, &ldquo;8 persons, 630 kilograms.&rdquo; The number on the sign is much lower than the one that was measured. This is the safety margin.</p>
+<p>Notice how different the questions are. &ldquo;Does it work? Does it work every day? Does it work on bad days, and does it recover? What if all of them come at once? Does it last? Where does it end?&rdquo; If somebody says, &ldquo;We carried out a load test,&rdquo; ask them which of the six questions it answered. It is seldom more than one.</p>
 {ladder(
     '<p>Write a smoke test and an average load test with stages.</p>',
     '<p>Write stress, spike and soak shapes and follow the ramp rules from the docs.</p>',
