@@ -219,7 +219,7 @@ K.lesson('hunt', 'Patterns worth hunting: beacons, DNS and big uploads', f'''
 {run('dns_entropy')}
 <h3>Names that nobody would think of</h3>
 <p>Looking up a name is something that is allowed almost everywhere, even where everything else is blocked. So some people hide things in the names. <code>a9f3k2l0qz8x7v6b5n4m...</code> is not a name that a human being gave to a computer. It is a piece of a file, dressed up as a question.</p>
-<p>The program measures two things. How long is the first part, and how mixed up is it. This second thing is called entropy. <code>www</code> consists of one single letter, entropy 0. <code>google</code> has 4 for <code>mail</code>, wait and see: four different letters, 2.00. The long one has 4.73. No normal name gets there.</p>
+<p>The program measures two things. How long is the first part, and how mixed up is it. This second thing is called entropy. <code>www</code> consists of one single letter, entropy 0. <code>mail</code> consists of four different letters, entropy 2. The long one has 4.73. No normal name gets there.</p>
 <p>And once more the honest exceptions. Some large providers and virus scanners use very long names for completely ordinary purposes. So look at the ending first. Whose is it?</p>
 ''', kw=['beaconing', 'command and control', 'C2', 'coefficient of variation', 'DNS tunnelling', 'entropy', 'long connections', 'data exfiltration', 'large upload', 'threat hunting'])
 
