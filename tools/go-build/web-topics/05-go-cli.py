@@ -13,8 +13,16 @@ chapter('go-cli')
 K = Kit()
 
 K.lesson('why', 'Why Go is great for command line tools', f'''
-{talk('Many tools developers type every day are written in Go: docker, kubectl, terraform, hugo, gh from GitHub and the go command itself. The reason is simple. go build gives one file with no runtime to install, it starts in milliseconds, and you can build it for Windows, macOS and Linux from one laptop. A user downloads one file and runs it, like installing a single app on a phone. The flag package in the standard library reads options such as minus port 9000.')}
+<h3>The penknife in the drawer</h3>
+<p>There are tools that one has to plug in, set up and learn about. And there is the penknife. You take it out of the drawer, open it, and it cuts. It does not ask which power socket you have.</p>
+<p>A command line tool is a penknife. You type a word, it does something, it is finished. <code>docker</code>, <code>kubectl</code>, <code>terraform</code>, <code>gh</code>, and also the command <code>go</code> itself are written in Go. This is not a coincidence. With other languages whoever wants to use the tool first has to install the language, in the right version. With Go they get one file. They put it in a folder and it runs. It is there within milliseconds, and from one laptop you can build it for Windows, macOS and Linux.</p>
+<h3>How the tool understands you</h3>
+<p>&ldquo;A coffee, large, with milk, please, and also a croissant.&rdquo; The first are wishes about how, the last is something else. The woman at the counter knows the wishes that there are: size, milk, sugar. If you do not say anything, then it is medium with no milk.</p>
+<p>The words after the name of a program are such an order. The ones with a dash are called flags, they say how. What is left over says what.</p>
 {viz('goflags')}
+<h3>Reading one word after another</h3>
+<p>In the animation somebody typed <code>-port 9000 -v serve ./public</code>. First the defaults stand there: port 8080, v off, name &ldquo;site&rdquo;. Then <code>-port</code> comes, and since a port is a number, the next word belongs to it. Then <code>-v</code>. It is a switch, on or off, and needs nothing more. Then <code>serve</code>. This has no dash. Here the reading of the flags stops. <code>serve</code> and <code>./public</code> stay behind for you.</p>
+<p>Try the third tip, <code>serve -v</code>. The v is not recognised! It comes after a normal word. With many other tools this works, with the package in the standard library it does not. Sooner or later a user will write to you about it. Then the fourth, <code>-port abc</code>. It says what is wrong, shows the help and ends with a 2.</p>
 {gorun('flags', """
 package main
 
@@ -43,10 +51,16 @@ func main() {
       16: 'In a real program this slice is os.Args[1:].',
       18: 'Defaults stay unless a flag changed them.',
       19: 'Words after the flags are left for you.'}, title='Reading flags with the flag package')}
+<h3>The same thing in code</h3>
+<p><code>fs.Int("port", 8080, "port to listen on")</code>: name, default, explanation. What comes back is a pointer, because the value is only filled in later, during <code>Parse</code>. For this reason there is an asterisk in front of it when printing.</p>
+<p><code>9000 true site 30s</code>. The name was not given, so &ldquo;site&rdquo; stayed. <code>--timeout=30s</code> with two dashes and an equals sign works just as well. And a duration understands <code>30s</code> by itself. Whoever asks for a plain number here gets the question, &ldquo;Seconds or milliseconds?&rdquo;</p>
+<p><code>rest: [start ./public] 2</code>. Two words that are left over.</p>
+<p>The explanation in the third place is not decoration. From it <code>-h</code> makes the help page. In half a year you will be the first to read it.</p>
 ''', kw=['command line', 'CLI', 'flag package', 'flag.Int', 'flag.Parse', 'os.Args'])
 
 K.lesson('sub', 'Subcommands and exit codes', f'''
-{talk('Bigger tools have subcommands, like git commit and git push, each with its own flags. With the standard library you read the first word and give each subcommand its own FlagSet. Programs also talk back with an exit code: 0 means success and any other number means failure, so scripts and CI can react. Errors go to standard error, and real output goes to standard output, so piping works cleanly. For very large tools, the Cobra library, used by kubectl and Hugo, adds help pages and shell completion.')}
+<h3>One counter with several windows</h3>
+<p>In a post office there is one door. Behind it one says, &ldquo;Parcel&rdquo;, and then one is asked different questions from those for &ldquo;savings book&rdquo;. <code>git commit</code> has different flags from <code>git push</code>. The first word decides which window it is.</p>
 {gorun('todo', """
 package main
 
@@ -99,16 +113,29 @@ func main() {
       19: 'Each subcommand has its own flags.',
       24: 'What is left after the flags is the task text.',
       36: 'Unknown command: a non zero code tells scripts it failed.'}, title='A tiny todo tool with subcommands')}
+<h3>Going through the four calls</h3>
+<p><code>add buy milk</code>. The first word is add. Then the window for add has a look at the rest, finds no flag, and joins the words: &ldquo;buy milk&rdquo;. Result 0.</p>
+<p><code>add -urgent pay rent</code>. Now there is a flag. It is taken out, and &ldquo;[!]&rdquo; is put in front. Again 0.</p>
+<p><code>list</code> shows both, with numbers from 1, since people do not count from 0.</p>
+<p><code>remove</code> does not exist. It says so and gives back 1.</p>
+<p>Look at how it is built. <code>run</code> gets a list of words and gives back a number. It does not end the program itself. <code>main</code> would be a single line, <code>os.Exit(run(os.Args[1:]))</code>. This is why one can test <code>run</code>, as the example does, with four calls one after the other. If <code>os.Exit</code> were in the middle, the first test would take the test program with it.</p>
 {table(['Exit code', 'Usual meaning'], [
     ['0', 'Success'],
     ['1', 'General failure'],
     ['2', 'Wrong usage (the flag package uses it for bad flags)'],
     ['130', 'Stopped with Ctrl+C on Unix shells (128 + signal 2)']])}
+<h3>The number that nobody sees</h3>
+<p>When a program ends it leaves a number behind. 0 means, &ldquo;All is well.&rdquo; Anything else means that something is wrong. You do not see it. But other programs do. If in a script it says, &ldquo;Run the tests and then put the new version online,&rdquo; then this small number is what decides whether the second thing takes place.</p>
+<p>A tool that prints &ldquo;Error!&rdquo; in red and ends with 0 is dangerous. The person sees red. The script sees &ldquo;all is well&rdquo; and carries on. On Linux and macOS you can look at the number with <code>echo $?</code>.</p>
+<h3>Two mouths</h3>
+<p>A program has two exits. Standard output is for the result. Standard error is for everything that it wants to tell a person: warnings, progress, mistakes. On the screen both look the same. The difference only appears when somebody writes <code>tool list &gt; file.txt</code>. Then the result lands in the file, and the message remains on the screen. If you mix the two of them up, then in the middle of the list with the prices there is the sentence &ldquo;Please wait...&rdquo;.</p>
 {note('Keep os.Exit in main only. It skips deferred functions, so a run function that returns a code is easier to test and cleans up properly.', 'warn')}
 ''', kw=['subcommands', 'FlagSet', 'exit codes', 'os.Exit', 'stderr', 'Cobra'])
 
 K.lesson('pipe', 'Pipes, signals and embedded files', f'''
-{talk('Good command line tools work well with others. They read from standard input when no file is given, so you can pipe data in, and they stop cleanly when the user presses Ctrl C. signal dot NotifyContext gives a context that is cancelled on that signal, exactly like a deadline. The embed package can also put files such as templates, default configs or a whole web folder inside the binary at build time, so the user still gets only one file.')}
+<h3>The bucket chain</h3>
+<p>Three people stand in a row. The first fetches, the second washes, the third stacks. Each can do only one thing, and does it well. They do not have to know each other. It is enough that one passes on what the next one can take hold of.</p>
+<p>On the command line this is a pipe, the vertical stroke. <code>cat file | sort | uniq</code>. What comes out of one goes into the next. For your tool to be able to stand in this row, it has to read from standard input and write to standard output, line by line.</p>
 {gorun('wc', """
 package main
 
@@ -132,7 +159,12 @@ func main() {
 }
 """, {11: 'Read whatever is piped in.',
       15: 'Count lines, words and bytes like the Unix wc tool.'}, stdin='go is simple\nand fast to build\n', title='A tiny wc: try your own text as input')}
+<h3>A tool for counting</h3>
+<p>It is a copy of <code>wc</code>, which has existed since 1971. It reads a line, counts it, counts the words with <code>strings.Fields</code>, and the characters. The plus 1 is for the line break that the Scanner takes away.</p>
+<p>The input is &ldquo;go is simple&rdquo; and &ldquo;and fast to build&rdquo;. 2 lines, 3 plus 4 are 7 words. 12 plus 1 and 17 plus 1 makes 31. Check it by counting. Then enter a text of your own.</p>
+<p>One catch: <code>len(line)</code> counts bytes. With &ldquo;café&rdquo; there are 5 and not 4. The real wc also has two different switches for this, <code>-c</code> and <code>-m</code>. You remember why from the chapter on strings.</p>
 {sh(['$ printf "go is simple\\nand fast to build\\n" | ./wc', '2 7 31'], 'Using it in a pipe')}
+<h3>The rucksack once more</h3>
 {gomodule('embed', {'go.mod': """
 module example.com/greet
 
@@ -154,6 +186,10 @@ func main() {
 	fmt.Println("length:", len(banner))
 }
 """}, notes={'main.go': {9: 'The file is read at build time and stored in the variable.'}}, title='go:embed puts a file inside the binary (real run)')}
+<p>The text of the banner lies in a file, and with <code>//go:embed</code> it gets into the program when it is built. The length is 33, although one only sees 32 characters. The line break at the end is part of it. With <code>TrimSpace</code> it is gone when printing. Such an invisible character at the end of a file has already caused quite a few people a lot of trouble, above all with passwords that are read from a file.</p>
+<p>For a tool this is ideal: an example of the settings, a help text, a template. Everything is in the one file.</p>
+<h3>Stopping without a mess</h3>
+<p>Somebody presses Ctrl+C. Without any precautions the program is dead immediately, in the middle of writing. Half a file remains.</p>
 {gofile('signal.go', """
 ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
 defer stop()
@@ -163,10 +199,13 @@ if err := process(ctx, files); errors.Is(err, context.Canceled) {
 }
 """, {1: 'ctx is cancelled when the user presses Ctrl+C.',
       3: 'Long work checks ctx.Done() and returns early.'}, title='Stopping cleanly on Ctrl+C')}
+<p><code>signal.NotifyContext</code> turns the key press into a context. The work looks at it from time to time, &ldquo;should I stop?&rdquo;, finishes writing the line, cleans up and leaves. The 130 at the end is an agreement among the shells: 128 plus 2, and 2 is the number of the signal from Ctrl+C. In this way a script can tell whether somebody interrupted it or whether something really went wrong.</p>
+<p>If you write a file, write it under a different name first and rename it at the very end. Renaming happens in one go. Then there is either the old one or the new one, and never half of one.</p>
 ''', kw=['stdin', 'pipes', 'signal.NotifyContext', 'Ctrl+C', 'go:embed', 'embed.FS'])
 
 K.lesson('ship', 'Building and shipping your tool', f'''
-{talk('Shipping is where Go shines. Set GOOS and GOARCH to build for any system. Add minus ldflags with minus s and minus w to drop debug tables and shrink the file, and minus X to stamp a version string in. Since Go 1.18 the binary also records its module versions and Git commit, which go version minus m can print. GoReleaser automates all of this: it builds every target, makes archives and checksums, and publishes a GitHub release and Homebrew formula from one config file.')}
+<h3>Labels on the jars</h3>
+<p>Somebody rings up. &ldquo;Your program does not work.&rdquo; The first question is, &ldquo;Which version?&rdquo; If the answer is &ldquo;the one from the website, I think&rdquo;, then it will be a long afternoon. Jam without a date on it is the same thing.</p>
 {gomodule('version', {'go.mod': """
 module example.com/hello
 
@@ -182,19 +221,42 @@ func main() {
 	fmt.Println("hello version", version)
 }
 """}, cmd=(('go', 'run', '.'), ('go', 'run', '-ldflags=-X main.version=1.4.2', '.')), notes={'main.go': {5: 'A plain variable that the linker can overwrite with -X.'}}, title='Stamping a version at build time (real run)')}
+<h3>A number from outside</h3>
+<p>In the code it says <code>var version = "dev"</code>. Start it as usual and it says <code>hello version dev</code>. Then once more, with <code>-ldflags="-X main.version=1.4.2"</code>, and it says 1.4.2. The linker, which joins everything together at the end, has replaced the text. Not one line in the code was changed.</p>
+<p>It has to be a <code>var</code> and a <code>string</code>, on the outermost level. With <code>const</code> nothing happens, and there is no error message either. If you are puzzled why it still says &ldquo;dev&rdquo;, look there first.</p>
 {sh(['$ GOOS=windows GOARCH=amd64 go build -o hello.exe .',
      '$ GOOS=darwin  GOARCH=arm64 go build -o hello-mac .',
      '$ GOOS=linux   GOARCH=arm64 go build -ldflags="-s -w" -o hello-pi .',
      '$ go version -m ./hello-pi        # shows the module path and versions inside',
      '$ goreleaser release --clean       # build, archive, checksum and publish'], 'Cross compiling and releasing')}
+<h3>Five commands for the whole world</h3>
+<p>Two small words in front, <code>GOOS</code> and <code>GOARCH</code>, and from your laptop you get a program for Windows, one for a new Mac, one for a Raspberry Pi. No second computer, no virtual machine. For whoever did this in C twenty years ago, this is hard to believe.</p>
+<p>It has one condition: no C may be involved. As soon as a package needs C, you also need a C compiler for each of the targets. So look for the version in pure Go. The sqlite from the chapter on databases was one.</p>
+<p><code>go version -m</code> looks into a finished program and says which packages in which version are inside. If a security hole is reported in one of them, then you know in one second whether you are affected.</p>
+<p>GoReleaser puts all of this together: building for all the systems, packing, checksums, and publishing. The checksum is a fingerprint. With it, whoever downloads the file can check that nobody has exchanged it on the way.</p>
 ''', kw=['cross compile', 'GOOS', 'GOARCH', 'ldflags', 'version stamping', 'GoReleaser'])
 
 K.lesson('levels', 'From beginner to expert', f'''
+<h3>Where you stand</h3>
 {ladder('<p>Read os.Args and simple flags, print results.</p>',
         '<p>Subcommands with FlagSet, exit codes, stdin and stdout, errors on stderr.</p>',
         '<p>Signals with NotifyContext, go:embed, version stamping, cross compiling.</p>',
         '<p>Cobra or urfave/cli with completion, config files and env vars, GoReleaser pipelines, signed releases.</p>')}
 {grow('Parse flags.', 'Build a real tool.', 'Ship it everywhere.')}
+<h3>When a library is worth it</h3>
+<p>With three subcommands the standard library is enough, as you have seen, in 30 lines. With 40 subcommands you want help pages for each, completion with the tab key, flags that apply to all of them, and suggestions, &ldquo;did you mean list?&rdquo;. This is what Cobra is for. kubectl, Hugo and gh use it.</p>
+<p>The dividing line lies at about five to eight commands. Before that Cobra is more code than your tool itself.</p>
+<p>And something about speed. A tool that starts in 5 thousandths of a second can be called in a loop over 2,000 files, and this takes 10 seconds. One in another language, with a start of 300 thousandths, takes 10 minutes. With a single call nobody notices the difference.</p>
+<h3>A second example: the bell in the workshop of Mr Abdulrahman</h3>
+<p>On the island of Zanzibar Juma Abdulrahman has a workshop where wooden doors are carved. The orders come by telephone, and an apprentice writes them on slips. At first he wrote everything as people said it. &ldquo;A door for my aunt, you know, large, but not too large, the pattern like the neighbours.&rdquo;</p>
+<p>Juma made up a rule. First what is to be done: new, repair or paint. Then the wishes with a dash in front, and after that for whom. &ldquo;New, dash teak, dash 210 high, for Mwanaidi.&rdquo; If the height was missing, then it was 200, since this is what nearly all are. If somebody said &ldquo;dash wood&rdquo;, then the apprentice asked &ldquo;which?&rdquo;, and did not write anything until there was an answer. In the first week someone had said &ldquo;dash height tall&rdquo;, and the door was planed for three days before anyone asked what tall was.</p>
+<p>&ldquo;Repair&rdquo; is a different window. There one asks about hinges, and nobody asks about the pattern. One day somebody wanted to &ldquo;return&rdquo; one. &ldquo;We do not have that,&rdquo; said the apprentice, and he wrote a red slip. The red ones went on a separate nail. In the beginning everything hung on one nail, and one morning Hamisi began to carve the note, &ldquo;The customer is angry, please ring&rdquo;.</p>
+<p>Behind the workshop stands a chain of people. One saws, one planes, one carves, one oils. The one who planes does not know who sawed, and does not care. He takes whatever is a board. When Juma&rsquo;s nephew came, who wanted to paint first and then saw, the chain stood still.</p>
+<p>When someone has finished, there is a bell. One ring: good, the next one can start. Two: something is wrong, stop. A new carver called out, &ldquo;Oh no, a crack!&rdquo;, and rang once out of habit. The one with the oil heard one ring and began to oil. The door had to be thrown away. &ldquo;Shout what you like,&rdquo; said Juma, &ldquo;but it is the bell he listens to.&rdquo;</p>
+<p>In the evening he claps his hands. Nobody drops the chisel. Everyone finishes the flower they are working on, wipes the bench and leaves. A half carved flower cannot be continued by anyone the next day.</p>
+<p>And at the very bottom of each door, where nobody looks, there is a small number burnt in: the year, the door, the wood. In June a hotel from Pemba rang, &ldquo;One of your doors is warping.&rdquo; &ldquo;What does it say at the bottom?&rdquo; &ldquo;19-044-M.&rdquo; Mango wood, from the rainy year. Juma looked up who had got the other six, and rang them before they rang him.</p>
+<h3>A wrong belief</h3>
+<p>&ldquo;My tool is only for me, so it does not need any help and no exit code.&rdquo; In three months you will have forgotten which flag it was. Then you will put it into a script that runs at night, and it will fail there without anybody noticing. The two things cost ten minutes together. Nearly every widely used tool began with somebody who said, &ldquo;This is just for me.&rdquo;</p>
 {task('greet', 'e', 'Add a flag', '<p>Add a string flag <code>-name</code> with default <code>world</code> and a bool flag <code>-shout</code>. Parsing <code>-name Asha -shout</code> must print <code>HELLO, ASHA!</code>.</p>', """
 package main
 
@@ -235,6 +297,8 @@ func main() {
 ''', kw=['beginner', 'expert', 'flags task'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<p>Take three commands that you use, <code>git</code>, <code>ls</code> or <code>go build</code>, and take one call apart each time. What is the subcommand? Which are flags with a value, which are switches? What is left over?</p>
+<p>Then type a command that works and after it <code>echo $?</code>, and then one that goes wrong, and the same again. And finally, write something that fails with <code>&gt; file.txt</code> after it. What is on the screen, and what is in the file? Now you know which mouth it used.</p>
 {recap([
     '<b>flag</b>: Int, Bool, String, Duration return pointers. Parse stops at the first non flag. Args holds the rest.',
     '<b>Subcommands</b>: first word plus a FlagSet each. Cobra for big tools.',
