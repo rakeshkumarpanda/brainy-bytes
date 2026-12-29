@@ -103,6 +103,10 @@ K.lesson('models', 'Small, fast vision models', f'''
 <p>Look at the second line, since it answers the most frequent question. &ldquo;My model does not see small things. Do I need a larger one?&rdquo; Usually not. You need a larger picture. Let us calculate: a parcel is 60 dots wide in a picture with 1,920. At 640 it is 20 dots, at 960 it is 30. The work grows with the area: (960 ÷ 640)² = 2.25. So for a bit more than twice the work the parcel becomes one and a half times as large for the model.</p>
 <p>There is a cheaper trick. If the parcels always lie in the lower right corner, cut out this corner and give it to the model at full size. The rest of the picture is only a wall.</p>
 {see('edge-ai', 'ea-mobilenet', 'Efficient backbones', 'Small models 1.1 explains the building blocks these detectors use.')}
+<h3>A choice with real numbers</h3>
+<p>A town wants to count how many bicycles use a new path. There is a small computer with a chip of 13 TOPS on the lamp post, and it needs its electricity from a solar panel.</p>
+<p>Three sizes are tried out with 300 pictures from the real camera. The nano version finds 88 per cent of the bicycles and manages 60 pictures per second. The small one 93 per cent at 35. The medium one 95 at 14. One does not need more than 10 pictures per second, since a bicycle takes three seconds to cross the picture. So all three are fast enough.</p>
+<p>Then somebody asks what the question really was. The town wants to know whether it is 200 or 2,000 bicycles a day. An error of 7 per cent does not matter for this. But it makes a difference whether the solar panel has to deliver 4 watts or 9. So they take the small one, and let it run at only 8 pictures per second. In between the chip sleeps. The right choice was not the best model but the one that is good enough and saves electricity.</p>
 ''', kw=['YOLO', 'YOLO26', 'NMS free', 'DFL', 'Ultralytics export', 'MediaPipe Tasks', 'input size', 'nano model'])
 
 K.lesson('pre', 'Before and after the model', f'''
@@ -144,6 +148,9 @@ K.lesson('pipeline', 'Pipelines, streams and tracking', f'''
 <p>A tracker connects them. It notices where somebody was and in which direction they were walking. In the next picture it looks for the box that is closest to the expected place. This is how the person gets a number, say 17, and keeps it. If 17 crosses a line on the floor, you count one more.</p>
 <p>This also saves work. A person moves perhaps 5 dots from one picture to the next. The tracker can guess that. So let the detector run only for every second or third picture, and let the tracker fill the gaps. From one device that manages one camera you then get one for two or three.</p>
 <p>It becomes difficult if two people meet and cover each other. Then the tracker sometimes swaps the numbers. For counting this is usually no problem. If you absolutely have to know who is who, you need more, and you should ask first whether you are allowed to know it at all.</p>
+<h3>The night is different</h3>
+<p>One thing is forgotten in almost every project. The model was tested during the day. At night the camera makes the exposure time longer, and moving things become blurred. Rain leaves streaks on the lens, and a spider builds its web directly in front of it, because insects come to the light.</p>
+<p>So plan for a sign of life. Once an hour the box reports: average brightness, number of detections, temperature, time per picture. If a camera that otherwise counts 80 bicycles an hour suddenly counts zero at noon, then somebody should go and look. In most cases it is the spider.</p>
 ''', kw=['pipelining', 'throughput', 'latency', 'DeepStream', 'GStreamer', 'tracking', 'SORT', 'multiple streams', 'hardware decoder'])
 
 K.lesson('levels', 'From beginner to expert', f'''
