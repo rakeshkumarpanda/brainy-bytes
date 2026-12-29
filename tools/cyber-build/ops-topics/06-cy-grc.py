@@ -109,7 +109,7 @@ dpdp = {
 print()
 for breach, amount in dpdp.items():
     print(f"up to Rs {amount:>13,}  for {breach}")
-print("\nThe biggest GDPR fine so far: EUR 1.2 billion against Meta (Irish DPC, May 2023), for data transfers to the US.")
+print("\nThe biggest GDPR fine up to March 2026: EUR 1.2 billion against Meta (Irish DPC, May 2023), for data transfers to the US.")
 ''')
 
 K.code('vendor_tier', r'''
@@ -160,64 +160,105 @@ print(f"\nPhishing click rate fell from {before}% to {after}%: a {(before - afte
 ''')
 
 K.lesson('idea', 'Governance, risk and compliance: steering security', f'''
-{talk('So far this course has looked at how to protect, detect and respond. Governance, risk and compliance, often called GRC, is about steering all of that. Governance means deciding who is in charge, what the rules are, how much risk the organisation is willing to take, which is called its risk appetite, and how leaders check that security is working. In most companies the board of directors is responsible in the end, and a chief information security officer, the CISO, runs the programme day to day. Risk management means finding, measuring and treating risks, which the foundations chapter on risk covered with matrices, ALE and FAIR simulations. Compliance means meeting the laws, regulations, contracts and standards that apply, and proving it to auditors, customers and regulators. GRC can sound like paperwork, but it decides where the money goes, and failures here cause real harm. After the Equifax breach of 2017, US lawmakers asked why a known patch had not been applied for months, and the answers pointed to unclear ownership. In 2023 the US Securities and Exchange Commission even charged SolarWinds and its CISO over how security risks had been described to investors, although a court later dismissed most of those claims. Good governance makes security everyone’s business, with clear owners, written rules, measured results, and regular reports to leaders in words they understand.')}
-{src('ISO/IEC 27001:2022 and 27002:2022, NIST Cybersecurity Framework 2.0 (2024), CIS Controls v8, AICPA SOC 2, PCI DSS v4.0, Information Technology Act 2000 and the 2008 amendment, Digital Personal Data Protection Act 2023, CERT-In Directions (2022), RBI Cyber Security Framework (2016), GDPR (EU 2016/679), Irish DPC decision against Meta (May 2023), Budapest Convention (2001), US CFAA (1986), US House Oversight report on Equifax (2018), SEC v. SolarWinds (2023 complaint, 2024 ruling).')}
+<h3>Who is allowed to unlock the gym</h3>
+<p>A sports club has 300 members and a gym. Everybody who trains there has a key at some point. One day the ball pump is missing, then the loudspeaker, then somebody has a birthday party in there with candles on the wooden floor. At the general meeting everybody is outraged. Then somebody asks: &ldquo;Who decides who gets a key?&rdquo; It becomes quiet. Nobody had ever decided that.</p>
+<p>Until now this course has been about locks, alarms and fire extinguishers. This chapter is about the question at the general meeting. Who decides. Which rules apply. How much are we prepared to risk. And how do we notice whether anybody sticks to it.</p>
+<p>That sounds like paper. But at Equifax in 2017 a repair for a known gap was available, and there was even an instruction to install it within 48 hours. Nobody was clearly responsible for the machine in question, and nobody had checked. It was not technology that was missing.</p>
 {wwh('<b>GRC</b> is how an organisation steers security: governance sets owners, rules and risk appetite, risk management decides what to fix first, and compliance proves the rules and laws are met.',
      'Without it, security spending is random, nobody owns the gaps, laws are broken without anyone noticing, and leaders cannot judge whether the organisation is safe.',
      'Leaders approve policies and risk appetite, a CISO runs a programme based on a framework, risks are registered and treated, controls are audited, and results are reported with clear metrics.')}
-{viz('cypolicy')}
+<p>The three letters GRC stand for three questions. Governance: who steers? Risk: what could happen, and how much of it do we accept? Compliance: which laws, contracts and standards apply to us, and can we show that we keep to them?</p>
+<h3>The people in it</h3>
 {table(['Role', 'Main job'], [
     ['Board of directors', 'Owns the risk in the end, sets risk appetite, asks hard questions'],
     ['CISO', 'Runs the security programme, reports to leaders and the board'],
     ['Data protection officer (DPO)', 'Watches over personal data handling, contact for regulators'],
     ['Risk and asset owners', 'Business leaders who decide on treating risks to their systems and data'],
     ['Internal audit', 'Checks independently that controls work as described']])}
+<p>The most important word in the table is &ldquo;own&rdquo;, in the first and in the fourth row. The security officer does not own the risk. If the sales manager wants to have the customer list on his private phone, then the risk belongs to the sales manager, and he has to sign for it with his name. You would not believe how often a wish becomes smaller the moment somebody pushes a pen across the table.</p>
+<p>And the last row stands on its own for a good reason. Whoever hands out the keys should not be the one who counts them.</p>
+<h3>From a sentence to a movement of the hand</h3>
+<p>In the club they now write: &ldquo;Our gym is to be treated with care.&rdquo; Everybody agrees. Nothing changes, because nobody knows what he should do differently on Tuesday.</p>
+{viz('cypolicy')}
+<p>The animation builds up four levels. At the top is the policy, one sentence that says what we want and why, signed by the management. Below it the standard, which makes it measurable: a second factor for everybody, at least 12 characters, locked after 10 mistakes. Below that the procedure, step by step, for the one who has to do it on Monday morning. And at the bottom the guideline, a piece of advice. The first three are mandatory, the last one is not.</p>
+<p>You can check every rule with it. &ldquo;Handle passwords carefully&rdquo; is a wish. &ldquo;Everybody has a second factor, and whoever does not have one by the first of the month is locked out&rdquo; can be checked by a machine.</p>
+{src('ISO/IEC 27001:2022 and 27002:2022, NIST Cybersecurity Framework 2.0 (2024), CIS Controls v8, AICPA SOC 2, PCI DSS v4.0, Information Technology Act 2000 and the 2008 amendment, Digital Personal Data Protection Act 2023, CERT-In Directions (2022), RBI Cyber Security Framework (2016), GDPR (EU 2016/679), Irish DPC decision against Meta (May 2023), Budapest Convention (2001), US CFAA (1986), US House Oversight report on Equifax (2018), SEC v. SolarWinds (2023 complaint, 2024 ruling, dropped by the SEC in November 2025).')}
 ''', kw=['governance', 'GRC', 'risk appetite', 'board', 'CISO', 'DPO', 'policy', 'standard', 'procedure', 'guideline', 'compliance', 'Equifax', 'SolarWinds SEC'])
 
 K.lesson('frameworks', 'Frameworks: ISO 27001, NIST CSF 2.0, CIS Controls, SOC 2 and PCI DSS', f'''
-{talk('A framework is a ready made structure so you do not have to invent security from nothing. ISO/IEC 27001 is the international standard for an information security management system, an ISMS. It asks you to set the scope, assess risks, choose controls, run them, measure them and improve, in a loop called plan, do, check, act. Its 2022 version lists 93 example controls in Annex A, grouped in four themes: 37 organisational, 8 people, 14 physical and 34 technological. Companies can be certified against ISO 27001 by an accredited auditor, which customers often ask for. The NIST Cybersecurity Framework, first published in 2014, describes security outcomes in functions. Version 2.0, from February 2024, has six: Govern, Identify, Protect, Detect, Respond and Recover, with Govern new and at the centre. Organisations write a current profile and a target profile and plan the gap. The CIS Critical Security Controls, version 8, list 18 controls with 153 practical safeguards, and Implementation Group 1, with 56 safeguards, is a good starting point for small organisations. SOC 2 is an auditor’s report, from the American Institute of CPAs, on a service company’s controls against five trust services criteria: security, availability, processing integrity, confidentiality and privacy. A Type I report checks the design at one point in time, and a Type II report checks that controls worked over a period, usually 6 to 12 months. PCI DSS, now version 4.0, is the rule book for anyone who stores, processes or sends payment card data. Many controls appear in all of these, so teams keep a crosswalk, as the program below shows.')}
-{viz('cycsf')}
-{run('control_crosswalk')}
+<h3>The packing list</h3>
+<p>You can think about what you need for a camping holiday. You will forget the tin opener. Or you take the packing list of an association that has been going camping for seventy years. It has too much on it, you do not need the snow anchor. But the tin opener is there.</p>
+<p>A framework is such a list for security. There are several, because there are several kinds of journey.</p>
 {versus('Which framework for which need', ['', 'ISO/IEC 27001:2022', 'NIST CSF 2.0', 'CIS Controls v8', 'SOC 2', 'PCI DSS v4.0'], [
     ['What it is', 'Certifiable management system', 'Outcome framework and common language', 'Prioritised technical safeguards', 'Auditor’s report on a service company', 'Mandatory rules for card data'],
     ['Size', '93 Annex A controls, 4 themes', '6 functions, 22 categories', '18 controls, 153 safeguards', '5 trust services criteria', '12 requirements'],
     ['Proof', 'Certificate from an accredited body', 'Self assessment, profiles', 'Self assessment', 'Type I or Type II report', 'Assessment by a QSA or self assessment'],
     ['Best for', 'Showing customers worldwide a managed programme', 'Planning and talking to leaders', 'Knowing what to do first', 'SaaS vendors selling to companies', 'Merchants and payment firms']],
     'Use NIST CSF to plan and report, CIS Controls to decide what to do first, ISO 27001 or SOC 2 when customers need proof, and PCI DSS whenever card data is involved.')}
+<p>Read the row &ldquo;Best for&rdquo;. One wants to show something to customers. One wants to plan. One would like to know what he should do on Monday. One has to, because he accepts cards. And do not let the numbers frighten you: 93 examples in ISO, 153 at CIS. CIS has divided them into three groups for this reason. The first has 56 safeguards, and it is meant for a small company that wants to begin.</p>
+<p>For SOC 2 there are two kinds, and the difference is worth money. Type I is a photograph: on this day the rules were good. Type II is a film: over several months they were also kept to. If a supplier sends you a Type I, ask for the film.</p>
+<h3>Six words for a whole programme</h3>
+<p>The NIST framework is the one with which you can talk to a board, because it gets by with six words.</p>
+{viz('cycsf')}
+<p>Play it and pay attention to the first one, Govern. It has only been there since version 2.0 of February 2024, and it stands in the middle, not in the row. The other five are arranged round it: knowing what you have, protecting it, noticing if something happens, acting, getting going again. You already know them from the chapters before. Only somebody has to steer them.</p>
+<p>You write down where you are today, and where you want to be in a year. The gap between them is the plan.</p>
+<h3>Doing it once, showing it five times</h3>
+<p>Now the customer wants ISO, the bank wants PCI, and the board wants NIST. If you begin from the beginning each time, you do the same work three times. But &ldquo;everybody has a second factor&rdquo; is in all three, only with a different number.</p>
+{run('control_crosswalk')}
+<p>The program puts eight of its own measures next to the numbers of ISO and CIS and sorts them by the six words. Then it counts. Protect 3, Govern 2, three others 1 each, and with Recover there is a nought. Eight good measures, and none for the day on which everything is down. You do not see that as long as you look at the measures one by one. You see it only when you put them on the six shelves.</p>
 ''', kw=['framework', 'ISO 27001', 'ISMS', 'PDCA', 'Annex A', '93 controls', 'NIST CSF 2.0', 'Govern', 'profiles', 'tiers', 'CIS Controls v8', 'implementation groups', 'SOC 2', 'Type I', 'Type II', 'trust services criteria', 'PCI DSS', 'crosswalk'])
 
 K.lesson('audit', 'Audits, evidence and sampling', f'''
-{talk('An audit checks whether controls are designed well and whether they actually work. Internal auditors work for the company but report independently. External auditors, such as ISO certification bodies, SOC 2 firms and PCI qualified security assessors, come from outside. Auditors ask for evidence: screenshots of settings, exported logs, signed approvals, training records and interview notes. Because an auditor cannot check every one of thousands of changes, user accounts or tickets, they test a random sample. The maths decides how big the sample must be. If a fraction p of items are bad and the auditor tests n items picked at random, the chance of finding at least one bad item is one minus the chance that all n are good, which is one minus (1 minus p) to the power n. With a 5 percent failure rate and a sample of 25, that is only about 72 percent, so more than a quarter of audits would wrongly come out clean. To reach 95 percent confidence, the auditor needs about 59 items, as the animation and program show. Findings are rated by severity, and each gets an owner, a fix and a due date. A finding that repeats from the last audit is treated more seriously, because it shows the fix did not work.')}
+<h3>The box of strawberries</h3>
+<p>At the market you are buying a crate with 200 strawberries. The top layer is beautiful. Of course it is. You put your hand in further down and pull out three. All good. Are they all good then?</p>
+<p>You do not know, and the seller smiles. If 10 out of 200 are mouldy, that is 5 percent. With three you miss them in six cases out of seven.</p>
+<p>An auditor has the same problem. There are 200 changes to the system from last year, and each one should have been approved. He cannot read them all. So he pulls some out at random. The question is how many.</p>
 {viz('cyaudit')}
-{run('audit_sample')}
+<p>200 changes, 10 of them without approval. The sample is 25. In this draw he finds one. But that was luck too: the chance was 72 percent. Set the random draw to 3 and play again. 25 looked at, nothing found, a clean report. And there are 10 bad ones in the crate.</p>
 {fxs(fx('Chance to catch at least one exception', 'P = 1 &minus; (1 &minus; p)<sup>n</sup>', 'p = 0.05, n = 45: P &asymp; 0.9006.', key=True),
      fx('Sample size for a confidence C', 'n = &lceil; ln(1 &minus; C) / ln(1 &minus; p) &rceil;', 'C = 0.95, p = 0.05: ln 0.05 / ln 0.95 = 58.4, so n = 59.', key=True))}
+<p>The calculation goes through the back door. You do not ask &ldquo;how do I find one&rdquo;, you ask &ldquo;how do I find none&rdquo;. One draw is good with 95 percent. Two, both good: 0.95 × 0.95. 25 good ones in a row: 0.95 multiplied by itself 25 times, about 0.28. So in 28 out of 100 audits nothing is noticed. The rest, 0.72, is the chance of finding something.</p>
+<p>If you want to be 95 percent sure, you need 59. If only 2 percent are bad and you want to be 99 percent sure, 228. It becomes expensive when the mistakes are rare and you want to be very certain.</p>
+{run('audit_sample')}
+<p>The program calculates the values and then tries it out a thousand times with random draws. A sample of 25 found something in 730 of 1,000 audits. The formula had said 72.3 percent. Close together, as it should be.</p>
 {deep('Why the formula is only approximate', '<p>Picking without putting items back changes the odds a little after each pick, which the hypergeometric distribution handles exactly. When the sample is small compared with the population, the simple formula is close enough, and it errs on the safe side. Auditing standards publish tables built on the exact maths.</p>')}
+<h3>What evidence looks like</h3>
+<p>&ldquo;Do you check who has left the company?&rdquo; &ldquo;Yes, of course.&rdquo; That is a sentence. Evidence is the list of those who left in May, next to the log in which each of these accounts was locked, with the date. An auditor does not believe you less because he does not like you. His signature is worth something only because he does not believe anybody.</p>
+<p>The easiest audit is the one for which nobody has to prepare. If the evidence comes into being by itself, because the system writes it down while you work, then you send a file. If you have to put it together in the week before, you are not showing how you work. You are showing how well you can tidy up.</p>
+<p>And please: with random draws, really random. Whoever hands the auditor the 25 himself has turned the best strawberries to the top.</p>
 ''', kw=['audit', 'internal audit', 'external audit', 'evidence', 'sampling', 'confidence', 'sample size', 'exception', 'finding', 'hypergeometric', 'QSA'])
 
 K.lesson('law', 'Cyber law in India and around the world', f'''
-{talk('Laws set the minimum that organisations must do and punish people who break into systems. In India, the Information Technology Act of 2000, strengthened in 2008, is the main cyber law. Section 43 makes a person who accesses, damages or downloads from a computer without permission liable to pay compensation, and section 66 makes doing it dishonestly or fraudulently a crime, with up to three years in prison or a fine up to five lakh rupees. Section 66C covers identity theft, such as using someone’s password or digital signature, and 66D covers cheating by pretending to be someone else using a computer, which includes many online scams. Section 66F covers cyber terrorism and can carry life imprisonment. Section 43A required companies handling sensitive personal data to keep reasonable security, and section 72A punishes disclosing personal information in breach of a contract. The Digital Personal Data Protection Act of 2023 now sets rules for personal data of people in India: get valid consent, use data only for the stated purpose, keep it safe, tell the Data Protection Board and the affected people about breaches, and respect rights such as correction and erasure. Its penalties go up to 250 crore rupees for failing to keep reasonable security safeguards. CERT-In’s 2022 directions require reporting many incidents within 6 hours and keeping logs for 180 days. Regulators add sector rules, such as RBI for banks and SEBI for market firms. Around the world, the EU’s GDPR, in force since May 2018, allows fines up to 20 million euros or 4 percent of worldwide turnover, and the largest so far is 1.2 billion euros against Meta in 2023. The US Computer Fraud and Abuse Act of 1986 covers unauthorised access, and the Budapest Convention of 2001 helps countries cooperate on cyber crime.')}
-{viz('cylaw')}
-{run('fine_calc')}
+<h3>The house rules and the penal code</h3>
+<p>In a block of flats it is written that you must not mow the lawn between one and three. If you do it anyway, the neighbour is cross. If you go into his flat, the police come. Both are rules. But the second kind applies whether you have signed it or not.</p>
+<p>There are two kinds of law about computers. The one is aimed at people who do something. Getting into somebody else&rsquo;s computer is punishable almost everywhere, even if the door was open and even if you only wanted to look. The other is aimed at companies that have not looked after things.</p>
 {table(['Law', 'Where', 'Key points'], [
     ['IT Act 2000, amended 2008', 'India', 'Sec 43 compensation, 66 hacking (3 years or 5 lakh), 66C identity theft, 66D cheating by personation, 66F cyber terrorism, 72A disclosure'],
-    ['DPDP Act 2023', 'India', 'Consent and purpose, breach notice to the Board and people, penalties up to 250 crore rupees'],
+    ['DPDP Act 2023', 'India', 'Consent and purpose, breach notice to the Board and people, penalties up to 250 crore rupees. Rules of November 2025, main duties from May 2027'],
     ['CERT-In Directions 2022', 'India', 'Report within 6 hours, keep logs 180 days, synchronise clocks'],
     ['GDPR (2016, applies from 2018)', 'EU and anyone handling EU residents’ data', 'Principles in article 5, privacy by design (25), 72 hour notice (33), DPIA (35), fines up to 4% (83)'],
     ['CFAA 1986', 'USA', 'Unauthorised access to protected computers'],
     ['Budapest Convention 2001', 'International treaty', 'Common definitions of cyber crimes and cooperation between countries']])}
+<p>Start with your own country and read what you find there. In India the IT Act is the law against intruders, with section 66 for hacking, 66C for stolen identity and 66D for fraud under a false name. The newer DPDP Act of 2023 is aimed at those who hold data about people. Its rules were published in November 2025, and most of the duties apply from May 2027. In Europe the GDPR has been doing this since 2018, and it applies to a company in Pune as well if that company offers something to people in Paris.</p>
+<p>Computers do not stop at borders, so states have had a treaty since 2001, the Budapest Convention, in which they agreed on what is a crime and how they help each other. In October 2025 a convention of the United Nations was added, which was opened for signature in Hanoi.</p>
+<h3>Which clock is ticking?</h3>
+{viz('cylaw')}
+<p>Here you can put a case together. Begin with the setting that is there: customer names, no people from the EU, not a bank. Two duties appear, the report to CERT-In within 6 hours, and the notice under the data protection act. Then set &ldquo;people in the EU&rdquo; to yes, and the 72 hours of the GDPR are added. Then card data at a bank, and the card companies and the central bank join in.</p>
+<p>The incident is the same every time. What changes is only whose data was in it. That is why a list of which data lies where is not a piece of paper for the auditor. It is the first thing that somebody asks at three in the morning.</p>
+<h3>How big is the stick?</h3>
+{run('fine_calc')}
+<p>For serious breaches the GDPR has the rule: 20 million euros or 4 percent of the turnover worldwide, whichever is higher. For a company with 50 million in turnover that is the 20 million, and it would be the end. With 500 million both come out the same. With 2 billion it is 80 million. The rule has been built in such a way that it hurts the small and the large. These are upper limits, most fines are far below them. The highest up to March 2026 was 1.2 billion euros against Meta, imposed in Ireland in 2023.</p>
+<p>In India the Act has fixed amounts, up to 250 crore rupees, which is 2.5 billion, if somebody has not taken sensible precautions.</p>
 {fxs(fx('GDPR maximum fine (serious breaches)', 'fine<sub>max</sub> = max(20000000, 0.04 &times; worldwide turnover) euros', 'Turnover 2 billion euros: max(20 million, 80 million) = 80 million.', key=True),
      fx('Return on security investment', 'ROSI = (ALE before &minus; ALE after &minus; cost) / cost', 'ALE 50 lakh to 10 lakh for a cost of 15 lakh: (40 &minus; 15) / 15 &asymp; 1.67.'))}
+<p>The second card turns it round and asks whether a protection is worth it. Before: 50 lakh of damage expected per year. After: 10. It costs 15. 40 saved, minus 15, divided by 15, makes 1.67. For every rupee you get it back and another 1.67 on top. The formula is simple. What is difficult is the 50, and you should say openly that it is an estimate.</p>
 {note('This lesson explains the law in general terms for learning. For a real case, get advice from a qualified lawyer, because details, rules and court decisions change.', 'warn')}
 ''', kw=['cyber law', 'IT Act 2000', 'section 43', 'section 66', '66C', '66D', '66F', '43A', '72A', 'DPDP Act 2023', 'Data Protection Board', 'CERT-In', 'RBI', 'SEBI', 'GDPR', 'article 83', 'Meta fine', 'CFAA', 'Budapest Convention'])
 
 K.lesson('privacy', 'Privacy, third parties and people', f'''
-{talk('Privacy is not the same as security. Security keeps data safe from people who should not have it. Privacy is about whether the organisation should collect and use the data at all, and whether it is fair to the person it belongs to. GDPR article 5 lists the principles: lawful, fair and transparent use, purpose limitation, data minimisation, accuracy, storage limitation, integrity and confidentiality, and accountability. India’s DPDP Act follows similar ideas. Privacy by design, a term from Ann Cavoukian, a privacy commissioner in Canada, means building these protections in from the start. For risky new projects, such as face recognition or tracking large numbers of people, a data protection impact assessment, DPIA, is done before launch, as the program below screens for. Next, third parties. Most organisations depend on hundreds of suppliers, and many breaches start there. The 2013 Target breach began with stolen credentials from a heating and air conditioning contractor. Third party risk management means tiering suppliers by how much data and access they have, asking for evidence such as SOC 2 reports or ISO certificates, writing security duties into contracts, and reviewing the riskiest ones every year. Last, people. Security awareness training, phishing simulations and a culture where staff report mistakes quickly are controls too, and they can be measured, as the metrics program shows.')}
-{run('dpia_check')}
-{run('vendor_tier')}
-{run('security_metrics')}
-{fxs(fx('Weighted vendor risk', 'R = &Sigma; w<sub>i</sub> s<sub>i</sub>, with &Sigma; w<sub>i</sub> = 1', 'Weights 0.4, 0.3, 0.3 and scores 80, 50, 70: 32 + 15 + 21 = 68, so tier 1.', key=True),
-     fx('Relative change', 'change = (before &minus; after) / before', 'Click rate 18% to 6%: 12 / 18 &asymp; 66.7% lower.'))}
+<h3>The very safe diary</h3>
+<p>A father reads his daughter&rsquo;s diary. Afterwards he puts it in a safe, with a combination that nobody else knows. Is the diary secure? Completely. Is that all right? No, not at all.</p>
+<p>This is the difference between security and privacy. Security asks whether a stranger can get at it. Privacy asks what you are doing with it yourself, and whether you should have it at all.</p>
 {table(['GDPR article 5 principle', 'In plain words'], [
     ['Lawfulness, fairness, transparency', 'Have a legal reason, be fair, tell people what you do'],
     ['Purpose limitation', 'Use data only for the reason you collected it'],
@@ -226,10 +267,28 @@ K.lesson('privacy', 'Privacy, third parties and people', f'''
     ['Storage limitation', 'Delete it when you no longer need it'],
     ['Integrity and confidentiality', 'Keep it secure'],
     ['Accountability', 'Be able to prove you follow all of the above']])}
+<p>The seven principles are common sense if you imagine a guest book. Say why you are laying it out. Do not use the addresses for advertising if you said it was for the thank you cards. Do not ask for the date of birth if you do not need it. And burn it when the cards have been sent. The third and the fifth principle are also the cheapest security there is. What you do not have cannot be stolen from you.</p>
+<h3>Asking before you build</h3>
+<p>For projects that could be hard on people, you think in writing beforehand. This is called a data protection impact assessment, DPIA.</p>
+{run('dpia_check')}
+<p>Three projects. The canteen menu app: no personal data, nothing to do. Face recognition at the gate: sensitive, monitoring, new technology, three signs, so yes. The loyalty card for five million customers: that looks harmless. But it is very large, and it records who buys what and when. Two signs, yes as well. The rule of thumb is that from two signs on you think it over in writing.</p>
+<h3>The key of the heating engineer</h3>
+<p>The attackers of Target in 2013 came in with the login of a company that looked after the heating and the cooling. Nobody had asked what that company does with its passwords.</p>
+<p>You cannot test every supplier as if he were a bank. So you sort them.</p>
+{run('vendor_tier')}
+<p>The payroll service gets 75, the backup provider 63.5, both in the top group. The supplier of the office plants gets 17. He brings a rubber plant and has no login. The score is a weighted average, how much data, how much access, how important, and what matters is not the decimal place. What matters is that you have more time for the payroll service because you do not send the gardener a questionnaire with 200 questions.</p>
+<h3>Five numbers for the board</h3>
+{run('security_metrics')}
+<p>Look at the third column, the target. Without it 92 percent for the second factor would sound like a good mark. With &ldquo;at least 99&rdquo; next to it, it says <code>ACTION NEEDED</code>, and rightly so. If a company has 1,000 accounts, then 80 are open, and it is one of these 80 that somebody is looking for.</p>
+{fxs(fx('Weighted vendor risk', 'R = &Sigma; w<sub>i</sub> s<sub>i</sub>, with &Sigma; w<sub>i</sub> = 1', 'Weights 0.4, 0.3, 0.3 and scores 80, 50, 70: 32 + 15 + 21 = 68, so tier 1.', key=True),
+     fx('Relative change', 'change = (before &minus; after) / before', 'Click rate 18% to 6%: 12 / 18 &asymp; 66.7% lower.'))}
+<p>The last line of the output is the one you may be pleased about: from 18 to 6 percent fell for the practice mail. That is 12 of 18, two thirds less. But read it properly too. &ldquo;66.7 percent less&rdquo; and &ldquo;12 percentage points less&rdquo; are the same fact, and somebody who wants to sell you something always chooses the bigger number. And a clicking rate only stays honest if nobody is punished for it. Otherwise people do not click less. They just do not report it any more.</p>
 ''', kw=['privacy', 'privacy by design', 'Ann Cavoukian', 'GDPR article 5', 'data minimisation', 'purpose limitation', 'DPIA', 'third party risk', 'vendor tiering', 'SOC 2 report', 'Target HVAC', 'security awareness', 'phishing simulation', 'KPI', 'KRI', 'metrics'])
 
 K.lesson('versus', 'Compliance and security compared', f'''
-{talk('Being compliant and being secure are related but not the same. Compliance proves you meet a written set of rules at the time of the audit. Security is the real ability to resist and recover from attacks every day. Target was certified as PCI compliant shortly before its 2013 breach. A good programme uses compliance as a floor and a source of discipline, and keeps going beyond it.')}
+<h3>Inspected on Monday</h3>
+<p>A car has a new sticker. It was at the garage on Monday, everything was all right. On Wednesday it drives over a kerb. On Friday the sticker is still there, and nobody would say that it is lying. It says that on Monday everything was all right.</p>
+<p>Target had been found compliant with the card standard only shortly before the break-in.</p>
 {versus('Compliant versus secure', ['', 'Compliance focus', 'Security focus'], [
     ['Question', 'Do we meet the rules and can we prove it?', 'Can we stop, detect and recover from real attacks?'],
     ['Timing', 'Point in time or audit period', 'Every day'],
@@ -237,10 +296,12 @@ K.lesson('versus', 'Compliance and security compared', f'''
     ['Risk', 'Box ticking that misses new threats', 'Spending without proof for customers and regulators'],
     ['Best use', 'Floor of good practice, discipline, trust with customers', 'Reducing real risk beyond the floor']],
     'Aim to be secure, and let compliance be the evidence. Map controls once to many frameworks, so the same work satisfies every audit.')}
+<p>The two columns are not opponents. Compliance is a floor below which you do not fall, and it forces you to do dull things that you would otherwise put off. For a customer who does not know you, the certificate is the only thing he can see. But it answers a different question. The left column asks &ldquo;can we show it?&rdquo;. The right one asks &ldquo;does it hold?&rdquo;.</p>
+<p>A sign that a company is confusing the two is a certain sentence: &ldquo;Do we have to do that, or does nobody ask about it?&rdquo;</p>
 ''', kw=['compliance versus security', 'box ticking', 'Target PCI', 'continuous compliance'])
 
 K.lesson('levels', 'From beginner to expert', f'''
-{talk('A beginner knows that organisations have security rules, that laws protect personal data, and that breaking into computers is a crime. A student can compare frameworks, compute sample sizes and fines, and explain the main Indian and EU laws. A professional runs an ISMS, audits, vendor programmes and board reporting. Experts shape policy and law, lead large compliance programmes and research how to measure security well.')}
+<p>At a board game the smallest child can say: &ldquo;That is cheating!&rdquo; The older one knows the rules by heart. The best one knows why the rule is there and suggests a better one for the next game.</p>
 {ladder(
     '<p>Schools and companies write rules about using computers safely, and the law punishes people who break into computers or misuse other people’s data.</p>',
     '<p>Policy, standard, procedure, guideline. ISO 27001 Annex A themes, NIST CSF 2.0 functions, CIS IGs, SOC 2 types, PCI DSS. Audit sampling maths, GDPR and DPDP fines, IT Act sections.</p>',
@@ -249,9 +310,27 @@ K.lesson('levels', 'From beginner to expert', f'''
 {grow('Explain why organisations write security rules and why laws protect data.',
       'Compare frameworks, size audit samples and work out fines.',
       'Run governance, compliance and reporting for a whole organisation.')}
+<p>If this field appeals to you, begin with a single page. Take a club, a shop or your own family, and write down: what is worth protecting here, who decides, which three rules apply, and how would we notice that somebody is not keeping to them. Whoever can write this page so that it is read can do the rest of this work as well.</p>
 ''', kw=['beginner', 'expert', 'CISSP', 'CISM', 'CISA', 'Tallinn Manual'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<h3>A second example: the music school in Sligo</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>In Sligo in Ireland, Niamh runs a music school with 26 teachers and 700 pupils. The town would like to run a big project for schools with her. In the contract there is a sentence: &ldquo;The contractor shall demonstrate appropriate information security measures.&rdquo; Niamh reads it three times. Then she calls Declan, who teaches percussion and used to work for an insurance company.</p>
+<p>Declan brings a book of 60 pages that he has found on the internet, with a gap for the name of the company. &ldquo;We could sign this,&rdquo; he says. Niamh reads a bit of it. On page 14 it says that the security committee meets monthly. &ldquo;Who is that, our security committee?&rdquo; They put the book away.</p>
+<p>They begin with a big sheet of paper. What do we have? Names of children, telephone numbers of parents, bank details for the fees. And notes on some of the pupils: who has trouble hearing, who should not be picked up by their father. Niamh had never thought of that as &ldquo;data&rdquo;. It is in a table that all 26 teachers can open.</p>
+<p>Then: who decides? They write it down. Niamh owns the risk. Declan looks after it. Old Mr. Feeney from the parents&rsquo; council, who used to be a bookkeeper, counts afterwards.</p>
+<p>They write four sentences as rules, and below each one how you notice. &ldquo;Notes about a child are only seen by the teacher who teaches it.&rdquo; You can check that. &ldquo;Whoever leaves loses access on the last day.&rdquo; You can check that too. &ldquo;Everybody has a second factor.&rdquo; There is a long groan from the cello.</p>
+<p>In November Mr. Feeney comes with a pencil. 9 teachers have left in the last three years. He does not ask whether their access has been removed. He asks for the list. With so few he needs no random sample, he takes all of them. Seven are locked. Two are still open, and one of them belongs to a colleague who died in the spring. Nobody says anything for a while.</p>
+<p>Declan does not write &ldquo;human error&rdquo; in the report. He asks who should have known. The office knows when somebody leaves, because it stops the salary. But nobody had told the office that it should then also tell Declan. From now on it says so on the form for the last salary, in one line, with a box.</p>
+<p>When the woman from the town comes, Niamh shows her four sentences, the sheet of paper and Mr. Feeney&rsquo;s report with the two open accounts. &ldquo;You are showing me your mistakes?&rdquo; asks the woman. &ldquo;I am showing you that we find them,&rdquo; says Niamh. She gets the contract. The book with the 60 pages is lying under the short leg of the piano.</p>
+<h3>A wrong belief: &ldquo;We have a policy for that&rdquo;</h3>
+<p>A policy is a piece of paper. It protects nobody. If you find a document of 80 pages in a company, then ask three people in the corridor what is in it. If nobody knows, the company does not have a rule. It has a document.</p>
+<p>The other way round also happens. There are companies without any paper in which everything works, because one person has it all in their head. Then that person goes on holiday.</p>
+<p>The short rule that everybody knows and that somebody checks beats the long one that is complete.</p>
+<h3>What you should take with you</h3>
+<ul><li>Somebody has to own the risk, with a name and a signature.</li><li>A rule is a rule when you can see whether it is being kept.</li><li>Packing lists are there to be used. Sort your measures on six shelves and look for the empty one.</li><li>A sample of 25 misses the 5 percent in more than one out of four audits.</li><li>Which law applies depends on whose data it is.</li><li>Data that you do not have needs no safe.</li><li>The sticker tells you about Monday.</li></ul>
+<p>Something for today: look for the privacy notice of a service that you use every day, and answer only three questions from it. What do they know about me, what for, and when do they delete it? If you cannot find the third answer, you have found something.</p>
 {recap([
     '<b>GRC</b>: governance (owners, rules, risk appetite), risk management, compliance with proof. Board, CISO, DPO. Policy, standard, procedure, guideline.',
     '<b>Frameworks</b>: ISO 27001:2022 (93 controls, 4 themes, PDCA, certifiable), NIST CSF 2.0 (Govern, Identify, Protect, Detect, Respond, Recover), CIS v8 (18 controls, IG1 56), SOC 2 Type I and II, PCI DSS v4.0.',
