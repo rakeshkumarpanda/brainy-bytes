@@ -137,6 +137,13 @@ K.lesson('what', 'Agents that survive a crash', f'''
 <p>Now take the second suggestion, nothing saved and no key. It begins at the front. A second train, a second hotel, a second charge. Nobody has made a mistake in the ordinary sense. Every single line of the program was right.</p>
 <p>With the third nothing is saved, but the payment has a key. It does everything again, but the bank says, &ldquo;I know this one.&rdquo; So the key saves you from the worst without the history. With both together you are on the safe side.</p>
 <p>Then drag the crash through all the positions, from 0 to 3, and each time ask yourself before you press Play: how many charges will there be?</p>
+<h3>Why long runs nearly always break somewhere</h3>
+<p>It is worth doing this sum once, since it surprises nearly everybody. Suppose that each step of an agent succeeds in 99 of 100 cases. This is good. With one step it is 99 per cent. And with 20 in a row?</p>
+<p>0.99 × 0.99 × ... twenty times = 0.82</p>
+<p>So in nearly every fifth run something fails somewhere, although each individual step is so reliable. With 100 steps it is 0.37. Then failing is the normal case.</p>
+<p>Now give each step a second attempt. A step then only fails if both go wrong, 0.01 × 0.01 = 0.0001. It succeeds with 0.9999, and twenty in a row:</p>
+<p>0.9999 × ... twenty times = 0.998</p>
+<p>From 82 to 99.8 per cent, by one single rule: if it did not work, try it again once. But this only applies if the attempt can be repeated without harm, and if one remembers which steps have already succeeded. Without the scan every new attempt would begin in Pune again, and you would be back at 0.82.</p>
 ''', kw=['durable execution', 'crash', 'restart', 'long running', 'exactly once'])
 
 K.lesson('replay', 'Recording and replaying steps', f'''
@@ -151,6 +158,13 @@ K.lesson('replay', 'Recording and replaying steps', f'''
 <p>First: between the steps the program has to do the same thing each time. If it says there, &ldquo;If it is before noon, take the train, otherwise the bus,&rdquo; then at the second run it may turn off in a different direction, and the ticks no longer fit. The clock, chance, everything that comes from outside has to be a step of its own, whose result is recorded. This also applies to the model. It answers a little differently each time. So a call to the model is a step, and its answer is written down.</p>
 <p>Second: there is a tiny gap. The step is done, and before the tick is made, the power goes off. The card has been charged, but there is no tick. No system in the world can close this gap completely. This is why the idempotency key is needed in addition. The two are like belt and braces.</p>
 {note('Replay only works if the workflow code makes the same decisions each time. Keep randomness, the clock and network calls inside recorded steps, never in the workflow logic itself.', 'warn')}
+<h3>Where the key comes from</h3>
+<p>The idempotency key has to be the same with the second attempt, and different with a new wish. This is more difficult than it sounds. Look at three suggestions.</p>
+<p>A random number that is made anew with each call. With the second attempt it is a different one. The bank says, &ldquo;I do not know this one,&rdquo; and charges again. Useless.</p>
+<p>The number of the customer. With the second attempt it is the same, very good. But if the same customer books another journey tomorrow, the bank says, &ldquo;I have already done that,&rdquo; and does not charge. Too coarse.</p>
+<p>The number of the run together with the name of the step: &ldquo;trip-7731-charge&rdquo;. With a restart it is the same, since it is still run 7731. With tomorrow&rsquo;s journey it is 7802. This one is right.</p>
+<p>So the key describes the intention and not the attempt. &ldquo;The payment for this one journey.&rdquo; The bags of medicine from the example below work in the same way: there is one bag for step 3 of this night, for this man. Not one per attempt, and not one for all the nights.</p>
+<p>And decide on it before you begin and write it down before the first attempt. If it is only made at the moment of paying and the computer crashes immediately after that, nobody knows any more what it was.</p>
 ''', kw=['event history', 'replay', 'record', 'deterministic', 'side effects'])
 
 K.lesson('retry', 'Retries, backoff and idempotency', f'''
