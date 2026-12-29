@@ -76,6 +76,10 @@ func TestAbs(t *testing.T) {
     ['<code>go test -race</code>', 'Run with the data race detector']])}
 <h3>What a test is good for if everything works</h3>
 <p>People like to say, &ldquo;It works, I tried it out.&rdquo; And that is true, today. The test is for the day in half a year on which somebody changes <code>Abs</code> because it should also be able to do something else. Then nobody tries it out again with all the old cases. The test does. Each time, without getting bored.</p>
+<h3>The three steps that every test has</h3>
+<p>Look closely, and you will find the same thing in each one. Prepare: what has to be there? Do: one single call. Check: is it what I expected? With Add the preparation is missing, as nothing is needed. With a shopping basket one first has to put something in.</p>
+<p>If in a test the &ldquo;do&rdquo; occurs three times, then it is three tests. If the preparation takes up 40 lines, then the function that you are testing is too closely tied to everything else. The test is not the problem here. It is the first one that has noticed it.</p>
+<p>And a test must not depend on another one. Go may run them in any order, <code>go test -shuffle=on</code> does this on purpose. If one only works because another has left something behind, then you have two people who cannot leave the house without each other.</p>
 ''', kw=['go test', '_test.go', 'testing.T', 't.Errorf', 't.Fatalf'])
 
 K.lesson('table', 'Table driven tests and subtests', f'''
@@ -136,6 +140,9 @@ func TestAbs(t *testing.T) {
 <p>Think of the edges. Zero. One. Minus one. Empty. Exactly the limit, one below it and one above. A very large one. Something with an umlaut. Mistakes do not sit in the middle of the field, they sit at the fence. If from 18 on something is allowed, then 17, 18 and 19 belong in it, and 35 can stay out.</p>
 <p>And whenever a mistake is found in real life, it becomes a row. First the row, then you see it go red, then you repair it, and then it is green. After a year your table is a diary of everything that ever went wrong. None of it will come back.</p>
 {note('Run one row with <code>go test -run TestAbs/negative</code>. The part after the slash matches the subtest name.', 'tip')}
+<h3>Comparing larger things</h3>
+<p>For numbers and texts there is <code>!=</code>. For slices there is <code>slices.Equal</code>, for maps <code>maps.Equal</code>. For large structs with structs in them people often take the package <code>go-cmp</code>. It says not only that two things are different but also where. &ldquo;Items[2].Price: got 45, want 54.&rdquo; With 40 fields this is worth a great deal.</p>
+<p>With errors, do not compare the text. Give your table a column <code>wantErr</code> with the named error and check it with <code>errors.Is</code>. You know why from the chapter on errors. The text gets improved at some time, and then 20 tests are red, although nothing is broken.</p>
 ''', kw=['table driven tests', 't.Run', 'subtests', 'test cases'])
 
 K.lesson('helpers', 'Helpers, cleanup and test tools', f'''
@@ -222,6 +229,10 @@ func TestSave(t *testing.T) {
 <p><code>t.Parallel()</code> says, &ldquo;This one may run beside others.&rdquo; In the output there is a <code>PAUSE</code> and later a <code>CONT</code>. The test steps aside, lets the others go first, and then the parallel ones run together.</p>
 <h3>100 percent of what</h3>
 <p>At the end it says <code>coverage: 100.0%</code>. Every line was carried out at least once. This is nice and says less than one thinks. A line that was carried out has not been checked. One can write a test that calls everything and compares nothing. It has 100 percent and finds no mistake at all. Use the number the other way round. Where it is 0, nobody has ever looked.</p>
+<h3>A stand in for the outside world</h3>
+<p>Your function sends an email. The test must not do this. So your function takes something that has a <code>Send</code> method, an interface. In the real program it is the mail server. In the test it is a small struct that only writes down what was sent.</p>
+<p>After this the test can ask, &ldquo;Was one sent? To whom? Did her name stand in it?&rdquo; And it can do something that would be hard with a real server: refuse. &ldquo;The mail server says no.&rdquo; What does your program do then? In real life this happens once a month at night. In the test it happens now, in a thousandth of a second, as often as you like.</p>
+<p>You do not need a library for this. Five lines, a struct with a slice in it. In Go most people write this by hand, and anybody can read it.</p>
 ''', kw=['t.Helper', 't.Cleanup', 't.TempDir', 't.Parallel', 't.Context', 'httptest', 'coverage'])
 
 K.lesson('bench', 'Benchmarks and examples', f'''
@@ -292,10 +303,16 @@ func ExampleJoinBuilder() {
 <h3>The example that is also a test</h3>
 <p><code>ExampleJoinBuilder</code> prints something, and below it there is a comment <code>// Output: Gopher</code>. Go carries it out and compares. And at the same time it appears in the documentation of the package. So the example in the instructions can never be out of date, because otherwise the test is red. Everybody who has ever copied an example from the internet that did not work knows what this is worth.</p>
 {note('Benchmark numbers depend on the machine and on what else is running. Compare two versions on the same machine, run several times with <code>-count=10</code>, and use the benchstat tool to see if a change is real.', 'warn')}
+<h3>Making sure that it is not chance</h3>
+<p>A single run says little. On the computer something else is running, it gets warm, and it slows down. Say that the first run says 293 and the second 310. Did you make it worse, or did an update start?</p>
+<p>Do it ten times, <code>-count=10</code>, and save it in a file. Then change the code, ten more, into a second file. The tool <code>benchstat</code> puts both side by side and says, for example, &ldquo;-56%, p=0.000&rdquo;. The p is the important thing. It says how likely it is that it was only chance. If it says &ldquo;~&rdquo;, then there is no difference that one could trust, even if one number is a little smaller. Many celebrated improvements disappear at this point. It is better if this happens at your desk than in a meeting.</p>
 ''', kw=['benchmark', 'b.Loop', 'benchmem', 'allocations', 'Example tests', 'strings.Builder'])
 
 K.lesson('levels', 'From beginner to expert', f'''
 <h3>Where you stand</h3>
+<h3>What not to test</h3>
+<p>One can also overdo it. Whether Go can add up has been tested by others. A function that only passes on a value does not need a test of its own. If you test every small inner function separately, then each time you tidy up you have to rewrite 30 tests although nothing has changed on the outside.</p>
+<p>Test what somebody from outside notices. The answer to a request, the content of the file, the total on the invoice. If you can throw away the inside completely and write it anew and the tests stay green, then they are at the right place. A good question to end with is this: if this test went red, would anybody have to be told? If not, it can go.</p>
 {ladder('<p>Write TestXxx functions, run go test, read failures.</p>',
         '<p>Table driven tests with t.Run, helpers, TempDir, httptest, coverage.</p>',
         '<p>Benchmarks with b.Loop and -benchmem, examples, parallel tests, the race detector in CI.</p>',
