@@ -120,6 +120,13 @@ K.lesson('build', 'Build the plan step by step in the GUI', f'''
 {run('ramp')}
 <p>The first at 0.0, the second at 1.0, the last at 4.0. So not at 5. The five seconds are divided by five people, and the first one is allowed to go at once. If you had entered 0, they would all have come through the door in the same moment. This is hardly ever what you want. In real life 500 people do not click within the same millisecond, and the server would be dealing with 500 new connections before it has even served the first one.</p>
 <p>As a rule of thumb for small tests: at first make the ramp up in seconds as large as the number of people. Later you will be more precise about it.</p>
+<h3>The smaller settings and what they do</h3>
+<p>Below the two large numbers there are some more fields, and it is worth knowing them, because they often explain why a plan behaves oddly.</p>
+<p>The loop count says how many rounds each person makes. If you tick &ldquo;Infinite&rdquo; next to it, they never stop, and then you have to say somewhere else when it is over. We take two, since we want to be able to count.</p>
+<p>&ldquo;Same user on each iteration&rdquo; is ticked. It means that the person keeps their slip, the cookie, in the second round. If you take the tick away, somebody new comes through the door in each round. For a shop in which people look at several things, the first is right. For a page on which one is a stranger every time, the second.</p>
+<p>And above that there is the question of what is to happen if a request goes wrong. &ldquo;Continue&rdquo; means that the person goes on as if nothing had happened. This is all right for our two pages. If the first page were a sign-in, it would be senseless to go on without it. We will come to that later.</p>
+<h3>Checking before the start</h3>
+<p>Before you press the arrow, go through the tree from the top to the bottom with your finger and tell somebody next to you what each element does. &ldquo;Here is the address. Here are the cookies. Here five people come. They look at the start page, and we check whether it is the right one.&rdquo; If you get stuck at one of them, you have found the place that you have not yet understood. If nobody is there, tell it to the houseplant. It sounds silly, and it works.</p>
 ''', kw=['first test plan', 'Thread Group', 'HTTP Request', 'HTTP Request Defaults', 'Response Assertion', 'Constant Timer', 'View Results Tree', 'save jmx'])
 
 K.lesson('gui', 'Run it in the GUI and read the results', f'''
@@ -138,6 +145,10 @@ K.lesson('gui', 'Run it in the GUI and read the results', f'''
 <h3>The summary</h3>
 <p>The Summary Report has one row for each name. Ten times start page, ten times product list. Why ten? Five people, two rounds each. If you see another number, you know at once that something is different from what you had planned.</p>
 {note('View Results Tree keeps every response in memory. Use it to debug with a few threads, then disable it (Ctrl+T) before any real load.', 'warn')}
+<h3>The order in which to look</h3>
+<p>When something is red, always go in the same order. First the code. 404 means that the page does not exist, so there is a mistake in the path. 500 means that the server stumbled. No code at all, and in its place a sentence with &ldquo;Connection&rdquo;, means that you did not even get through to the server.</p>
+<p>Then the request. Is the address right, is the port right, was something sent that should not have been? Then the answer. Read the first lines, not all of it. And only at the very end look at your assertion, since it may be the one that is wrong. In half of all cases a letter is missing in the expected text, and the server did everything right.</p>
+<p>With this order it takes less than a minute. Without an order you change three things at once, it works again, and you do not know which of them it was.</p>
 ''', kw=['run test', 'View Results Tree', 'Summary Report', 'sampler result', 'response data', 'debug'])
 
 K.lesson('cli', 'Run it the right way: CLI mode', f'''
@@ -171,6 +182,10 @@ K.lesson('cli', 'Run it the right way: CLI mode', f'''
 <p>(46 + 21 + 24) ÷ 3 = 30.3</p>
 <p>With this you see that no magic is needed for a report. Everything that the beautiful dashboards show later on comes from this file. If you keep it, you can still make a new report from it in a year&rsquo;s time. If you lose it, the test never took place.</p>
 <p>One row in it is instructive: the start page with the number 500, &ldquo;Server Error&rdquo;, took 24 ms. It is just as fast as the good ones. Nobody would notice from the times that somebody got an error page. This is why there is always a column for the errors next to the one for the time.</p>
+<h3>When the numbers are not the same on your computer</h3>
+<p>You will build the same plan and get other times, perhaps 24 ms in place of 21, or 35. This is as it should be. Your computer is a different one, and at the same moment it is doing other things as well. What has to be the same are the counts: 20 samples, ten for each page, no errors. And the length should be about eight seconds, since this is determined by your pauses and not by the speed of the computer.</p>
+<p>So get used to dividing the results into two kinds. Some numbers follow from your plan, and you can calculate them beforehand. If they are not right, the plan is wrong. The others are the actual measurement. You could not have known them, and this is why you are doing the whole thing.</p>
+<p>If you want to know how much the second kind varies, run the test three times one after another without changing anything. Write down the average each time. If you get 22, 21 and 23, then a difference of 1 means nothing at all. Later, when somebody says, &ldquo;The new version is 1 ms faster,&rdquo; you will smile and ask how often they measured.</p>
 ''', kw=['CLI mode', 'non GUI', 'jmeter -n -t -l', 'results.jtl', 'summary line'])
 
 K.lesson('levels', 'From beginner to expert', f'''
