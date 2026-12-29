@@ -208,17 +208,30 @@ print("open after:", sum(1 for f in files if not f.closed))
 ''')
 
 K.lesson('idea', 'Context managers and the with statement', f'''
+<h3>The borrowed key</h3>
+<p>At the reception of a holiday home you borrow the key to the sauna. You go in, sweat, come out and give the key back. It is quite simple, and nevertheless every few days a key is missing. Somebody was called away. Somebody felt unwell. Somebody simply forgot.</p>
+<p>The owner has an idea. The door gets a spring, and the key hangs on a chain at the door frame. Whoever goes in takes it from the hook, and whoever comes out, for whatever reason, finds it back on the hook. Nobody has to think of it any more.</p>
+<p>Programs borrow things all the time: a file, a connection to a database, a lock, a temporary folder. All of these have to be given back. The <code>with</code> statement is the door with the spring. What you borrow is called a resource, and the object that looks after taking and returning is called a context manager.</p>
 {src('Python 3.14 language reference (the with statement), the data model section on context managers, the contextlib documentation, PEP 343 and PCPP-32-101 block 1.')}
 {wwh('A <b>context manager</b> is an object that sets something up at the start of a block and cleans it up at the end, whatever happens in between. The <b>with</b> statement uses it: with open(path) as f: opens a file and promises to close it.',
      'Programs borrow things that must be given back: files, network connections, locks, temporary folders, changed settings. If an error happens halfway, or a return leaves early, the clean up line is easy to skip. A leaked file or a lock that is never released can crash a server hours later. Writing try and finally everywhere works but is long and easy to get wrong.',
      'with X as v: calls X.__enter__() and stores its return value in v. The body runs. When the body ends, normally, by return, or by an exception, Python calls X.__exit__(type, error, traceback). If __exit__ returns a true value the exception is suppressed, otherwise it continues.')}
 {viz('pywith')}
+<p>Choose the case at the top. Begin with &ldquo;the body works&rdquo;, so that you know the ordinary course of events. Then choose the case with the error. Watch the arrow with the error: it flies out of the block, but first it has to go past <code>__exit__</code>. In the third case <code>__exit__</code> returns True, and the error ends there.</p>
 {run('files')}
+<p>The first <code>with</code> opens the file, writes and closes. In the second one an exception is raised in the middle of the block. Two lines later it says &ldquo;closed anyway? True&rdquo;. That is the whole point. No matter how you leave the block, in an orderly way, with <code>return</code>, with <code>break</code> or on a stretcher, the door closes behind you.</p>
+<p>At the bottom is the same thing written by hand, with <code>try</code> and <code>finally</code>. It works just as well. But you would have to write it each time and think of it each time.</p>
 {note('A file object is its own context manager: its __exit__ calls close(). Always open files with with. In CPython an unclosed file is usually closed by garbage collection, but other Pythons (PyPy) and long running programs can run out of file handles first.', 'tip')}
+<h3>What happens if one forgets</h3>
+<p>With a small program that opens three files and then ends, nothing at all happens. The operating system tidies up at the end. That is what makes this mistake so treacherous. It only shows itself when a program runs for a long time, on a server for example. Each forgotten file occupies a place, and there is a fixed number of places. After some hours the program cannot open anything any more, neither files nor connections, and the error message is at a place that has nothing to do with it.</p>
 ''', kw=['context manager', 'with', 'open', 'close', 'clean up', 'try finally', 'resource'])
 
 K.lesson('protocol', 'Writing a context manager class', f'''
+<h3>The two halves of a door</h3>
+<p>Now you build such a door yourself. It consists of two methods, one for going in and one for going out.</p>
 {run('protocol')}
+<p>With <code>with Door() as place:</code> Python calls <code>__enter__</code> on the door. What this returns gets the name behind <code>as</code>, here the word &ldquo;room&rdquo;. Many people think that the door itself stands behind <code>as</code>. That is only so when <code>__enter__</code> returns itself, as with files.</p>
+<p>When going out, <code>__exit__</code> is called, and it gets a report in three parts: what kind of error, the error itself, and the trail. If everything went well, there is None three times. In the second half somebody divided by zero, and the door hears about it. It closes all the same, returns False, and with that it says: &ldquo;I have closed. The error does not concern me, pass it on.&rdquo;</p>
 {table(['Method', 'Called', 'Gets', 'Returns'], [
     ['__enter__(self)', 'When the with line runs', 'Nothing else', 'The value stored by as (often self, a file, or a connection)'],
     ['__exit__(self, kind, err, tb)', 'When the block ends, for ANY reason', 'None, None, None, or the exception type, object and traceback', 'True to hide the exception, False or None to let it continue']])}
@@ -229,10 +242,16 @@ K.lesson('protocol', 'Writing a context manager class', f'''
     ['Set up and clean up kept together', 'No', 'No, they are far apart', 'Yes, in one class or function'],
     ['Reusable', 'No', 'No', 'Yes']],
     'write the set up and clean up once as a context manager, then every user gets safe clean up with one with line.')}
+<h3>A small useful one</h3>
+<p>The best first exercise is a stopwatch. <code>__enter__</code> notes the time, <code>__exit__</code> looks at the clock again and prints the difference. Then you write <code>with Timer():</code> around any piece of program and see how long it took. Eight lines, and you will use it for years. Notice that it also tells you the time when the piece in the middle has crashed, and that is often particularly interesting.</p>
 ''', kw=['__enter__', '__exit__', 'as', 'exception arguments', 'traceback', 'try finally'])
 
 K.lesson('suppress', 'Suppressing exceptions', f'''
+<h3>Letting an error disappear on purpose</h3>
+<p>A doorman may also say: &ldquo;I&rsquo;ll deal with that, don&rsquo;t bother anybody.&rdquo; To do this <code>__exit__</code> returns True.</p>
 {run('suppress')}
+<p><code>prices["coffee"]</code> does not exist. The KeyError flies to the door, and the door swallows it. The program goes on after the block. In the last part a different error comes, a division by zero, and <code>suppress(KeyError)</code> lets it pass, since it was only responsible for KeyErrors.</p>
+<p>One subtlety is easily overlooked. When the error comes, the rest of the block is skipped. If there are five lines in the block and the second one fails, the other three will not be carried out. So only ever put a single action in such a block.</p>
 {note('Only return True from __exit__ on purpose and only for the exact errors you expect. Hiding every error makes bugs invisible. contextlib.suppress(SomeError) is the clear, ready made way to say "this error is fine here".', 'warn')}
 {versus('Ignoring an expected error', ['', 'try / except / pass', 'with suppress(Error)'], [
     ['Lines', 'Four', 'Two'],
@@ -240,10 +259,16 @@ K.lesson('suppress', 'Suppressing exceptions', f'''
     ['Can run code on the error', 'Yes', 'No'],
     ['Other errors', 'Pass through', 'Pass through']],
     'use suppress when you only want to ignore one kind of error. Use try and except when you need to do something about it.')}
+<p>A good use is deleting a file that may not exist at all. &ldquo;Delete it, and if it is not there, that is fine too.&rdquo; A bad use is <code>suppress(Exception)</code>. That is the doorman who also swallows the fire alarm.</p>
 ''', kw=['suppress', 'return True', 'swallow exception', 'KeyError', 'FileNotFoundError'])
 
 K.lesson('generator', 'contextmanager: a context manager from a generator', f'''
+<h3>The short form with the pause in the middle</h3>
+<p>A class with two methods for something so small is a lot of writing. You know the cook who can stop in the middle. Exactly that is needed here: do something, pause, do something else.</p>
 {run('generator')}
+<p><code>@contextmanager</code> makes a door out of a generator. What stands before <code>yield</code> is the going in. At <code>yield</code> the function stops, and the block of the <code>with</code> runs. What stands after it is the coming out.</p>
+<p>In the example a setting is changed for a short time from &ldquo;live&rdquo; to &ldquo;test&rdquo; and then put back. After the crash the mode is &ldquo;live&rdquo; again, because the putting back is in the <code>finally</code>. Without the <code>try</code> and <code>finally</code> the setting would remain at &ldquo;debug&rdquo; after an error, and a few hours later somebody would wonder.</p>
+<p>The last part uses the same thing as a decorator. The entire function runs in audit mode, and afterwards everything is as before.</p>
 {note('Everything before yield is the set up, the yielded value goes into as, and everything after yield is the clean up. The try and finally around the yield is what makes the clean up run after an error: without it, an exception in the body would be raised at the yield and skip the rest.', 'exam')}
 {versus('Two ways to write a context manager', ['', 'a class with __enter__ and __exit__', '@contextmanager on a generator'], [
     ['Code', 'Longer', 'Short'],
@@ -252,10 +277,16 @@ K.lesson('generator', 'contextmanager: a context manager from a generator', f'''
     ['Can be used as a decorator', 'With ContextDecorator', 'Yes, automatically'],
     ['Best for', 'Reusable objects like connections', 'Quick set up and clean up pairs']],
     'start with @contextmanager. Write a class when the manager is an object that does more than set up and clean up.')}
+<h3>Which form for which purpose</h3>
+<p>If you only have to set up and tidy up, take the short form. If the door has to remember something for longer, if it is to be used several times, or if it is to decide on its own which errors it lets through, take the class. When in doubt begin with the short one. It can be rewritten in five minutes.</p>
 ''', kw=['contextmanager', 'yield', 'try finally', 'decorator', 'ContextDecorator', 'temporary setting'])
 
 K.lesson('stdlib', 'Context managers in the standard library', f'''
+<h3>Doors that are already there</h3>
+<p>In the standard library there are more of these doors than one would think.</p>
 {run('stdlib')}
+<p>Go through the output piece by piece.</p>
+<ul><li><code>redirect_stdout</code> catches everything that is printed and puts it in a buffer. Useful when testing a function that prints instead of returning.</li><li><code>TemporaryDirectory</code> builds a folder and clears it away with everything in it. No more test files left lying around.</li><li><code>chdir</code> goes into another folder and reliably comes back.</li><li><code>localcontext</code> calculates for a short time with four digits. Outside, the accuracy is unchanged.</li><li>A lock is locked, and in any case unlocked again.</li><li><code>closing</code> is for old things that only have a <code>close()</code> and know nothing about <code>with</code>.</li><li><code>nullcontext</code> is a door without a room behind it. It does nothing, and sometimes that is exactly what one needs.</li></ul>
 {table(['Context manager', 'Set up', 'Clean up'], [
     ['open(...)', 'Open a file', 'Close it'],
     ['threading.Lock()', 'Acquire the lock', 'Release it'],
@@ -268,17 +299,29 @@ K.lesson('stdlib', 'Context managers in the standard library', f'''
     ['sqlite3 connection', 'Start a transaction', 'Commit, or roll back on error (it does not close)'],
     ['unittest.mock.patch(...)', 'Replace an object for a test', 'Put the original back']])}
 {note('nullcontext is handy when a with is sometimes needed and sometimes not: lock if threaded else nullcontext().', 'tip')}
+<h3>Why a lock in particular needs a door</h3>
+<p>With a file a forgotten closing is annoying. With a lock it is a disaster. A lock is like the key to the only toilet on a train. Whoever has it inside is alone. If the person dies in there without unlocking, everybody else waits until the terminus. In a program this means: one part has crashed while it had the lock, and all the others stand still, without an error message, for ever. With <code>with lock:</code> that cannot happen.</p>
 ''', kw=['threading.Lock', 'TemporaryDirectory', 'chdir', 'redirect_stdout', 'localcontext', 'closing', 'nullcontext', 'sqlite3', 'mock.patch'])
 
 K.lesson('many', 'Several managers and ExitStack', f'''
+<h3>Several doors one behind the other</h3>
+<p>Whoever goes into the cellar opens the front door, then the cellar door. On the way back they close the cellar door first and then the front door. In the other order one would be locked in.</p>
 {run('many')}
+<p>A goes in, B goes in, B comes out, A comes out. Python keeps to this order by itself. It is important as soon as one thing depends on the other. Whoever opens a connection to a database and in it a query has to close the query first.</p>
 {note('Managers are entered left to right and exited in the reverse order, like a stack: the last one opened is the first one closed. That is what you want: an inner resource that depends on an outer one is cleaned up first.', 'exam')}
+<p>With the brackets, as in the lower part, one can write each door on a line of its own. With three or four of them that is much easier to read.</p>
+<h3>If the number is not known beforehand</h3>
 {run('exitstack')}
+<p>Sometimes you only know when the program is running how many doors there will be: a file for each name in a list. <code>ExitStack</code> is a bunch of keys on which you thread one after another. At the end all are given back, in reverse order. And if the third file cannot be opened, the first two are properly closed too. Doing this by hand is surprisingly hard.</p>
 {note('ExitStack is for when the number of managers is only known while the program runs. enter_context adds a manager, callback adds any function to call at the end, and everything is cleaned up in reverse order, even if opening the third file fails.', 'tip')}
 {deep('async with', '<p>Async code uses async with and the methods __aenter__ and __aexit__ (or @contextlib.asynccontextmanager), so the set up and clean up can await network calls. Advanced 5.2 uses it with asyncio.</p>')}
+<h3>A wrong belief: with is only for files</h3>
+<p>Most people meet <code>with</code> with files, and there it stays. In fact it fits wherever two actions belong together like brackets. Switch on and switch off. Start and stop. Change and put back. Begin a transaction and either confirm it or take it back. As soon as you notice that you are writing &ldquo;and at the end I mustn&rsquo;t forget to&rdquo;, think of a door.</p>
 ''', kw=['multiple managers', 'exit order', 'LIFO', 'ExitStack', 'enter_context', 'callback', 'async with', '__aenter__'])
 
 K.lesson('maths', 'The maths: leaks, failures and exit order', f'''
+<h3>How long until everything is occupied</h3>
+<p>A server receives 2,000 requests per minute. In five percent of the cases a file is not closed. That is 100 places per minute that are gone for good. With 1,024 places, of which 24 are already in use, the server stands still after ten minutes.</p>
 {fxs(fx('Exit order of n nested managers', 'the k-th one entered is the (n &minus; k + 1)-th one exited', 'with A, B, C: A is entered 1st and exited 3rd.', key=True),
      fx('Chance that at least one of n steps fails', '1 &minus; (1 &minus; p)<sup>n</sup>', 'Each of 10 steps fails with p = 0.01: 1 &minus; 0.99<sup>10</sup> &asymp; 9.6 %. Errors are common, so clean up must not depend on success.', key=True),
      fx('Expected leaks without with', 'leaks = calls &times; p (chance a path forgets to close)', '1000 calls with p = 0.02 leak about 20 files. With with: 0.'),
@@ -289,15 +332,27 @@ K.lesson('maths', 'The maths: leaks, failures and exit order', f'''
     'The limit is 1024 open handles and 24 are in use: 1000 are free.',
     'Minutes until the limit: 1000 / 100.',
     eq('10 minutes, then every open() fails. A with statement makes the leak rate 0.')])}
+<p>This is a typical pattern. In the test with fifty requests everything goes well. In real operation it runs for ten minutes and then crashes, and after a restart again for ten minutes. When something breaks down at regular intervals, somebody should look for something that is not being given back.</p>
 ''', kw=['exit order', 'failure probability', 'resource leak', 'file descriptor limit', 'elapsed time'])
 
 K.lesson('levels', 'From beginner to expert', f'''
+<h3>From the open file to your own resources</h3>
 {ladder(
     '<p>Open files with with and know the file is closed afterwards, even after an error.</p>',
     '<p>Write context manager classes with __enter__ and __exit__, and generator based ones with @contextmanager and try and finally.</p>',
     '<p>Suppress exact errors on purpose, use several managers in one with, ExitStack for a dynamic number, and the standard ones: locks, temporary folders, chdir, redirect_stdout, localcontext.</p>',
     '<p>with is defined by PEP 343: Python looks up __enter__ and __exit__ on the TYPE (not the object), calls __exit__ with the exception triple, and treats a true result as suppression. @contextmanager wraps the generator and throws the body exception in at the yield. ExitStack unwinds callbacks in LIFO order and chains exceptions raised during clean up.</p>')}
 {grow('Use with for files.', 'Write context managers both ways.', 'Combine managers and explain the protocol exactly.')}
+<h3>A second example: the climbing hall in Innsbruck</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>In Innsbruck Magdalena writes the program for a climbing hall. Visitors borrow shoes, harness and rope. Every loan is entered in a database.</p>
+<p>Her function for the lending does three things: take the shoes out of stock, enter the loan, print a slip. One Friday the printer has no paper. The third step raises an exception. The shoes have been taken out of stock and the loan has been entered, but the customer was told that something had gone wrong, and so the colleague at the counter does it again. In the evening eleven pairs of shoes are missing in the computer that are all standing on the shelf.</p>
+<p>She thinks about brackets. Either everything or nothing. The database has such a thing, it is called a transaction, and it can be used with <code>with</code>. Inside the block are all three steps. If one fails, <code>__exit__</code> hears of the error and takes everything back.</p>
+<p>Then there is the matter with the card reader. It has to be told &ldquo;start&rdquo; and &ldquo;stop&rdquo;, and if it is not told &ldquo;stop&rdquo;, its light flashes until somebody pulls out the plug. In seven places in the program there is <code>reader.start()</code>, in five there is <code>reader.stop()</code>. Magdalena writes a function with <code>@contextmanager</code>, start, yield, stop, with a <code>finally</code>. In all seven places it now says <code>with card_reader() as reader:</code>. The flashing is over.</p>
+<p>Her colleague Lukas asks what would happen if she forgot the <code>finally</code>. They try it out, and hold the wrong card up to the reader. The error comes, the stop does not, and the light flashes. &ldquo;Aha,&rdquo; says Lukas. &ldquo;So that word is the spring on the door.&rdquo;</p>
+<h3>What you should take with you</h3>
+<ul><li>Whatever is borrowed must be given back, even if something goes wrong in between.</li><li><code>with</code> guarantees that. <code>__enter__</code> goes in, <code>__exit__</code> comes out, in every case.</li><li>Behind <code>as</code> is what <code>__enter__</code> returned.</li><li><code>__exit__</code> returns False: the error flies on. True: it is swallowed. True only with good reason.</li><li>The short form: <code>@contextmanager</code>, set up, <code>yield</code>, tidy up, with <code>try</code> and <code>finally</code>.</li><li>The door opened last is closed first.</li></ul>
+<p>Something for today: write the stopwatch, once as a class and once in the short form. Then put it around a loop with a million rounds and look at the number.</p>
 ''', kw=['beginner', 'expert', 'PEP 343', 'exception triple'])
 
 lc(636, 'Exclusive Time of Functions', 'exclusive-time-of-functions', 'm', 'A stack of running functions', 'Logs open and close like nested with blocks. Keep a stack of running ids. When something starts or ends, give the time since the last event to the function on top.', r'''
@@ -445,6 +500,7 @@ def remove_stars(s):
 K.lesson('leetcode', 'LeetCode practice', leet('<p>with blocks nest like brackets: the last one opened is the first one closed. Every problem here uses a stack for that same reason, from timing nested function calls to matching brackets and replaying pushes and pops.</p>'), kw=['LeetCode', 'stack', 'parentheses', 'nested', 'exclusive time', 'stack sequences'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<h3>The chapter in short</h3>
 {recap([
     'with X as v: runs X.__enter__() (its return value goes into v), then the body, then X.__exit__(type, error, traceback), whatever happens.',
     'Clean up in __exit__ runs after errors, return and break, so resources are never leaked.',
