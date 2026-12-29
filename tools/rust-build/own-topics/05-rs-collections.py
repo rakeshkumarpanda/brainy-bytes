@@ -186,54 +186,112 @@ fn main() {
 ''')
 
 K.lesson('vec', 'Vec: a growable list', f'''
-{talk('A Vec, short for vector, is a list that can grow and shrink. All items must be the same type, and they sit next to each other in memory on the heap. You make an empty one with Vec new or a filled one with the vec macro. push adds to the end, pop removes from the end. You can read an item by its position with square brackets, which stops the program if the position is past the end, or with get, which gives back an Option so you can handle a missing item calmly.')}
+<h3>The row of hooks in the hallway</h3>
+<p>In the hallway of a kindergarten there is a row of coat hooks, numbered from 0. Each child has one, and all the hooks are the same. If a new child comes, a hook is added at the end. If somebody asks &ldquo;who has number 2&rdquo;, you walk there directly and do not have to count from the front.</p>
+<p>This is a <code>Vec</code>, short for vector, a list that can grow. It is by far the most used container in Rust. If you do not know which one to take, take this one.</p>
+<p>An array from the section on types has a fixed length. A <code>Vec</code> does not, because its contents lie on the heap, in a room of their own that can be exchanged for a larger one if necessary.</p>
 {run('vec')}
+<h3>Going through line by line</h3>
+<p>There are two ways of getting a list. <code>Vec::new()</code> gives an empty one, and <code>push</code> appends something at the end. <code>vec![1, 2, 3]</code> gives one that is already filled.</p>
+<p>Then something is taken out in two ways. <code>w[2]</code> says: I know that there is a third one. <code>w.get(10)</code> says: I am not sure, take a look. The second gives you a box, and here it is empty, so &ldquo;There is no element 10.&rdquo;</p>
+<p>The loop <code>for x in &amp;mut v</code> goes through and may change everything. <code>*x *= 10</code> looks odd at first. <code>x</code> is the address of the number, and the little star in front of it means &ldquo;the thing at this address&rdquo;. So: take what is lying there, times 10. From 5, 6 and 7 come 50, 60 and 70.</p>
+<p><code>pop</code> takes away the last one and gives it to you, in a box, since the list could have been empty.</p>
 {versus('Reading item i', ['Way', 'Gives', 'If i is too big'], [
     ['<code>&amp;v[i]</code>', '&amp;T', 'Panics: index out of bounds'],
     ['<code>v.get(i)</code>', 'Option&lt;&amp;T&gt;', 'Returns None'],
 ], 'Use [] when a bad index is a bug in your own code. Use get when the index comes from a user or a file.')}
+<h3>Which of the two ways</h3>
+<p>If the position comes from your own program, for example from a loop from 0 to the length, then the square brackets are right. If it comes from outside, from a user or a file, take <code>get</code>. The rule is simple: ask yourself whether you would be surprised if it were wrong. If you would be surprised, a crash is honest, since then there is a mistake in your program. If not, it is an ordinary case and needs an ordinary answer.</p>
 {run('pushborrow')}
 {compiler('error E0502: cannot borrow v as mutable because it is also borrowed as immutable. This looks harmless, but push may move every item to a new, bigger block of memory. first would then point at freed memory. The rule from the borrowing chapter stops that bug.')}
+<h3>Why appending disturbs somebody who is reading</h3>
+<p>You hold a slip with the address of the first element. Then you append something. That sounds as if one had nothing to do with the other, front and back. But if the row of hooks is full, it has to move into a longer hallway. Your slip then points at a wall in the old one.</p>
+<p>This happens only when the row was full. In C++ such a program works in 15 out of 16 tries, and the sixteenth is at the customer&rsquo;s. Rust forbids it always, even if it would have gone well this time. The way out is nearly always to change the order: read and use first, and append afterwards.</p>
 ''', kw=['Vec', 'vec!', 'push', 'pop', 'get', 'index out of bounds'])
 
 K.lesson('grow', 'len, capacity and growth', f'''
-{talk('A Vec keeps three numbers: where its heap block is, how many items are in use, called len, and how many slots are reserved, called capacity. When you push and there is no free slot, the Vec gets a new block twice as big, copies the items over, and frees the old one. Doubling means that on average each push is cheap. If you know how many items are coming, with capacity reserves the room up front and avoids the copies.')}
+<h3>The moving company</h3>
+<p>A small company has a room with four desks. The fifth employee comes. One could knock through a wall each time and add one desk. That would mean building work for every new person. So they move, and take a room with eight desks right away, although only five are needed. With the ninth they move into one with 16.</p>
+<p>Moving is expensive, but it happens less and less often. That is the whole trick of a growing list.</p>
 {viz('rsvec')}
+<h3>Following the numbers</h3>
+<p>In the animation nine numbers are pushed. The first one needs a room, and four places are taken. At the fifth it moves for the first time: a room with 8, four things carried over. At the ninth it moves again: a room with 16, eight carried over. In the last step it says &ldquo;3 allocations and 12 item copies&rdquo;.</p>
+<p>12 copies for 9 numbers, that sounds like a lot. Set the number of items to 40, and there are 60 copies: 4, 8, 16 and 32 added together. That is one and a half per number. And no matter how far you go, it never becomes more than two per number on average. If the room only ever grew by one desk, 40 numbers would need 0 + 1 + 2 and so on up to 39, together 780.</p>
+<p>Then set &ldquo;Start with Vec::with_capacity&rdquo; to 40. No moving at all.</p>
 {run('grow')}
+<h3>What the program confirms</h3>
+<p>Capacity 4, 8, 16, 32, and the moves come at 1, 5, 9 and 17. A list of single bytes begins with 8 places, since they are so small that a room for four would not be worth it. And the list that was told beforehand that 100 would come never moves.</p>
+<p>There are two words that are easily confused. <code>len</code> is how many people are sitting there. <code>capacity</code> is how many desks there are. If you go through a list, you always go up to <code>len</code>. The free places behind it do not exist for you.</p>
 {mem('The standard library grows a Vec to at least double its capacity. The first allocation is at least 8 slots for 1 byte items, 4 for items up to 1024 bytes, and 1 for bigger ones. These exact numbers are an implementation detail and may change, so your code should only rely on capacity being at least len.')}
+<h3>When you should say it beforehand</h3>
+<p>If you know the number, say it. You read a file with 50,000 lines and make an entry from each one: <code>Vec::with_capacity(50_000)</code>. Without it there would be about 14 moves, and at the last one the program holds the old and the new room at the same moment. For a list of 400 megabytes this means that for a short time it needs 1,200.</p>
+<p>If you do not know the number, leave it out. For lists with a few hundred entries nobody will ever measure a difference.</p>
 ''', kw=['capacity', 'len', 'with_capacity', 'reserve', 'amortized', 'reallocation'])
 
 K.lesson('enumvec', 'Different kinds of item in one Vec', f'''
-{talk('Every item in a Vec has the same type. To keep a mix, like the cells of a spreadsheet row that can be a number, a decimal or text, wrap them in an enum. The Vec then holds one type, Cell, and match handles each kind. When the set of kinds is open ended, trait objects, covered later, are the other option.')}
+<h3>The mixed drawer</h3>
+<p>A <code>Vec</code> can only hold things of the same kind. This has to be so, since otherwise nobody could work out where the hundredth begins. But a row in a table has a number, then a text, then an amount.</p>
+<p>The solution is the form with the ticks from the last chapter. Every thing in the list is a <code>Cell</code>, and which form it has is written on it.</p>
 {run('cells')}
+<h3>Why not simply everything in one pot</h3>
+<p>In Python you can throw everything into a list, and it is convenient. When taking it out you then have to know what it was, and if you are wrong, it crashes. Here too you have to look at what it is, but the compiler checks that you have thought of all the forms. A cell can be a whole number, a decimal number or a text, and nothing else. If a date is added one day, you get the list of places in which it is missing.</p>
+<p>The price: each cell is as large as the largest form. A <code>Cell</code> is 24 bytes, even if there is only a small number in it. With a million numbers that is 24 megabytes in place of 4. So if a column consists only of numbers, make it a <code>Vec&lt;i32&gt;</code>.</p>
 ''', kw=['Vec of enum', 'heterogeneous', 'spreadsheet'])
 
 K.lesson('string', 'String: growable UTF-8 text', f'''
-{talk('A String is really a Vec of bytes that is promised to be valid UTF-8. push str adds text and push adds a single char. The plus operator takes ownership of the left String and borrows the right one, which is why s1 cannot be used afterwards. format is easier for joining many pieces and moves nothing. You cannot index a String with a number, because one letter can be several bytes, and Rust will not guess whether you want a byte, a char, or a whole visible letter.')}
+<h3>Beads on a string</h3>
+<p>A text in Rust is a row of beads, but the beads are of different sizes. Under the hood a <code>String</code> is a <code>Vec</code> of bytes with one promise: what is in it is always valid text in UTF-8.</p>
 {run('string')}
+<h3>The five ways of putting something together</h3>
+<p><code>push_str</code> hangs a piece of text on the end, <code>push</code> a single character. From &ldquo;foo&rdquo; comes &ldquo;foobar!&rdquo;.</p>
+<p>The plus sign looks harmless but has a peculiarity. <code>s1 + &amp;s2</code> uses up the first one and only borrows the second. After that <code>s1</code> is gone. The reason is thrift: the room of <code>s1</code> is reused and the second text is written behind it. No third room has to be rented.</p>
+<p><code>format!</code> takes nothing away from anybody and is the easiest to read. For most things take this. It is the form with the blanks from the chapter on functions, only that the result goes into a variable.</p>
+<p>Then the Russian word: 12 characters, 24 bytes, so two for each. And the Hindi word is taken apart into 6 characters, where you can see that some of them are only marks that belong to the one before.</p>
 {run('noindex')}
 {compiler('error E0277: the type str cannot be indexed by {{integer}}. Use <code>s.chars().nth(0)</code> for the first char, <code>s.as_bytes()[0]</code> for the first byte, or a slice range when you know the byte boundaries.')}
+<h3>Why there is no first letter</h3>
+<p><code>s1[0]</code> is one of the first things that people try out, and Rust says no. That is annoying until you ask yourself what should come out. The first byte. With &ldquo;hi&rdquo; this would be 104, a number and not an h. With a Russian word it would be half a letter. The first character. For the thousandth one Rust would have to run through the whole text, since the beads have different sizes. Then something that looks like a quick grasp would in truth be a long walk.</p>
+<p>So Rust makes you say what you mean. <code>chars().nth(0)</code> walks and gives a character. <code>as_bytes()[0]</code> grasps and gives a byte. Both are honest about what they cost.</p>
 {table(['Want', 'Use', 'Gives for "नमस्ते"'], [
     ['Bytes', '<code>s.bytes()</code> or <code>s.len()</code>', '18 bytes'],
     ['Unicode scalar values', '<code>s.chars()</code>', '6 chars, including the marks that join letters'],
-    ['Letters as people see them', 'The unicode-segmentation crate', '4 grapheme clusters'],
+    ['Letters as people see them', 'The unicode-segmentation crate', '3 grapheme clusters'],
 ])}
+<h3>String or &str</h3>
+<p>This question comes up again and again in the first weeks. <code>String</code> is the text itself, with a room and an owner. <code>&amp;str</code> is bookmarks in a text that belongs to somebody else.</p>
+<p>For the boxes of a struct take <code>String</code>, because the struct should own its text. For the parameters of a function take <code>&amp;str</code>, because it only wants to read. When giving something back take <code>String</code> if it is new. With these three rules you get through 95 percent of all cases.</p>
 ''', kw=['String', 'push_str', '+ operator', 'format!', 'UTF-8', 'chars', 'bytes', 'grapheme'])
 
 K.lesson('map', 'HashMap: keys and values', f'''
-{talk('A HashMap stores pairs: a key and a value, like a phone book from names to numbers. insert adds or replaces a pair. get looks up a key and returns an Option. entry with or insert adds a value only if the key is new, and gives back a mutable reference to the value, which makes counting very short. A HashMap takes ownership of String keys and values you insert. Its order is random, so sort before printing if order matters.')}
+<h3>The coat check</h3>
+<p>In a theatre you hand in your coat and get number 214. Afterwards you do not walk along all the coats. You show the number, somebody goes to the right place, and there it hangs. Whether 50 or 5,000 coats are hanging there makes hardly any difference.</p>
+<p>A <code>HashMap</code> works like this, only that the number is worked out from the key itself. From the name &ldquo;Blue&rdquo; a calculation makes a large number, and from this follows the place. If you ask for &ldquo;Blue&rdquo; again later, the same place comes out. Nobody has to search.</p>
 {run('map')}
+<h3>What happens to the entry for Blue</h3>
+<p>At first there is a 10. It is asked for: &ldquo;Blue has 10&rdquo;. Then 25 is put in the same place, and the 10 is gone. <code>insert</code> overwrites without asking.</p>
+<p><code>entry</code> is more polite. &ldquo;Red&rdquo; is not there yet, so 5 goes in. &ldquo;Blue&rdquo; is there, so the 99 is ignored. At the end there is Blue 25, Red 5, Yellow 50.</p>
+<p>You will have noticed the line with <code>sort</code>. A <code>HashMap</code> has no order. If you print it twice, it can be different the second time. In the coat check the coats do not hang in the order of arrival either. So whoever wants to have an order has to make one.</p>
 {steps('Counting words with entry', [
     '<code>count.entry(word)</code> finds the slot for this word, filled or empty.',
     '<code>.or_insert(0)</code> puts 0 there if it was empty, then returns <code>&amp;mut</code> to the number.',
     '<code>*... += 1</code> adds one through that reference.',
 ])}
+<h3>Counting words by hand</h3>
+<p>&ldquo;the cat and the hat and the bat&rdquo;, eight words. The first &ldquo;the&rdquo;: place empty, put in 0, add one, 1. &ldquo;cat&rdquo;: 1. &ldquo;and&rdquo;: 1. The second &ldquo;the&rdquo;: the place is taken, so 2. At the end there is 3 for &ldquo;the&rdquo;, 2 for &ldquo;and&rdquo;, and 1 for the other three. 3 plus 2 plus 3 is 8, so nothing was lost.</p>
+<p>This little pattern is one that you will write a hundred times: how many visits per page, how many orders per customer, how many mistakes of which sort. A single run through the data, and all the counters stand ready.</p>
+<p>What does it save compared with a list. Suppose there are 100,000 words with 10,000 different ones. In a list you would have to search through half of it for each word, on average 5,000 comparisons, so 500 million in total. With the map it is 100,000 calculations. A few milliseconds against about a second.</p>
 {note('By default HashMap uses the SipHash 1-3 hash with a random key, which protects servers from HashDoS attacks where someone sends many keys built to collide. For speed in trusted code, crates like ahash or rustc-hash offer faster hashers.', 'tip')}
 ''', kw=['HashMap', 'insert', 'get', 'entry', 'or_insert', 'word count', 'SipHash', 'HashDoS'])
 
 K.lesson('others', 'Other collections', f'''
-{talk('The standard library has a few more collections for special jobs. VecDeque is a queue that is fast at both ends, like a line where a VIP can be added at the front. HashSet keeps unique items, handy for spotting duplicates. BTreeMap and BTreeSet keep keys sorted. BinaryHeap always gives the largest item first, which is how priority queues and Dijkstra’s shortest path work.')}
+<h3>The right piece of furniture</h3>
+<p>A cupboard, a drawer, a hook, a queue. You could keep everything in boxes, but some things are more pleasant if the furniture fits. The standard library has a few more containers, and each one is good at one particular thing.</p>
 {run('others')}
+<h3>Four small scenes</h3>
+<p>The first is a queue at a ticket desk. Asha and Ravi stand at the back, and a guest of honour is let in at the front. Taking away at the front is slow with a <code>Vec</code>, because everyone has to move up one place. A <code>VecDeque</code>, a queue with two ends, does it at once at both ends.</p>
+<p>The second is a list of guests at the door. <code>insert</code> says whether somebody was new. The second 3 and the second 1 were already there. A set, <code>HashSet</code>, can only do this one thing, &ldquo;have I seen you before&rdquo;, and does it very fast.</p>
+<p>The third is an index in alphabetical order. &ldquo;maths&rdquo; was entered first, but it is printed after &ldquo;art&rdquo;. A <code>BTreeMap</code> always keeps its keys sorted. That costs a little when entering, but afterwards you can say &ldquo;everything from m to p&rdquo;.</p>
+<p>The fourth is a waiting room in an emergency ward. It is not the one who came first who is called but the most urgent. A <code>BinaryHeap</code> always hands out the largest one: 9, then 7.</p>
 {table(['Collection', 'Good at', 'Real use'], [
     ['Vec&lt;T&gt;', 'Push and pop at the end, fast index', 'Almost everything, the default choice'],
     ['VecDeque&lt;T&gt;', 'Push and pop at both ends', 'Job queues, sliding windows'],
@@ -242,14 +300,31 @@ K.lesson('others', 'Other collections', f'''
     ['HashSet / BTreeSet', 'Unique items, set maths', 'Seen lists, tags'],
     ['BinaryHeap&lt;T&gt;', 'Largest item first', 'Schedulers, shortest paths'],
 ])}
+<h3>A rule for choosing</h3>
+<p>Begin with a <code>Vec</code>. Do you look things up by a name or a number: <code>HashMap</code>. Do you need this in order: <code>BTreeMap</code>. Do you only ask whether something is in it: <code>HashSet</code>. Do you take away at the front: <code>VecDeque</code>. Always the most important one first: <code>BinaryHeap</code>.</p>
+<p>And do not decide too early because of speed. With 20 entries a simple <code>Vec</code> that you search from the front is often quicker than a map, because everything lies next to each other and nothing has to be worked out.</p>
+<h3>A second example: the herb garden in Coimbatore</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>Lakshmi supplies 60 small restaurants in Coimbatore with fresh herbs. In the evening the orders come in as messages, about 400 lines, such as &ldquo;Annapurna, mint, 3 bunches&rdquo;. In the past she wrote them down on paper and added them up with a pencil. A nephew builds a program for it, and together they choose the containers.</p>
+<p>The lines come in one after the other and are to be kept in that order in case of questions. That is a <code>Vec</code> of <code>Order</code>.</p>
+<p>In the morning Lakshmi needs one number for each herb: how many bunches of mint altogether. This is the counting of words, a <code>HashMap</code> from herb to quantity, with <code>entry(herb).or_insert(0)</code> and then plus the number.</p>
+<p>The driver needs a list by restaurant, in the order of the alphabet, because the bags in the van are lined up like that. That is a <code>BTreeMap</code> from restaurant to a <code>Vec</code> of orders. One container in the other, this is quite normal.</p>
+<p>On the first evening something is not right: there are two kinds of mint in the total, 41 bunches and 7. Somebody had written &ldquo;Mint&rdquo; with a capital letter. For the computer these are two different keys. Since then every herb goes through <code>to_lowercase()</code> and <code>trim()</code> before it is looked up. This is the most frequent mistake of all with maps, and it has nothing to do with Rust.</p>
+<p>And in the second week a restaurant cancels. Nobody had thought of it. Taking something out of the middle of the <code>Vec</code> moves all the ones behind it up by one, which with 400 lines does not matter at all. So it stayed as it was.</p>
+<p>The adding up with pencil and paper had taken 50 minutes every evening. Now it is less than a second, and Lakshmi uses the time to look through the list for quantities that look odd.</p>
+<h3>Where you stand</h3>
 {ladder(
     '<p>Vec is a list, String is text, HashMap maps keys to values. They all grow on the heap.</p>',
     '<p>get returns Option, [] panics. A Vec doubles its capacity when full. String cannot be indexed by number. entry().or_insert() counts and groups.</p>',
     '<p>Pushing can move a Vec, so references into it block push. with_capacity and reserve avoid reallocations. Pick BTreeMap for order, VecDeque for queues.</p>',
     '<p>Amortized O(1) push comes from geometric growth. HashMap is a SwissTable (the hashbrown crate) under the hood, with SipHash 1-3 by default. Custom hashers plug in through BuildHasher.</p>')}
+<h3>A wrong belief: a HashMap is always the fastest</h3>
+<p>You often read that looking something up in a map takes &ldquo;constant time&rdquo;, so it must be the best choice. Constant means that it does not get slower with more entries. It does not mean that it is quick. The key has to be worked into a number, and with a long text every letter is looked at.</p>
+<p>For a few dozen entries, or if you go through everything anyway, a <code>Vec</code> wins. For sorted output a map is in the way. Measure before you exchange something. Mostly it is not the container that is slow but a <code>clone</code> that somebody has forgotten in the loop.</p>
 ''', kw=['VecDeque', 'HashSet', 'BTreeMap', 'BinaryHeap', 'collections'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<p>Something for today: open a drawer or a cupboard and ask yourself which container it is. The cutlery drawer with its compartments, the pile of plates, the shelf with the spices in alphabetical order, the box with cables in which you only ever ask whether there is one of a certain kind. Then ask whether another one would be better.</p>
 {recap([
     '<b>Vec&lt;T&gt;</b>: push, pop, [i] panics on a bad index, get(i) returns Option. Loop with &amp;v or &amp;mut v.',
     '<b>Capacity</b> doubles when full. with_capacity avoids copies. A reference into a Vec blocks push.',
