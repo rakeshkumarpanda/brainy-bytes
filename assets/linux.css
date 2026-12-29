@@ -113,5 +113,5 @@
 .pk-match{background:var(--lx-bg); color:var(--lx-ink); border-radius:16px; padding:10px 14px; font:500 13px/1.6 var(--font-mono); overflow-x:auto}
 .pk-match>div{white-space:pre; padding:0 4px; border-radius:6px} .pk-match>div.no{opacity:.45} .pk-match>div.yes{background:rgba(126,226,168,.08)}
 .pk-match mark{background:#ffd28a; color:#1b1f24; border-radius:3px; padding:0 1px}
-/* long commands in a story box break on small screens */
-.scene code{overflow-wrap:anywhere}
+/* long commands in a story box and in the text break on small screens */
+.scene code, p code, li code{overflow-wrap:anywhere}
