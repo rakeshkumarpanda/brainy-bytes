@@ -266,6 +266,7 @@ K.lesson('remote', 'Remote sessions, metadata and files', f'''
     ['Python', '<code>webdriver.Remote(gridUrl, options=options)</code>', '<code>driver.file_detector = LocalFileDetector()</code>'],
     ['JavaScript', '<code>new Builder().usingServer(gridUrl)</code>', '<code>setFileDetector(new remote.FileDetector())</code>']])}
 <p>And give some thought to the distance. Every command is a journey to the node and back. If the node is standing in the next room, you won&rsquo;t notice. If it is on a different continent, each journey costs perhaps a fifth of a second, and a test with 300 commands takes a minute longer. So set up the place from which the tests are started close to the nodes and not close to you.</p>
+<p>In Python you can leave the line out, since a remote driver there sends files along of its own accord. In Java and JavaScript you have to say it.</p>
 <p>The same thing applies in the opposite direction. If the browser downloads something, the file is then lying on the node and not with you. And <code>localhost</code>: if your page is running on your own computer under this address, the browser on the node looks for it on itself and finds nothing. Give it the real name of your computer in the network.</p>
 {ladder(
     '<p>A Grid runs your tests on other machines, many at once. Your test only changes the address it connects to.</p>',
