@@ -106,6 +106,11 @@ K.lesson('kinds', 'Global and local explanations', f'''
 {run('perm')}
 <p>The program shows a method that works with any model at all. You take one column, for example the debts, and mix it up at random among the people. Then you look at how much worse the answers become. For the income the accuracy falls by 0.19, for the debts by 0.38. So the debts are twice as important to this model. The idea is familiar from the kitchen: leave out the salt and taste whether anybody notices.</p>
 <p>Pay attention to one thing. This says what is important to the model. It does not say what is important in the world. In the case of the huskies the snow would have come out on top.</p>
+<h3>Which explanation for whom</h3>
+<p>One and the same decision needs different explanations, according to who is asking. Let us take the refused loan again.</p>
+<p>The customer needs one sentence with a way out: &ldquo;The debts were too high, with 25,000 it would have worked.&rdquo; The clerk who is on the telephone with them needs a little more: the three most important reasons, and how sure the model was. If it was 49.8 with a limit of 50, they will look at the case themselves.</p>
+<p>The developer who is looking for a mistake wants to see all the columns, for many cases side by side. They notice, for example, that the postcode has suddenly become important. The auditor wants to know what counts in general, whether this makes sense, and whether it has changed since last year. And the management wants to know one thing: is there anything in it that we would not like to read in the newspaper?</p>
+<p>Five people, five answers from one model. The usual mistake is to build one single diagram and show it to everybody. For the customer it is too complicated, and for the developer it is too coarse. So before you choose a method, write down the name of a real person who will read the explanation, and what they will do afterwards. If you do not know what somebody will do with it, you do not need it.</p>
 ''', kw=['global explanation', 'local explanation', 'interpretable models', 'Rudin', 'permutation importance', 'post hoc'])
 
 K.lesson('shap', 'SHAP: sharing the credit fairly', f'''
@@ -127,6 +132,10 @@ K.lesson('shap', 'SHAP: sharing the credit fairly', f'''
     ['Careful', 'Pick a background dataset that represents normal cases, because SHAP measures pushes away from it.']])}
 <h3>Compared with whom</h3>
 <p>The last point in the list is often passed over. SHAP always measures compared with an average. If you take all applicants as a comparison, then a debt of 50 is a lot. If you take only entrepreneurs, for whom 80 is normal, then the same debt is suddenly an advantage. Neither is wrong. But you have to state it, or else two people will argue about one number and mean two different questions.</p>
+<h3>When two columns say the same thing</h3>
+<p>There is a case in which the fair division of the tip becomes confusing. Suppose that your data contain both &ldquo;yearly income&rdquo; and &ldquo;monthly income&rdquo;. Both say the same thing. How is the push to be divided between them?</p>
+<p>Some methods give each half. Then the income appears twice as minus 1.25 instead of once as minus 2.5, and both bars look unimportant. The reader thinks that income hardly matters. Other methods give everything to the first and nothing to the second, and with the next training it is the other way round.</p>
+<p>In real data it is seldom so obvious. Age and years in the job belong together, and so do the size of the flat and the rent. So before you interpret a diagram, look at which columns rise and fall together. Put such columns into one group and show their pushes added up: &ldquo;Income in total: minus 2.5.&rdquo; This is honest, and besides it is easier to read.</p>
 ''', kw=['SHAP', 'Shapley values', 'game theory', 'waterfall plot', 'feature attribution', 'Lundberg'])
 
 K.lesson('counter', 'LIME and counterfactuals', f'''
