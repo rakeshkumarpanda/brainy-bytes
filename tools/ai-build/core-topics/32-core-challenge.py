@@ -102,22 +102,30 @@ print("exact: V(s1) =", round(2 / (1 - gamma), 3), " V(s0) =", round(max(1 / (1 
 ''')
 
 K.lesson('how', 'How to attack a hard Core AI problem', f'''
+<h3>The apprentice&rsquo;s test</h3>
+<p>There is a master electrician who does not examine his apprentices with a list of questions. He takes them into a room, turns round, and does something to the fuse box. Then he says: &ldquo;The light doesn&rsquo;t work. Go ahead.&rdquo; Everybody knows what a fuse is. But not everybody notices that two things are wrong, and that the first one hides the second.</p>
+<p>This chapter is like that room. You have learned everything you need. New is only that nobody tells you any more which chapter the problem comes from, and that something has been hidden in almost every one of them.</p>
 {src('Original challenge problems written for this course in the style of exams at top universities (MIT 6.034, Berkeley CS188, Stanford CS221, CMU 15-381, IIT and IISc AI courses, and the GATE Data Science and AI paper). None is copied from a real past paper. They draw on AIMA 3rd ed. chapters 3 to 21, the uploaded slides on search, CSPs and games, and every earlier chapter of this subject. Every number was checked by running the code on this page.')}
 {wwh('A <b>challenge problem</b> mixes two or more ideas, hides a trap, or asks you to prove why a method works. This chapter has one challenge set for each step of Core AI, then proofs, then a guide for choosing a method.',
      'Easy questions test whether you remember a formula. Hard questions test whether you know <i>when</i> the formula holds. Top exams almost always ask about the edge: an inconsistent heuristic, a collider that becomes open, a discount that breaks the bound.',
      'Use the same five moves every time: name the model (search, CSP, game, logic, plan, Bayes net or MDP), write the formula, check its conditions, work the numbers one step at a time, and say what the answer means.')}
+<p>An easy question asks whether you know the formula. A hard one asks whether you know when it holds. &ldquo;A* finds the cheapest way.&rdquo; True, if the estimate is consistent. &ldquo;Forward chaining finds everything that follows.&rdquo; True, if all the sentences are recipes. Examiners like to work at the edge, at the spot where a condition has just stopped being fulfilled. That is not malice. It is the only place where one can see whether somebody has understood it or learned it by heart.</p>
 {table(['Move', 'Ask yourself', 'Example'], [
     ['1. Name the model', 'What are the states, actions, variables or rules?', 'A route finder is a search problem with a step cost.'],
     ['2. Write the formula', 'Which equation decides the answer?', 'f(n) = g(n) + h(n) for A*.'],
     ['3. Check the conditions', 'Does the theorem’s condition hold here?', 'Is h consistent, or only admissible?'],
     ['4. Work it step by step', 'Can a reader follow each line?', 'Write the frontier after every expansion.'],
     ['5. Say what it means', 'Is the answer sensible?', 'A probability must lie between 0 and 1.']])}
+<p>Get used to these moves, in this order. Give the thing a name, write down the formula, check the condition, calculate step by step, and at the end say in one sentence what the number means. The third step takes ten seconds and is left out by nearly everybody.</p>
+<p>One request: cover the solution. Take a sheet of paper, and give each problem five minutes, even if you do not get anywhere. Somebody who has tried in vain for five minutes reads the solution with quite different eyes from somebody who only nods. It is like a joke: if one knows the ending beforehand, nothing happens.</p>
 {note('Each challenge below names the chapter that teaches the idea, so you can go back if a step is not clear.', 'tip')}
 ''', kw=['problem solving', 'exam strategy', 'challenge problems', 'MIT', 'Berkeley', 'Stanford', 'CMU', 'IIT', 'GATE'])
 
 K.lesson('search', 'Challenge set 1: search and heuristics', f'''
-<h3>Challenge 1. An admissible heuristic that still gives a wrong answer</h3>
-<p>Edges: S to A costs 4, S to B costs 1, B to A costs 1, A to G costs 4. The heuristic is h(S) = 0, h(A) = 0, h(B) = 5, h(G) = 0. Is h admissible? Is it consistent? What does A* graph search return if it never reopens a closed node? (Chapters 3.1 and 3.2.)</p>
+<h3>Challenge set 1: finding ways</h3>
+<h3>Challenge 1: an honest estimate, a wrong way</h3>
+<p>S to A costs 4. S to B costs 1. B to A costs 1. A to G costs 4. The estimates are h(S) = 0, h(A) = 0, h(B) = 5, h(G) = 0. Is h admissible? Is it consistent? And what does A* return if it never opens a closed node again?</p>
+<p>First look at the map as a traveller. Directly to A costs 4. Via B it only costs 2. So everybody would go via B. But at B there is a sign: &ldquo;From here still at least 5.&rdquo; That is even true, it is exactly 5. The trap is that there is no sign at A at all, there it says 0. So B looks expensive and A looks cheap, and the program walks past the good way.</p>
 {steps('Model answer', [
     'True costs to G: from A it is 4, from B it is 1 + 4 = 5, from S it is 1 + 1 + 4 = 6. Every h is at most the true cost, so h is admissible.',
     'Consistency needs h(B) ≤ c(B, A) + h(A) = 1 + 0 = 1. But h(B) = 5, so h is not consistent.',
@@ -126,25 +134,34 @@ K.lesson('search', 'Challenge set 1: search and heuristics', f'''
     'Next B (f = 6). It finds A again with g = 2, but A is closed, so this better path is thrown away.',
     eq('G is popped with cost 8, but the best path S, B, A, G costs 6')])}
 {code('trap')}
+<p>The two lines of the output differ in a single word in the program, <code>reopen</code>. Without it 8, with it 6. Imagine somebody who has crossed A off their list and is then told: &ldquo;I know a cheaper way to A.&rdquo; If they answer &ldquo;A is done&rdquo;, they will never find out.</p>
 {note('The fix: use a consistent heuristic, or let graph search reopen a closed node when a cheaper path to it turns up. Tree search with an admissible heuristic is always optimal, because it never closes anything.', 'exam')}
-<h3>Challenge 2. How much extra work does iterative deepening do?</h3>
+<h3>Challenge 2: how much does it cost to begin again and again</h3>
+<p>Iterative deepening does the upper levels over and over again. With b = 10 and d = 5, how many nodes are generated by breadth-first search, and how many by iterative deepening? Guess first. Most people say: at least double.</p>
 {steps('Branching factor b = 10, solution depth d = 5. Count the nodes generated by BFS and by IDS.', [
     'BFS generates b + b² + … + b⁵ = 10 + 100 + 1,000 + 10,000 + 100,000 = 111,110.',
     'IDS generates level i once for every limit from i to d, that is (d + 1 − i) times.',
     'IDS: 5 × 10 + 4 × 100 + 3 × 1,000 + 2 × 10,000 + 1 × 100,000 = 123,450.',
     eq('IDS does only about 11 percent more work, and needs only O(bd) memory')])}
-<h3>Challenge 3. Effective branching factor</h3>
+<p>11 per cent. The reason is that in a tree nearly everything is at the very bottom. The upper levels are repeated often, but there is hardly anything there. It is like somebody who climbs the stairs of a tower anew for each floor, in a tower in which the top floor has ten times as many rooms as the one below it. The climbing does not matter, the rooms do.</p>
+<h3>Challenge 3: how good is an estimate really</h3>
+<p>A* has generated 52 nodes and found the goal at depth 5. What is the effective branching factor?</p>
+<p>The question behind it: if somebody had searched blindly and needed just as many nodes, how many branches would there have been per node? That is a fair way of comparing two estimates with each other.</p>
 {steps('A* generates N = 52 nodes and finds a solution at depth d = 5. Find the effective branching factor b*.', [
     'b* is the branching factor of a uniform tree of depth d with N + 1 nodes: N + 1 = 1 + b* + (b*)² + … + (b*)⁵.',
     'So 53 = 1 + b* + (b*)² + (b*)³ + (b*)⁴ + (b*)⁵. Try b* = 2: the sum is 63, too big. Try 1.9: it is about 51.5, a little small.',
     'Halving the interval a few times gives b* ≈ 1.92.',
     eq('b* ≈ 1.92, the value given in AIMA section 3.6.1')])}
+<p>There is no formula one could solve for b*. One tries: 2 is too much, 1.9 a little too little, so somewhere in between. This is also a method, and one may use it in an exam as long as one writes it down. 1.92 means: thanks to the estimate the program behaved as if there were not even two ways at each crossroads.</p>
 {viz('searchgraph', alg='astar', gr='romania', start='Arad', goal='Bucharest')}
+<p>In the animation you can enter your own small map. Enter the one from challenge 1 and look at the order in which the nodes are closed.</p>
 ''', kw=['admissible', 'consistent', 'inconsistent heuristic', 'reopening', 'graph search', 'iterative deepening cost', 'effective branching factor'])
 
 K.lesson('csp', 'Challenge set 2: constraint satisfaction and local search', f'''
-<h3>Challenge 4. AC-3 alone solves this CSP</h3>
-<p>Variables X, Y and Z each have the domain 1, 2, 3, with constraints X &lt; Y and Y &lt; Z. Run AC-3. (Chapter 5.1.)</p>
+<h3>Challenge set 2: filling in and repairing</h3>
+<h3>Challenge 4: a puzzle that solves itself</h3>
+<p>X, Y and Z may each be 1, 2 or 3. X is smaller than Y, Y is smaller than Z. Run AC-3 by hand.</p>
+<p>Do it as you would do a sudoku. Can X be 3? Then there would be nothing left for Y. So cross it out. Do that for all of them and, whenever something has been crossed out, look at the neighbours again.</p>
 {steps('Model answer', [
     'Arc X to Y: X = 3 has no larger Y, so remove it. X becomes 1, 2.',
     'Arc Y to X: Y = 1 has no smaller X, so remove it. Y becomes 2, 3.',
@@ -152,23 +169,30 @@ K.lesson('csp', 'Challenge set 2: constraint satisfaction and local search', f''
     'Y changed, so the arc X to Y goes back on the queue. X = 2 has no larger Y now, so X becomes 1.',
     eq('X = 1, Y = 2, Z = 3, found with no search at all')])}
 {code('ac3')}
+<p>Look at the last of the five lines. X is checked against Y a second time. At the beginning 2 was still all right for X, because Y could have been 3. Now Y is only 2, and the 2 at X has lost its support. That is the step that people forget in exams: they go through the list once and stop. If something has become smaller, everybody who relied on it has to be asked again.</p>
 {viz('ac3', pre='custom', dom='X: 1 2 3\nY: 1 2 3\nZ: 1 2 3', cons='X < Y\nY < Z')}
-<h3>Challenge 5. Why a tree shaped CSP is easy</h3>
+<h3>Challenge 5: why trees are harmless</h3>
+<p>Ten variables, three values each, and the drawing of the rules is a tree. How much work is it at most?</p>
 {steps('A CSP has n = 10 variables, each with d = 3 values, and its constraint graph is a tree. Bound the work.', [
     'Pick a root and order the variables so every parent comes before its children.',
     'Go backwards, making each arc from parent to child consistent. Each of the n − 1 arcs needs at most d² checks.',
     'Then assign values from the root down. Arc consistency means a good value is always left, so there is no backtracking.',
     eq('(n − 1) d² = 9 × 9 = 81 checks, against dⁿ = 59,049 full assignments')])}
-<h3>Challenge 6. Simulated annealing accepts a worse move</h3>
+<p>Compare it with trying everything: 3 to the power of 10, that is 59,049. With twenty variables it would be 19 × 9 = 171 against three and a half thousand million. The number on the left grows like a queue. The one on the right like a rumour.</p>
+<h3>Challenge 6: how often does one go downhill</h3>
+<p>You are standing at height 10. A neighbour that has been drawn at random is at 8. The temperature is 1. With which probability do you go there?</p>
 {steps('The current state has value 10. A random neighbour has value 8, so ΔE = −2 when we maximise. The temperature is T = 1. What is the chance of moving?', [
     'A worse move is taken with probability e^(ΔE ÷ T).',
     'e^(−2 ÷ 1) = e^(−2).',
     eq('≈ 0.135. At T = 10 it would be e^(−0.2) ≈ 0.819')])}
+<p>At temperature 1 about once in seven times, at 10 four times in five. There is a question that examiners like to add: and if the neighbour is at 12? Then one always goes, whatever the temperature is. The formula is only for steps that make things worse.</p>
 ''', kw=['AC-3', 'arc consistency', 'tree structured CSP', 'topological order', 'simulated annealing', 'acceptance probability'])
 
 K.lesson('games', 'Challenge set 3: adversarial search', f'''
-<h3>Challenge 7. Which leaves does alpha beta skip?</h3>
-<p>A MAX root has three MIN children with leaves 3 12 8, 2 4 6 and 14 5 2, read left to right. Find the minimax value and the leaves alpha beta never looks at. (Chapters 6.1 and 6.2.)</p>
+<h3>Challenge set 3: against somebody</h3>
+<h3>Challenge 7: what may stay covered</h3>
+<p>At the top it is MAX&rsquo;s turn. Below there are three MIN nodes with the leaves 3 12 8, then 2 4 6, then 14 5 2. Find the value and the leaves that alpha-beta never looks at.</p>
+<p>Cover the nine numbers with a strip of paper. After the first three you have a 3 for certain. Now uncover the 2. What does this 2 tell you about the second hotel?</p>
 {steps('Model answer', [
     'First MIN node: min(3, 12, 8) = 3. Now α = 3 at the root.',
     'Second MIN node: its first leaf is 2. Its value can only be 2 or less, and MAX already has 3.',
@@ -176,139 +200,185 @@ K.lesson('games', 'Challenge set 3: adversarial search', f'''
     'Third MIN node: 14, then 5, then 2. None of 14 or 5 is at most 3, so all three are read. Its value is 2.',
     eq('root = max(3, ≤ 2, 2) = 3, with 7 of the 9 leaves read')])}
 {code('ab')}
+<p>Seven of nine. The last group is the interesting one. It is completely read, although at the end it is the worst of all with 2. The bad news was at the very back. If it had been in the order 2, 5, 14, one look would have been enough. The same numbers, the same value, two leaves fewer.</p>
 {viz('gametree', mode='ab', pat='mm2', b=3, leaves='3 12 8 2 4 6 14 5 2')}
-<h3>Challenge 8. The best case for alpha beta</h3>
+<h3>Challenge 8: how good can it get at best</h3>
+<p>Three moves, four levels, perfect order. How many leaves have to be read?</p>
 {steps('With perfect move ordering, how many leaves does alpha beta read for b = 3 and depth d = 4?', [
     'Knuth and Moore (1975): the best case reads b^⌈d ÷ 2⌉ + b^⌊d ÷ 2⌋ − 1 leaves.',
     '3² + 3² − 1.',
     eq('17 leaves out of 3⁴ = 81. Search can go about twice as deep in the same time')])}
-<h3>Challenge 9. Expectimax is not safe under a change of scale</h3>
+<p>17 instead of 81. Remember the formula as two halves of the depth and minus one. And do not forget the rounding if the depth is odd: once up, once down.</p>
+<h3>Challenge 9: squaring changes the winner</h3>
+<p>A coin decides between 0 and 4. Or you take 3 for certain. Now somebody replaces every number by its square. Does MAX change its move?</p>
 {steps('A chance node picks between leaves 0 and 4 with equal chance. Another branch gives 3 for sure. Replace every leaf x by x². Can MAX change its move?', [
     'Before: the chance node is 0.5 × 0 + 0.5 × 4 = 2 and the sure branch is 3, so MAX picks the sure 3.',
     'After: the chance node is 0.5 × 0 + 0.5 × 16 = 8 and the sure branch is 9. MAX still picks the sure branch.',
     'Now try leaves 0 and 6 against a sure 4. Before squaring: 3 against 4, so MAX picks the sure branch. After squaring: 18 against 16, so MAX picks the gamble.',
     eq('minimax only needs the order of leaf values, expectimax needs the values themselves')])}
+<p>The first attempt goes wrong, nothing changes. That is part of the task: one has to look for an example that shows it. With 0 and 6 against a certain 4 it works. Before it is 3 against 4, afterwards 18 against 16. With minimax this can never happen, because there one only asks which one is bigger, and squaring does not change the order of positive numbers. With averages it is also about by how much. That is why it is so important what a number means there.</p>
 ''', kw=['alpha beta', 'pruning', 'move ordering', 'best case', 'Knuth and Moore', 'expectimax', 'monotonic transformation'])
 
 K.lesson('logic', 'Challenge set 4: logic and inference', f'''
-<h3>Challenge 10. A resolution proof</h3>
-<p>KB: P ⇒ Q, Q ⇒ R, P. Prove R by resolution. (Chapter 7.2.)</p>
+<h3>Challenge set 4: what follows</h3>
+<h3>Challenge 10: a proof from four clauses</h3>
+<p>It is known: if P then Q. If Q then R. And P. Prove R with resolution.</p>
+<p>You have long since seen that it is true. The task is to do it in such a way that a machine could follow. So write everything as an &ldquo;or&rdquo;, and add the opposite of what you want to prove.</p>
 {steps('Model answer', [
     'Turn the KB into clauses: ¬P ∨ Q, ¬Q ∨ R, P. Add the negated goal ¬R.',
     'Resolve ¬R with ¬Q ∨ R to get ¬Q.',
     'Resolve ¬Q with ¬P ∨ Q to get ¬P.',
     'Resolve ¬P with P to get the empty clause.',
     eq('KB ∧ ¬R is unsatisfiable, so KB ⊨ R')])}
+<p>Read it as an interrogation. &ldquo;Suppose R is not true. Then Q cannot be true either, otherwise R would be. Then P cannot be true either. But P is true.&rdquo; Nothing is left. What people most often forget is the first step, adding ¬R. Without it one never gets an empty clause, one only gets more and more true sentences.</p>
 {viz('resolution', kb='P ⇒ Q\nQ ⇒ R\nP', q='R')}
-<h3>Challenge 11. Count the models</h3>
+<h3>Challenge 11: counting worlds without a table</h3>
+<p>In how many of the eight worlds are &ldquo;P or Q&rdquo; and &ldquo;not P or R&rdquo; both true?</p>
+<p>One could write down eight rows. It is quicker to split at P, for P appears in both sentences.</p>
 {steps('How many models over P, Q and R make (P ∨ Q) ∧ (¬P ∨ R) true?', [
     'If P is true, the first clause holds and the second needs R true. Q is free: 2 models.',
     'If P is false, the second clause holds and the first needs Q true. R is free: 2 models.',
     eq('2 + 2 = 4 models out of 8')])}
-<h3>Challenge 12. Unification and the occurs check</h3>
+<p>Such a splitting is not a trick for exams. It is exactly what the DPLL solver does, choosing one letter, simplifying both halves, and going on.</p>
+<h3>Challenge 12: making two things equal</h3>
+<p>Make Knows(John, x) and Knows(y, Mother(y)) the same. Then try it with x and F(x).</p>
 {steps('Unify Knows(John, x) with Knows(y, Mother(y)). Then try x with F(x).', [
     'First arguments: John and y, so bind y to John.',
     'Second arguments: x and Mother(y), which is now Mother(John). Bind x to Mother(John).',
     'The most general unifier is y/John, x/Mother(John).',
     eq('x with F(x) fails: x would have to contain itself, which the occurs check forbids')])}
+<p>The order matters: first y becomes John, and only through that does Mother(y) become Mother(John). Whoever writes down x/Mother(y) and leaves it like that loses a mark. In the second part the right answer is a plain no, with a reason.</p>
 {note('Forward chaining is complete for definite clauses only. Resolution is refutation complete for any clauses. A favourite exam trap gives a KB with a disjunction such as A ∨ B and asks for forward chaining.', 'exam')}
 ''', kw=['resolution proof', 'CNF', 'model counting', 'unification', 'most general unifier', 'occurs check', 'forward chaining limits'])
 
 K.lesson('planning', 'Challenge set 5: planning', f'''
-<h3>Challenge 13. The Sussman anomaly</h3>
-<p>C is on A, and A and B are on the table. The goal is On(A, B) ∧ On(B, C). Why does solving one sub-goal at a time fail? (Chapters 8.2 and 8.3.)</p>
+<h3>Challenge set 5: doing things in the right order</h3>
+<h3>Challenge 13: the three blocks</h3>
+<p>C is on A. A and B are on the table. A should be on B and B on C. Why does it fail if one takes care of the wishes one after another?</p>
+<p>An answer that says &ldquo;because the sub-goals interact&rdquo; gets half of the marks. The other half is there for showing it, for both orders.</p>
 {steps('Model answer', [
     'Try On(A, B) first: move C to the table, put A on B. Now B is under A, and to get On(B, C) we must take A off again.',
     'Try On(B, C) first: put B on C. Now A is buried under C and B, and to get On(A, B) we must undo On(B, C).',
     'Either order undoes the sub-goal it reached first. The sub-goals interact.',
     eq('the shortest plan interleaves them: C to table, B on C, A on B')])}
 {viz('pop', dom='sussman')}
-<h3>Challenge 14. Regress a goal through an action</h3>
+<p>In the animation choose the Sussman problem and watch at which moment the two chains get in each other&rsquo;s way.</p>
+<h3>Challenge 14: one step back</h3>
+<p>You want to be at B and have milk. The action is: go from A to B. What must have been true beforehand?</p>
 {steps('Goal: At(B) ∧ Have(Milk). Action Go(A, B): precondition At(A), add At(B), delete At(A). Regress the goal.', [
     'The action is relevant because it adds At(B), part of the goal. It deletes nothing in the goal.',
     'Regression removes what the action adds and adds its preconditions: (goal minus add list) plus preconditions.',
     eq('the new goal is At(A) ∧ Have(Milk)')])}
-<h3>Challenge 15. Resolve a threat</h3>
+<p>Being at B is provided by the action, so cross it out. In return it needs something itself: to be at A. The milk does not come from walking. So you must already have had it before. That is regression, and it is nothing but the question: &ldquo;What would I have had to have in my bag then?&rdquo;</p>
+<h3>Challenge 15: somebody drinks the milk</h3>
+<p>In the plan there is: buy milk, cook with it. And somewhere: drink. How do you repair that?</p>
 {steps('A partial order plan has a causal link from Buy to Cook that protects Have(Milk). Another step Drink deletes Have(Milk). Fix it.', [
     'Drink is a threat: if it runs between Buy and Cook, Cook loses its precondition.',
     'Demotion puts Drink before Buy. Promotion puts Drink after Cook.',
     eq('pick whichever ordering keeps the plan consistent, and backtrack if neither does')])}
+<p>Before buying, or after cooking. Before buying probably does not work either, because then there is no milk to drink. So whoever thinks further finds that only one of the two possibilities really holds. In an exam a sentence like this is worth more than the names &ldquo;demotion&rdquo; and &ldquo;promotion&rdquo;.</p>
 ''', kw=['Sussman anomaly', 'sub-goal interaction', 'interleaving', 'regression', 'threat', 'promotion', 'demotion'])
 
 K.lesson('bayes', 'Challenge set 6: probability and Bayesian networks', f'''
-<h3>Challenge 16. A positive test for a rare disease</h3>
+<h3>Challenge set 6: how certain is that</h3>
+<h3>Challenge 16: a positive test</h3>
+<p>One person in a hundred is ill. The test finds nine out of ten ill people and gives a false alarm for one in ten healthy people. Somebody has a positive result. How probable is it that they are ill?</p>
+<p>Do it with a thousand people before you do it with a formula. Ten are ill, nine of them get a positive result. 990 are healthy, 99 of them get one too. So 108 people are sitting in the waiting room.</p>
 {steps('A disease affects 1 percent of people. The test is positive for 90 percent of the ill and for 10 percent of the healthy. P(ill | positive)?', [
     'P(pos) = 0.9 × 0.01 + 0.1 × 0.99 = 0.009 + 0.099 = 0.108.',
     'Bayes rule: P(ill | pos) = 0.009 ÷ 0.108.',
     eq('≈ 0.083. Most positives are healthy people, because healthy people are so many more')])}
-<h3>Challenge 17. Parameters saved by a Bayesian network</h3>
+<p>9 out of 108. If you have the people in front of your eyes, you do not need Bayes&rsquo; rule, you are using it. The formula is only the abbreviation.</p>
+<h3>Challenge 17: how many numbers does one need</h3>
+<p>Five yes or no questions: burglar, earthquake, alarm, John, Mary. The burglar and the earthquake influence the alarm, the alarm influences the other two. How many numbers does one have to give?</p>
 {steps('The burglary network has Boolean nodes B, E, A (parents B and E), J and M (parent A each). Count the numbers needed.', [
     'B and E need 1 each. A needs 4, one for each pair of parent values. J and M need 2 each.',
     '1 + 1 + 4 + 2 + 2 = 10.',
     eq('10 numbers, against 2⁵ − 1 = 31 for the full joint table')])}
-<h3>Challenge 18. When does a collider open?</h3>
+<p>For each node 2 to the power of the number of its parents. The trap: some people count the &ldquo;no&rdquo; as well and get 20. But if burglar is 0.001, then no burglar is 0.999, one does not have to be told that.</p>
+<h3>Challenge 18: when does a door open</h3>
+<p>Are burglar and earthquake independent? And if you know that John has rung?</p>
 {steps('In the same network, are B and E independent? Are they independent given J?', [
     'With no evidence, the only path B, A, E has a collider at A with nothing observed below it. It is blocked, so B and E are independent.',
     'J is a child of A. Observing a descendant of a collider opens it.',
     eq('B and E become dependent given J: explaining away')])}
+<p>John is not the alarm. But he is a consequence of the alarm. That is enough. Whoever hears John thinks of the alarm, and then the two causes compete with each other. The rule reads: a collider is closed as long as one knows nothing of it or of any of its descendants. The second half is what is asked for in exams.</p>
 {viz('dsep')}
 {note('The answer P(B | j, m) ≈ 0.284 from chapter 9.3 is worth knowing by heart. Exams often give the burglary tables and ask for it, or for P(J | b) by summing out A.', 'exam')}
 ''', kw=['Bayes rule', 'base rate', 'false positive', 'parameter count', 'd-separation', 'collider', 'explaining away'])
 
 K.lesson('rl', 'Challenge set 7: MDPs and reinforcement learning', f'''
-<h3>Challenge 19. Watch value iteration shrink its error</h3>
-<p>State s1 always pays 2 and stays. In s0, "stay" pays 1 and stays, "go" pays 0 and moves to s1. γ = 0.9. (Chapter 10.1.)</p>
+<h3>Challenge set 7: learning from experience</h3>
+<h3>Challenge 19: how quickly does the error vanish</h3>
+<p>In s1 there is 2 in each round, for ever. In s0 you can stay and get 1 each time, or leave and get nothing once and then land in s1. The discount is 0.9. What are the two states worth?</p>
+<p>Decide by feeling first: 1 straight away and each time, or nothing first and then 2 for ever.</p>
 {steps('Model answer', [
     'Exact values: V(s1) = 2 ÷ (1 − 0.9) = 20. Staying in s0 forever is worth 1 ÷ 0.1 = 10. Going is worth 0 + 0.9 × 20 = 18.',
     'So V(s0) = 18 and the best action in s0 is "go".',
     'Starting from 0, the biggest change in each sweep is 2, 1.8, 1.62, and so on: it shrinks by γ every time.',
     eq('that is the contraction property: ‖BU − BU′‖ ≤ γ ‖U − U′‖')])}
 {code('vi2')}
-<h3>Challenge 20. How many sweeps are enough?</h3>
+<p>Look at the column with the change: 2, 1.8, 1.62. Each time nine tenths of the last one. This is not chance, it is what proof 3 will show in a moment. And look at how far the values still are from the end after seven rounds: 10.4 instead of 20. The change has become small, but the error has not yet. Whoever stops because &ldquo;hardly anything happens any more&rdquo; may stop too early.</p>
+<h3>Challenge 20: how many rounds are enough</h3>
+<p>The biggest reward is 1, the discount 0.9, the error should be 0.1 at most.</p>
 {steps('With R_max = 1 and γ = 0.9, how many sweeps make the error at most ε = 0.1, using the bound N = ⌈log(2 R_max ÷ (ε (1 − γ))) ÷ log(1 ÷ γ)⌉ from AIMA?', [
     '2 R_max ÷ (ε (1 − γ)) = 2 ÷ (0.1 × 0.1) = 200.',
     'log 200 ÷ log(1 ÷ 0.9) ≈ 5.298 ÷ 0.1054 ≈ 50.3.',
     eq('N = 51 sweeps')])}
-<h3>Challenge 21. One Q-learning step</h3>
+<p>Round up, not to the nearest. 50.3 rounds are not enough with 50. If the discount were 0.99, one would need about 760. So whoever is more patient has to calculate for much longer.</p>
+<h3>Challenge 21: one step of Q-learning</h3>
+<p>Q(s, a) is 2. You get 1 and land in a place where the best number is 3. The learning rate is 0.5, the discount 0.9.</p>
 {steps('Q(s, a) = 2, α = 0.5, γ = 0.9. The agent gets r = 1 and the best Q in s′ is 3. Update Q(s, a).', [
     'Target = r + γ max Q(s′, a′) = 1 + 0.9 × 3 = 3.7.',
     'Error = 3.7 − 2 = 1.7.',
     eq('Q(s, a) ← 2 + 0.5 × 1.7 = 2.85')])}
+<p>If it were SARSA, there would have to be something else in the task: which action is really taken next, and what its number is. If you read a task and this information is missing, it is Q-learning. If it is there, look twice at which of the two was asked for.</p>
 {viz('qlearn')}
 ''', kw=['value iteration', 'contraction', 'number of iterations', 'Q-learning update', 'discount', 'Bellman operator'])
 
 K.lesson('proofs', 'Proofs examiners ask for', f'''
-<p>At the top universities, about a third of the marks are for short proofs. Each model answer below names the assumption it uses, which is where marks are lost.</p>
-<h3>Proof 1. A* graph search with a consistent heuristic is optimal</h3>
+<h3>Proofs examiners ask for</h3>
+<p>At the best universities about a third of the marks are given for short proofs. Many people are afraid of them. But a proof is only a story in which each sentence says why it is allowed. What costs marks is almost always the same thing: the condition was used and not named.</p>
+<h3>Proof 1: with a consistent estimate A* finds the cheapest way</h3>
+<p>The core in one sentence: the value f never goes down along a path, so the cheaper way comes up earlier.</p>
 {steps('Model answer', [
     'If n′ is a successor of n, then g(n′) = g(n) + c(n, n′), so f(n′) = g(n) + c(n, n′) + h(n′) ≥ g(n) + h(n) = f(n) by consistency. So f never goes down along a path.',
     'Suppose A* expands a node n with a path that is not the cheapest. Some node m on the cheapest path to n is on the frontier, with f(m) ≤ f(n) on that path.',
     'Since f does not decrease, m would be expanded before n. Repeating the argument, the cheapest path reaches n first.',
     'So every node is first expanded with its cheapest g. The goal is too, and h(goal) = 0 gives f = the optimal cost.'])}
-<h3>Proof 2. Alpha beta returns the minimax value</h3>
+<p>Underline the word &ldquo;consistency&rdquo; in the first line. That is the place where it is used. In challenge 1 exactly this line was wrong, and that is why everything after it went wrong.</p>
+<h3>Proof 2: alpha-beta gives the same value as minimax</h3>
+<p>The core: a branch is only cut off if somebody further up already has something better and will never go there.</p>
 {steps('Model answer', [
     'At a MIN node with value v ≤ α, MAX above already has a choice worth α, so MAX will never choose this node. Its exact value cannot change the root.',
     'At a MAX node with v ≥ β, MIN above has a choice worth β and will avoid it. The same reasoning applies.',
     'Only these branches are cut, so every node on the principal line keeps its exact minimax value.'])}
-<h3>Proof 3. The Bellman update is a contraction</h3>
+<h3>Proof 3: one round of value iteration shrinks the error</h3>
+<p>The core: the average of differences is not bigger than the biggest difference, and then it is made smaller by γ.</p>
 {steps('Model answer', [
     'Write (BU)(s) = R(s) + γ max over a of Σ P(s′ | s, a) U(s′).',
     'For any two functions f and g, |max f − max g| ≤ max |f − g|.',
     'So |(BU)(s) − (BU′)(s)| ≤ γ max over a of Σ P(s′ | s, a) |U(s′) − U′(s′)| ≤ γ ‖U − U′‖.',
     'With γ &lt; 1 the error shrinks each sweep, so there is one fixed point and value iteration reaches it from any start (Banach fixed point theorem).'])}
-<h3>Proof 4. Resolution is sound</h3>
+<p>The second line is the only one that is a bit tricky. In words: if two lists differ by at most 5 in each place, then their largest entries also differ by at most 5. Try it out with two short lists, then you believe it.</p>
+<h3>Proof 4: resolution never says anything wrong</h3>
+<p>The core: a letter is either true or false, and in both cases the rest has to help out.</p>
 {steps('Model answer', [
     'Take clauses A ∨ ℓ and B ∨ ¬ℓ, and a model that makes both true.',
     'If ℓ is true in it, then ¬ℓ is false, so B must be true. If ℓ is false, A must be true.',
     'Either way A ∨ B is true. So every model of the parents is a model of the resolvent.'])}
-<h3>Proof 5. Tree shaped CSPs need no backtracking</h3>
+<h3>Proof 5: with a tree one never has to go back</h3>
+<p>The core: each one only has a single parent, and nobody else can object.</p>
 {steps('Model answer', [
     'Order the variables so each one comes after its parent, then make every parent to child arc consistent, last to first.',
     'Assign the root any value left in its domain. For each child, arc consistency guarantees a value that agrees with the parent’s value.',
     'Each variable has only one parent, so no other constraint can rule that value out. So the forward pass never fails, in O(n d²) time.'])}
+<p>Learn the cores, not the lines. If you know the core, you can write down the lines by yourself. If you only know the lines and forget one, you are standing there with nothing.</p>
 ''', kw=['proof', 'A* optimality', 'consistency', 'alpha beta correctness', 'contraction mapping', 'Banach', 'soundness of resolution', 'tree CSP'])
 
 K.lesson('choose', 'Choosing the right method', f'''
+<h3>Which method for which problem</h3>
+<p>In front of the fuse box the most important thing is not to have the right screwdriver but to know where to look first. This table is for that.</p>
 {versus('Which Core AI method fits the problem', ['Problem looks like', 'Use', 'Why', 'Watch out for'], [
     ['Find a path, all step costs equal', 'BFS or IDS', 'Optimal for equal costs, IDS uses little memory', 'BFS memory grows as bᵈ'],
     ['Find the cheapest path, a good estimate known', 'A* (IDA* or SMA* if memory is short)', 'Optimal with a consistent h, focused search', 'Inconsistent h in graph search'],
@@ -324,17 +394,31 @@ K.lesson('choose', 'Choosing the right method', f'''
     ['Decide over time, model known', 'Value or policy iteration', 'Exact optimal policy', 'Large state spaces'],
     ['Decide over time, model unknown', 'TD learning, Q-learning, SARSA, policy gradients', 'Learn from experience', 'Exploration and slow learning']],
     'name the model first. The model decides the family of methods, and the conditions of each theorem decide which member to trust.')}
+<p>Read it from left to right as a conversation. &ldquo;What does my problem look like? Then this. Why? And what do I have to watch out for?&rdquo; The last column is the one in which this chapter&rsquo;s traps come from. Whoever chooses a method and can immediately say what would break it has really understood it.</p>
 ''', kw=['method selection', 'comparison', 'which algorithm', 'decision guide'])
 
 K.lesson('levels', 'From intuition to research', f'''
+<h3>What top universities add</h3>
 {ladder(
     '<p>Every Core AI method answers one question: what should I do next? Search tries paths, logic proves facts, Bayes nets weigh chances, and RL learns from rewards.</p>',
     '<p>Run each method by hand on a small example: A* with a table of f values, AC-3 on three variables, alpha beta with α and β written at every node, enumeration on the burglary net, and a value iteration sweep.</p>',
     '<p>Know when each theorem holds: consistency for A* graph search, definite clauses for chaining, d-separation for independence, γ &lt; 1 for contraction, and the conditions for Q-learning to converge (every pair visited forever, step sizes with Σ α = ∞ and Σ α² &lt; ∞).</p>',
     '<p>Research problems join the steps: learned heuristics for search (AlphaZero joins MCTS and deep networks), neuro symbolic reasoning, planning with learned models (MuZero), causal reinforcement learning, and large language models used as planners and checked by classical planners or verifiers.</p>')}
+<h3>A second example: the fault-finding evening in Mikkeli</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>In a workshop in Mikkeli there is an evening once a month on which Tuomas, the oldest of the electricians, sets up a board with lamps, switches and a fault. This time there are four apprentices. The task reads: &ldquo;Lamp 3 doesn&rsquo;t light up. Why?&rdquo;</p>
+<p>Joonas is the quickest. He has the wiring rules in his head like a poem. &ldquo;Lamp doesn&rsquo;t light up: check the bulb, check the fuse, check the switch.&rdquo; He unscrews the bulb, holds it against the light, broken. He puts in a new one. The lamp stays dark. He looks at the board as if it had cheated. &ldquo;But that&rsquo;s how it&rsquo;s done,&rdquo; he says. &ldquo;That&rsquo;s how it&rsquo;s done if there&rsquo;s one fault,&rdquo; says Tuomas.</p>
+<p>Sanna hasn&rsquo;t touched anything yet. She has drawn the circuit on a sheet of paper. &ldquo;Which of the lamps are lit?&rdquo; she asks. 1 and 2 are, 4 is not either. &ldquo;Nobody said anything about 4,&rdquo; says Joonas. &ldquo;No,&rdquo; says Tuomas. &ldquo;Nobody did.&rdquo; Sanna marks on the sheet where 3 and 4 hang together, and it is a single spot. She measures there. No voltage. A loose clamp.</p>
+<p>&ldquo;And the bulb?&rdquo; asks Joonas. &ldquo;It really was broken.&rdquo; &ldquo;It was,&rdquo; says Tuomas. &ldquo;I put it in there broken. For you.&rdquo; Everybody laughs, Joonas too, after a while.</p>
+<p>Then Tuomas asks the question he asks every time. &ldquo;How do you know that it&rsquo;s right now?&rdquo; Joonas points at the lamp: &ldquo;It&rsquo;s on.&rdquo; The other two nod. Sanna thinks about it. &ldquo;Now it&rsquo;s on. I&rsquo;d still switch lamp 1 off and see if 3 stays on. If the clamp was the only thing, then 3 mustn&rsquo;t depend on 1.&rdquo; She does it. Lamp 3 goes out.</p>
+<p>It becomes very quiet in the workshop. Tuomas scratches his ear. &ldquo;That one,&rdquo; he says, &ldquo;I didn&rsquo;t put in.&rdquo; They look for it for another hour. It is an old bridge from the previous month that somebody had forgotten. At half past ten Joonas writes something on the inside of his toolbox. He had known the rules before. What he writes is: &ldquo;First ask when the rule holds.&rdquo;</p>
+<h3>A wrong belief: whoever knows all the methods can solve every problem</h3>
+<p>Joonas knew more rules than Sanna. What he lacked was the question that comes before: what do I have here in front of me at all? In an exam this is the first minute, in a job the first week. And it is the minute that people save when they are in a hurry. Most wrong solutions are flawless solutions to a different problem.</p>
 ''', kw=['AlphaZero', 'MuZero', 'neuro symbolic', 'LLM planning', 'causal RL', 'research'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<h3>What you should take with you</h3>
+<p>A hard problem usually consists of easy parts and a condition that is not fulfilled. Name the thing, write down the formula, check the condition, calculate one step after another, and say what the result means. An admissible estimate is not enough if closed nodes stay closed. After every crossing out one has to ask the neighbours again. A consequence of a collider opens it as well. And a proof has a core that fits into one sentence.</p>
 {recap([
     'Use five moves on any problem: name the model, write the formula, check its conditions, work step by step, and say what the answer means.',
     'Search: an admissible but inconsistent h can fool A* graph search. IDS costs only about 11 percent more than BFS for b = 10.',
@@ -342,6 +426,7 @@ K.lesson('recap', 'Chapter summary', f'''
     'Logic and planning: refute KB ∧ ¬α by resolution, use the occurs check, interleave interacting sub-goals, and fix threats by promotion or demotion.',
     'Uncertainty and RL: mind the base rate, open colliders by observing a descendant, and use the γ contraction to bound value iteration.'],
     'the last chapter is a revision guide by exam tier, with a formula sheet and a mock quiz.')}
+<p>Something for today: take three of the 21 challenges and change one number or one word in each in such a way that the answer is different. Whoever can build a trap will recognise it the next time.</p>
 {nbcard('core-challenge', 'Run the inconsistent heuristic trap, alpha beta with a leaf counter, AC-3 and value iteration, then write the IDS node count, a consistency checker and alpha beta yourself.')}
 ''', kw=['summary', 'recap'])
 
