@@ -60,18 +60,36 @@ FUNCS = J.plan('Functions in action', [
                       params='${__threadNum} ${__Random(1,6)} ${__counter(FALSE,)} ${__UUID()} ${__time(yyyy-MM-dd)}')])])
 
 K.lesson('why', 'Why every user needs different data', f'''
-{talk('If all your virtual users log in as the same person and search for the same word, the test lies. The server keeps the answer in a cache after the first request, so every later request is very fast, much faster than on a real day when thousands of different people search for different things. Some systems also block one account that logs in from many places at once. So each virtual user needs its own data: a user name, a password, a search word, a product id. The CSV Data Set Config reads them from a simple text file, one line per user.')}
+<h3>200 people with the same name</h3>
+<p>A new library is trying out its lending system. The director asks 200 volunteers. For the sake of simplicity each one gets the same card, number 0001, and all are to fetch the same book, &ldquo;The Little Prince&rdquo;.</p>
+<p>It works wonderfully. After the first time the librarian leaves the book lying on the counter, since it will be asked for again immediately. No walking to the shelf, no searching. Each loan takes four seconds. The director writes, &ldquo;900 loans per hour.&rdquo;</p>
+<p>On the opening day 200 people with 200 names come, and they want 200 different books. The librarian runs up and down the stairs. Each loan takes four minutes.</p>
+<p>In a computer the book on the counter is called a cache. What was just asked for remains close at hand. If all your virtual users ask for the same thing, only the very first one really makes work.</p>
 {table(['Same data for everyone', 'Different data per user'], [
     ['Caches make the server look fast', 'Caches behave like on a real day'],
     ['One account locked or shared by many threads', 'Each thread has its own account'],
     ['One database row updated by everybody, causing lock waits', 'Load spread over many rows'],
     ['Bugs with special names or long values never show', 'Edge cases appear in the data']])}
+<h3>What else goes wrong with only one name</h3>
+<p>The second row in the table is a different story. Card 0001 is used by 200 people at the same time. A careful system thinks, &ldquo;Stolen!&rdquo; and blocks it. From then on all of them get an error, and it is not the fault of the load.</p>
+<p>The third row: they all change the same entry. 200 people want to write in the same line of the same book. Each has to wait until the one before has put down the pen. This is called a lock. In real life everybody writes on their own page. So you find a traffic jam that does not exist.</p>
+<p>And the fourth: with one name you never find out what happens with &ldquo;O&rsquo;Brien&rdquo;, with &ldquo;Müller&rdquo; or with somebody who has six first names. Real lists contain such people.</p>
 {run('make')}
+<h3>Making a list yourself</h3>
+<p>The program writes five lines: user001 to user005, each with a search word at random. In reality you would let it write 5,000. This is the moment at which many people ask for a copy of the real customer data. Do not do it. In a test nobody needs to know what real people are called. Invented names work just as well, and if the file gets lost, nobody is harmed.</p>
 ''', kw=['test data', 'data driven', 'parameterisation', 'cache', 'unique users'])
 
 K.lesson('fields', 'CSV Data Set Config, field by field', f'''
-{talk('Add it with right click, Add, Config Element, CSV Data Set Config. Give the file name, the variable names separated by commas, and the delimiter. Every iteration, each thread reads the next line and the values land in variables like dollar brace username. Lines are read at the start of each iteration. By default the file is opened once and shared by all threads, so no two threads get the same line at the same time. When the file ends, Recycle on EOF starts again from the top. If you turn recycle off, the values become the text EOF in angle brackets, or, with Stop thread on EOF, the thread stops. Use the animation to try every option.')}
+<h3>The roll of numbered tickets</h3>
+<p>At the butcher&rsquo;s there is a red box with a roll of numbered tickets. Whoever comes in pulls one. 47. The next one gets 48. Nobody gets the same number, even if two people pull at almost the same time. And when the roll is used up, one puts in a new one and it begins at 1 again.</p>
+<p>The CSV Data Set Config is this box. The roll is a text file with one line per person. At the beginning of each round, every virtual user pulls a line.</p>
 {viz('jmcsv')}
+<h3>Pulling tickets in the animation</h3>
+<p>Three lines, two users, three rounds. So six lines are needed, and there are only three. Watch it.</p>
+<p>User 1 pulls asha. User 2 pulls ravi. User 1 begins the second round and pulls meera. Now the roll is empty. User 2 pulls, and it begins again at the front: asha.</p>
+<p>Remember this: user 1 was first asha and then meera. It is not one person with one name. In each round they are somebody different. If the plan says, &ldquo;sign in once and then go on for ten rounds,&rdquo; then this does not fit. We will come to that.</p>
+<p>Second suggestion: no recycling, and stop at the end. Now user 2 finds an empty box in the second round and goes home.</p>
+<p>Third: each has a roll of their own. Now both begin with asha. This is sometimes what you want, for example when each is supposed to look at the same ten products. For names it is wrong.</p>
 {cfg('CSV Data Set Config fields', [
     ('Filename', 'users.csv', 'Relative paths are resolved from the folder of the test plan'),
     ('File encoding', 'UTF-8', 'Set it, so names with accents read correctly'),
@@ -82,23 +100,43 @@ K.lesson('fields', 'CSV Data Set Config, field by field', f'''
     ('Recycle on EOF?', 'True', 'Start again at the top when the file ends'),
     ('Stop thread on EOF?', 'False', 'True stops the thread when the file ends and recycle is off'),
     ('Sharing mode', 'All threads', 'Or Current thread group, Current thread, or a name you choose')])}
+<h3>The fields that bring trouble</h3>
+<p>The file name is best written without a path if the file is next to the plan. Then it works on every computer. An address such as &ldquo;C: Users Asha Desktop&rdquo; only works on Asha&rsquo;s.</p>
+<p>Encoding: write UTF-8. If you leave it empty, then the setting of the computer is taken, and on the server &ldquo;Müller&rdquo; becomes something with question marks. Nobody finds this mistake quickly.</p>
+<p>Variable names: username,word. With a comma and without a space after it. If you leave the field empty, the first line of the file is taken as the names. This is elegant, but then the first line really has to be there. Otherwise &ldquo;asha&rdquo; is suddenly the name of a variable.</p>
+<p>&ldquo;Allow quoted data&rdquo;: needed if a comma occurs in a value, for example &ldquo;Bag, red&rdquo;. Then the value stands in quotation marks.</p>
 {gotcha('In a distributed test, each load machine reads its own copy of the file at the same relative path. Give each machine a different file, or every machine will use the same users.')}
+<p>With several computers, each has a roll of its own, and all begin with 1. So divide the file beforehand: the first gets lines 1 to 1,000, the second 1,001 to 2,000. Give each part the same file name, in the same folder, and the plan does not have to be changed.</p>
 ''', kw=['CSV Data Set Config', 'Variable Names', 'delimiter', 'Recycle on EOF', 'Stop thread on EOF', 'Sharing mode', 'EOF', 'quoted data'])
 
 K.lesson('real', 'Real runs: data driven users and running out of data', f'''
-{talk('The first run reads users dot csv with five lines. Three threads run two loops, so six iterations read six lines and the file recycles once. The sampler names contain the variables, for example Login dollar brace username, so each user gets its own row in the table and you can see which data was used. The second run turns recycle off and stops threads at the end of the file: four threads with two loops want eight lines, there are five, so only five logins happen and the threads stop.')}
+<h3>Two rolls in real use</h3>
+<p>Five names, and with each a word that they are looking for.</p>
 {show('users.csv', USERS, lang='csv')}
 {jplan('csv', 'Three users, two loops, data from users.csv', CSVPLAN, notes=[
     ('CSV Data Set Config users.csv', 'Variables username and word, shared by all threads, recycle on.'),
     ('Login ${username}', 'POST with the user from the file. The assertion checks the shop answered for that user.'),
     ('Search ${word}', 'Searches for the word from the same line.')], extra_files={'users.csv': USERS})}
+<h3>The first run</h3>
+<p>Three users, two rounds. So six lines are needed, and five are there. One is used twice. Which one? The first, since it starts from the front. Look at the table: &ldquo;Login asha: 2&rdquo;, all the others 1.</p>
+<p>This is a nice proof, and it is only possible because the name of the variable is written in the name of the request. &ldquo;Login ${{username}}&rdquo; turned into five rows. For a small run this is instructive. For a large one it would be a disaster, since you would get 5,000 rows in the report. So for the real test call it &ldquo;Login&rdquo;.</p>
 {jplan('eof', 'Four users, two loops, five lines, no recycle', EOFPLAN, notes=[
     ('CSV no recycle, stop thread on EOF', 'When the five lines are used up, the next thread that reads stops.')], extra_files={'users.csv': USERS})}
+<h3>The second run</h3>
+<p>Four users, two rounds, so eight lines are wanted. There are five, no recycling, and whoever finds nothing goes home. The result: precisely five sign-ins. Each name once, nobody twice.</p>
+<p>This is what you need when something can only be used once. A voucher. An invitation. A seat in the theatre. If the roll began from the front again, the server would say, &ldquo;Voucher has already been redeemed,&rdquo; and you would have errors that you made yourself.</p>
+<p>But note: the test ended after five. If you had planned for an hour and the file is empty after ten minutes, then the test is over after ten minutes. JMeter does not complain. It simply becomes quiet.</p>
 {run('need')}
+<h3>How long the list has to be</h3>
+<p>The program calculates two cases. 200 users, 15 rounds. If a new person comes in each round:</p>
+<p>200 × 15 = 3,000 lines</p>
+<p>If each user signs in once and remains the same person all the time: 200.</p>
+<p>The difference is a question of what you want to imitate. A shop with walk-in customers, or an office in which people work all day. For the second case you put the sign-in into a Once Only Controller. But take care. The CSV element still pulls a new line in every round! Your user has signed in as Asha, and in the second round the variable says &ldquo;Ravi&rdquo;, while the cookie is still Asha&rsquo;s. If you need the name later on, save it at the sign-in under a different name, or give each their own fixed line with the thread number.</p>
 ''', kw=['real run', 'users.csv', 'data driven login', 'EOF stop thread', 'variable in label'])
 
 K.lesson('funcs', 'Functions: data made during the test', f'''
-{talk('Functions are small helpers written as dollar brace, two underscores, a name and arguments in brackets. JMeter replaces them with a value when the sampler runs. Underscore underscore Random gives a random number in a range. UUID gives a unique id, handy for order references. Time gives the current time in any format, and timeShift a date in the future or past. threadNum gives the number of the thread, and counter a number that goes up. In the real run below, a JSR223 Sampler received five functions as parameters and wrote their values to the log, so you see what each one returned in each thread.')}
+<h3>Things that one makes up on the spot</h3>
+<p>For some things you do not need a list. &ldquo;Think of a number between 1 and 6.&rdquo; &ldquo;Today&rsquo;s date, please.&rdquo; &ldquo;Some word or other that nobody has used yet.&rdquo; A person makes up such things on the spot, and JMeter can do this as well. The little helpers are called functions.</p>
 {table(['Function', 'Returns', 'Example'], [
     ['<code>${__Random(1,6)}</code>', 'A random whole number from 1 to 6', '4'],
     ['<code>${__RandomString(8,abcdef0123456789)}</code>', 'A random string from those characters', '3fa09c1e'],
@@ -111,13 +149,23 @@ K.lesson('funcs', 'Functions: data made during the test', f'''
     ['<code>${__CSVRead(file.csv,0)}</code>', 'A column of the current line of a file', 'asha'],
     ['<code>${__P(users,1)}</code>', 'A property with a default', '1'],
     ['<code>${__jexl3(...)}</code>, <code>${__groovy(...)}</code>', 'The result of an expression', 'true']])}
+<h3>How to read a function</h3>
+<p>They all look alike: dollar, bracket, two underscores, the name, and in round brackets what it needs. ${{__Random(1,6)}} reads, &ldquo;Give me a random number from 1 to 6.&rdquo; You can write this in nearly every field: in the path, in the text, in the name of the file.</p>
+<p>/api/products/${{__Random(1,6)}} opens a different product each time. With this you have beaten the cache without needing a file.</p>
+<p>${{__UUID()}} is good for things that may only exist once, such as an order number. The chance of getting the same one twice is so small that one can forget it.</p>
+<p>${{__time()}} without anything in it gives the milliseconds. With yyyy-MM-dd it gives a date. ${{__timeShift(yyyy-MM-dd,,P7D,,)}} gives the date in seven days. P7D means &ldquo;period of seven days&rdquo;. If you test a hotel, you need this, because a booking for yesterday is refused. And a fixed date in the plan works until that day has passed. Then one morning all of your tests are red, and nobody has changed anything.</p>
 {jplan('funcs', 'Five functions printed by two threads', FUNCS, notes=[
     ('Print functions', 'A JSR223 Sampler. Its Parameters field holds the functions, the script reads them as args[0] to args[4] and logs them.')])}
+<h3>What the run shows</h3>
+<p>Two users, two rounds, four samples. In the log there are four lines with five values each. The average says 225 ms, but the median 1. Do you recognise the pattern? Two were slow, with about 449, and two fast. The first time the script language had to be woken up. You know this by now.</p>
 {note('Functions are worked out each time the field is used. In a JSR223 script, do not write functions or ${} inside the script text: pass them in the Parameters field like this, or use vars.get, because the script is compiled and cached once.', 'warn')}
+<h3>Where not to use a function</h3>
+<p>At a value which has to stay the same over several requests. If you write ${{__UUID()}} in the order and again in the question about the order, you get two different ones. Every call makes a new one. In such a case save it once in a variable and use that.</p>
 ''', kw=['functions', '__Random', '__UUID', '__time', '__timeShift', '__threadNum', '__counter', '__RandomString', '__CSVRead', 'function helper'])
 
 K.lesson('more', 'Counter, Random Variable and other data tools', f'''
-{talk('Two config elements make simple data without a file. The Counter gives a number that goes up by a step, shared by all threads or one per user, with an optional format like 000 for 001, 002. The Random Variable gives a random number in a range, per thread or shared. The Function Helper dialog under Tools builds a function call for you and lets you test it before you paste it. For big tests, make the data in advance with a script, because making unique random values during a run costs CPU on the load machine.')}
+<h3>The number stamp and the bag of lots</h3>
+<p>In old offices there was a stamp with small wheels. With each push the number went up by one: 001, 002, 003. Nobody had to think about it. In JMeter this is the Counter.</p>
 {cfg('Counter fields', [
     ('Starting value', '1', 'First number'),
     ('Increment', '1', 'Step'),
@@ -125,23 +173,44 @@ K.lesson('more', 'Counter, Random Variable and other data tools', f'''
     ('Number format', '000', 'Gives 001, 002 and so on'),
     ('Exported Variable Name', 'n', 'Read it as ${n}'),
     ('Track counter independently for each user', 'unticked', 'Ticked: each thread counts on its own')])}
+<p>With &ldquo;Track counter independently&rdquo; each user has a stamp of their own. All of them begin with 1. Without the tick there is one stamp for everybody, and no number comes twice. For order numbers you want the second.</p>
+<p>The number format 000 makes sure that it is 007 and not 7. This is good if your test customers are called user001 and not user1.</p>
+<p>The Random Variable is a bag of lots: a number between two limits, for each user from a bag of their own or for all from the same.</p>
 {steps('Test a function before you use it', [
     'Open <b>Tools, Function Helper Dialog</b>.',
     'Pick a function, for example __timeShift, and fill its arguments.',
     'Click <b>Generate</b>. The result box shows the value it gives right now, and the function call is copied for you to paste.'])}
+<h3>The workshop for functions</h3>
+<p>This window under Tools is one of the best kept secrets. You choose a function, fill in the fields, press Generate, and see immediately what comes out. The finished text is already in the clipboard.</p>
+<p>Use it above all with dates. Whether it has to be MM or mm nobody knows by heart. MM is the month, mm the minute. With the wrong one you get &ldquo;2026-47-29&rdquo;, and in the workshop you see this after one second. In the plan you only see it when the server answers with 400.</p>
+<h3>Make it beforehand or on the spot</h3>
+<p>If you need 100,000 complicated values, for example an encrypted signature, then make them beforehand with a script and write them into a file. Reading a line costs next to nothing. Calculating one costs time, and on the very computer that is supposed to be measuring. A cook cuts the onions in the afternoon as well and not when the guests are sitting there.</p>
 ''', kw=['Counter', 'Random Variable', 'Function Helper Dialog', 'prepare data in advance'])
 
 K.lesson('levels', 'From beginner to expert', f'''
-{talk('A beginner reads users from a CSV file. A student knows every option, uses header lines and picks recycle and sharing on purpose. A professional sizes the data for the whole test, generates it in advance and keeps different files per load machine. An expert builds data from production shapes, with long names, special characters and realistic hot and cold items, and resets the system data between runs.')}
+<h3>Where you stand</h3>
 {ladder(
     '<p>CSV Data Set Config with user names and passwords.</p>',
     '<p>Header lines, recycle and stop, sharing modes, functions like __Random and __UUID.</p>',
     '<p>Data sized for threads &times; loops, made in advance, one file per load machine.</p>',
     '<p>Production shaped data with edge cases and a data reset before each run.</p>')}
 {grow('Drive a login from users.csv.', 'Use __UUID for order references.', 'Generate 1,000 users with a script.')}
+<h3>A second example: the fire drill at the town hall</h3>
+<p>Every two years the town hall practises evacuation. Ms Brandvold organises it. In the old plan it said, &ldquo;120 persons leave the building by the main staircase.&rdquo; The employees knew it by heart. Everybody was outside after four minutes, and there was coffee.</p>
+<p>This year she wants to know how it is really. She writes 120 cards. On each there is a person. &ldquo;Marriage guests, third floor, you do not know your way about.&rdquo; &ldquo;You are in a wheelchair, second floor.&rdquo; &ldquo;You speak only Arabic.&rdquo; &ldquo;You are looking for your child, who has gone to the toilet.&rdquo; &ldquo;You are deaf.&rdquo; &ldquo;You are the caretaker and know every door.&rdquo; This is the CSV file, one line per person.</p>
+<p>At the entrance everybody draws a card from a box. No card comes twice. One of them asks, &ldquo;What do I do when the cards have run out?&rdquo; There were 126 people and 120 cards. Ms Brandvold had thought about it. &ldquo;Then please take a coffee and watch.&rdquo; This is &ldquo;stop at the end&rdquo;. If she had put the cards back into the box, there would have been two people in a wheelchair in the lift, and there is only one.</p>
+<p>On some cards there is a gap: &ldquo;You are in room ___.&rdquo; For this there is a dice at the door. It would not have been worth writing a list for it. This is __Random.</p>
+<p>The drill takes eleven minutes. The lift is out of order, as it must be, and nobody had thought about how the wheelchair gets down the stairs. The deaf woman was still sitting in the waiting room, since the alarm only makes a noise. The marriage guests had all gone the way they had come, past two emergency exits.</p>
+<p>With 120 identical persons they had measured for ten years how quickly people go down the stairs who already know where the stairs are.</p>
+<p>The next morning the mayor asks whether they could not have used the real visitors&rsquo; list, that would have been even more realistic. Ms Brandvold shakes her head. On it there are names, and reasons why somebody was at the social welfare office. &ldquo;A made-up deaf woman finds the same mistake as a real one.&rdquo;</p>
+<p>There is one more thing that she notices when she is tidying up. Three cards had been lying at the bottom of the box, stuck together. &ldquo;Blind.&rdquo; &ldquo;Two small children.&rdquo; &ldquo;Asleep on the bench.&rdquo; Nobody had drawn them. She counts next time: how many cards were there, how many came back.</p>
+<h3>A wrong belief</h3>
+<p>&ldquo;If the numbers are the same, it does not matter which data I use.&rdquo; It matters so much that the same plan can be ten times faster or slower with different data. With one product, everything comes from the cache. With a million, nothing does. With a customer who has bought three things, the page of orders is quick. With one who has bought 8,000, it takes 12 seconds. So for your list do not only ask, &ldquo;How many?&rdquo; but, &ldquo;What do my customers look like? How many of them are the ones with the 8,000?&rdquo;</p>
 ''', kw=['beginner', 'expert'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<p>Write a list with ten people who might come to your shop, not ten times the same one. One with an apostrophe in the name. One with an umlaut. One with a very long address. One who has never bought anything, one who has been buying for ten years. Save it as people.csv in UTF-8.</p>
+<p>Then build a plan with 4 users and 5 rounds, which signs them in. Write down beforehand how often each name will come. Then change the settings one after another: no recycling, stop, each their own roll. Write it down each time beforehand. If you are right three times in a row, you have understood this element better than most people who use it.</p>
 {recap([
     '<b>Different data per user</b> keeps caches and locks realistic.',
     '<b>CSV Data Set Config</b>: one line per thread per iteration, shared file by default.',
