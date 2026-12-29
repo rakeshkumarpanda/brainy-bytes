@@ -241,7 +241,7 @@ PARTS = [
 <h3>Why the version matters</h3>
 <p>A sewing pattern from 1960 and a sewing machine from this year do not always fit together. It is the same with projects. An old project may need an old Node.js, while the new one next to it needs the latest. A <b>version manager</b> keeps several versions side by side, and you switch with one command.</p>
 [[nvm]]
-<p>The word <b>LTS</b> in the third line stands for long term support. These versions receive repairs for about two and a half years, so teams use them for work that has to last. Every even release line becomes LTS in its first October.</p>
+<p>The word <b>LTS</b> in the third line stands for long term support. These versions receive repairs for about two and a half years, so teams use them for work that has to last.</p>
 <div class="tip">A project can pin its Node.js version in a file called <code>.nvmrc</code> or in the <code>engines</code> field of <code>package.json</code>, so every developer and every CI machine uses the same one.</div>
 <div class="qa-box">Playwright, Cypress and WebdriverIO all need Node.js. Before you install any of them, check <code>node -v</code> against the version the tool supports. A test that passes on your laptop and fails in CI is often just a different Node.js version.</div>
 <p>The last box describes something that costs teams whole afternoons. The test is green on one laptop and red on the shared machine, everybody reads the test ten times, and in the end the two machines had different versions of Node.js. So the first question in such a case is always the cheap one: what does <code>node -v</code> say here, and what does it say there.</p>
