@@ -289,7 +289,7 @@ K.lesson('count', 'Counting keys and passwords: how big is big enough?', f'''
 <h3>Four rows, and the jump between them</h3>
 <p>The program assumes an attacker who tries a billion per second. The PIN: gone at once. Eight small letters: 209 billion possibilities, a good three minutes. Eight characters from the whole keyboard: 77 days. Twelve characters from the whole keyboard: 17 million years.</p>
 <p>Between eight and twelve characters there are only four more on the keyboard. But each one multiplies by 95, and 95 four times is 81 million. This is why every expert says &ldquo;longer&rdquo; and not &ldquo;more complicated&rdquo;. One more character is worth more than one more special sign.</p>
-<p>The last line shows the number of keys with 128 bits. It has 39 digits. Take the attacker with a billion per second and give him a billion computers. He would still need several times the age of the universe, many hundred times over.</p>
+<p>The last line shows the number of keys with 128 bits. It has 39 digits. Take the attacker with a billion per second and give him a billion computers. He would still need several hundred times the age of the universe.</p>
 {fxs(fx('Key space', 'N<sup>L</sup>', 'N symbols, length L. A 4 digit PIN: 10<sup>4</sup> = 10,000.', key=True),
      fx('Bits of strength', 'bits = log<sub>2</sub>(N<sup>L</sup>) = L &times; log<sub>2</sub> N', '12 random keyboard symbols: 12 &times; log<sub>2</sub> 95 &asymp; 78.8 bits.', key=True),
      fx('Brute force time', 'worst = space / rate &nbsp;&nbsp; average = space / (2 &times; rate)', 'Rate is guesses per second.'),
