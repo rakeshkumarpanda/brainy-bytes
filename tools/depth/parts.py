@@ -24,6 +24,33 @@ VOID = {'br', 'img', 'hr', 'input', 'source', 'wbr', 'col', 'meta', 'link'}
 SHORT = {'tw': 'table', 'jt': 'table', 'cl-put': 'put', 'cl-name': 'name', 'scenario': 'scene'}
 
 
+def flat(h, src, code):
+    """the text of a string, an f-string or a sum of both. Python code in it becomes a mark that holds its number"""
+    def mark(e, text):
+        f = getattr(e, 'func', e)
+        name = getattr(f, 'attr', getattr(f, 'id', None)) or 'code'
+        code.append((name, text))
+        return f'\u27e6{len(code) - 1}\u27e7'
+    if isinstance(h, ast.Constant):
+        return h.value
+    if isinstance(h, ast.BinOp) and isinstance(h.op, ast.Add):
+        return flat(h.left, src, code) + flat(h.right, src, code)
+    if isinstance(h, ast.JoinedStr):
+        return ''.join(v.value if isinstance(v, ast.Constant) else
+                       mark(v.value, f'str({ast.get_source_segment(src, v.value)})' if v.conversion == -1 and not v.format_spec
+                            else ast.unparse(ast.JoinedStr([v]))) for v in h.values)
+    return mark(h, ast.get_source_segment(src, h))
+
+
+def literal(h, code):
+    """the way back: one long string, or strings and code joined with plus"""
+    lit = lambda t: "'''" + t.replace('\\', '\\\\').replace("'''", "\\'\\'\\'") + "'''"  # noqa: E731
+    x = re.split('\u27e6(\\d+)\u27e7', '\n' + h + '\n')
+    x[::2] = [lit(t) for t in x[::2]]
+    x[1::2] = [code[int(k)][1] for k in x[1::2]]
+    return ' + '.join(x)
+
+
 def parts(src):
     lines = src.encode().split(b'\n')
     start = [0]
@@ -32,14 +59,14 @@ def parts(src):
     out = []
     for n in ast.walk(ast.parse(src)):
         if isinstance(n, ast.Call) and getattr(n.func, 'id', '') == 'part' and len(n.args) >= 4:
-            h = n.args[3]
-            text = h.value if isinstance(h, ast.Constant) else None
-            out.append({'id': n.args[0].value, 'title': n.args[2].value, 'html': text,
+            h, code = n.args[3], []
+            text = flat(h, src, code)
+            out.append({'id': n.args[0].value, 'title': n.args[2].value, 'html': text, 'code': code,
                         'a': start[h.lineno - 1] + h.col_offset, 'b': start[h.end_lineno - 1] + h.end_col_offset})
     return sorted(out, key=lambda p: p['a'])
 
 
-def pieces(body):
+def pieces(body, code=()):
     """the top level pieces of the HTML: (name or None for prose, text)"""
     i, out = 0, []
     while i < len(body):
@@ -52,9 +79,14 @@ def pieces(body):
             out.append((m[1], m[0]))
             i = m.end()
             continue
+        m = re.compile('\u27e6(\\d+)\u27e7').match(body, i)
+        if m:
+            out.append((code[int(m[1])][0], m[0]))
+            i = m.end()
+            continue
         m = re.compile(r'<([a-zA-Z][\w-]*)([^>]*)>').match(body, i)
         if not m:
-            j = re.compile(r'<[a-zA-Z]|\[\[').search(body, i + 1)
+            j = re.compile('<[a-zA-Z]|\\[\\[|\u27e6').search(body, i + 1)
             j = j.start() if j else len(body)
             out.append((None, body[i:j]))
             i = j
@@ -75,9 +107,9 @@ def pieces(body):
     return out
 
 
-def boxes(body):
+def boxes(body, code=()):
     out, seen = {}, {}
-    for name, text in pieces(body):
+    for name, text in pieces(body, code):
         if name:
             seen[name] = seen.get(name, 0) + 1
             out[name if seen[name] == 1 else f'{name}{seen[name]}'] = text
@@ -151,11 +183,9 @@ def write(topic, textfile):
         raise SystemExit(f'{topic}: unknown parts {sorted(unknown)}, parts without a text {missing}')
     raw = src.encode()
     for p in reversed(all_):
-        if p['html'] is None:
-            raise SystemExit(f"{topic}: part {p['id']} is not a plain string")
-        h = render(new[p['id']], boxes(p['html']), f"{topic} {p['id']}")
-        lit = "'''\n" + h.replace('\\', '\\\\').replace("'''", "\\'\\'\\'") + "\n'''"
-        assert ast.literal_eval(lit).strip() == h.strip()
+        h = render(new[p['id']], boxes(p['html'], p['code']), f"{topic} {p['id']}")
+        lit = literal(h, p['code'])
+        assert p['code'] or ast.literal_eval(lit).strip() == h.strip()
         raw = raw[:p['a']] + lit.encode() + raw[p['b']:]
     compile(raw, topic, 'exec')
     open(topic, 'wb').write(raw)
@@ -178,10 +208,7 @@ if __name__ == '__main__':
     if cmd == '--show':
         for p in parts(open(a[0], encoding='utf-8').read()):
             print(f"=== {p['id']} | {p['title']}")
-            if p['html'] is None:
-                print('  NOT A PLAIN STRING')
-                continue
-            for n, e in boxes(p['html']).items():
+            for n, e in boxes(p['html'], p['code']).items():
                 print(f"  [[{n}]]  {e if '--full' in a else ' '.join(e.split())[:150]}")
     elif cmd == '--write':
         write(*a)
