@@ -274,8 +274,8 @@ jobs:
   types:                                # fast gate: fails in about 30 seconds
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with: { node-version: 24, cache: npm }
       - run: npm ci
       - run: npx tsc --noEmit           # type errors in tests or helpers stop here
@@ -285,8 +285,8 @@ jobs:
     needs: types                        # browsers start only when the types are clean
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with: { node-version: 24, cache: npm }
       - run: npm ci
       - run: npx playwright install --with-deps chromium
@@ -336,48 +336,110 @@ console.log(big.items.length, big.user.role, big.id > paid.id);
 
 PARTS = [
     part('why', '🛡️', 'Why write tests in TypeScript', '''
-<p>Test code is code. It has typos, wrong arguments and missing <code>await</code>s, and in JavaScript you only find them when the test runs, often in CI, often after a slow browser start. TypeScript finds them while you type. Every Playwright, Vitest and Jest API ships its own types, so the editor knows every fixture, locator method and matcher.</p>
+<h3>Trying on the costume before opening night</h3>
+<p>A theatre has a rehearsal with costumes a week before the opening. In it nobody pays attention to the acting. Somebody goes through the rows and looks: is a button missing here, is this coat for the other role, is that shoe two sizes too large. It takes an hour. If you left it out, the zip would jam in the second act, in front of 400 people.</p>
+<p>Tests are also code. In them there are typing mistakes, wrong inputs and forgotten waits. In JavaScript you find these only when the test runs. The browser has to start first, the login has to happen, and after 40 seconds it says that there is no function called <code>getByRol</code>. You repair it, start again, wait again, and find the next.</p>
+<p>With TypeScript somebody goes through the rows beforehand.</p>
 [[catch]]
-<p>All three would have failed the run in JavaScript, one at a time, each with a stack trace. Here tsc lists them together in under a second, and the editor underlines them before you save.</p>
+<p>Three mistakes stand in three lines. The fixture is called <code>shop</code> or <code>page</code>, but not <code>shopp</code>. The method is called <code>getByRole</code>, and the message even suggests it. And <code>toHaveText</code> wants a text and got a number.</p>
+<p>All three are listed together, in less than a second, without a browser. In fact it is even quicker, because the editor underlines them while you are typing.</p>
+<p>A further advantage shows itself only after weeks. If the page object is changed, you see in the same second which of the 200 tests no longer fit. Without types you find this out in the course of the night, one by one.</p>
+<p class="key">Test code has typing mistakes too, and with types you find them before a browser starts. Checking takes a second, a test run takes minutes.</p>
+<p>This does not make a bad test good. A test with the right types can check the wrong thing. But it can no longer fail because of a missing letter.</p>
 ''', qa=True, qa_why='Typed tests fail fast on mistakes in the test itself, so red builds point at real product bugs more often.',
         kw=['TypeScript tests', 'typed tests', 'compile time errors', 'test typos', 'Playwright types', 'fixture types', 'editor auto complete']),
     part('unit', '🧪', 'Unit tests in TypeScript', '''
-<p>Node.js 24 and later remove the types and run <code>.ts</code> files directly, so <code>node --test</code> needs no build step. Vitest reads TypeScript too, without any set up. In both cases the runner only strips the types and does not check them, so run <code>tsc</code> as its own step.</p>
+<h3>The scales with and without a calibration mark</h3>
+<p>At a market there are two pairs of scales. Both show a weight. One has a mark on it saying that it was checked this year. The other has none. If you put on apples, both show 1.2 kilos, and you do not notice any difference. Only one of them has been checked by somebody.</p>
+<p>Something similar happens with TypeScript and test runners. All of them run your <code>.ts</code> files. Most of them do not read the types while doing so but simply cut them out. The tests run, everything is green, and there are twelve red circles in the file that nobody has seen.</p>
 [[node-test]]
+<p><code>node --test</code> runs the files directly, without any preparation. Beside the function you see a small gain from the types: <code>Coupon</code> allows only two words, and <code>RATES</code> has to have a discount for each of the two. If a third is added, TypeScript points out that a line is missing in the table.</p>
+<p>259 is three pens at 20 and a mug at 199. With ten per cent off it is 233.1, rounded to 233.</p>
 [[vitest]]
+<p>Vitest can do it too without any setting. For the table of cases, <code>it.each&lt;[Coupon | undefined, number]&gt;</code> lays down what a line looks like: first a voucher or nothing, then a number. If you swap the two, this is noticed.</p>
 [[jest]]
+<p>With Jest you have to choose. <code>ts-jest</code> really reads the types while running and is slower for it. <code>@swc/jest</code> cuts them out and is fast, and you check separately.</p>
 <div class="warn">Removing types is not checking types. A test file full of type errors still runs green under <code>node --test</code>, Vitest or <code>@swc/jest</code>. Only <code>tsc</code> (or ts-jest) reports them. That is why every example on this page runs <code>tsc</code> first.</div>
+<p class="key">Running is not checking. Node.js, Vitest and swc only remove the types, so tsc has to run as a step of its own.</p>
+<p>That is why there are always two commands in this chapter, first <code>tsc</code>, then the tests. In your project you write both into one line in the <code>package.json</code>, and nobody has to think of it any more.</p>
 ''', qa=True, qa_why='Knowing which runners strip types and which check them avoids a green suite full of type errors.',
         kw=['node --test', 'type stripping', 'Vitest TypeScript', 'it.each', 'ts-jest', '@swc/jest', 'babel-jest', 'jest.config.ts', 'tsc --noEmit']),
     part('typetests', '🔬', 'Type tests', '''
-<p>Shared helpers, builders and API clients are used by hundreds of tests, so their types are part of their contract. <code>expectTypeOf</code> from Vitest (and the <code>expect-type</code> package it is built on) asserts on types instead of values. Nothing runs. The check happens when tsc reads the file.</p>
+<h3>Checking the mould and not the cake</h3>
+<p>A pastry cook buys a new baking tin. Before she bakes 200 cakes with it, she measures the tin: 26 centimetres, as ordered. She does not bake anything for this. If the tin were wrong, all 200 cakes would be wrong.</p>
+<p>In a test project there are helpers that hundreds of tests rely on: a function that builds a sample customer, a client for the interface. Whether they do the right thing is checked by ordinary tests. But their shape, what goes in and what comes out, is also a promise. You can check that too, and this is called a <b>type test</b>.</p>
 [[typetests]]
-<p>Type test messages are long because the library builds them out of types. Read the line number first. It points at the assertion that no longer holds, here the role union that has no guest.</p>
-<p>Vitest can also collect these files with <code>vitest --typecheck</code>, which runs tsc for you on every <code>*.test-d.ts</code> file and shows type failures next to normal test failures.</p>
+<p><code>expectTypeOf(makeUser).returns</code> says: what this function gives back must be exactly a <code>User</code>. Nothing runs here. TypeScript compares two outlines while reading.</p>
+<p>The third line is intentionally wrong. Somebody expects a role &ldquo;guest&rdquo; that does not exist. The message is long and awkward, because the library had to put it together from types. Do not try to understand it word for word. The line number at the front says where it is, and the word &ldquo;guest&rdquo; says what it is about.</p>
+<p>Such tests are worthwhile only for what many people use. If you wrote them for each function, you would be saying everything twice. But for the one client on which everything hangs, they are a good insurance. Without them a helper can quietly become an <code>any</code> after a change, and from then on nobody checks anything any more, in all 200 tests, and everything stays green.</p>
+<p class="key">A type test checks the shape of a helper without running it. Write some for those few that the whole suite relies on.</p>
 ''', qa=True, qa_why='Type tests stop a helper change from quietly breaking the types that the rest of the suite depends on.',
         kw=['expectTypeOf', 'expect-type', 'type tests', 'test-d.ts', 'vitest --typecheck', 'toEqualTypeOf', 'tsd']),
     part('pw', '🎭', 'Playwright in TypeScript', '''
-<p>Playwright runs TypeScript without any set up, and most Playwright documentation is written in it. Two things become much better with types. Page objects can limit their inputs, for example to real product names. Fixtures declared with <code>test.extend&lt;{ shop: ShopPage }&gt;</code> are typed in every test, so <code>({ shop })</code> auto completes and a typo does not compile.</p>
+<h3>The coffee machine with labelled buttons</h3>
+<p>In one office there is a coffee machine with a free text field. You may type in what you want. &ldquo;Capuccino&rdquo;, with one p too few, gives an error message, and only after 20 seconds of heating. In the office next door the machine has six buttons. You cannot misspell anything.</p>
+<p>Playwright understands TypeScript without any setting, and it is at its best with buttons instead of a text field.</p>
 [[pw-ts]]
+<p>The type <code>Product</code> is the row of buttons: three names, nothing else. If you type <code>shop.add("</code>, the editor offers them. If a product is renamed, you change it in one place, and all tests with the old name turn red, before anything runs.</p>
+<p>The locators at the top of the class are <code>readonly</code>. Nobody can overwrite them by accident.</p>
+<p>In <code>fixtures.ts</code>, the angle brackets after <code>extend</code> say which fixtures there are and what is in them. From then on every test knows that <code>shop</code> is a <code>ShopPage</code>. That is why the typing mistake <code>shopp</code> was noticed in the first example of this chapter.</p>
+<p><code>user</code> is a fixture of a special kind, an <b>option</b>. It has a default, Asha, but it can be set differently from outside.</p>
 <div class="tip"><code>user</code> is an <b>option fixture</b>. A project in <code>playwright.config.ts</code> can set <code>use: { user: adminUser }</code> and every test in that project logs in as the admin. TypeScript checks that the value has the right shape.</div>
+<p>This is a tidy solution for a task that comes up everywhere: the same tests once as a customer and once as an administrator. Two projects in the configuration, two users, not one line twice.</p>
+<p class="key">Limit inputs to the values that really exist, and tell extend which fixtures there are. Then the editor knows more about your application than a new colleague.</p>
 ''', qa=['Playwright'], qa_why='Typed page objects and typed fixtures are the standard way to write Playwright suites in teams.',
         kw=['Playwright TypeScript', 'typed page object', 'test.extend', 'typed fixtures', 'option fixture', 'Locator type', 'Page type', 'playwright.config.ts']),
     part('api', '🔌', 'A typed API client with run time checks', '''
-<p>TypeScript types disappear at run time, so they cannot check JSON from a server. A schema library such as <b>zod</b> does both jobs at once. The schema checks the data at run time, and <code>z.infer</code> turns the same schema into a TypeScript type, so the two can never drift apart.</p>
+<h3>The label and the thermometer</h3>
+<p>On a refrigerated lorry it says &ldquo;2 degrees&rdquo;. That is a promise, painted on at the factory. Whether it really is 2 degrees inside, only a thermometer can say. A careful buyer has both: he reads the sign and he puts in the thermometer.</p>
+<p>Types are the sign. They no longer exist while the program is running. If the server suddenly sends the price as text, TypeScript does not notice, for it was painted on beforehand that it is a number.</p>
+<p>A library such as <b>zod</b> is a thermometer that paints the sign by itself. You describe once what a product looks like. From this description it checks real data, and from the same description, with <code>z.infer</code>, the type comes about. So the two can never contradict each other.</p>
 [[api]]
-<p>Without the schema, the second test would have passed and a later assertion would have compared <code>"20" + 199</code>, which in JavaScript is the text <code>"20199"</code>. The schema stops the bad data at the edge, with a message that names the field and its position.</p>
+<p><code>Product</code> in the first line is the thermometer: a whole number as id, a name that is not empty, a price that is not negative. <code>Product</code> in the second is the sign, made from it. That both have the same name is intended.</p>
+<p>In <code>list()</code> whatever the server sends goes through the thermometer with <code>parse</code>. After that it is certain. The remainder of the program does not have to be mistrustful any more.</p>
+<p>The second test has a server that supplies a different version. The price is a text there. The message says exactly where: at item 0, in the field <code>price</code>. A number was expected, a text came.</p>
+<p>Without this check, a sum would have become <code>"20" + 199</code>, which is &ldquo;20199&rdquo;. The mistake would have shown itself three functions later, in a comparison that has nothing to do with it.</p>
+<p class="key">Types do not check any data while running. A schema does both, it checks real answers and provides the type. Put it at the entrance where data come in.</p>
 ''', qa=True, qa_why='API tests that parse every response with a schema catch contract changes on the first call.',
         kw=['zod', 'z.infer', 'schema validation', 'runtime validation', 'API client', 'contract testing', 'ZodError', 'unknown JSON']),
     part('ci', '🚦', 'TypeScript in CI', '''
-<p>Put the type check in front of everything slow. It needs no browser and no server, and it fails in seconds. Type aware lint rules from typescript-eslint add checks that tsc does not do, such as a missing <code>await</code>, which is one of the most common causes of flaky tests.</p>
+<h3>The bouncer before the cloakroom</h3>
+<p>At a ball there is a queue. At the front stands somebody who looks at the tickets, two seconds each. Only then comes the cloakroom, five minutes. If it were the other way round, people without a ticket would first queue for the cloakroom, hand in their coat, and would then be sent home.</p>
+<p>In a build the same applies: what is quick and often says no belongs at the front.</p>
 [[ci]]
+<p>The first job checks types and runs the linter. It is finished in about half a minute. The second starts browsers, and that takes minutes. The line <code>needs: types</code> connects the two. If the first is red, the second does not even begin. That saves computing time, and above all you hear about a typing mistake after 30 seconds and not after ten minutes.</p>
+<h3>The forgotten await</h3>
+<p>There is one mistake that TypeScript alone does not report and that has cost testers more nerves than any other. Before an <code>expect</code> there is no <code>await</code>. Then the check is started, but nobody waits for the result. The test goes on, finishes and is green. Or it is red now and then, depending on what was quicker.</p>
 [[lint]]
+<p>The rule <code>no-floating-promises</code> finds precisely this. A <b>linter</b> reads code as well, but looks for bad habits and not for wrong types. This rule needs both together: it has to know that something is a promise and see that nobody is waiting for it.</p>
+<p>If you take only one thing away from this chapter, then take this rule. In a grown suite you will usually find a few places on the first day that have been checking nothing for months.</p>
+<p class="key">What is quick and strict comes first, so put types and lint before the browsers. The rule about floating promises finds checks that nobody waits for.</p>
 ''', qa=True, qa_why='A fast type gate keeps broken test code out of the expensive browser jobs.',
         kw=['CI', 'GitHub Actions', 'tsc --noEmit', 'typescript-eslint', 'no-floating-promises', 'await-thenable', 'projectService', 'quality gate']),
     part('scenario', '🎬', 'Real world scenario: typed test data builders', '''
+<h3>The model flat</h3>
+<p>A furniture shop has set up a model flat. Everything is in it: bed, table, lamp, cups in the cupboard. If a customer wants to see what the green sofa looks like, one sofa is exchanged and not the whole flat furnished anew. And if there is a new rule that every flat needs a smoke detector, you hang one up in the model, and from then on all the copies have it.</p>
+<p>Test data often come about in the opposite way. Somebody needs a customer with an order and copies 30 lines from another test. After a year there are 140 copies. Then the customer gets an address as a required field.</p>
 <div class="scenario"><b>The situation</b>Test data is copied between tests as large object literals. When the User type gained an address field, 140 tests broke at run time.</div>
 [[scenario]]
-<p>Each builder holds the defaults in one place and gives every object a fresh id, so tests stay independent. Overrides are <code>Partial&lt;T&gt;</code>, so a test only writes the fields it cares about, and a misspelt field or a wrong role does not compile. When <code>User</code> gains a field, only the builder needs to change.</p>
+<p><code>builder</code> is the model flat. It receives a recipe for the defaults and returns a function. If you call it without anything, you get a complete object. If you hand something over, it is exchanged. <code>Partial&lt;T&gt;</code> says: any selection of the fields, but only those that exist, and with the right values.</p>
+<p>Notice that the recipe is a function and not a finished object. So every customer gets a new number, and two tests cannot get in each other&rsquo;s way.</p>
+<p>Read the three lines in the middle as sentences. A user who is an administrator. An order by this user that has been paid. An order with two articles. In each stands only what matters for the test. The reader sees immediately what it is about, and does not have to search through 30 lines for the one that is different.</p>
+<p>There is one thing to know. Overwriting works only on the first level. Whoever hands over <code>address: { city: "Delhi" }</code> replaces the whole address, and TypeScript demands the <code>pin</code> as well. That is a good thing, since half an address would be a false friend.</p>
+<h3>A second example: the mountain weather of Zakopane</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>Zofia and Kacper test the app of a mountain rescue service near Zakopane. It shows the weather, closed paths and a button for emergencies. The suite has 260 tests in JavaScript, and it takes 24 minutes. On most mornings something is red, and usually it is the test and not the app.</p>
+<p>They count for a month. 61 red mornings. In 19 of them it was a typing mistake or a wrong input in a test. In 14 a name in a page object had been changed and forgotten somewhere. In 11 something was flaky. The rest were real errors, 17.</p>
+<p>They move over step by step, first the page objects, then the fixtures, then the tests. After the names have types, 33 of the 61 cases can no longer happen at all. They are noticed in the editor.</p>
+<p>Then Kacper switches on the linter with the rule about promises. He expects nothing special. It finds nine places. In eight, a check for something unimportant was missing its <code>await</code>. The ninth stands in the test for the emergency button: &ldquo;After pressing, the position is sent.&rdquo; This test has been green for a year and a half. He writes the missing word in front of it. It turns red.</p>
+<p>They look at each other. On older phones without an exact position the button sent an empty place. The rescue service would have been called, but nobody would have known where to. The repair takes twenty minutes. In the afternoon they put the linter into the build of all their other projects.</p>
+<p>The suite now takes 25 minutes, one minute longer than before, because of the check at the front. But when somebody makes a typing mistake, they hear about it after half a minute.</p>
+<h3>A wrong belief: with types we need fewer tests</h3>
+<p>Types answer the question whether the parts fit together. Tests answer the question whether the thing does the right thing. The emergency button had perfect types: it sent an object with a place, only the place was empty. You may leave out tests that only check that a function does not accept nonsense. All the others remain.</p>
+<p class="key">Build test data from a model with sensible defaults and exchange only what the test is about. If a field is added, you change one place instead of 140.</p>
+<h3>What you should take with you</h3>
+<p>Try on the costumes before the curtain goes up. A pair of scales that shows something has not necessarily been checked, so let <code>tsc</code> run. Measure the mould if 200 cakes depend on it. Buttons are better than a text field. The sign on the lorry is not a thermometer. The bouncer stands in front of the cloakroom. And look for the forgotten <code>await</code>, for a check that nobody waits for checks nothing.</p>
+<p>Something for today: install the linter with the rule <code>no-floating-promises</code> in a test project and let it run once. Count what it finds. Then for each place add the <code>await</code> and see whether a test turns red that was always green.</p>
 ''', qa=True, kw=['test data builder', 'factory', 'Partial', 'generics', 'test data', 'unique ids', 'fixtures', 'object mother']),
 ]
 
