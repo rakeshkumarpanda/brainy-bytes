@@ -264,7 +264,7 @@ PARTS = [
     part('esm', '📦', 'ES modules: import and export', '''
 <h3>The toolbox with labelled drawers</h3>
 <p>In a workshop in Hoorn there is one large crate. Screws, saws, sandpaper, three pencils and a sandwich from last Tuesday all lie in it. Whoever needs a screw empties the crate onto the floor. Next door hangs a cabinet with drawers. On each drawer is written what is in it. You open one, take out what you need, and nobody has to know what the others contain.</p>
-<p>A program in a single file is the crate. <b>Modules</b> are the drawers. Every file is a drawer with an inside that nobody can see. With <code>export</code> you put a label on the front: this can be taken out. With <code>import</code> another file says: I need exactly this.</p>
+<p>A program in a single file is the crate. Modules are the drawers. Every file is a drawer with an inside that nobody can see. With <code>export</code> you put a label on the front: this can be taken out. With <code>import</code> another file says: I need exactly this.</p>
 [[esm]]
 <p>The file <code>money.mjs</code> offers four things. Three have a name: <code>TAX_RATE</code>, <code>addTax</code> and <code>Cart</code>. The fourth one is the main thing, marked with <code>default</code>. The main thing you may call what you like when you import it. The named ones stand in curly brackets and keep their name, unless you rename them with <code>as</code>, as happened here with the cart. With <code>* as money</code> you take out the whole drawer.</p>
 <p>In the output you see the tax, a price with the rupee sign, the total 750, and finally the list of the four labels.</p>
@@ -275,6 +275,8 @@ PARTS = [
 <tr><td><code>import * as ns</code></td><td>every export as one object</td></tr>
 <tr><td><code>await import("./x.js")</code></td><td>load later, only when needed</td></tr>
 </table></div>
+<p>How large should such a drawer be? There is no number for this, but there is a test. Say in one sentence what is in the file, without using the word &ldquo;and&rdquo;. &ldquo;Everything about money.&rdquo; Good. &ldquo;Money and the menu and a bit of login.&rdquo; That is three drawers. And if a file is called <code>utils</code>, look inside now and then. That is the drawer in every kitchen that holds rubber bands, batteries and a key nobody recognises.</p>
+<p>How large should such a drawer be? There is no number for this, but there is a test. Say in one sentence what is in the file, without using the word &ldquo;and&rdquo;. &ldquo;Everything about money.&rdquo; Good. &ldquo;Money and the menu and a bit of login.&rdquo; That is three drawers. And if a file is called <code>utils</code>, look inside now and then. That is the drawer in every kitchen that holds rubber bands, batteries and a key nobody recognises.</p>
 <p class="key">A module is a file with its own inside. export says what others may use, import says what this file needs, and everything else stays hidden.</p>
 <h3>Opened once, and only when needed</h3>
 <p>A module runs only once, no matter how many files import it. If ten files need the price list, it is read once and all ten look at the same one.</p>
@@ -287,7 +289,7 @@ PARTS = [
     part('cjs', '🧱', 'CommonJS and how the two mix', '''
 <h3>Two kinds of plugs</h3>
 <p>You travel abroad, and the plug of your hairdryer does not fit. The electricity is the same, the socket is different. An adapter helps, and you have to know which country you are in.</p>
-<p>Before there were ES modules, Node.js had invented a way of its own, <b>CommonJS</b>. There you write <code>require</code> instead of <code>import</code> and <code>module.exports</code> instead of <code>export</code>. Millions of files are written like this, and they will not disappear for a long time. So you should be able to read both.</p>
+<p>Before there were ES modules, Node.js had invented a way of its own, CommonJS. There you write <code>require</code> instead of <code>import</code> and <code>module.exports</code> instead of <code>export</code>. Millions of files are written like this, and they will not disappear for a long time. So you should be able to read both.</p>
 [[cjs]]
 <p><code>require</code> is an ordinary function. It opens the file, runs it and gives back what lies in <code>module.exports</code>. In the last two lines something happens that did not work for many years: an old file fetches a new one. This is possible as long as the new one does not use <code>await</code> at the outermost level.</p>
 <div class="tw"><table class="jt"><tr><th></th><th>ES modules</th><th>CommonJS</th></tr>
@@ -307,14 +309,16 @@ PARTS = [
     part('npm', '📥', 'npm and package.json', '''
 <h3>The shopping list and the receipt</h3>
 <p>You bake for a school party together with two other families. On the list stands &ldquo;flour, about a kilo&rdquo;. One buys a kilo of wheat flour, the other one rye flour, the third one a mixture. All three have kept to the list, and the three cakes taste different. Next time you put the receipt next to it, with the exact brand and the exact size.</p>
-<p><b>npm</b> is the shop for ready-made JavaScript. A <b>package</b> is something that somebody else has written and that you may use. Your list is called <code>package.json</code>. The receipt is called <code>package-lock.json</code>.</p>
+<p>npm is the shop for ready-made JavaScript. A package is something that somebody else has written and that you may use. Your list is called <code>package.json</code>. The receipt is called <code>package-lock.json</code>.</p>
 [[package-json]]
 <p>At the top are the name and the type. Then <code>engines</code> says which Node.js is needed. <code>scripts</code> are short names for long commands, so that nobody has to remember them. <code>dependencies</code> are the packages the program needs in order to run. <code>devDependencies</code> are the tools for building and testing, which the finished product does not need. You take the baking tin home with you, only the cake goes to the party.</p>
 <div class="viz" data-viz="flow" data-k="resolve"></div>
 <p>The animation shows what happens at <code>import ... from "zod"</code>. First the question is what kind of name it is. If it begins with <code>node:</code>, it is built in. If it begins with a dot, it is a file next door. Otherwise Node.js looks into the folder <code>node_modules</code>, first here, then one floor up, then another one up, until it finds it or stands in front of the house door.</p>
+<p>The folder <code>node_modules</code> can become astonishingly large, because each package brings its own packages along. You never send it to anybody and never put it under version control. It can be rebuilt at any time from the list and the receipt, just as you do not send your friend the whole supermarket when you want to pass on a recipe. If something behaves strangely, you delete the folder and run <code>npm ci</code>. Surprisingly often that is the end of the matter.</p>
+<p>The folder <code>node_modules</code> can become astonishingly large, because each package brings its own packages along. You never send it to anybody and never put it under version control. It can be rebuilt at any time from the list and the receipt, just as you do not send your friend the whole supermarket when you want to pass on a recipe. If something behaves strangely, you delete the folder and run <code>npm ci</code>. Surprisingly often that is the end of the matter.</p>
 <p class="key">package.json says which packages you want, the lock file says exactly which versions you got, and npm ci installs precisely those.</p>
 <h3>What the numbers mean</h3>
-<p>A version consists of three numbers, such as 1.56.0. The last one goes up when an error is repaired. The middle one goes up when something new is added that does not disturb the old. The first one goes up when something existing has changed and your program may break. This agreement is called <b>semantic versioning</b>.</p>
+<p>A version consists of three numbers, such as 1.56.0. The last one goes up when an error is repaired. The middle one goes up when something new is added that does not disturb the old. The first one goes up when something existing has changed and your program may break. This agreement is called semantic versioning.</p>
 [[semver]]
 <p><code>^1.56.0</code> means: everything from here on, as long as the first number remains 1. So 1.58.2 is allowed and 2.0.0 is not. <code>~1.56.0</code> is more careful and allows only repairs. Without a sign only exactly this version is allowed. Below 1.0.0 the caret is stricter too, because in this early phase anything can still change.</p>
 <p>It is an agreement between people, though, and no law of nature. Sometimes a small version breaks something after all. That is what the receipt is for.</p>
@@ -327,12 +331,14 @@ PARTS = [
     part('typescript', '🔷', 'TypeScript', '''
 <h3>The form that will not accept a wrong entry</h3>
 <p>Two offices accept applications. In one you write on a blank sheet, and three weeks later you get a letter: the date of birth is missing. In the other there is a form with fields. If you leave out the date of birth or write &ldquo;yes&rdquo; in it, the clerk says so at once, while you are still standing there.</p>
-<p>JavaScript is the blank sheet. <b>TypeScript</b> is the form. You describe once what a thing looks like, and from then on a checker watches while you type.</p>
+<p>JavaScript is the blank sheet. TypeScript is the form. You describe once what a thing looks like, and from then on a checker watches while you type.</p>
 [[ts-run]]
-<p><code>Status</code> may be only one of three words. <code>TestResult</code> describes a record: a name, a status, a duration, and perhaps a number of retries. The question mark means that this field may be missing. The function <code>slowest</code> accepts any kind of list, as long as each entry has a <code>durationMs</code>. Such a placeholder <code>T</code> is called a <b>generic</b>.</p>
+<p><code>Status</code> may be only one of three words. <code>TestResult</code> describes a record: a name, a status, a duration, and perhaps a number of retries. The question mark means that this field may be missing. The function <code>slowest</code> accepts any kind of list, as long as each entry has a <code>durationMs</code>. Such a placeholder <code>T</code> is called a generic.</p>
 <p>Then comes ordinary JavaScript. That is the pleasant thing. TypeScript adds only the descriptions, and when the program runs they are removed.</p>
 [[tsc]]
 <p>Here you see the clerk at work. Two mistakes are reported without the program having run at all. In line 8 the coupon is used although it may be missing. In line 11 somebody passes the total as a text, <code>"499"</code>, although a number is required. In JavaScript the first mistake would have come to light only when a customer without a coupon ordered something.</p>
+<p>You do not have to describe everything. TypeScript works out most of it by itself. If you write <code>const total = 5</code>, it knows that this is a number. It makes sense to add types at the borders: what goes into a function, what comes out, what a server delivers. In between the checker follows the trail on its own. Many people are afraid that they will have to write twice as much. In practice it is a few lines at the places where misunderstandings arise anyway.</p>
+<p>You do not have to describe everything. TypeScript works out most of it by itself. If you write <code>const total = 5</code>, it knows that this is a number. It makes sense to add types at the borders: what goes into a function, what comes out, what a server delivers. In between the checker follows the trail on its own. Many people are afraid that they will have to write twice as much. In practice it is a few lines at the places where misunderstandings arise anyway.</p>
 <p class="key">TypeScript describes the shape of your data and finds wrong names, missing fields and wrong types before anything runs. Node.js only removes the types, tsc checks them.</p>
 <div class="tw"><table class="jt"><tr><th>Syntax</th><th>Meaning</th></tr>
 <tr><td><code>let n: number</code></td><td>a type annotation</td></tr>
@@ -349,14 +355,14 @@ PARTS = [
     part('lint', '🧹', 'ESLint and Prettier', '''
 <h3>The second pair of eyes</h3>
 <p>A baker reads his notice aloud before he hangs it on the door: &ldquo;Tommorow closed.&rdquo; He has read it four times and has not noticed anything. His daughter looks at it once and says: &ldquo;One m too many, and one r too few.&rdquo; People do not see their own mistakes well, because they read what they meant.</p>
-<p><b>ESLint</b> is this second pair of eyes for code. It reads your files without running them and reports what looks suspicious.</p>
+<p>ESLint is this second pair of eyes for code. It reads your files without running them and reports what looks suspicious.</p>
 [[eslint]]
 <p>There are four findings in ten lines. A function is marked <code>async</code> and never waits for anything. A variable is created and never used. Two equals signs stand where three were meant. And <code>totl</code> does not exist, somebody forgot an a. The last one would have been noticed when the test ran. The other three would not. They would have stayed there and confused the next reader.</p>
 <p>Every finding names line, column and the name of the rule. If a rule does not suit your team, you switch it off in the configuration. But do this after a conversation and not out of annoyance at half past five in the evening.</p>
 <p class="key">ESLint reads the code and reports likely mistakes. Prettier puts the layout in order. Neither of them runs the program.</p>
 <h3>Nobody argues about spaces any more</h3>
 [[prettier]]
-<p><b>Prettier</b> is no critic, it is a tidy flatmate. It puts everything where it belongs. Whether you write <code>{name:"Asha"}</code> or <code>{ name: "Asha" }</code> does not matter to the computer. In teams, however, people can talk about it for hours. Prettier ends the discussion by leaving nobody a choice.</p>
+<p>Prettier is no critic, it is a tidy flatmate. It puts everything where it belongs. Whether you write <code>{name:"Asha"}</code> or <code>{ name: "Asha" }</code> does not matter to the computer. In teams, however, people can talk about it for hours. Prettier ends the discussion by leaving nobody a choice.</p>
 <p>Most people set their editor so that it tidies up on saving. After a week you no longer think about it.</p>
 <div class="qa-box">Lint test code too. Plugins such as <code>eslint-plugin-playwright</code>, <code>eslint-plugin-jest</code> and <code>eslint-plugin-cypress</code> catch a missing <code>await</code> before an action, a forgotten <code>test.only</code> and conditionals inside tests. With TypeScript, the <code>@typescript-eslint/no-floating-promises</code> rule finds the missing <code>await</code> that causes most flaky Playwright tests.</div>
 ''', qa=['Playwright', 'Jest', 'Cypress'], qa_why='A missing await or a forgotten test.only is caught by the linter before it reaches CI.',
@@ -364,7 +370,7 @@ PARTS = [
     part('env', '🔐', 'Environment variables and config', '''
 <h3>The same van, a different key</h3>
 <p>A courier drives the same van every day. The route is on a slip of paper that lies on the passenger seat in the morning. Nobody would paint the address of today&rsquo;s customer on the van. And nobody would tape the key of the garage to the outside of the door.</p>
-<p>A program has things of this kind too. The address of the server is one thing on your laptop and another on the test machine. The password must never stand in the code, because the code is read by many people. Such values come from outside, from <b>environment variables</b>. In Node.js they are in <code>process.env</code>.</p>
+<p>A program has things of this kind too. The address of the server is one thing on your laptop and another on the test machine. The password must never stand in the code, because the code is read by many people. Such values come from outside, from environment variables. In Node.js they are in <code>process.env</code>.</p>
 [[env]]
 <p>The file <code>.env</code> is the slip on the passenger seat. Node.js reads it when it starts. The program collects everything in one place in an object <code>config</code>, and from then on nobody else needs to look at the slip. This is a good habit. If a value is missing, you notice it at the start and not in the middle of the third test.</p>
 <p>Note that the password itself is never printed. The program only says that there is one and that it has 19 characters. That is enough to find an error, and nothing ends up in a log file that does not belong there.</p>
