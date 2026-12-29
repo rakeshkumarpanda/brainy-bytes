@@ -149,13 +149,17 @@ K.lesson('k', 'Choosing k', f'''
 {run('choose_k')}
 <p>Why a lie? With <code>k = 1</code> you ask each point: &ldquo;Who is your nearest neighbour?&rdquo; And the answer is: &ldquo;I am.&rdquo; So it is always right. This says nothing. In the honest test it is 86 per cent. With seven it is 91.3, that is the best value here. With 101 of the 300 points it goes down to 82.</p>
 <p>For two classes one likes to take an odd number, 3, 5 or 7. Then there is no draw. That is not a deep law, it only saves an argument.</p>
+<p>The right column also shows something comforting. Between 7 and 31 hardly anything changes, 91.3, 90.7, 90.7. So you do not have to hit the perfect number. It is enough to stay out of the two ditches at the side. If somebody spends a day on the question of whether 9 or 11 is better, they could have spent that day on better data.</p>
+<p>As a first guess many people take the square root of the number of examples. With 300 rows that is about 17. This is no law either, but it is a sensible place from which to start looking in both directions.</p>
 {note('In the program, k = 1 scores 1.0 on training data but only 0.86 in cross validation. The best is around k = 7 (0.913), and k = 101 underfits (0.82). Training accuracy is useless for choosing k.', 'exam')}
 ''', kw=['choosing k', 'k = 1', 'overfitting', 'underfitting', 'bias variance', 'odd k', 'cross validation'])
 
 K.lesson('distance', 'Distance measures and scaling', f'''
 <h3>What does near mean</h3>
+<p>Two people can argue for a long time about whether two things are similar, and both can be right. A lemon and a banana are similar in colour. A lemon and an orange are similar in taste. As long as nobody says what it is about, the word similar is empty.</p>
 <p>A flat is 300 metres from the school. As the crow flies. There is a railway line in between, and the next bridge is two kilometres away. Is the school near?</p>
 <p>Everything in this method depends on what one means by near. There is no learning that could later put a bad measure right. The measure is the model.</p>
+<p>Think of a few everyday cases. If you want to find people with a similar taste in music, the number of songs they have heard is unimportant, the direction counts, so the cosine. If you want to compare two addresses in a city, take the taxi. If you want to compare two parts from a machine and a single dimension that is off makes the part useless, then take the greatest single difference. The question is always: when would a human being say that these two are alike?</p>
 {wwh('KNN needs a <b>distance</b>. <b>Euclidean</b> is the straight line, <b>Manhattan</b> adds the differences along each axis (city blocks), <b>Minkowski</b> with power p covers both, and <b>cosine</b> compares directions and ignores length.',
      'The distance decides who counts as a neighbour. Euclidean suits measurements in comparable units, Manhattan is less sensitive to one big difference, and cosine suits text and other count vectors where length means "longer document", not "different topic".',
      'Pick the metric that matches what "similar" means for your data. Always scale numeric features first (StandardScaler): income in thousands would swamp age in years. In scikit-learn, set metric and p in KNeighborsClassifier.')}
@@ -179,6 +183,7 @@ K.lesson('regress', 'KNN for numbers and weighted votes', f'''
 <p>The data is a wavy line with a little noise. No straight line in the world could follow that. KNN does not mind, since it has no idea that there should be a line. At 1.6 it says 1.01, and the truth is 1.0.</p>
 <p>Equal votes for everybody reach 0.848, with weights by distance it is 0.893. This makes sense at the edges and in curves especially. If one only has neighbours on one side, the near ones ought to count more.</p>
 {fx('Weighted KNN prediction', 'ŷ = &Sigma; (1/d<sub>i</sub>) y<sub>i</sub> / &Sigma; (1/d<sub>i</sub>) over the k nearest', 'If some d<sub>i</sub> = 0, that point’s value is used directly.', key=True)}
+<p>The difference between the two lines of output is also a small lesson about fairness. &ldquo;Everybody has one vote&rdquo; sounds just. But somebody who stands right next to the place knows more about it than somebody who can only just see it. In a vote about a kind it is the same. If two are very near and say A, and three are quite far away and say B, then with equal votes B wins, and with weights A does.</p>
 <p>One thing this method can never do: say something that lies outside what it has seen. If the most expensive house in the list cost 500, then it will never say 510. An average cannot be larger than the largest value. The straight line from the first chapter could do that. Sometimes this is an advantage and sometimes a disaster.</p>
 ''', kw=['KNN regression', 'KNeighborsRegressor', 'distance weighting', 'weights distance', 'local average'])
 
