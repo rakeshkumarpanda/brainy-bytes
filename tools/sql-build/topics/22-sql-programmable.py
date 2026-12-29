@@ -43,6 +43,11 @@ SELECT * FROM price_log;""", title='An audit log that fills itself', notes={2: '
 CREATE TRIGGER log_signup AFTER INSERT ON customers BEGIN INSERT INTO signup_log VALUES (NEW.name); END;
 INSERT INTO customers (name, joined) VALUES ('Tara', '2025-07-20');
 SELECT * FROM signup_log;""", hint='AFTER INSERT ON customers ... INSERT INTO signup_log VALUES (NEW.name)', why='The trigger fired once, for Tara.')}
+<h3>Forbidding what a CHECK cannot see</h3>
+<p>A <code>CHECK</code> looks only at the row that is about to come in. Some rules concern more than one row. &ldquo;Nobody may borrow more than five books at the same time.&rdquo; For this one has to count how many the person already has. A <code>CHECK</code> cannot do that, but a trigger can.</p>
+<p>It is attached with <code>BEFORE INSERT</code> to the table of loans. Inside it counts the open loans of this member. If there are already five, <code>RAISE(ABORT, 'five books are the limit')</code> stops the whole thing. The row does not come in, and the program receives exactly your sentence as an error message. If you formulate it well, it can be passed on to the person in front of the counter without changes.</p>
+<p>In the same way one can protect the past. &ldquo;A paid invoice may no longer be changed&rdquo; is a trigger on <code>UPDATE</code> with the condition <code>WHEN OLD.paid = 1</code>. The accountant sleeps better with this. If something has to be corrected all the same, a new row is written that cancels the old one, as it is usual in bookkeeping anyway.</p>
+<p>But be careful when two people work at the same time. Both count four, both insert, and there are six. You know this story from chapter 7.3. In SQLite it cannot happen, because only one can write at a time. With a server you have to think about it.</p>
 ''', kw=['trigger', 'CREATE TRIGGER', 'BEFORE', 'AFTER', 'NEW', 'OLD', 'RAISE', 'audit log'])
 K.talk('triggers', '''A trigger is a small program stored inside the database that runs by itself whenever rows are inserted, updated or deleted. Inside the trigger,
 NEW means the row after the change, and OLD means the row before. A BEFORE trigger can check values and refuse a change with an error. An AFTER
@@ -151,6 +156,10 @@ K.lesson('procs', 'Stored procedures and functions', f'''
        printf('%,d', price * 100) AS paise
 FROM products LIMIT 3;""", title='SQLite’s built in functions cover a lot', notes={2: 'printf formats numbers. Apps can add their own functions too, for example in Python with create_function.'})}
 <p>SQLite has no procedures, because the program and the database sit in the same room. There is no telephone line that one could save on. Instead of this a program can give the database a function of its own. In Python this is a single line with <code>create_function</code>, and after that you use it in SQL like <code>ROUND</code>.</p>
+<h3>Work that runs at night</h3>
+<p>There is one more kind of program that lives close to the database: the job that starts by itself at a certain time. At three in the morning the statistics are renewed, old log entries are thrown away, and the photograph for the morning dashboard is taken.</p>
+<p>Many servers have a timetable of their own for this. SQL Server has its Agent, MySQL its events, and with PostgreSQL one adds the extension <code>pg_cron</code>. Otherwise the operating system does it.</p>
+<p>Three pieces of advice for such night work. Let it be repeatable, so that nothing bad happens if it runs twice. Let it write down when it began, when it finished and how many rows it touched. And let somebody notice when it has not run. The most frequent story about night jobs is that one of them has been silently failing since March, and in October somebody wonders why the numbers have not changed for so long.</p>
 ''', kw=['stored procedure', 'user defined function', 'PL/pgSQL', 'T-SQL', 'PL/SQL', 'CALL', 'EXEC', 'business logic'])
 K.talk('procs', '''Server databases can store whole programs. A stored procedure runs a sequence of statements, such as a transfer, when called with CALL or EXEC. A
 user defined function returns a value and can be used inside a query. PostgreSQL uses PL pg SQL, SQL Server uses T SQL, and Oracle uses PL SQL. SQLite
