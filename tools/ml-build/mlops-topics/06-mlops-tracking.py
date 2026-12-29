@@ -195,11 +195,18 @@ MLF_CHROME = ('<p>Run it in the Linux development environment and open <code>htt
               + term(['source .venv/bin/activate', 'uv pip install mlflow scikit-learn', 'python mlflow_track.py', UI.format(p=5000)], 'Terminal (ChromeOS Linux)'))
 
 K.lesson('track', 'Experiment tracking: a record of every run', f'''
-{src('MLflow documentation, Tracking. Sculley and colleagues, Hidden technical debt in machine learning systems (2015).')}
+<h3>Forty two attempts at one gingerbread</h3>
+<p>Before Christmas, Hedvig wants to find out her great-aunt&rsquo;s gingerbread recipe. The aunt never wrote it down, she only said &ldquo;plenty of cloves and not too hot&rdquo;. Hedvig bakes. More honey, less honey, two eggs, one egg, 160 degrees, 180 degrees. After three weeks there is one tin in which the gingerbread tastes exactly right. Her brother asks which recipe it was. She looks at the tin and then at the kitchen. She remembers that there was a lot of honey in it. Or that might have been the tin next to it.</p>
+<p>Everybody who trains models knows this moment. You change a setting, run it, look at the number, change something else. In the afternoon you have forty numbers on the screen, and one of them was very good. But which settings belonged to it, and was the data file already the new one at that time.</p>
 {wwh('An <b>experiment tracker</b> stores, for every training run, the <b>parameters</b> (settings such as C), the <b>metrics</b> (such as validation AUC), the <b>artifacts</b> (the model file, plots), and the context: code version, data fingerprint, time and who ran it. Runs are grouped into <b>experiments</b> and can be searched, sorted and compared.',
      'After a week of trying ideas nobody remembers which settings gave the good score, which data it used, or where the model file went. A spreadsheet of results drifts away from the real runs. A tracker records everything automatically, so any result can be found, compared and reproduced.',
      'Wrap each training run in a tracked run, log parameters before training and metrics after, save the model as an artifact, and tag the data version and the Git commit. Compare runs only when they used the same data and the same validation split.')}
+<p>A tracker is the sheet of paper on the refrigerator on which every tin is written down with its number. It costs a minute while you are baking and saves you three weeks.</p>
+<h3>Building the sheet of paper yourself</h3>
 {run('tracker_lite')}
+<p>Before we take a finished tool, let us build one in thirty lines. The program tries out four values for one setting and two for another, that is eight runs. After each one it writes a line into a file. In the line there is a number, the time, the settings, the score, a fingerprint of the data and the number of the code.</p>
+<p>Look at the stored line in the output. It looks unimpressive, and yet every question that could come up later is answered in it. Then the program asks its own list for the best run, and the answer comes at once: number 5, with C at 1.0 and a score of 0.9952.</p>
+<p>The last line of the output is the one that most people would leave out. Did all the runs use the same data. Only if yes may the scores be compared at all. A gingerbread from a different oven cannot be compared with the others either. The fingerprint checks it, and it takes a single line of code.</p>
 {note('Each line of runs.jsonl is one complete record: settings, score, a 12 character fingerprint of the training data and the Git commit. Because every run has the same data fingerprint, their scores are comparable. MLflow stores the same facts in a database instead of a text file.', 'tip')}
 {table(['What to log', 'Example', 'Why'], [
     ['Parameters', 'C = 1.0, class_weight = None', 'To know what produced the result'],
@@ -208,38 +215,62 @@ K.lesson('track', 'Experiment tracking: a record of every run', f'''
     ['Data version', 'a hash of the training data, or a DVC tag', 'Scores on different data cannot be compared'],
     ['Code version', 'Git commit id', 'To rerun exactly the same code'],
     ['Environment', 'Python and package versions', 'The same code can behave differently with other versions']])}
+<p>Three of the rows are left out especially often. The first is the data. People write down the settings most carefully and forget that the file has changed since then. The second is the version of the code. If you commit before each run, the number of the commit is enough. If you do not, you will have a score that belongs to a program which no longer exists anywhere. The third is the runs that went badly. They seem to be rubbish. In truth they are signposts that say &ldquo;not this way&rdquo;. Whoever deletes them will go the same wrong way again in three months, and so will every colleague.</p>
+<p>There is also something that does not belong in it. Never write down names, addresses or other details of real people as a setting or a remark, and no passwords either. A tracker is usually open to the whole team, and what is once in there stays in there for a long time.</p>
+<p>If you are unsure what to write down, ask yourself what a stranger would need in order to repeat your best run exactly without being able to ask you. That is the list.</p>
+{src('MLflow documentation, Tracking. Sculley and colleagues, Hidden technical debt in machine learning systems (2015).')}
 ''', kw=['experiment tracking', 'parameters', 'metrics', 'artifacts', 'run', 'experiment', 'data fingerprint', 'reproducibility'])
 
 K.lesson('mlflow', 'MLflow on your own computer', f'''
-{src('MLflow 3 documentation: Tracking quickstart, mlflow.search_runs, mlflow.sklearn.log_model, Model Registry and model aliases.')}
+<h3>A finished notebook with printed columns</h3>
+<p>One can write a household book in an empty exercise book. Sooner or later one buys one with printed columns, because one is tired of drawing the lines. MLflow is this book. It is free, it is used in very many companies, and it does what your thirty lines do, plus a page in the browser on which one can sort and compare everything.</p>
 {wwh('<b>MLflow</b> is an open source platform for tracking runs, packaging models and keeping a model registry. Runs go into a backend store (here a SQLite file) and model files into an artifact store (here the folder mlruns). <code>mlflow ui</code> shows them in the browser.',
      'It is free, works offline on one laptop, and grows into a shared team server without changing your training code. Many cloud platforms (Databricks, Azure ML) speak the same MLflow API.',
      'Point MLflow at a store, choose an experiment, and inside <code>with mlflow.start_run()</code> log parameters, metrics and the model. Then search the runs, register the best model and give it an alias.')}
 {local('mlflow_track', WHY_MLFLOW)}
+<p>The program does the same as the one before, only with MLflow. <code>with mlflow.start_run()</code> opens a new page in the book. Everything that is logged inside the block lands on this page. <code>log_params</code> takes the settings, <code>log_metrics</code> the scores, and <code>log_model</code> puts the finished model itself in. When the block is over, the page is closed.</p>
+<p>In the output there is a table sorted by score. C at 1.0 is on top with 0.9952. The second best has 0.9943. Remember this small distance, we will come back to it in the next lesson. Then the winner gets a name, breast-cancer-classifier, with the version 1 and a sign, champion. The last line loads the model through this sign and calculates the score once more. It is the same one. So what was put in came out again.</p>
 {note('Four runs were logged and sorted by validation AUC. C = 1.0 won with 0.9952, was registered as version 1 of breast-cancer-classifier with the alias champion, and loading models:/breast-cancer-classifier@champion gave back exactly the same AUC.', 'exam')}
 {ossteps('Install MLflow, run the program and open the MLflow page', MLF_MAC, MLF_WIN, MLF_LINUX, MLF_CHROME)}
+<p>When the page is open in the browser, click on two runs and then on Compare. You see the settings side by side, and the ones that differ stand out. This is the view that you will use most often. As long as you alone work with it, one file on your computer is enough.</p>
 {deep('From one laptop to a team server', '<p>A team runs one tracking server with a real database and shared artifact storage, for example <code>mlflow server --backend-store-uri postgresql://... --artifacts-destination s3://bucket/mlflow --host 0.0.0.0</code>, behind a login. Everyone sets <code>MLFLOW_TRACKING_URI</code> to its address and the training code stays the same. The MLflow project also publishes an official Docker image (ghcr.io/mlflow/mlflow) for running that server in a container (MLOps 2.3).</p>')}
+{src('MLflow 3 documentation: Tracking quickstart, mlflow.search_runs, mlflow.sklearn.log_model, Model Registry and model aliases.')}
 ''', kw=['MLflow', 'mlflow ui', 'start_run', 'log_params', 'log_metrics', 'log_model', 'search_runs', 'tracking server', 'SQLite backend'])
 
 K.lesson('curse', 'Choosing the best run without fooling yourself', f'''
-{src('Cawley and Talbot, On over-fitting in model selection and subsequent selection bias in performance evaluation (2010), and Bergstra and Bengio, Random search for hyper-parameter optimization (2012).')}
+<h3>The luckiest of a thousand coin tossers</h3>
+<p>A thousand people stand in a stadium, and each tosses a coin ten times. Around one of them will probably get heads ten times. The newspaper comes, and she is asked for her secret. She says that it is in the wrist. Next day she tosses ten times again and gets five heads.</p>
+<p>She did not lie, and the newspaper did not lie. It was only that out of a thousand people the luckiest was picked, and then luck was taken for skill. With models the same happens each time you choose the best out of many runs. The score of the winner consists of two parts, of what the model can really do and of the luck it had on this one set of test data. And because you choose the highest, you choose the luck along with it.</p>
 {viz('mlruns')}
+<p>Each dot in the animation is a run. First choose 5 runs, and look at how far the score of the winner sinks on fresh data. Then 100. The best score climbs, and one is pleased. But on fresh data the same model does hardly better than before. The gap has grown, although nobody has done anything wrong. One has only looked more often.</p>
 {wwh('When you compare many runs on one validation set and keep the best, part of its lead is luck. This <b>selection bias</b>, also called the winner&rsquo;s curse, makes the champion&rsquo;s validation score too optimistic.',
      'Trackers make it easy to try hundreds of runs. The more you try, the larger the bias, until a model that learned nothing can look good.',
      'Keep a <b>test set</b> that no run ever sees and score only the final champion on it, once. Use cross validation for the comparison, prefer simpler settings when scores are within noise, and report how many runs you tried.')}
+<h3>Making winners out of nothing</h3>
 {run('winners_curse')}
+<p>This program goes to the limit. The labels are coin tosses, and the &ldquo;models&rdquo; guess. None of them can do anything at all, and the true accuracy is 50 percent for each of them. Read the table from top to bottom. With one attempt the best has 0.49. With ten 0.545, with a hundred 0.58, with a thousand 0.615. Whoever sees only this column would think that the tuning was a success.</p>
+<p>In the right hand column stands what the same winner manages on fresh data. Somewhere around 0.5, sometimes a little more, sometimes a little less. That is the truth, and it was the truth the whole time.</p>
 {note('The labels are coin flips, so every model is truly 50 percent accurate. The best of 1000 runs still showed 0.615 on validation, then 0.530 on fresh test data. With 200 validation rows one standard error is 0.035, and the best of 1000 lands about three standard errors above the truth.', 'warn')}
 {fxs(fx('Random search coverage', 'P(at least one of n runs in the top q) = 1 &minus; (1 &minus; q)<sup>n</sup>', '60 random runs reach the top 5 percent with 95 percent chance.', key=True),
      fx('Expected best of n noisy scores', 'about &sigma; &radic;(2 ln n) above the mean', 'With &sigma; = 0.02 and n = 100: 0.061, close to the 0.064 drop in the animation.', key=True))}
+<p>The first formula contains good news. If you try out settings at random, sixty attempts are enough to land with 95 percent probability at least once among the best five percent of all the settings. So you do not need ten thousand runs. The second tells you how much luck to expect. With a spread of 0.02 and a hundred runs, the winner is up to about 0.06 too high, even if all of them are equally good.</p>
+<p>A small calculation helps with the feeling for it. With 200 examples and an accuracy of one half, a single score varies by about 0.035 up or down, simply because these 200 were in the test and not others. The best of a thousand usually lies about three times as far away. Three times 0.035 is 0.105, and 0.5 plus 0.105 is 0.605. In the table it says 0.615. So the winner is exactly as good as one would expect of the luckiest one in a crowd of people who are all guessing.</p>
+<p>What makes this difference smaller is not fewer attempts but more examples in the test. With four times as many examples the noise is halved. That is why it is often better to spend an afternoon collecting further test data than to try out another hundred settings.</p>
+<p>Two rules follow from this. Keep a part of the data in a drawer that no run is allowed to see, and take it out exactly once, for the winner. And do not be impressed by a lead that is smaller than the noise. In the table from MLflow the first was ahead of the second by 0.0009. That is nothing. In such a case take the simpler model.</p>
+{src('Cawley and Talbot, On over-fitting in model selection and subsequent selection bias in performance evaluation (2010), and Bergstra and Bengio, Random search for hyper-parameter optimization (2012).')}
 ''', kw=['selection bias', "winner's curse", 'test set', 'random search', 'model selection', 'multiple comparisons'])
 
 K.lesson('registry', 'The model registry: versions, aliases and promotion', f'''
-{src('MLflow documentation, Model Registry and model aliases. Google, MLOps: Continuous delivery and automation pipelines in machine learning.')}
-{viz('mlregistry')}
+<h3>The key board in the hotel</h3>
+<p>Behind the reception of a small hotel hangs a board with hooks. Above one hook it says &ldquo;Night porter&rdquo;. On it hangs the key of whoever is on duty tonight. When the shift changes, nobody repaints the board or informs all the guests. A different key is hung on the hook. Whoever needs the night porter always looks at the same hook.</p>
+<p>A model registry consists of two such things. The keys are the versions, 1, 2, 3, and each one stays for ever as it is. The hooks are the aliases, for example champion for the model that is answering at the moment. Your service does not say &ldquo;load version 3&rdquo;. It says &ldquo;load whatever hangs on the hook champion&rdquo;. If a better one comes, one key is moved, and not a single line in the service changes.</p>
 {wwh('A <b>model registry</b> keeps every approved model as a numbered, unchangeable <b>version</b> with its lineage (which run, data and code made it). <b>Aliases</b> such as champion and challenger are movable labels, and services load a model by alias, for example <code>models:/breast-cancer-classifier@champion</code>.',
      'Without a registry, the model in production is a file somebody copied, and nobody can say which run made it or how to go back. With versions and aliases, promotion and rollback are one recorded action, and the service code never changes.',
      'Register candidates as new versions, evaluate a challenger against the champion on the same held out data, promote only past a margin and after review, and roll back by moving the alias. Never edit a version, register a new one.')}
+{viz('mlregistry')}
+<p>Follow the three models through the animation, with the gate at 0.002. The first gets the hook because there is no other. The second is worse. It is kept, it even gets a number, but it does not get the hook. The third is clearly better and gets it. Then something goes wrong in use, and the key of the first is hung back. Notice what does not happen: no training, no building, no copying. Now set the gate to 0.05. The third is better by about 0.039, and this is no longer enough. The gate is a decision that people make, and it always has two sides. A high gate protects from false winners and also turns away true ones.</p>
 {run('registry_lite')}
+<p>The output reads like the visitors&rsquo; book of the reception. Each line says what happened and why. Look at the line about v2. It names the two numbers and the margin that was missing. And look at the second line from the bottom, &ldquo;incident: v3 misbehaves in production, roll back&rdquo;. In half a year somebody will ask why the model with the lower score is running. The answer is there, in one sentence, written at the moment at which it was known.</p>
 {note('v2 (AUC 0.8844) was kept but not promoted. v3 (0.9942) beat v1 (0.9555) and became champion. After the incident, champion moved back to v1 in one line, with no retraining and no rebuild.', 'exam')}
 {steps('A promotion checklist', [
     'The challenger was trained by the pipeline from tracked code and data, not by hand.',
@@ -247,9 +278,14 @@ K.lesson('registry', 'The model registry: versions, aliases and promotion', f'''
     'It passes the behaviour tests of MLOps 2.3 and a fairness check by group (MLOps 3.3).',
     'Latency and memory fit the service.',
     'A person approves, the alias moves, and the change is logged with the reason.'])}
+<p>Go through the five points and notice that only one of them is about the score. A model that is better and answers too slowly does not get the hook. Neither does one that is better on average and worse for one group of people. The last point is the shortest and the most often forgotten: a person says yes, and the reason is written down.</p>
+<p>What you should add for yourself is a rehearsal of the way back. It seems superfluous as long as everything is going well. Try it out on a quiet afternoon. If you hang the key back for the first time at three o&rsquo;clock in the morning, you will find out that the old version needs a library which has been thrown away in the meantime.</p>
+{src('MLflow documentation, Model Registry and model aliases. Google, MLOps: Continuous delivery and automation pipelines in machine learning.')}
 ''', kw=['model registry', 'model version', 'alias', 'champion', 'challenger', 'promotion', 'rollback', 'lineage'])
 
 K.lesson('versus', 'Tracking tools compared', f'''
+<h3>Which notebook</h3>
+<p>The tools in this table overlap a good deal. They come from different directions. MLflow is a notebook with a key board attached. Weights and Biases is a service with very fine pictures, for which you need an account. DVC grew out of Git and thinks in files. TensorBoard shows how a neural network behaves during the training.</p>
 {versus('Experiment tracking tools', ['', 'MLflow', 'Weights and Biases', 'DVC', 'TensorBoard'], [
     ['Type', 'Open source platform', 'Hosted service (also self hosted)', 'Open source, Git based', 'Open source viewer'],
     ['Strength', 'Tracking, registry and model packaging in one', 'Rich dashboards and team features', 'Versions data and pipelines next to Git', 'Training curves for deep learning'],
@@ -257,9 +293,25 @@ K.lesson('versus', 'Tracking tools compared', f'''
     ['Works offline', 'Yes', 'Mostly needs its server', 'Yes', 'Yes'],
     ['Best for', 'A free, standard stack', 'Teams who want polish and hosting', 'Data versioning and reproducible pipelines', 'Watching one training run']],
     'MLflow is the common free default, DVC pairs well with it for data versions, and hosted tools trade money for convenience.')}
+<p>For the first year it is less important which one you take than that you take one at all. Whoever has logged everything in one tool can move to another later. Whoever has logged nothing has nothing to move.</p>
+<h3>A second example: the bell founder&rsquo;s assistant in Bressanone</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>Ruggero works in a workshop in Bressanone that repairs old bells. A crack in a bell can often be heard before it can be seen. The master strikes the bell, listens, and says yes or no. He is seventy four. Ruggero records the sound of each bell with his telephone, and in the evenings he builds a model that is to recognise a crack from the sound.</p>
+<p>He tries out a great deal. The length of the recording, the frequencies, three kinds of model. In November he has a run with an accuracy of 91 percent. He writes to his cousin Silvia, who works with data, and he is proud. She answers with a single question: &ldquo;Which settings?&rdquo; He looks through his files. There are eleven versions of the program, and none of them gives 91.</p>
+<p>Silvia comes for a weekend and installs MLflow with him. He has to do everything again, and he is annoyed. But this time it takes only four evenings and not two months, because he sees on the page in the browser which settings make a difference and which do not. The length of the recording makes hardly any. How hard the bell was struck makes a great deal.</p>
+<p>After 140 runs the best one stands at 90 percent. This time Ruggero can say exactly how it came about. Silvia is not satisfied yet. She asks for the recordings of the twenty bells from the past month, which have not been in any run. He is reluctant, since he would have liked to use them for learning. On these twenty the model gets 16 right, 80 percent. He is disappointed. She says that this is the first number she believes.</p>
+<p>And there is something else. The second best run had been a much simpler model, 89.5 percent. On the twenty new bells it also gets 16 right. They take the simple one. It gets version 1 and the sign champion. The larger one becomes version 2 and stays on its shelf.</p>
+<p>In February the workshop buys a proper microphone. On the first day the model declares every second bell to be cracked. The new recordings are cleaner, and what is missing in them is the soft hiss that the telephone had always added. Ruggero trains a new version with new recordings. Until it is ready, the old telephone is used again. On the page it says under version 1, in a field for remarks: only for recordings with the telephone. He had written this in November because Silvia had insisted that one also write down what seems obvious.</p>
+<p>The master, by the way, has heard all the twenty bells as well. He got nineteen right.</p>
+<h3>A wrong belief: I will write it down when it is worth it</h3>
+<p>One thinks that the first attempts are only play, and that one will begin to keep a record when it becomes serious. The trouble is that one does not know beforehand which attempt will be the good one. It is always the one of which one had thought nothing in particular.</p>
+<p>With a tracker, writing down costs three lines of code and then nothing more, whether it is worth it or not. So switch it on at the very first run. It is easier to ignore a hundred entries than to miss one.</p>
 ''', kw=['MLflow vs Weights and Biases', 'DVC', 'TensorBoard'])
 
 K.lesson('levels', 'From beginner to expert', f'''
+<h3>How far you go</h3>
+<p>At first one file with one line per run is enough. That sounds like little, and it is more than most people have.</p>
+<p>Then you use MLflow, compare runs in the browser and give the best one a name. Someone with experience keeps test data in a drawer, distrusts small leads and lets a program check the gate. And someone who is responsible for many models can say of each one that is in use today from which run, which data and which code it came.</p>
 {ladder(
     '<p>Write down every try: the settings, the score and where the model is saved, so you can always find the best one again.</p>',
     '<p>Log parameters, metrics, artifacts, data and code versions with MLflow, compare runs fairly, and register the champion with an alias.</p>',
@@ -271,6 +323,9 @@ K.lesson('levels', 'From beginner to expert', f'''
 ''', kw=['beginner', 'expert', 'lineage', 'audit'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<h3>What you should take with you</h3>
+<p>Write down every run, with settings, score, data and code. You never know in advance which tin will be the good one.</p>
+<p>The best of many is always a little lucky as well. So keep data for it that no run has seen, and look at them once. And give the model in use not a file name but a hook. Then changing it, and changing it back, is one movement of the hand.</p>
 {recap([
     'An <b>experiment tracker</b> stores parameters, metrics, artifacts, data fingerprint and code version for every run.',
     '<b>MLflow</b> logs runs inside <code>mlflow.start_run()</code>, searches them with search_runs, and shows them with <code>mlflow ui</code> (port 5001 on macOS because of AirPlay).',
@@ -278,6 +333,7 @@ K.lesson('recap', 'Chapter summary', f'''
     'A <b>model registry</b> keeps frozen versions and movable <b>aliases</b>. Services load models:/name@champion.',
     'Promote a challenger only past a <b>gate</b> on the same held out data, and roll back by moving the alias.'],
     'Coming next: watching a model in production for drift and decay.')}
+<p>Something for today: take the small tracker from the first program and add a third setting, for example another number for <code>max_iter</code>. Run it and sort the lines by score. Then look at the first five and ask yourself whether the differences between them are larger than what chance alone would do.</p>
 {files('Three tasks: pick the best run, decide a promotion, and work out how many random runs a search needs.')}
 ''', kw=['summary', 'recap'])
 
