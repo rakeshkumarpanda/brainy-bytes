@@ -445,6 +445,10 @@ K.lesson('metaclass', 'Metaclasses', f'''
 {deep('Tim Peters on metaclasses', '<p>"Metaclasses are deeper magic than 99% of users should ever worry about. If you wonder whether you need them, you don\'t." Most frameworks that once needed a metaclass (Django models, SQLAlchemy declarative classes) can now be written with __init_subclass__ and __set_name__.</p>')}
 <h3>A wrong belief: only those who use metaclasses are real experts</h3>
 <p>It is rather the other way round. Experienced people know that they exist and avoid them. The reason lies with the reader. Whoever sees a class whose behaviour comes from an invisible workshop searches for a long time. In nine out of ten cases a class decorator or <code>__init_subclass__</code> can do the same, and both are visible in the code. Take the smallest tool that is sufficient.</p>
+<h3>Reading somebody else&rsquo;s metaclass without panic</h3>
+<p>Some day you will open a library and find <code>class Base(metaclass=Something)</code>. Do not close it again. Three questions are enough to understand most of them.</p>
+<p>First, does it have a <code>__new__</code> or an <code>__init__</code>? Then something happens when a class is created, usually collecting, checking or adding something. Second, does it have a <code>__call__</code>? Then something happens when an object is created, usually returning an already existing one. Third, does it have a <code>__prepare__</code>? Then the order or the room in which the body is worked through is special. That is rare.</p>
+<p>Then print <code>type(OneOfTheClasses).__mro__</code> and <code>vars(OneOfTheClasses)</code>. Compare it with what stands in the source code. What is there and was not written by anybody has been added by the workshop. After ten minutes it is no longer magic but a small helper with one job.</p>
 ''', kw=['metaclass', 'type subclass', '__new__', '__call__', 'singleton', 'ABCMeta', 'EnumType', 'metaclass conflict'])
 
 K.lesson('order', 'The full order of class creation', f'''
