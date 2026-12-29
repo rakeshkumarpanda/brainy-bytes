@@ -176,7 +176,7 @@ jobs:
           anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
           prompt: "Summarize yesterday's commits and open issues for the stand-up"
           claude_args: |
-            --model claude-sonnet-5-5
+            --model claude-sonnet-5-6
             --max-turns 10
             --allowedTools "mcp__github__list_commits,mcp__github__list_issues"
 ''', '.github/workflows/daily-report.yml: a weekday morning report', lang='yaml', note='📄 Ready to copy'),
@@ -206,21 +206,42 @@ python -m pytest 2>&1 | tail -80 | claude -p "explain why this failed and the sm
 
 PARTS = [
     part('plugins', '📦', 'Plugins: share your whole setup in one folder', '''
-<p>By now you have skills, agents, hooks and MCP servers. A <b>plugin</b> puts them in one folder so a whole team can install them with one command. Use plain <code>.claude/</code> files for one project, and a plugin when several projects or people need the same setup.</p>
+<h3>The fondue box</h3>
+<p>In a circle of friends there is one box that goes from house to house. In it are the pot, the burner, eight long forks and a sheet of paper with the recipe. If you want to have a fondue evening, you do not write a list and you do not go shopping for forks. You ring up and say: &ldquo;Bring the box.&rdquo;</p>
+<p>Up to now you have collected quite a lot for Claude Code. A skill here, a helper there, a hook, a server. Each of them lies in a different folder. If your colleague wants the same, you have to explain to her where each piece goes, and next month, when you have improved something, you explain it all over again.</p>
+<p class="key">A plugin is one folder that holds skills, agents, hooks and MCP servers together, so that a whole team can install and update them with one command.</p>
+<p>For one single project you do not need it. There the files in <code>.claude/</code> are enough, since everybody gets them with the project anyway. The box is worth it as soon as <b>several</b> projects or people need the same thing.</p>
 [[tree]]
+<p>At the very top is the folder <code>.claude-plugin</code>, and in it lies just one file. That is the label on the box. Everything else stands next to it, sorted in folders whose names you already know.</p>
 [[manifest]]
+<p>A name, one sentence on what is inside, a version and who looks after it. The version matters more than you might think. If somebody says &ldquo;it doesn&rsquo;t work for me&rdquo;, the first question is: &ldquo;Which one have you got?&rdquo;</p>
 <div class="cl-put"><b>What goes where:</b> only <code>plugin.json</code> goes inside <code>.claude-plugin/</code>. Skills, agents, <code>hooks/hooks.json</code> and <code>.mcp.json</code> sit next to that folder at the plugin root. Plugin skills are called with the plugin name in front, such as <code>/team-toolkit:release-notes</code>.</div>
+<p>The name in front is there for the same reason as with the MCP tools. If two boxes both contain a skill called <code>release-notes</code>, then you can still say which one you mean.</p>
 [[plugin-skill]]
 [[plugin-hooks]]
+<p>You have already met the two in their chapters. Nothing about them changes. The hook tidies up the code after each change, and the skill turns the list of changes into a text for customers. New is only that they now travel together.</p>
 <div class="tw"><table class="jt"><tr><th>Common mistake</th><th>What happens</th><th>Fix</th></tr>
 <tr><td><code>"name": "broken kit"</code></td><td>a plugin name may not contain spaces</td><td><code>"name": "broken-kit"</code></td></tr>
 <tr><td><code>.claude-plugin/skills.md</code></td><td>never loads, only <code>plugin.json</code> goes in that folder</td><td>move skills to <code>skills/&lt;name&gt;/SKILL.md</code></td></tr>
 <tr><td><code>skills/notes/README.md</code></td><td>the skill folder has no <code>SKILL.md</code>, so there is no skill</td><td>rename it to <code>SKILL.md</code> with front matter</td></tr></table></div>
+<p>The three mistakes in the table have one thing in common: nothing breaks and nothing beeps. The piece is simply not there. If something from your box is missing, first look at where it lies and what it is called.</p>
 [[plugin-cmds]]
+<p>Do it in this order. <code>validate</code> checks the label. With <code>--plugin-dir</code> you try the box out for one session, without installing it. Only then do you pass it on. The place where others find boxes is called a <b>marketplace</b>. That sounds like money, but it is just a list, usually in a git repository.</p>
+<p>One piece of advice: before you install a stranger&rsquo;s box, look inside. There may be hooks in it, and hooks run on your computer without asking.</p>
 ''', easy=True, files=['.claude-plugin/plugin.json', 'skills/', 'agents/', 'hooks/hooks.json', '.mcp.json'], kw=['plugin', 'plugin.json', 'manifest', 'marketplace', '--plugin-dir', 'claude plugin validate']),
     part('headless', '🧾', 'claude -p: use Claude in scripts', '''
-<p>The <code>-p</code> flag runs Claude Code once, prints the answer and exits. That makes it a normal command you can put in shell scripts, Makefiles and scheduled jobs.</p>
+<h3>The note for the milkman</h3>
+<p>In former times people put a note under the empty bottle in the evening. &ldquo;Two litres today, and one cream.&rdquo; In the morning it was there. Nobody had spoken to anybody. That only worked because the note contained everything. The milkman could not ring the bell at five in the morning to ask whether the cream was for whipping.</p>
+<p>Up to now you have been sitting next to Claude and talking to it. With <code>-p</code> you put a note out.</p>
+<p class="key"><code>claude -p "…"</code> runs one request without a conversation, prints the answer and ends, so it can be used like any other command.</p>
+<p>The <code>p</code> stands for print. No window opens, no question comes back. The answer appears in the terminal, and after that everything is finished.</p>
 [[headless]]
+<p>Let us go through them in turn.</p>
+<p>The first one asks something and gives the answer.</p>
+<p>In the second there are two signs that belong to the terminal. The upright line <code>|</code> passes on what the left-hand side delivers to the right-hand side. The <code>&gt;</code> writes the result into a file. So: take the error message, have it explained, put the explanation into <code>why.txt</code>.</p>
+<p>In the third it says what Claude is allowed to use. That is the most important line for you. Nobody is sitting there who could click on &ldquo;yes&rdquo;. What is not allowed is refused, and Claude has to get by without it.</p>
+<p>The fourth begins with <code>--bare</code>, bare as in a bare room. Claude then leaves out everything that is particular to your computer: your notes, your skills, your servers. That is what you want if the same thing should come out on a different computer. In exchange you need an API key, because your normal login is left out too.</p>
+<p>And the fifth shows that you can put out a second note which refers to the first.</p>
 <div class="tw"><table class="jt"><tr><th>Flag</th><th>What it does</th></tr>
 <tr><td><code>--allowedTools</code></td><td>tools it may use without asking, in permission rule syntax</td></tr>
 <tr><td><code>--permission-mode</code></td><td>a baseline such as <code>acceptEdits</code> or <code>dontAsk</code></td></tr>
@@ -228,37 +249,89 @@ PARTS = [
 <tr><td><code>--json-schema</code></td><td>the exact shape of data you want back</td></tr>
 <tr><td><code>--append-system-prompt</code></td><td>extra instructions on top of the default</td></tr>
 <tr><td><code>--bare</code></td><td>skip local hooks, skills, plugins, MCP and CLAUDE.md for repeatable runs</td></tr></table></div>
+<p>There is a detail that you should know before you do this in someone else&rsquo;s folder. In a normal session Claude Code asks you whether you trust a new folder. With <code>-p</code> nobody asks. Hooks and servers that are in the project start right away. So for a project that you have just downloaded from the internet, use <code>--bare</code>.</p>
+<p>Every command leaves behind a small number when it finishes, the <b>exit code</b>. Zero means: all went well. Every other number means: something went wrong. You do not see it, but a script can ask for it and stop, instead of carrying on with an empty answer.</p>
 ''', easy=True, kw=['claude -p', 'headless', '--allowedTools', '--bare', '--continue', 'scripts']),
     part('json', '🧮', 'Get data back, not just text', '''
-<p>Ask for JSON in a fixed shape with <code>--json-schema</code>. The data arrives in the <code>structured_output</code> field, ready for the next step of your script.</p>
+<h3>The letter and the form</h3>
+<p>An aunt writes to you: &ldquo;By the way, we&rsquo;ve moved, it&rsquo;s lovely here, number 14 now, the street with the lime trees, you know, near the old post office.&rdquo; It is a charming letter. But if you wanted to enter her address in a list, you would have to search for it.</p>
+<p>A parcel form is less charming. There is a box for the street, one for the number, one for the town. Nobody has to search.</p>
+<p>For a person a letter is good. For a program you need the form.</p>
+<p class="key">With <code>--json-schema</code> you hand over an empty form, and Claude&rsquo;s answer comes back filled in under <code>structured_output</code>.</p>
 [[schema]]
+<p>The long line in the middle is the form. It looks terrible, because everything stands in one row. If you say it slowly, it goes like this: &ldquo;I would like a list called invoices. Each entry has a customer, that is text. An amount, that is a number. And days_late, that is a whole number. All three have to be there.&rdquo;</p>
+<p>You do not have to write such a form yourself, by the way. Tell Claude what you need, and have it write the schema.</p>
 [[read-json]]
-<p>Always check that <code>structured_output</code> is there before you use it. If Claude could not do the task, the field is missing.</p>
+<p>At the top is an example of what comes back. The program below it does three things.</p>
+<p>First it looks to see whether anything went wrong at all: is there an error, or is the filled-in form missing. If so, it stops. Then it takes only the invoices that are more than 30 days late. And then it prints them.</p>
+<p>Check it by hand. The days are 45, 12, 61 and 0. Over 30 are the 45 and the 61, that is Sharma Traders and Patel Hardware. The program says the same. And in the last line it says what the whole thing cost, a little over two cents.</p>
+<p>The first step looks like a trifle, and people like to leave it out. It is the reason why, on some mornings, a list says &ldquo;0 overdue invoices&rdquo;, everybody is happy, and in truth nothing was read at all. An empty form and a form with nothing on it are not the same.</p>
 ''', kw=['--output-format json', '--json-schema', 'structured_output', 'total_cost_usd', 'jq']),
     part('gha', '🐙', 'Claude in GitHub Actions', '''
+<h3>The book in the stairwell</h3>
+<p>In many blocks of flats there is a book next to the letter boxes. &ldquo;Light on the 3rd floor is broken, Novak.&rdquo; The caretaker looks into it in the morning, repairs the light and writes underneath: &ldquo;Done, new bulb.&rdquo; Everybody can read what was reported and what was done.</p>
+<p>On GitHub this book consists of issues and pull requests. And Claude can be a caretaker there who comes when somebody calls.</p>
+<p class="key">With the GitHub Action, Claude answers when somebody writes <code>@claude</code> in an issue or a pull request, and it works on a rented computer at GitHub and not on yours.</p>
 <ol class="steps"><li>Run <code>/install-github-app</code> in Claude Code inside your repository.</li>
 <li>It installs the Claude GitHub App and saves a secret named <code>ANTHROPIC_API_KEY</code> (or <code>CLAUDE_CODE_OAUTH_TOKEN</code> for a subscription).</li>
 <li>Merge the pull request it opens with the workflow file.</li>
 <li>Write <code>@claude</code> in an issue or pull request comment.</li></ol>
 [[gha-setup]]
+<p>The third command does nearly all the work for you. It opens the browser, has you install the app, puts your key into the safe of the repository and prepares a pull request with the file that you see here:</p>
 [[gha-mention]]
+<p>Read it from top to bottom, like a set of instructions for the caretaker.</p>
+<p><code>on</code> says when he should look: when there is a new comment. <code>if</code> says which ones concern him: only those with <code>@claude</code> in them. <code>permissions</code> is his bunch of keys. He may write into the code, into pull requests and into issues. <code>steps</code> are his movements: first fetch the project, then start work.</p>
+<p>And at the bottom is the key, or rather it is <b>not</b> there. There is only the name of the drawer in the safe.</p>
 <div class="cl-put"><b>Never</b> paste a key into a workflow file. Always use <code>${{ secrets.ANTHROPIC_API_KEY }}</code>. Put your review standards in <code>CLAUDE.md</code>, because the action reads it too.</div>
+<p>A question that comes up at once: can any stranger call him? No. The person who calls must have write access to the repository. Otherwise somebody could keep your caretaker busy all day, at your expense.</p>
+<p>And what he does is a suggestion. He puts it into a pull request, and somebody from your team looks at it before it is accepted. It stays that way, however good he is.</p>
 ''', easy=True, files=['.github/workflows/claude.yml'], kw=['GitHub Actions', 'claude-code-action', '@claude', '/install-github-app', 'secrets']),
     part('schedule', '⏰', 'Run it on a schedule', '''
-<p>With a <code>prompt</code> input, the action runs on any event, including a timer. GitHub schedules use cron lines in UTC.</p>
+<h3>The aunt in another country</h3>
+<p>The bakery starts its oven at three in the morning, by a timer. The street lamps come on without anybody pressing a switch. Many things in a town happen because somebody once set a clock.</p>
+<p>If you telephone an aunt who lives far away, there is one more question: whose clock. Nine in the morning at your place is half past three in the morning at hers, and that phone call will not make you popular.</p>
+<p class="key">A schedule is one line with five fields, and on GitHub this line is read in UTC, the world&rsquo;s common time, unless you name a time zone.</p>
 [[gha-daily]]
+<p><code>30 3 * * 1-5</code> is the line. From left to right it says: minute 30, hour 3, any day, any month, Monday to Friday. In India it is five and a half hours later than in UTC. Half past three plus five and a half is nine o&rsquo;clock. So the report is there when the team sits down.</p>
 <div class="tw"><table class="jt"><tr><th>Cron line (minute hour day month weekday)</th><th>When it runs</th></tr>
 <tr><td><code>0 9 * * *</code></td><td>every day at 09:00 UTC</td></tr>
 <tr><td><code>30 3 * * 1-5</code></td><td>every weekday at 03:30 UTC, which is 09:00 in India</td></tr>
 <tr><td><code>0 17 * * 5</code></td><td>every Friday at 17:00 UTC</td></tr>
 <tr><td><code>0 6 1 * *</code></td><td>on day 1 of every month at 06:00 UTC</td></tr></table></div>
-<p>A plain prompt gets no shell or GitHub tools until you allow them in <code>claude_args</code>. GitHub runs schedules only from the default branch.</p>
+<p>If you do not like calculating, you can write <code>timezone: "Asia/Kolkata"</code> underneath the cron line and then simply use nine o&rsquo;clock. In countries with summer time that saves a lot of trouble, because there the difference changes twice a year.</p>
+<p>Look at the last lines of the file too. There is a model, a limit of ten steps, and two tools for reading. It cannot write anything and cannot delete anything. For a report that is exactly right.</p>
+<p>Two peculiarities of GitHub: the clock runs only for the file on the main branch. And in public projects in which nothing has happened for 60 days it is switched off. If your report suddenly fails to appear, look there first.</p>
 [[loop]]
+<p>That is the little egg timer. <code>/loop</code> works only as long as your session is open. For ten minutes of waiting for something it is perfect. For every Monday of the year you take the schedule. If you do not want to deal with files on GitHub at all, there is also <code>/schedule</code>, which sets up a task that runs in the cloud.</p>
 ''', files=['.github/workflows/daily-report.yml'], kw=['schedule', 'cron', 'UTC', 'claude_args', '--max-turns', '/loop']),
     part('recipes', '🍳', 'Daily automation recipes', '''
+<h3>Five boxes in the freezer</h3>
+<p>On Sunday somebody cooks a big pot of soup and freezes it in five boxes. On Wednesday evening, tired and with wet shoes, they are glad of it. The work was done once, calmly, with everything to hand. On Wednesday they only need to take off the lid.</p>
+<p>These are five such boxes. Take the one you need, and change the seasoning.</p>
+<p class="key">A good automation has a clear request, as few tools as possible, a result that you can check, and an end.</p>
 [[recipes]]
+<p><b>The first</b> writes the text for a commit. Look at the brackets: only three git commands are allowed. Neither <code>push</code> nor anything that deletes.</p>
+<p><b>The second</b> gets the changes sent through the <code>|</code> and looks for typing errors. &ldquo;Nothing else&rdquo; at the end is worth its weight in gold, because otherwise three polite sentences appear above the list.</p>
+<p><b>The third</b> makes a table from a scribbled record: who, what, by when.</p>
+<p><b>The fourth</b> tidies up a table of sales. Notice that it writes into a <b>new</b> file, <code>clean.csv</code>. The original remains. If something has gone wrong, you have lost nothing.</p>
+<p><b>The fifth</b> takes the last 80 lines of a test that has failed and has them explained. Why only 80? Because the reason is nearly always at the end, and because nobody wants to pay for the 4,000 lines above it.</p>
 <div class="scenario"><b>🏢 Real scenario: an accounts team</b>Every Monday a scheduled job runs the invoice script from this chapter. It reads the PDFs, returns JSON, and the script posts the list of invoices more than 30 days late to the team channel. Nobody opens a spreadsheet.</div>
 <div class="cl-put"><b>A safe recipe has four parts:</b> a clear prompt, the smallest <code>--allowedTools</code> list, an output you can check (a file, JSON or an exit code), and <code>--max-turns</code> so it cannot run for ever.</div>
+<h3>A second example: the water meters of Erfurt</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>An allotment garden club in Erfurt has 84 gardens, and each has a water meter. On the first of October all the members send in their reading. Some write &ldquo;0412&rdquo;. Some write &ldquo;four hundred and twelve, I think, my glasses are at home&rdquo;. Some send three messages, of which the second one is right.</p>
+<p>Every year Herr Lenz, the treasurer, spends two evenings on that. This year his neighbour Jana helps him. She exports all the messages into one text file and writes a note to Claude: read the messages, and give me for each garden the number and the reading. As a form, with <code>--json-schema</code>. On the first attempt 84 entries come back. Herr Lenz is delighted.</p>
+<p>Jana takes ten of them and compares them by hand. Nine are right. In garden 31 it says 1,874. In the message it says &ldquo;1784 or 1874, there&rsquo;s moss on it&rdquo;. Claude had chosen one and said nothing about it. That is not even its fault. In the form there was no box for &ldquo;I&rsquo;m not sure&rdquo;.</p>
+<p>So she adds one, <code>unsure</code>, yes or no, and a second one for the reason. On the next run six gardens are marked. Herr Lenz rings up these six. That takes twenty minutes.</p>
+<p>Then the little script gets one more line: if a reading is lower than last year&rsquo;s, sound the alarm. Water meters do not run backwards. Two are found. One is a typing error. With the other the meter was replaced in spring, and nobody had told the club.</p>
+<p>&ldquo;We could let it run by itself now,&rdquo; says Jana. She sets the clock to the second of October, <code>0 6 2 10 *</code>, six o&rsquo;clock UTC. In Erfurt that is eight in the morning, as summer time still applies at the beginning of October. Tools: only reading. Steps: ten at the most. The result does not go straight onto the bills. It goes to Herr Lenz as a list.</p>
+<p>&ldquo;Why not straight onto the bills?&rdquo; he asks. Jana points at garden 31. He nods.</p>
+<p>What he does with the evening that he has gained is not recorded in the minutes. In the summer house of garden 12 the light was on for a long time.</p>
+<h3>A wrong belief: once it runs by itself, nobody has to look any more</h3>
+<p>It is the other way round. As long as you do something by hand, you notice at once when something is odd. A machine that runs at six in the morning makes the same mistake every day, punctually. So build in the places where it speaks up: a stop when the data is missing, a box for &ldquo;unsure&rdquo;, and a person who looks at the list before something becomes final.</p>
+<h3>What you should take with you</h3>
+<p>With a plugin you pass on your whole setup as one box. With <code>claude -p</code> you put a note out instead of having a conversation, so the note must contain everything. If a program is to go on working with the answer, hand over a form with <code>--json-schema</code> and check that it has been filled in. On GitHub, Claude comes when it is called, or when the clock strikes, and the clock usually goes by UTC. Each automation gets few tools, a limit and a place where a person looks.</p>
+<p>Something for today: take a task that you do every week and write the note for it. Do not run it on a timer yet. First put it out by hand three times, and see what is missing on it.</p>
 ''', easy=True, kw=['automation recipes', 'commit message', 'meeting notes', 'CSV cleaning', 'CI failure']),
 ]
 
