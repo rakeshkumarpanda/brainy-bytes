@@ -139,31 +139,55 @@ print(text)
 ''')
 
 K.lesson('idea', 'Functions as values: the functional style', f'''
+<h3>The assembly line in the sweet factory</h3>
+<p>Sweets come along on a conveyor belt. At the first station each one is wrapped. At the second a woman takes out the broken ones. At the third they are sorted by colour. Nobody says: &ldquo;Now take sweet number 1, now look at sweet number 2.&rdquo; One says what should happen at each station, and the belt does the rest.</p>
+<p>So far we have always written the belt ourselves: a <code>for</code>, an empty list, an <code>append</code>. In this chapter we only describe the stations. The programs become shorter, and above all it can be read at once what is meant.</p>
 {src('Python 3.14 tutorial sections 4.9.6 and 5.1.3 to 5.1.4, the Functional Programming HOWTO, and PCAP-31-03 section 4.')}
 {wwh('A <b>lambda</b> is a small function written in one expression. <b>map</b> and <b>filter</b> apply a function to every item of a collection. A <b>comprehension</b> builds a new list, dict or set from an old one in a single readable line.',
      'Many jobs are "do something to every item" or "keep the items that pass a test". Writing a full loop with an empty list and append each time is long and hides the idea. These tools say the idea directly: squares of all numbers, prices under 100, names in upper case.',
      'Because functions are objects (Core 4.1), you can hand a small function to sorted, max, map or filter. A comprehension is a loop and an optional if folded into brackets. Python runs it like the loop, but you read it like a sentence.')}
 {scene('a mark sheet in a spreadsheet', '<p>A teacher has a column of marks. "Add 5 grace marks to everyone" is map. "Show only students below 40" is filter. "Sort by mark, highest first" is sorted with a key. "Make a new column that says Pass or Fail" is a comprehension with if-else. One line each, and the original column is not changed.</p>')}
+<h3>A note instead of a recipe card</h3>
+<p>For a station one often needs a tiny function: &ldquo;take the second part&rdquo;, &ldquo;double it&rdquo;. Writing a complete recipe card for this, with a name and a docstring, is like printing a letterhead for a shopping list. A sticky note is enough. This sticky note is called lambda.</p>
 {run('lambda')}
+<p><code>lambda x: x * x</code> reads as &ldquo;for a given x: x times x&rdquo;. Before the colon stands what comes in, after it what goes out. There is no <code>return</code>, because the result of the expression is handed over by itself.</p>
+<p>In the third line of the output you can see the difference. The function with <code>def</code> knows its name. The other one is simply called <code>&lt;lambda&gt;</code>. If something goes wrong inside it, the error message says <code>&lt;lambda&gt;</code> too, and that does not help anybody when there are twelve of them.</p>
+<p>The last line calls the note at the moment in which it is written. That is allowed but rarely sensible.</p>
 ''', kw=['lambda', 'functional programming', 'map', 'filter', 'comprehension', 'anonymous function'])
 
 K.lesson('lambda', 'lambda: a function in one expression', f'''
+<h3>When the sticky note is enough</h3>
 {versus('lambda or def', ['', 'lambda', 'def'], [
     ['Body', 'One expression, its value is returned', 'Any statements, return when you want'],
     ['Name', 'Anonymous (shown as &lt;lambda&gt;)', 'Has a real name for errors and tracebacks'],
     ['Docstring and type hints', 'No', 'Yes'],
     ['Best for', 'A tiny throw away function passed to sorted, max, map', 'Anything you name, reuse or test']],
     'use a lambda only as an argument. If you write name = lambda ..., a def is clearer (PEP 8 says so too).')}
+<p>Ask yourself: would I want to give this thing a name? If a good name comes to mind, use <code>def</code>. If the thing is so small that the name would be longer than the contents, use lambda.</p>
+<p>There is also an outward sign of misuse. If you write <code>square = lambda x: x * x</code>, you have given a sticky note a name, and then a recipe card would have been right. It stands in the example only so that you can compare both. In real programs a lambda almost always stands directly where it is needed, in the brackets of <code>sorted</code> or <code>max</code>.</p>
 {note('A lambda cannot contain statements such as if blocks, for loops, return or assignment with =. It can contain a conditional expression: lambda n: "even" if n % 2 == 0 else "odd".', 'exam')}
 ''', kw=['lambda', 'lambda vs def', 'anonymous', 'PEP 8', 'conditional expression'])
 
 K.lesson('key', 'Sorting and choosing with key', f'''
+<h3>The judges at the dog show</h3>
+<p>&ldquo;Put these dogs in order.&rdquo; Without another word that is an impossible task. By weight? By age? By the length of the ears? The judge needs a yardstick, something that makes one number out of each dog. Then sorting is easy.</p>
+<p>This yardstick is <code>key</code>. It is a function that is held against each element once. Python then sorts by what the yardstick shows. The elements themselves are not changed.</p>
 {run('key')}
+<p>In the first line the yardstick is the mark, <code>s[1]</code>. Ravi and John both have 72, and Ravi stands in front because he was in front before. In the third line a pair is used as the yardstick: <code>(-s[1], s[0])</code>. The first part is the mark with a minus sign, so that the highest comes first. The second part is the name, and it decides only when the marks are equal. That is why John now stands before Ravi.</p>
+<p>This trick with the pair is worth its weight in gold. &ldquo;First by class, within the class by name, within the name by age&rdquo; is nothing but a tuple with three parts.</p>
 {note('key is a function that is called once per item. Python sorts by what it returns. To sort by two things, return a tuple: tuples compare item by item. To reverse just one of two numeric keys, make it negative.', 'tip')}
+<p>The last line uses a ready-made yardstick, <code>itemgetter(1, 0)</code>. It means &ldquo;part 1, then part 0&rdquo;. Some prefer it, others find the lambda easier to read. Both do the same.</p>
 ''', kw=['sorted key', 'max key', 'min key', 'sort by two keys', 'itemgetter', 'operator'])
 
 K.lesson('mapfilter', 'map, filter and reduce', f'''
+<h3>Two classic stations</h3>
+<p><code>map</code> stands for &ldquo;do this with each one&rdquo;. <code>filter</code> stands for &ldquo;only let these through&rdquo;. The two are older than Python, and you will also find them in JavaScript, Java and every table program.</p>
 {run('mapfilter')}
+<p>The first line of the output looks like an error: <code>&lt;map object at 0x...&gt;</code>. It is none. <code>map</code> has not calculated anything yet. It has only set up the belt. Not until somebody stands at the end and takes something off does it start running. Here the list in the next line does that.</p>
+<p>This has a consequence that costs many people half an hour. A belt runs through only once. If you look at it a second time, it is empty.</p>
+<p><code>filter(None, ...)</code> in the last line but two is a special form: let through everything that counts as true. That is a quick way to throw out empty entries.</p>
+<h3>Folding a letter</h3>
+<p><code>reduce</code> does something different. It makes one single value out of many. Imagine a strip of paper with the prices on it. You fold the first field over onto the second and write the sum on it. Then you fold this onto the third. In the end there is a single thick field with 545 on it. The 0 at the end of the call is what you begin with. For sums there is <code>sum</code>, so you will rarely need <code>reduce</code>. But the idea of folding comes up again in data processing everywhere.</p>
 {table(['Tool', 'Takes', 'Gives', 'Comprehension version'], [
     ['map(f, items)', 'A function and one or more iterables', 'A lazy iterator of f(x)', '[f(x) for x in items]'],
     ['filter(test, items)', 'A test function (or None) and an iterable', 'A lazy iterator of the x where test(x) is true', '[x for x in items if test(x)]'],
@@ -172,20 +196,36 @@ K.lesson('mapfilter', 'map, filter and reduce', f'''
 ''', kw=['map', 'filter', 'reduce', 'functools', 'lazy iterator', 'fold'])
 
 K.lesson('listcomp', 'List comprehensions', f'''
+<h3>The sentence that builds a list</h3>
+<p>&ldquo;The names of all children who are over ten.&rdquo; That is a complete description of a new list. You say what should be in it, from where it comes and who may be in it. Mathematicians have always written like that. Python can do it too.</p>
 {viz('pycomp')}
+<p>Above stands the short line, below it the loop that does the same. Step through and watch how the parts belong together. The expression at the front of the short form is the last thing in the loop, inside <code>append</code>. Change the condition and the expression and try to say beforehand what will come out.</p>
 {run('listcomp')}
+<p>Read the first one from the middle outwards: for each n in nums, take n times n. The second lets only the even ones through. The third is different: here nobody is thrown out, but everybody gets one of two labels. This is why there are five words in the output for five numbers.</p>
 {fxs(fx('List comprehension', '[expression for item in iterable if condition]', 'Read it as: the expression, for each item, but only if the condition holds.', key=True),
      fx('With if-else', '[a if test else b for item in iterable]', 'The if-else is part of the expression, so it comes before for. A filter if comes after.', key=True))}
+<h3>The two places for if</h3>
+<p>This is what causes the most errors, so let us make it clear with the sweets. An <code>if</code> after the <code>for</code> is the woman who takes out the broken ones. In the end there are fewer. An <code>if ... else</code> before the <code>for</code> is the station that decides whether red or blue paper is used. In the end there are just as many. The first has no <code>else</code>, because what would one do with a sweet that is not taken out other than leave it on the belt? The second must have an <code>else</code>, because each sweet needs some paper.</p>
 {note('[n for n in nums if n % 2 == 0 else 0] is a SyntaxError. An if after for only filters and has no else.', 'exam')}
 ''', kw=['list comprehension', 'filter in comprehension', 'if else in comprehension', 'expression'])
 
 K.lesson('nestedcomp', 'Nested comprehensions', f'''
+<h3>Every shirt with every pair of trousers</h3>
+<p>You have three shirts and two pairs of trousers. How many outfits are there? You take the first shirt and hold each pair of trousers against it. Then the second shirt. That is a loop in a loop, and it can be written as a sentence too.</p>
 {run('nestedcomp')}
+<p>In the first line x is the shirt and y the trousers. x stays at 1 while y goes through a and b. The left <code>for</code> is the outer one, precisely as in the indented version.</p>
+<p>The second line flattens a table. Read it in this order: for each row in the table, for each value in this row, take the value. The word order feels strange, because the value stands right at the front, although it only comes into being at the end. If you write the loops below each other in your head and then read them from the top, it is right.</p>
+<p>The third line turns rows into columns. Here a complete comprehension stands inside another one: for each column number, build a list from the elements at this place.</p>
 {note('In [v for row in matrix for v in row] the for clauses are in the same order as nested loops: outer first. A comprehension inside the expression ([[... for c] for r]) builds a list of lists. If it needs more than two for clauses, a normal loop is easier to read.', 'tip')}
+<p>A piece of advice from practice: if you have to read such a line twice, write it as an ordinary loop. Nobody will take away your certificate.</p>
 ''', kw=['nested comprehension', 'flatten', 'transpose', 'matrix comprehension', 'cartesian product'])
 
 K.lesson('dictset', 'Dict and set comprehensions', f'''
+<h3>The same sentence with other brackets</h3>
+<p>What the brackets look like decides what is built. Square ones build a list. Curly ones with a colon build a dictionary. Curly ones without a colon build a set.</p>
 {run('dictset')}
+<p>&ldquo;fig&rdquo; occurs twice in the word list, but once in the result, because a label is unique. The set with the first letters has four elements for five words.</p>
+<p>The last line turns lengths and words round, and there is a trap in it. If two words had the same length, only the later one would remain. The program would not say anything about it. Before turning round, always ask yourself whether the values really are unique.</p>
 {table(['Brackets', 'Builds', 'Example'], [
     ['[ ]', 'list', '[w.upper() for w in words]'],
     ['{ } with key: value', 'dict', '{w: len(w) for w in words}'],
@@ -194,7 +234,13 @@ K.lesson('dictset', 'Dict and set comprehensions', f'''
 ''', kw=['dict comprehension', 'set comprehension', 'invert dict', 'brackets'])
 
 K.lesson('genexp', 'Generator expressions: comprehensions without the list', f'''
+<h3>The spring and the water tank</h3>
+<p>You want to water a garden. You can first fill a huge tank and then water. Or you put the hose straight to the spring and take the water as it comes. If you only need it once, the tank is a waste.</p>
+<p>With square brackets a tank is filled: the complete list lies in memory. With round brackets it is the hose: each value is made at the moment in which it is needed, and then forgotten.</p>
 {run('genexp')}
+<p>The list with ten thousand squares takes more than 50,000 bytes. The generator takes fewer than 300, no matter whether it delivers ten thousand or ten million. The sum is the same.</p>
+<p>And then comes the second sum: 0. The hose has run dry. A generator can be used only once.</p>
+<p>At the bottom you see where this form is most at home, directly in the brackets of <code>sum</code>, <code>any</code>, <code>all</code> and <code>max</code>. <code>any(n &gt; 9 for n in ...)</code> reads like a question: is there any that is larger than 9? And it stops at the first hit without looking at the rest.</p>
 {versus('List comprehension or generator expression', ['', '[... for ...]', '(... for ...)'], [
     ['Makes', 'The whole list now', 'One value at a time, when asked'],
     ['Memory for a million items', 'Megabytes', 'A couple of hundred bytes'],
@@ -205,11 +251,18 @@ K.lesson('genexp', 'Generator expressions: comprehensions without the list', f''
 ''', kw=['generator expression', 'lazy evaluation', 'memory', 'any', 'all', 'sum'])
 
 K.lesson('higher', 'Higher-order functions, compose and partial', f'''
+<h3>The rubber stamp maker</h3>
+<p>A stamp maker does not stamp letters. He makes stamps. You say what should be on it, and he gives you a tool with which you then work yourself. Functions that build functions are such stamp makers.</p>
 {run('higher')}
+<p><code>make_greeter("Hello")</code> gives you a stamp with Hello on it, and <code>hello("Asha")</code> presses it on. The word in the rucksack is the closure from the last chapter.</p>
+<p><code>compose</code> fixes two machines together so that they become one. <code>shout_len</code> first makes everything large and then counts.</p>
+<p><code>partial</code> takes an existing function and holds down one of its arguments. <code>int</code> can read numbers in every base. <code>base2</code> is an <code>int</code> in which the base is glued to 2.</p>
+<p>The last part shows a pattern that is used in many real programs: a list of stations through which a text runs. Trim, make small, put dashes instead of spaces. If a fourth station is needed, you add one entry to the list and change nothing else. This is how web addresses are made from headlines.</p>
 {note('A <b>higher-order function</b> takes a function or returns one: sorted, map, filter, make_greeter, compose and partial are all examples. functools.partial is often clearer than a lambda that only fixes some arguments.', 'tip')}
 ''', kw=['higher-order function', 'compose', 'functools.partial', 'function factory', 'pipeline'])
 
 K.lesson('versus', 'Loop, comprehension or map', f'''
+<h3>Three ways to say the same thing</h3>
 {versus('Three ways to build squares of the even numbers', ['', 'for loop', 'comprehension', 'map and filter'], [
     ['Code', 'result = [] then for n in nums: if n % 2 == 0: result.append(n * n)', '[n * n for n in nums if n % 2 == 0]', 'list(map(lambda n: n * n, filter(lambda n: n % 2 == 0, nums)))'],
     ['Lines', '4', '1', '1'],
@@ -217,9 +270,12 @@ K.lesson('versus', 'Loop, comprehension or map', f'''
     ['Speed in CPython', 'Slowest', 'Fast', 'Fast with built-in functions, slower with lambdas'],
     ['Good when', 'Several steps, prints, try and except in the body', 'One expression and an optional filter', 'You already have a named function: map(str.upper, words)']],
     'use a comprehension for most transformations, map with an existing function, and a loop when the body needs statements.')}
+<p>In everyday Python the comprehension is the most popular of the three. <code>map</code> is good if there already is a function with a name, as in <code>map(str.strip, lines)</code>. The loop wins as soon as more than one thing happens: when something is printed, when errors have to be caught, or when several lists are filled at the same time. A comprehension should build something and not do anything else.</p>
 ''', kw=['comprehension vs loop', 'map vs comprehension', 'readability', 'performance'])
 
 K.lesson('maths', 'The maths behind comprehensions', f'''
+<h3>A set, described by a rule</h3>
+<p>In a maths book there is: the set of all squares x squared, for which x is a whole number and x is even. A bar in the middle is read as &ldquo;for which&rdquo;. This way of writing is more than a hundred years old, and Python has borrowed it.</p>
 {fxs(fx('Set builder notation', '{ f(x) | x &isin; S, p(x) }', 'Maths wrote "the set of f(x) for x in S where p(x)" long before Python. {f(x) for x in S if p(x)} is the same idea.', key=True),
      fx('map is f applied to each item', 'map(f, [a<sub>1</sub>, ..., a<sub>n</sub>]) = [f(a<sub>1</sub>), ..., f(a<sub>n</sub>)]', 'The length does not change.'),
      fx('reduce is a fold', 'reduce(&oplus;, [a<sub>1</sub>, a<sub>2</sub>, a<sub>3</sub>], s) = ((s &oplus; a<sub>1</sub>) &oplus; a<sub>2</sub>) &oplus; a<sub>3</sub>', 'With + this is the sum, with max it is the maximum.', key=True),
@@ -231,9 +287,11 @@ K.lesson('maths', 'The maths behind comprehensions', f'''
     '4 &times; 10 + 0 = 40.',
     eq('40 &times; 10 + 7 = 407'),
     'This fold turns a list of digits into a number.'])}
+<p>In the example a number is put together out of its digits. The 4 is moved to the left with each step, because it is multiplied by 10, and the next digit slips into the free place. That is exactly how you type a number into a calculator: 4, then 40, then 407.</p>
 ''', kw=['set builder notation', 'fold', 'Cartesian product', 'sum of squares', 'functional maths'])
 
 K.lesson('levels', 'From beginner to expert', f'''
+<h3>From the sticky note to the lazy pipeline</h3>
 {ladder(
     '<p>A lambda is a one line function. [x * 2 for x in items] builds a new list from an old one.</p>',
     '<p>Use key= with sorted, min and max. Filter in a comprehension with if after for, and choose between two values with if-else before for. Build dicts and sets the same way.</p>',
@@ -242,6 +300,16 @@ K.lesson('levels', 'From beginner to expert', f'''
 {grow('Write a lambda for sorted and a simple list comprehension.',
       'Use map, filter, reduce, dict and set comprehensions and nested comprehensions.',
       'Choose between loops, comprehensions and generator expressions by memory and speed, and build pipelines with higher-order functions.')}
+<h3>A second example: the choir festival in Nõmme</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>In Nõmme, a leafy district of Tallinn, Liis organises a small choir festival. The registrations arrive as a list of 38 choirs, each with a name, a town, the number of singers and the length of the programme in minutes. For the evening she needs six different lists, and she needs them quickly.</p>
+<p>Who needs the large stage? <code>[c["name"] for c in choirs if c["singers"] &gt; 40]</code>. Seven names. How long will it take altogether? <code>sum(c["minutes"] for c in choirs)</code>, without a tank, because nobody needs the individual numbers afterwards. 512 minutes, and that is too long for one evening.</p>
+<p>In which order do they sing? First by town, so that people who travel together do not have to wait, and within a town the small choirs first. That is a pair as the yardstick: <code>key=lambda c: (c["town"], c["singers"])</code>.</p>
+<p>For the programme booklet she makes a dictionary of towns. <code>{{c["town"]: c["name"] for c in choirs}}</code> looks right and has only 14 entries. From Tartu alone six choirs had registered, and five of them had been overwritten. No error message, just a thin booklet. She goes back to the pattern from the chapter on dictionaries, a list behind each town, and writes an ordinary loop. Four lines, but correct.</p>
+<p>At the end she wants to clean up the names: spaces at the end, quotation marks that somebody typed, double spaces. She builds a list of three small stations and sends every name through. The next day somebody has written names in capitals only. She adds a fourth station. Her sister looks over her shoulder and understands the list without ever having learnt Python. That was the best review the program could get.</p>
+<h3>What you should take with you</h3>
+<ul><li>A lambda is a sticky note: one expression, no name, right where it is needed.</li><li><code>key</code> is a yardstick. With a tuple you sort by several things one after the other.</li><li>A comprehension says what is in it, from where, and who may be in it.</li><li><code>if</code> after the <code>for</code> filters. <code>if ... else</code> before the <code>for</code> chooses.</li><li>Round brackets make a hose instead of a tank, and a hose runs dry after one use.</li><li>If you have to read a line twice, write a loop.</li></ul>
+<p>Something for today: take a list from your daily life, such as the contents of your fridge. Say aloud: &ldquo;the names of all things that expire this week&rdquo;. Then &ldquo;the names&rdquo; is the expression, &ldquo;all things&rdquo; the source and &ldquo;that expire this week&rdquo; the condition.</p>
 ''', kw=['beginner', 'expert', 'PEP 709', 'lambda calculus', 'late binding'])
 
 lc(977, 'Squares of a Sorted Array', 'squares-of-a-sorted-array', 'e', 'Comprehension and sorted', 'Square every number with a comprehension, then sort. (A two pointer version does it in O(n).)', r'''
@@ -322,6 +390,7 @@ def largest_number(nums):
 K.lesson('leetcode', 'LeetCode practice', leet(), kw=['LeetCode', 'comprehension', 'sorted key', 'transpose', 'frequency sort', 'largest number', 'cmp_to_key'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<h3>The chapter in short</h3>
 {recap([
     '<b>lambda</b> args: expression makes a small anonymous function. Use it as an argument, use def for anything you name.',
     'sorted, min and max take <b>key=</b>, a function called once per item. Return a tuple to sort by several things.',

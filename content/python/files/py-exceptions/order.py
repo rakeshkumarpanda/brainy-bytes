@@ -4,7 +4,7 @@
 
 def check(value):
     try:
-        return 10 / value
+        return 10.0 / value
     except ZeroDivisionError:                  # the most specific first
         return "zero"
     except ArithmeticError:                    # its parent class
