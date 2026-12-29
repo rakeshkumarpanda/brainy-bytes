@@ -261,7 +261,7 @@ K.lesson('inline', 'A CUDA kernel called from PyTorch', f'''
 {cu('vadd.cu', KERNEL, {
     3: 'An ordinary kernel. PyTorch does not change how kernels are written.',
     9: 'The launcher takes a stream, so the kernel runs in order with the other PyTorch work.',
-    10: 'Grid size by ceiling division, as in chapter 2.1.'},
+    10: 'Grid size by ceiling division, as in chapter 2.3.'},
     out='no error')}
 <p>The kernel is one that you could write in your sleep by now. Two lists are added. The only thing to notice is line 9. The launching function takes a queue along with it. In chapter 7.2 you learned what queues are for. Here it becomes important.</p>
 {cu('vadd_torch.cpp', WRAP, {
