@@ -117,6 +117,9 @@ K.lesson('beyond', 'Beyond retrieve once, answer once', f'''
 <p>It is like with a cough. First tea, and only then the hospital.</p>
 <h3>How often it is needed</h3>
 <p>In most company assistants four out of five questions are simple. &ldquo;How do I apply for leave?&rdquo; For these one search is right, and everything else would only be slower. So the sensible way is a fork right at the front: a small, cheap model looks at the question and says &ldquo;simple&rdquo; or &ldquo;several steps&rdquo;. The simple ones take the short road. Only the others go the long way.</p>
+<h3>An order in which to build it</h3>
+<p>If you have measured and the simple way is not enough, then go in this order. First the search by words in addition. Then a reranker. Then the tasting, with an honest &ldquo;not found&rdquo;. Then several searches, for the questions that need it. Pictures only if your answers really are in pictures. The graph last, and only if somebody asks about connections every week.</p>
+<p>After each step measure again, with the same questions. If a step brings less than two out of a hundred, then take it out again. It would only be one more thing that can break at three in the morning.</p>
 ''', kw=['advanced RAG', 'corrective RAG', 'Self-RAG', 'agentic RAG', 'GraphRAG', 'multimodal RAG', 'multi hop'])
 
 K.lesson('corrective', 'Corrective and self reflective RAG', f'''
@@ -135,6 +138,10 @@ K.lesson('corrective', 'Corrective and self reflective RAG', f'''
 <h3>Where to put the limit</h3>
 <p>Too high, and it constantly says, &ldquo;I could not find anything&rdquo;, although it was there. Too low, and rubbish slips through. Nobody can tell you the number. Take your set of questions, and look at which marks the right pieces have and which the wrong ones. Mostly there is a gap somewhere. That is where it belongs.</p>
 <p>And be careful with the internet as a way out. As soon as strangers&rsquo; websites come in, there may be instructions in them which are meant for your model. And the user should be able to see whether an answer comes from your handbook or from some forum.</p>
+<h3>An honest calculation</h3>
+<p>What does the tasting cost? Suppose you have a small model judge ten pieces per question. Ten little calls with 400 tokens each are 4,000 tokens, with a cheap model less than a twentieth of a cent. They can run at the same time, so half a second.</p>
+<p>And what does it bring? In your test there were 100 questions. Before, 14 answers were wrong with confidence. Afterwards 5 are wrong with confidence and 9 say, &ldquo;I could not find anything.&rdquo; The number of right answers has hardly changed! Some people then say that it has brought nothing.</p>
+<p>But for the person asking, there is a great difference between the two. After a &ldquo;not found&rdquo; they pick up the telephone. After a wrong answer they drive to the wrong place.</p>
 ''', kw=['corrective RAG', 'CRAG', 'retrieval grader', 'relevance threshold', 'web search fallback', 'Self-RAG', 'self reflection'])
 
 K.lesson('agentic', 'Agentic RAG: let the model plan its searches', f'''
@@ -155,6 +162,10 @@ K.lesson('agentic', 'Agentic RAG: let the model plan its searches', f'''
 <p>A fixed search costs one call and takes two seconds. This one here takes five calls and perhaps fifteen seconds, and sometimes it gets lost. It searches for the same thing three times with slightly different words. It follows an interesting side path.</p>
 <p>So: a limit of five or six searches. After that it has to answer with what it has, or say that it is not enough. Write down each search. If you see that for certain questions it always does the same three, then you can build these three in as a fixed order. Then it is cheap again.</p>
 {see('genai', 'ga-agent', 'Agents in this subject', 'The agent loop, planning, memory and tools in depth.')}
+<h3>Watching one run</h3>
+<p>&ldquo;Who is my contact person if my laptop breaks down in the Pune office on a Saturday?&rdquo; A fixed search finds something about laptops.</p>
+<p>The agent searches for &ldquo;laptop defect&rdquo;. It reads: &ldquo;Contact the IT desk of your office.&rdquo; It searches for &ldquo;IT desk Pune&rdquo;. It reads: &ldquo;Monday to Friday, 9 to 6. At weekends the central emergency service.&rdquo; It searches for &ldquo;central emergency service IT&rdquo;. It reads a telephone number. Now it answers, with three sources.</p>
+<p>Look at the second result. &ldquo;Monday to Friday&rdquo; was not what was wanted, but there was a pointer to the next step in it. A fixed search would have given out precisely this page and would have been satisfied. The ability to read &ldquo;this does not answer it yet, but it says where to look&rdquo; is the whole difference.</p>
 ''', kw=['agentic RAG', 'multi hop questions', 'iterative retrieval', 'search tool', 'IRCoT', 'search limit'])
 
 K.lesson('graph', 'GraphRAG and knowledge graphs', f'''
@@ -177,7 +188,11 @@ K.lesson('graph', 'GraphRAG and knowledge graphs', f'''
 <h3>What it costs</h3>
 <p>A model has to read every document in full, and write something to it. For 5,000 reports of ten pages that is around 35 million tokens, just for reading. And if 200 change on Monday, then groups and summaries no longer fit.</p>
 <p>And the model makes mistakes when writing it down. &ldquo;Dr Meier&rdquo;, &ldquo;H. Meier&rdquo; and &ldquo;Meier, Hans&rdquo; turn into three people, and the thread is broken at precisely this place. Somebody has to tidy up.</p>
-<p>So it is worth it for things that are looked at for years: files of a large trial, research, a network of suppliers. For the holiday rules it is a cannon for shooting at sparrows. In most cases a small table with &ldquo;belongs to&rdquo; would do the job as well.</p>
+<p>So it is worth it for things that are looked at for years: files of a large trial, research, a network of suppliers. For the holiday rules it would be far too much effort. In most cases a small table with &ldquo;belongs to&rdquo; would do the job as well.</p>
+<h3>Building a small one yourself</h3>
+<p>You do not need any special database for trying it out. A table with three columns is enough: from, connection, to. &ldquo;Asha, works at, Acme.&rdquo; Each row is a thread.</p>
+<p>Take 30 short texts, for example the pages of your favourite series on the internet, and let a model write such rows. Then look at them. You will find the same person under three names. You will find &ldquo;is related to&rdquo;, &ldquo;is brother of&rdquo; and &ldquo;family&rdquo; for the same thing. Give it a fixed list of ten connections that are allowed, and a list of the people with their other names. Then once more.</p>
+<p>After an evening you will know two things. How good such a wall is. And why companies have two people who do nothing but tidy it up.</p>
 ''', kw=['GraphRAG', 'knowledge graph', 'entities', 'relations', 'community summaries', 'global questions', 'Edge 2024'])
 
 K.lesson('more', 'Multimodal, structured and cached RAG', f'''
@@ -217,7 +232,7 @@ K.lesson('levels', 'From beginner to expert', f'''
 <p>And the photographs? On one there is a sign in the background: &ldquo;Bakery Lindner 1921.&rdquo; In no document is there anything about this bakery. Mrs Lindner had not known that her family had one.</p>
 <p>At the presentation somebody asks whether the machine has written the chronicle. &ldquo;It fetched things,&rdquo; says Mr Pohl. &ldquo;It fetched very well.&rdquo;</p>
 <h3>A wrong belief</h3>
-<p>&ldquo;Agentic and graph RAG are the modern way, and the simple kind is out of date.&rdquo; It is a toolbox and not a staircase. The simple search with good pieces, both sisters and a reranker is what most of the good systems in the world run on. Whoever builds in the complicated things first has a slow system with badly cut pieces. Whoever has cut well mostly finds that they no longer need them.</p>
+<p>&ldquo;Agentic and graph RAG are the modern way, and the simple kind is out of date.&rdquo; It is a toolbox and not a staircase. The simple search with good pieces, by words and by meaning together, with a reranker behind it, is what most of the good systems in the world run on. Whoever builds in the complicated things first has a slow system with badly cut pieces. Whoever has cut well mostly finds that they no longer need them.</p>
 ''', kw=['beginner', 'expert', 'pattern choice'])
 
 K.lesson('recap', 'Chapter summary', f'''

@@ -44,6 +44,9 @@
 <p>It is like with a cough. First tea, and only then the hospital.</p>
 <h3>How often it is needed</h3>
 <p>In most company assistants four out of five questions are simple. &ldquo;How do I apply for leave?&rdquo; For these one search is right, and everything else would only be slower. So the sensible way is a fork right at the front: a small, cheap model looks at the question and says &ldquo;simple&rdquo; or &ldquo;several steps&rdquo;. The simple ones take the short road. Only the others go the long way.</p>
+<h3>An order in which to build it</h3>
+<p>If you have measured and the simple way is not enough, then go in this order. First the search by words in addition. Then a reranker. Then the tasting, with an honest &ldquo;not found&rdquo;. Then several searches, for the questions that need it. Pictures only if your answers really are in pictures. The graph last, and only if somebody asks about connections every week.</p>
+<p>After each step measure again, with the same questions. If a step brings less than two out of a hundred, then take it out again. It would only be one more thing that can break at three in the morning.</p>
 <nav class="cv-lnav"></nav></article><article class="cv-lesson" id="corrective" data-l="corrective" hidden><div class="cv-lno">Lesson 2 of 7</div><h2>Corrective and self reflective RAG</h2>
 <h3>The cook who tastes</h3>
 <p>An ordinary kitchen helper brings the tomatoes, and the cook cuts them up. A good cook takes one, smells it, tastes it. &ldquo;No. These are from yesterday. Go to the other stall.&rdquo; If there is no other stall, then there is no tomato salad today, and that is what it says on the blackboard. The worst thing would be to make it all the same and hope that nobody notices.</p>
@@ -60,6 +63,10 @@
 <h3>Where to put the limit</h3>
 <p>Too high, and it constantly says, &ldquo;I could not find anything&rdquo;, although it was there. Too low, and rubbish slips through. Nobody can tell you the number. Take your set of questions, and look at which marks the right pieces have and which the wrong ones. Mostly there is a gap somewhere. That is where it belongs.</p>
 <p>And be careful with the internet as a way out. As soon as strangers&rsquo; websites come in, there may be instructions in them which are meant for your model. And the user should be able to see whether an answer comes from your handbook or from some forum.</p>
+<h3>An honest calculation</h3>
+<p>What does the tasting cost? Suppose you have a small model judge ten pieces per question. Ten little calls with 400 tokens each are 4,000 tokens, with a cheap model less than a twentieth of a cent. They can run at the same time, so half a second.</p>
+<p>And what does it bring? In your test there were 100 questions. Before, 14 answers were wrong with confidence. Afterwards 5 are wrong with confidence and 9 say, &ldquo;I could not find anything.&rdquo; The number of right answers has hardly changed! Some people then say that it has brought nothing.</p>
+<p>But for the person asking, there is a great difference between the two. After a &ldquo;not found&rdquo; they pick up the telephone. After a wrong answer they drive to the wrong place.</p>
 <nav class="cv-lnav"></nav></article><article class="cv-lesson" id="agentic" data-l="agentic" hidden><div class="cv-lno">Lesson 3 of 7</div><h2>Agentic RAG: let the model plan its searches</h2>
 <h3>The treasure hunt at the children&rsquo;s birthday party</h3>
 <p>&ldquo;Look under the bench.&rdquo; Under the bench there is a note: &ldquo;Go to where the bread is cut.&rdquo; In the kitchen there is another: &ldquo;Count the steps to the cellar.&rdquo; If you give a child all the notes at once, it is no longer a treasure hunt. And no child can plan the third step at the beginning.</p>
@@ -78,6 +85,10 @@
 <p>A fixed search costs one call and takes two seconds. This one here takes five calls and perhaps fifteen seconds, and sometimes it gets lost. It searches for the same thing three times with slightly different words. It follows an interesting side path.</p>
 <p>So: a limit of five or six searches. After that it has to answer with what it has, or say that it is not enough. Write down each search. If you see that for certain questions it always does the same three, then you can build these three in as a fixed order. Then it is cheap again.</p>
 <div class="ml-link ga-see"><div><b>Agents in this subject</b><span>The agent loop, planning, memory and tools in depth.</span></div><a class="ck-nb-a" href="../../subject.html?s=genai&amp;t=ga-agent" target="_top">Open that chapter</a></div>
+<h3>Watching one run</h3>
+<p>&ldquo;Who is my contact person if my laptop breaks down in the Pune office on a Saturday?&rdquo; A fixed search finds something about laptops.</p>
+<p>The agent searches for &ldquo;laptop defect&rdquo;. It reads: &ldquo;Contact the IT desk of your office.&rdquo; It searches for &ldquo;IT desk Pune&rdquo;. It reads: &ldquo;Monday to Friday, 9 to 6. At weekends the central emergency service.&rdquo; It searches for &ldquo;central emergency service IT&rdquo;. It reads a telephone number. Now it answers, with three sources.</p>
+<p>Look at the second result. &ldquo;Monday to Friday&rdquo; was not what was wanted, but there was a pointer to the next step in it. A fixed search would have given out precisely this page and would have been satisfied. The ability to read &ldquo;this does not answer it yet, but it says where to look&rdquo; is the whole difference.</p>
 <nav class="cv-lnav"></nav></article><article class="cv-lesson" id="graph" data-l="graph" hidden><div class="cv-lno">Lesson 4 of 7</div><h2>GraphRAG and knowledge graphs</h2>
 <h3>The wall in the detective film</h3>
 <p>In every detective film there is this wall. Photographs, and between them red threads. &ldquo;He knows her. She worked there. This company belongs to his cousin.&rdquo; Every single piece of information was in some file or other. But only on the wall does one see that all the threads lead to the same garage.</p>
@@ -93,7 +104,11 @@
 <h3>What it costs</h3>
 <p>A model has to read every document in full, and write something to it. For 5,000 reports of ten pages that is around 35 million tokens, just for reading. And if 200 change on Monday, then groups and summaries no longer fit.</p>
 <p>And the model makes mistakes when writing it down. &ldquo;Dr Meier&rdquo;, &ldquo;H. Meier&rdquo; and &ldquo;Meier, Hans&rdquo; turn into three people, and the thread is broken at precisely this place. Somebody has to tidy up.</p>
-<p>So it is worth it for things that are looked at for years: files of a large trial, research, a network of suppliers. For the holiday rules it is a cannon for shooting at sparrows. In most cases a small table with &ldquo;belongs to&rdquo; would do the job as well.</p>
+<p>So it is worth it for things that are looked at for years: files of a large trial, research, a network of suppliers. For the holiday rules it would be far too much effort. In most cases a small table with &ldquo;belongs to&rdquo; would do the job as well.</p>
+<h3>Building a small one yourself</h3>
+<p>You do not need any special database for trying it out. A table with three columns is enough: from, connection, to. &ldquo;Asha, works at, Acme.&rdquo; Each row is a thread.</p>
+<p>Take 30 short texts, for example the pages of your favourite series on the internet, and let a model write such rows. Then look at them. You will find the same person under three names. You will find &ldquo;is related to&rdquo;, &ldquo;is brother of&rdquo; and &ldquo;family&rdquo; for the same thing. Give it a fixed list of ten connections that are allowed, and a list of the people with their other names. Then once more.</p>
+<p>After an evening you will know two things. How good such a wall is. And why companies have two people who do nothing but tidy it up.</p>
 <nav class="cv-lnav"></nav></article><article class="cv-lesson" id="more" data-l="more" hidden><div class="cv-lno">Lesson 5 of 7</div><h2>Multimodal, structured and cached RAG</h2>
 <h3>Three doors in one house</h3>
 <p>In a town hall you do not ask the archive how many dogs are registered. For that there is a counter with a list. You do not ask at the counter what the old town looked like. For that there are pictures on the first floor. And if the porter has already answered the same question 30 times today, then he does not go to look any more.</p>
@@ -121,7 +136,7 @@
 <p>And the photographs? On one there is a sign in the background: &ldquo;Bakery Lindner 1921.&rdquo; In no document is there anything about this bakery. Mrs Lindner had not known that her family had one.</p>
 <p>At the presentation somebody asks whether the machine has written the chronicle. &ldquo;It fetched things,&rdquo; says Mr Pohl. &ldquo;It fetched very well.&rdquo;</p>
 <h3>A wrong belief</h3>
-<p>&ldquo;Agentic and graph RAG are the modern way, and the simple kind is out of date.&rdquo; It is a toolbox and not a staircase. The simple search with good pieces, both sisters and a reranker is what most of the good systems in the world run on. Whoever builds in the complicated things first has a slow system with badly cut pieces. Whoever has cut well mostly finds that they no longer need them.</p>
+<p>&ldquo;Agentic and graph RAG are the modern way, and the simple kind is out of date.&rdquo; It is a toolbox and not a staircase. The simple search with good pieces, by words and by meaning together, with a reranker behind it, is what most of the good systems in the world run on. Whoever builds in the complicated things first has a slow system with badly cut pieces. Whoever has cut well mostly finds that they no longer need them.</p>
 <nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recap" data-l="recap" hidden><div class="cv-lno">Lesson 7 of 7</div><h2>Chapter summary</h2>
 <p>Take a detective story or a family that you know well. Write down ten facts on ten cards, one sentence each. Now think of three questions: one for which one card is enough, one that needs two cards in the right order, and one about all of them.</p>
 <p>Have somebody answer who may only draw a card by naming a key word. Count the draws. Then lay the cards out on the table with threads between them and ask again. Notice for which of the three questions the threads were of any use.</p>
