@@ -170,13 +170,15 @@ print("asha on a personal laptop:", decide(people["asha (finance, clearance 2)"]
 ''', long=True)
 
 K.lesson('idea', 'Subjects, objects and the reference monitor', f'''
-{talk('Once a system knows who you are, it must decide what you may do. This is access control, also called authorisation. The vocabulary comes from the early 1970s. Subjects are the active parties, users and the processes acting for them. Objects are the things they act on: files, records, devices, API endpoints. Rights or permissions are the operations allowed, such as read, write or execute. Butler Lampson described in 1971 the access matrix, a table with a row for each subject, a column for each object, and the rights in each cell. In 1972 James Anderson’s report for the US Air Force introduced the reference monitor: a component that checks every access, cannot be tampered with, and is small enough to verify. Every operating system kernel, database and web framework contains some version of it. In 1975 Jerome Saltzer and Michael Schroeder wrote down design principles that are still taught, among them least privilege, fail safe defaults and complete mediation. Access control is still where many breaches happen: broken access control is number one in the 2021 OWASP Top 10, and the 2019 Capital One breach combined a server side request forgery with an overly powerful cloud role. This chapter covers the classic models and how they appear in real systems today.')}
-{src('Lampson, Protection (1971), Anderson, Computer Security Technology Planning Study (1972), Saltzer and Schroeder, The Protection of Information in Computer Systems (1975), Harrison, Ruzzo and Ullman (1976), Bell and LaPadula (MITRE 1973 to 1976), Biba (1977), Clark and Wilson (IEEE S&amp;P 1987), Brewer and Nash (1989), Ferraiolo and Kuhn (1992), ANSI INCITS 359-2004, NIST SP 800-162 (2014), Hardy (1988), Pang et al., Zanzibar (USENIX ATC 2019), OWASP Top 10 (2021).')}
+<h3>The ticket is not a pass for backstage</h3>
+<p>You are going to the theatre. At the entrance your ticket is torn. It is genuine, it is valid, you are inside. During the interval you see a door that says &ldquo;Stage&rdquo;. You open it, and there is a woman sitting on a chair. &ldquo;Ticket?&rdquo; You show it. &ldquo;This is for row 7. Not for here.&rdquo;</p>
+<p>That she has checked your ticket does not mean that you may go everywhere. Whether you are somebody is one question. What you may do is another. The last chapter was about the first one. This one is about the woman on the chair.</p>
+<p>She does three things right. She is sitting at the only door, so that nobody can get past her. You cannot talk her out of it. And her rule is so simple that you can check whether she is following it. More than fifty years ago somebody wrote down that every secure system needs exactly this. It is called the reference monitor.</p>
 {wwh('<b>Access control</b> decides whether a subject may perform an operation on an object, according to a policy, and enforces that decision on every access.',
      'Authentication only says who you are. Without correct authorisation, any logged in user, or any process an attacker hijacks, could do anything.',
      'A reference monitor intercepts each request and checks it against stored policy: an access matrix kept as ACLs or capabilities, security labels, roles or attributes.')}
-{fxs(fx('Access matrix', 'A[s, o] = set of rights subject s has on object o', '10000 users and 10<sup>6</sup> objects give 10<sup>10</sup> cells, almost all empty, so systems store only the non empty ones.', key=True),
-     fx('Reference monitor requirements', 'always invoked + tamper proof + verifiable', 'Complete mediation: check every access, not only the first one, or a cached decision can be abused.'))}
+<h3>Three words that keep coming up</h3>
+<p>Who wants something, that is the subject. What they want it from is the object. What they want to do is the right. &ldquo;You, the stage, enter.&rdquo; &ldquo;Ravi, the salary table, read.&rdquo; Every question in this chapter has this form. The answer is always yes or no.</p>
 {table(['Saltzer and Schroeder principle', 'Meaning', 'Example today'], [
     ['Least privilege', 'Give only the rights needed for the task', 'Cloud roles scoped to one bucket'],
     ['Fail safe defaults', 'Deny unless explicitly allowed', 'Default deny firewall and IAM policies'],
@@ -184,68 +186,128 @@ K.lesson('idea', 'Subjects, objects and the reference monitor', f'''
     ['Separation of privilege', 'Require two conditions or people', 'Two person approval for payments'],
     ['Economy of mechanism', 'Keep the checker small and simple', 'A small kernel or policy engine'],
     ['Open design', 'Security must not depend on secret design', 'Public algorithms and policy languages']])}
+<h3>The table on the wall</h3>
+<p>Imagine a sheet of paper as big as a wall. On the left there is a row for each person, at the top a column for each thing. In each cell it says what is allowed. With this sheet every question would be answered. With 10,000 people and a million files it would have ten billion cells, and almost all would be empty.</p>
+{fxs(fx('Access matrix', 'A[s, o] = set of rights subject s has on object o', '10000 users and 10<sup>6</sup> objects give 10<sup>10</sup> cells, almost all empty, so systems store only the non empty ones.', key=True),
+     fx('Reference monitor requirements', 'always invoked + tamper proof + verifiable', 'Complete mediation: check every access, not only the first one, or a cached decision can be abused.'))}
+<p>So nobody writes down the sheet. The rest of the chapter is about how you can get by without it, and about the different ways of thinking up what should be in the cells.</p>
+{src('Lampson, Protection (1971), Anderson, Computer Security Technology Planning Study (1972), Saltzer and Schroeder, The Protection of Information in Computer Systems (1975), Harrison, Ruzzo and Ullman (1976), Bell and LaPadula (MITRE 1973 to 1976), Biba (1977), Clark and Wilson (IEEE S&amp;P 1987), Brewer and Nash (1989), Ferraiolo and Kuhn (1992), ANSI INCITS 359-2004, NIST SP 800-162 (2014), Hardy (1988), Pang et al., Zanzibar (USENIX ATC 2019), OWASP Top 10 (2021).')}
 ''', kw=['access control', 'authorisation', 'subject', 'object', 'rights', 'access matrix', 'Lampson', 'reference monitor', 'Anderson report', 'Saltzer and Schroeder', 'least privilege', 'complete mediation', 'fail safe defaults', 'broken access control', 'Capital One'])
 
 K.lesson('matrix', 'ACLs and capabilities', f'''
-{talk('No system stores the whole access matrix, because it is huge and mostly empty. There are two natural ways to store only its useful parts. An access control list stores one column with each object: for this file, asha may read and write, ravi may read. Unix permission bits are a compressed ACL with three entries, owner, group and others, and Windows, macOS, cloud storage buckets and databases all use richer ACLs. A capability list stores one row with each subject: this process holds a right to read this file and write that socket. An open file descriptor in Unix is a capability: once you have it, the kernel does not check the file’s permissions again. ACLs make it easy to answer who can access an object and to revoke one person, but hard to list everything a subject can reach. Capabilities make delegation and checking easy, because holding the capability is the proof, but revocation is hard, since copies may be anywhere. Capabilities also avoid the confused deputy problem, described by Norm Hardy in 1988, where a privileged program is tricked into using its own authority on behalf of a caller who should not have it. Server side request forgery and many cloud breaches are confused deputy attacks.')}
+<h3>Who may collect the child</h3>
+<p>At a kindergarten there are two ways to arrange who may collect a child. In the first there is a list for each child: &ldquo;Emma: mother, father, grandma.&rdquo; Whoever comes says their name, and the teacher looks at Emma&rsquo;s list. In the second the parents hand out slips: &ldquo;Whoever has this slip may collect Emma.&rdquo; The teacher only looks at the slip.</p>
+<p>Both work. And they fail in different ways.</p>
+<p>With the list you see at a glance who may collect Emma. If the parents fall out with the uncle, he is crossed off, done. But if you want to know which children grandma may collect, you have to go through all the lists. With the slips it is the other way round. Grandma turns out her handbag and knows at once. If she is ill, she gives the slip to the neighbour, without a phone call. But if a slip is lost, nobody can call it back.</p>
 {viz('cymatrix')}
+<h3>The same wall, cut in two ways</h3>
+<p>In the animation there is the sheet with three people and three things. With &ldquo;ACLs&rdquo; it is cut into columns, and each file takes its strip with it. With &ldquo;Capabilities&rdquo; it is cut into rows, and each person takes theirs. There is exactly the same on them. Only the question that is quick to answer is a different one.</p>
+<p>The strip that stays with the thing is called an access control list, ACL for short. The strip that the person carries is called a list of capabilities. An open file in a running program is such a slip: once the program holds it, nobody asks again who it is.</p>
 {run('access_matrix')}
+<h3>Two easy questions</h3>
+<p>In the program the last two lines are the point. &ldquo;Who can touch payroll?&rdquo; With the lists you read off one line. &ldquo;What can ravi touch?&rdquo; With the slips you read off one line. If you turn it round, you have to look through everything.</p>
+<p>This is not only theory. If somebody leaves the company and the boss asks &ldquo;What did he have access to?&rdquo;, then this is the second question. Most systems work with lists. So the answer takes three days.</p>
 {table(['', 'Access control list', 'Capability list'], [
     ['Stored with', 'The object (column)', 'The subject (row)'],
     ['Quick question', 'Who can access this object?', 'What can this subject access?'],
     ['Revocation', 'Easy: edit one list', 'Hard: copies may exist'],
     ['Delegation', 'Needs an admin or owner to edit the list', 'Easy: pass the capability'],
     ['Examples', 'Unix bits, Windows ACLs, S3 bucket policies', 'File descriptors, Capsicum, seL4, signed bearer tokens']])}
+<h3>The caretaker who is too helpful</h3>
+<p>An apprentice is not allowed into the archive. He goes to the caretaker and says: &ldquo;Could you quickly fetch me the blue folder from the archive?&rdquo; The caretaker is allowed in. He fetches it. Nobody has picked a lock. Somebody with a lot of keys has done something for somebody with few and has not asked whether that person may.</p>
+<p>This is called the confused deputy, and programs do it all the time. A program with extensive rights gets a request from outside and carries it out, with its own rights. The question &ldquo;May you do this?&rdquo; is asked about the program. It ought to be asked about the one who sent it.</p>
 {note('A confused deputy is a program with authority that acts on a request without checking the requester’s authority. A web server that fetches any URL a user gives it, including the cloud metadata service, is a confused deputy. Fix it by checking on behalf of whom an action is done, or by passing capabilities instead of names.', 'warn')}
 ''', kw=['ACL', 'access control list', 'capability', 'capability list', 'file descriptor', 'Unix permissions', 'revocation', 'delegation', 'confused deputy', 'Hardy', 'SSRF', 'Capsicum', 'seL4'])
 
 K.lesson('mac', 'DAC and MAC: Bell-LaPadula and Biba', f'''
-{talk('In discretionary access control, DAC, the owner of an object decides who may use it. Most desktop systems work this way. Its weakness is that any program you run acts with your rights, so a Trojan horse can copy your secret file anywhere you can write. Mandatory access control, MAC, takes the decision away from users: the system enforces a policy based on security labels that users cannot change. The classic secrecy model is Bell-LaPadula, developed at MITRE from 1973 for the US military. Each subject has a clearance and each object a classification, such as Confidential, Secret or Top Secret, plus categories called compartments, such as Nuclear or Crypto. Labels form a lattice. A subject may read an object only if its label dominates the object’s label: no read up. It may write only if the object’s label dominates its own: no write down. Together these stop information from flowing to a lower level, even through a Trojan horse. In 1977 Kenneth Biba turned the model around for integrity: no read down, so trusted processes are not polluted by untrusted data, and no write up, so untrusted processes cannot corrupt trusted data. Today SELinux, released by the NSA in 2000 and part of Android since 2014, and AppArmor provide MAC in Linux, and Windows Mandatory Integrity Control follows Biba’s idea.')}
+<h3>The secret birthday party</h3>
+<p>A surprise party is being planned for Aunt Rosa. Some people know about it and some do not. For those in the know there are two rules, and nobody has to explain them. You may listen to everybody, including those who know nothing. And you may not talk about it to anybody who does not know.</p>
+<p>The second rule is the one that matters. Nobody has to break into the house to give the secret away. It is enough for somebody who knows to tell somebody who does not.</p>
+<p>This is the rule from the 1970s that was thought up for the military. Never read upwards. Never write downwards. The first is obvious to everyone. The second surprises people.</p>
 {viz('cyblp')}
-{run('blp_biba')}
+<h3>The lines on the levels</h3>
+<p>The person in the middle stands on &ldquo;Secret&rdquo;. Go through the four levels. Above: they may not read, but they may write. That sounds strange, but it is right: you may drop a letter into the box upstairs, you just may not open it. On their own level: both. Below: read, yes, write, no.</p>
+<p>Move the slider down to 0. Now somebody may read almost nothing and write everywhere. It is like the suggestion box at the town hall.</p>
+{deep('Why the star property is needed', '<p>With only no read up, a Secret user could run a program that reads a Secret file and writes its contents into an Unclassified file, which Unclassified users can read. The leak needs no read up at all, just a write down. The star property forbids that write. It does make life awkward: a Secret user cannot even send an email to an Unclassified colleague. Real systems add trusted subjects that may downgrade after review. Even then, covert channels, such as a high process varying CPU load or file locks that a low process can observe, can leak bits, which is why high assurance systems also measure and limit covert channel bandwidth.</p>')}
+<h3>The kitchen turns it round</h3>
+<p>Now switch to &ldquo;Biba&rdquo;. All the arrows are reversed, and there is a much better picture for this one: a kitchen. Raw chicken is lying on one board, on the other there is salad. A drop from the salad onto the chicken does no harm. A drop from the chicken onto the salad does.</p>
+<p>Here it is not about anything secret. It is about something staying clean. What is clean may flow downwards. What is dirty may not flow upwards. So: do not read anything that is less trustworthy than you are, and do not write to anything that is more trustworthy.</p>
 {wwh('<b>Bell-LaPadula</b> (secrecy): read if L(s) &ge; L(o), write if L(o) &ge; L(s). <b>Biba</b> (integrity): read if I(o) &ge; I(s), write if I(s) &ge; I(o).',
      'They give guarantees that hold even when users make mistakes or run malicious code, which DAC cannot.',
      'Give every subject and object a label (level plus a set of categories). The reference monitor compares labels with the dominance relation on every read and write.')}
+{run('blp_biba')}
+<h3>The six lines</h3>
+<p>The first four are the party. The person has the level SECRET and belongs to the group NUCLEAR. They may read the lunch menu but may not write anything on it. The reactor plan is their own. They may not read the missile codes, but they could drop something in. With the spy list both are &ldquo;no&rdquo;, although the level is the same. The person belongs to a different group. So it is not enough to stand high enough. It also has to be your business.</p>
+<p>The last two lines are the kitchen. The browser, which touches everything on the internet, may not write to a system file. And the installation program may not simply take over what has just been downloaded. False, False. Your computer does something similar when it asks: &ldquo;This file comes from the internet. Do you really want to open it?&rdquo;</p>
 {fxs(fx('Dominance', '(l<sub>1</sub>, C<sub>1</sub>) &ge; (l<sub>2</sub>, C<sub>2</sub>) iff l<sub>1</sub> &ge; l<sub>2</sub> and C<sub>2</sub> &sube; C<sub>1</sub>', 'SECRET {NUCLEAR} dominates UNCLASSIFIED {}, but not SECRET {CRYPTO}: the categories do not nest.', key=True),
      fx('Number of labels', '|levels| &times; 2<sup>|categories|</sup>', '4 levels and 3 categories: 4 &times; 8 = 32 labels.', key=True),
      fx('Lattice operations', 'join = (max level, union of categories), meet = (min level, intersection)', 'Data combined from two labels must carry their join.'))}
-{deep('Why the star property is needed', '<p>With only no read up, a Secret user could run a program that reads a Secret file and writes its contents into an Unclassified file, which Unclassified users can read. The leak needs no read up at all, just a write down. The star property forbids that write. It does make life awkward: a Secret user cannot even send an email to an Unclassified colleague. Real systems add trusted subjects that may downgrade after review. Even then, covert channels, such as a high process varying CPU load or file locks that a low process can observe, can leak bits, which is why high assurance systems also measure and limit covert channel bandwidth.</p>')}
+<h3>Why your computer at home is different</h3>
+<p>At home you decide yourself who may see your files. That is comfortable, and it has a catch: every program that you start may do everything that you may. If you start a game that is not only a game, it can read your letters. With the strict rules from this lesson it could not, no matter what you click. That is why these rules sit deep down in every phone today, and each app has its own small room.</p>
 ''', kw=['DAC', 'discretionary access control', 'MAC', 'mandatory access control', 'Bell-LaPadula', 'no read up', 'no write down', 'star property', 'Biba', 'integrity', 'lattice', 'dominance', 'clearance', 'categories', 'SELinux', 'AppArmor', 'Mandatory Integrity Control', 'covert channel', 'Trojan horse'])
 
 K.lesson('commercial', 'Commercial models: Clark-Wilson and the Chinese Wall', f'''
-{talk('Businesses care less about classified levels and more about honest records and conflicts of interest. In 1987 David Clark and David Wilson described a model based on how accountants keep books. Data that matters, such as account balances, may only be changed by well formed transactions, programs certified to keep the data consistent, and duties are separated so no single person can both create and approve a change. Every change is logged so it can be audited. In 1989 David Brewer and Michael Nash formalised the Chinese Wall policy used by consultancies and banks. Companies are grouped into conflict of interest classes, such as all banks or all oil firms. A consultant may at first read any company’s data, but once they have read one bank’s files, they may no longer read another bank’s, although an oil company is still fine. What you may access depends on what you have already accessed, which makes this model dynamic, unlike Bell-LaPadula.')}
-{run('chinese_wall')}
+<h3>The club&rsquo;s cash box</h3>
+<p>In almost every club there is a rule that nobody finds odd: two people have to sign for a transfer. Not because anybody distrusts the treasurer. It is so that one mistake is noticed, and so that nobody is led into temptation.</p>
+<p>In 1987 two people looked at how accountants have been working for centuries and made a model out of it. Money may not simply be changed. It may only be moved with certain fixed procedures, in which each amount appears twice. Whoever enters it does not approve it. And every step is written down, in ink.</p>
+<p>It is a completely different aim from that of the secret party. With the club&rsquo;s cash box everybody may see everything. It just has to be right.</p>
 {table(['Model', 'Year', 'Protects', 'Key rule'], [
     ['Clark-Wilson', '1987', 'Integrity of business data', 'Only certified transactions change data, duties are separated, everything is logged'],
     ['Chinese Wall (Brewer-Nash)', '1989', 'Conflicts of interest', 'After reading one company in a class, rivals in that class are blocked'],
     ['Bell-LaPadula', '1973', 'Secrecy', 'No read up, no write down'],
     ['Biba', '1977', 'Integrity', 'No read down, no write up']])}
+<h3>The seamstress before carnival</h3>
+<p>In a carnival town a seamstress sews costumes. Two groups have been rivals for generations, and each wants to know what the other one will be wearing. Before the season she could have taken on either. Once she has seen the drawings of the first, the second would never let her into its workshop again. The brass band she may still work for, it is not in the competition.</p>
+{run('chinese_wall')}
+<h3>The rule has a memory</h3>
+<p>Read the five lines. Bank A: allowed. Oil company X: allowed, that is a different business. Bank A once more: of course. Bank B: blocked. Not because the person has too low a level. It is because of what they opened on line 1. If they had started with Bank B, it would be the other way round.</p>
+<p>All the other rules in this chapter look at who you are. This one looks at what you have already done.</p>
 {fxs(fx('Chinese Wall choices', 'possible sets of companies one person can end up with = product of class sizes', 'Classes of 4, 3 and 5 companies: 4 &times; 3 &times; 5 = 60 possible final sets, each with at most one company per class.', key=True))}
 ''', kw=['Clark-Wilson', 'well formed transaction', 'separation of duties', 'audit', 'Chinese Wall', 'Brewer-Nash', 'conflict of interest', 'dynamic policy'])
 
 K.lesson('rbac', 'Role based access control', f'''
-{talk('In a company of thousands, giving permissions to each person directly becomes unmanageable: people join, move and leave every week. Role based access control, proposed by David Ferraiolo and Richard Kuhn at NIST in 1992 and standardised in 2004, adds a layer in between. Permissions are assigned to roles, such as accountant or nurse, and users are assigned to roles. When someone changes job, an administrator changes their roles, not hundreds of permissions. Roles can form a hierarchy, where a senior role inherits the permissions of junior ones. Constraints add safety: static separation of duties forbids one person from holding two conflicting roles, such as the person who approves payments and the person who makes them, and dynamic separation forbids activating both in the same session. RBAC is everywhere: databases, Kubernetes, cloud platforms and business applications. Its typical problem is role explosion, where organisations create thousands of narrow roles, and permission creep, where people collect roles as they move and never lose them, which regular access reviews must catch.')}
+<h3>The hooks in the ferry&rsquo;s crew room</h3>
+<p>In the crew room of a ferry there are no hooks with names. There are hooks with tasks: engine, deck, kitchen, cash desk. On each hook hang the keys that you need for this task. Whoever has kitchen duty takes the kitchen bunch. If somebody new comes, nobody has to think about which seventeen keys they need. &ldquo;You are in the kitchen,&rdquo; that is enough.</p>
+<p>This is role based access, and it is the most widespread way of all. Between the people and the keys there is a hook.</p>
 {viz('cyrbac')}
-{run('rbac')}
+<h3>Ask the four questions</h3>
+<p>May asha approve an expense? The animation goes from her to the hook &ldquo;manager&rdquo; and from there to the key. Yes. May she pay it? The way ends. May ravi read the wiki? He is an accountant, and every accountant is also an employee, so the smaller bunch hangs on the larger one.</p>
+<p>The fourth question is the most interesting. Somebody wants to hang asha on the hook &ldquo;accountant&rdquo; as well. The system refuses. She would then be able to approve an expense and pay it herself, and that is the club&rsquo;s cash box with only one signature.</p>
 {wwh('<b>RBAC</b>: users &rarr; roles &rarr; permissions, with role hierarchies and separation of duty constraints (ANSI INCITS 359-2004).',
      'It matches how organisations think about jobs, cuts administration, and makes reviews and audits practical.',
      'Store user assignment (UA) and permission assignment (PA) relations. A user has permission p if some role they hold, or a role that role inherits, has p. Refuse assignments that break conflict rules.')}
+{run('rbac')}
+<h3>What it saves</h3>
+<p>With 1000 people and 80 keys each there would be 80,000 single entries. With 20 hooks, two per person and 40 keys on each, it is 2000 plus 800. This is not only less work. It is so little that somebody can still read it through once a year.</p>
 {fxs(fx('Administration saving', 'direct: |users| &times; perms per user, RBAC: |UA| + |PA|', '1000 users with 80 permissions each: 80000 direct entries. With 20 roles: 2000 user role links + 800 role permission links = 2800.', key=True),
      fx('Possible conflicting pairs', 'C(r, 2) = r(r &minus; 1)/2', '6 roles give 15 pairs to consider for separation of duties.'))}
+<h3>The bunch that only gets heavier</h3>
+<p>There is a sickness that every company gets. Somebody starts in the kitchen, moves to the deck two years later and then to the cash desk. Each time they get a new bunch. The old one is never collected, because on the day of the change everybody is thinking of the new job. After ten years they have all the keys to the ship, and nobody ever decided that.</p>
+<p>Only one thing helps. Once a year somebody goes along the hooks with a list and asks about every single one: &ldquo;Do you still need this?&rdquo;</p>
 ''', kw=['RBAC', 'role based access control', 'Ferraiolo and Kuhn', 'role hierarchy', 'separation of duties', 'static SoD', 'dynamic SoD', 'role explosion', 'permission creep', 'access review', 'Kubernetes RBAC'])
 
 K.lesson('abac', 'Attribute based and relationship based access control', f'''
-{talk('Roles are sometimes too coarse. A hospital may want to say that a doctor may read a patient’s record only while assigned to that patient’s ward, during a shift, from a managed device. Attribute based access control, ABAC, described in NIST SP 800-162 in 2014, writes policies over attributes of the subject (department, clearance, role), the resource (owner, classification), the action, and the environment (time, location, device health). A policy engine evaluates each request against the rules. Cloud identity policies, such as those in AWS IAM with their conditions, and policy engines such as Open Policy Agent work this way, and XACML is an older standard language for it. When rules conflict, a combining rule decides, commonly deny overrides: any matching deny wins. A related idea, relationship based access control, decides from a graph of relationships: you may edit this document because you are a member of a group that owns its folder. Google described its global system for this, Zanzibar, in 2019, and it inspired open source systems such as SpiceDB and OpenFGA. The trade off is power against understandability: the more expressive the policy, the harder it is to know who can actually do what.')}
-{run('abac')}
+<h3>The sign at the water slide</h3>
+<p>At the big water slide there is a sign: &ldquo;From 1.20 m tall, from 8 years, or from 6 with an adult. Not during a thunderstorm. Not after 7 p.m.&rdquo; There is no name on this sign and no role. There are only properties: of the child, of the slide, of the weather and of the time.</p>
+<p>This is the finer way. For each request the question is: do the properties fit the rule? The same child may slide at three and not at seven. No list was changed for this.</p>
 {wwh('<b>ABAC</b>: allow or deny from rules over subject, resource, action and environment attributes. <b>ReBAC</b>: decide from relationships in a graph.',
      'It expresses context such as time, location, device health and ownership that roles alone cannot, which zero trust needs.',
      'A policy decision point evaluates rules, combines results (often deny overrides with default deny), and a policy enforcement point applies the result.')}
+{run('abac')}
+<h3>Five children at the slide</h3>
+<p>asha: right department, right level. Allowed, and the reason is given too. ravi is in the same department, but the level is too low. meera has the level, but no rule mentions her department. Then the sentence that you know from the campsite applies: whatever is not mentioned is not allowed.</p>
+<p>And then asha once more. The same person, the same file. But this time with her private laptop. No. One rule that forbids beats all the rules that allow. That is important, so that nobody gets round a ban by finding a second, friendlier rule.</p>
 {fxs(fx('Attribute combinations', 'cases = product of the number of values of each attribute', '5 departments &times; 3 clearances &times; 2 device states = 30 cases a policy must handle correctly.', key=True))}
+<h3>The price</h3>
+<p>Three properties with 5, 3 and 2 values already make 30 cases. With ten properties nobody can keep them in their head any more. If you ask &ldquo;Who may read this file?&rdquo;, the honest answer is: &ldquo;It depends.&rdquo; On the list from the kindergarten you could simply look it up. That is why there is the note in the box.</p>
 {note('More expressive policies are harder to audit. Test policies like code: write cases that must be allowed and must be denied, and run them on every change.', 'tip')}
+<h3>The third way: friends of friends</h3>
+<p>You know one more kind from every day life with shared documents. &ldquo;May she edit this file? She is in the group Holidays, and the group owns the folder, and the file is in the folder.&rdquo; Nobody has given her a right to the file. It follows from the relationships. At a very large provider billions of such questions are answered every second in this way.</p>
 ''', kw=['ABAC', 'attribute based access control', 'NIST SP 800-162', 'policy engine', 'Open Policy Agent', 'XACML', 'AWS IAM', 'deny overrides', 'ReBAC', 'relationship based access control', 'Zanzibar', 'SpiceDB', 'OpenFGA'])
 
 K.lesson('versus', 'Access control models compared', f'''
-{talk('Most real systems mix models. A Linux server uses DAC permission bits, SELinux MAC labels and sudo roles. A cloud account uses RBAC for broad roles and ABAC conditions for context. The useful exam habit is to match the model to the goal: secrecy with labels calls for Bell-LaPadula, integrity for Biba or Clark-Wilson, conflicts of interest for the Chinese Wall, organisational jobs for RBAC, and context dependent rules for ABAC.')}
+<h3>Which one for what</h3>
+<p>Do not look for the best one. Look for the sentence with which your problem begins. &ldquo;It must not get out&rdquo; is the birthday party. &ldquo;It has to be right&rdquo; is the cash box. &ldquo;He must not see both&rdquo; is the seamstress. &ldquo;She works in the kitchen&rdquo; is the hook. &ldquo;It depends&rdquo; is the slide.</p>
 {versus('Access control models side by side', ['', 'DAC', 'MAC (BLP, Biba)', 'RBAC', 'ABAC', 'Capabilities'], [
     ['Who decides', 'Object owner', 'System policy and labels', 'Admins via roles', 'Policy over attributes', 'Whoever holds and passes the token'],
     ['Strength', 'Flexible, simple', 'Strong guarantees against Trojans', 'Scales with organisations', 'Context aware, fine grained', 'Easy delegation, no confused deputy'],
@@ -253,10 +315,12 @@ K.lesson('versus', 'Access control models compared', f'''
     ['Example', 'Unix permissions, file sharing', 'SELinux, military systems', 'Kubernetes, databases', 'AWS IAM conditions, OPA', 'File descriptors, seL4, signed URLs'],
     ['Exam phrase', 'Owner discretion', 'No read up, no write down', 'Users to roles to permissions', 'Rules over attributes', 'Unforgeable token']],
     'Combine them: least privilege roles, attribute conditions for context, MAC for the most sensitive systems, and regular reviews.')}
+<p>Hardly any system has only one of them. On a normal server there is a list on every file, strict rooms for the programs, and a few hooks for the administrators. In the row &ldquo;Weakness&rdquo; you can see why. Each one is weak in a place where another one is strong.</p>
 ''', kw=['comparison', 'DAC', 'MAC', 'RBAC', 'ABAC', 'capabilities'])
 
 K.lesson('levels', 'From beginner to expert', f'''
-{talk('A beginner understands that logging in is not the same as being allowed, and that everyone should have only the access they need. A college student can explain the access matrix, ACLs and capabilities, Bell-LaPadula and Biba rules, RBAC with separation of duties, and write a policy check in code. A masters student studies lattice based information flow, the Harrison, Ruzzo and Ullman result that deciding whether a right can ever leak is undecidable in general, Clark-Wilson certification, SELinux type enforcement, cloud IAM policy analysis and the confused deputy. Researchers verify kernels such as seL4, analyse policies with SMT solvers, as cloud providers now do to find public buckets, design language based information flow control, and build relationship based systems at global scale.')}
+<h3>The new guard in the museum</h3>
+<p>On the first day the new guard learns: do not touch the pictures. After a month she knows who may go through which door, and why the restorer needs two signatures. After years she sees from the plan of the building that there is a way from the café to the depot that nobody thought of. In the end she plans the doors.</p>
 {ladder(
     '<p>Logging in is not permission. Give people only the access they need, and remove it when they change jobs.</p>',
     '<p>Access matrix, ACLs versus capabilities, DAC and MAC, Bell-LaPadula and Biba rules with dominance, Chinese Wall, RBAC with SoD, ABAC with deny overrides.</p>',
@@ -265,9 +329,24 @@ K.lesson('levels', 'From beginner to expert', f'''
 {grow('Explain least privilege and spot over broad access.',
       'Apply each model to a scenario and code a checker.',
       'Analyse and verify policies and information flow.')}
+<p>The question of whether a right can ever get to somebody it was not meant for cannot be answered in general by any program. This has been proved. So the last word stays with somebody who walks through the building with their eyes open.</p>
 ''', kw=['beginner', 'expert', 'HRU', 'undecidable', 'type enforcement', 'SMT', 'information flow control', 'seL4'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<h3>A second example: the community hall in Te Anau</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>In a small town at a lake in New Zealand there is a community hall. There are weddings, a choir, a food bank and a small museum in it. Bookings, money, door codes and the list of helpers are in one system. Mereana takes over the administration from her predecessor and has the list printed out: 31 people, 214 rights, given one by one over nine years.</p>
+<p>She goes through it with a pencil. The former treasurer moved to Australia three years ago and can still make transfers. A choir singer can change the door codes, because once somebody had locked themselves out on a Sunday. Somebody called &ldquo;Test&rdquo; can do everything.</p>
+<p>Tom, who looks after the computers at the school, suggests hooks. They sit down for an evening and find five: helper, bookings, money, building, museum. Together there are 28 rights on the five hooks. For the 31 people they need 36 assignments, as a few do two jobs. Instead of 214 entries there are now 64.</p>
+<p>When it comes to money there is an argument. Mereana wants to enter invoices and pay them, because otherwise she would always have to wait for somebody. Tom is against it. &ldquo;It is not about you,&rdquo; he says. &ldquo;It is about the one who comes after you, and about the one who steals your laptop.&rdquo; So one person enters, and another one pays. It costs half a day per week, and in the second month the other one notices that an invoice from the electrician came twice.</p>
+<p>Two things they solve with the slide. The door codes can only be changed from inside the building. And the list with the people who get food from the food bank can only be opened by somebody from the food bank, and only on the days when it is open. Mereana herself can no longer see it. She finds that this is quite right.</p>
+<p>&ldquo;Test&rdquo; was deleted on the same evening. The next morning the heating did not start. It had been called &ldquo;Test&rdquo;.</p>
+<h3>A wrong belief: &ldquo;There is no button for it, so nobody can do it&rdquo;</h3>
+<p>The programmer hides the button &ldquo;Delete&rdquo; from everyone who is not allowed to delete. It looks tidy. But a button is only a convenience. Behind it there is a request that is sent to the server, and everyone can send a request without a button.</p>
+<p>This is the theatre again. The door to the stage does not appear on the plan that is handed out to visitors. That does not lock it. The woman has to sit on the chair, at the door itself, and she has to ask each time. In the list of the most common gaps in websites this one is in first place, and it still was in the 2025 edition.</p>
+<h3>What you should take with you</h3>
+<ul><li>Being let in and being allowed to do something are two questions.</li><li>List at the thing: quick to see who may, easy to cross out. Slip in the hand: easy to pass on, hard to call back.</li><li>What is secret may not flow downwards. What is clean may not get anything dirty from below.</li><li>Whoever approves does not pay.</li><li>Hooks for tasks instead of keys for names: 2800 entries instead of 80,000.</li><li>Whatever is not mentioned is not allowed, and a ban beats every permission.</li><li>The check belongs at the door. A hidden button is not a check.</li></ul>
+<p>Something for today: open a folder or a document that you have shared with others, in the cloud or in a family group. Look at the list of people who may see it. Go through it name by name and ask: &ldquo;Do you still need this?&rdquo; And if it says &ldquo;Anyone with the link&rdquo;, then you have handed out a slip that nobody can call back any more, except by getting a new lock.</p>
 {recap([
     '<b>Basics</b>: subjects, objects, rights. Lampson’s matrix (1971), Anderson’s reference monitor (1972), Saltzer and Schroeder’s principles (1975).',
     '<b>ACLs and capabilities</b>: columns with objects (easy revoke) or rows with subjects (easy delegate). Confused deputy and SSRF.',
