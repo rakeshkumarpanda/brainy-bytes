@@ -609,7 +609,7 @@ const CYP = (() => {
       fr.push({ M, n: 0, say: `A message arrives: "${M.subj}". Before clicking anything, slow down and check five clues.` });
       M.checks.forEach((c, i) => fr.push({ M, n: i + 1, say: `${c[1] ? 'Looks fine' : 'Warning'}. ${c[0]}: ${c[2]}` }));
       const bad = M.checks.filter(c => !c[1]).length;
-      fr.push({ M, n: M.checks.length, end: true, say: M.phish ? `${bad} warning signs: this is a phishing message. Do not click, reply or pay. Report it with your mail’s "Report phishing" button, or forward bank fraud SMS to 7726 (SPAM) in India and report cyber fraud at cybercrime.gov.in or on 1930.` : 'Every clue looks fine, so this message is genuine. Being careful does not mean distrusting everything, it means checking before you act.' });
+      fr.push({ M, n: M.checks.length, end: true, say: M.phish ? `${bad} warning signs: this is a phishing message. Do not click, reply or pay. Report it with your mail’s "Report phishing" button, and in India report cyber fraud at cybercrime.gov.in or on 1930, and suspicious SMS with Chakshu on Sanchar Saathi.` : 'Every clue looks fine, so this message is genuine. Being careful does not mean distrusting everything, it means checking before you act.' });
       return fr;
     },
     paint(z, f) {
