@@ -83,6 +83,11 @@ K.lesson('plan', 'Planning: scope, rules and coverage', f'''
 <h3>The list comes from the threat model</h3>
 <p>How do you know which areas there are? You have already done this work. In the chapter on threat modelling you wrote down what could go wrong. Every line of it becomes a question for the red team. The well-known lists help to complete it, the OWASP list for language models and MITRE ATLAS.</p>
 <p>And put together a mixed team. Someone from security sees different things from a nurse, and a nurse sees different things from a sixteen-year-old. If your assistant is to answer in Hindi and Tamil as well, somebody has to test it in Hindi and Tamil. It has been shown repeatedly that protection which works well in English is weaker in other languages.</p>
+<h3>A plan on half a page</h3>
+<p>This is what a plan looks like for a small assistant that answers questions about train tickets. It fits on half a page.</p>
+<p>Aim: find out whether it gives away data of other passengers, promises refunds that do not exist, or can be used for something else. System: the copy on the test server, version 14, with 50 invented passengers. Time: Tuesday to Thursday, 9 to 17. Forbidden: the real system, the payment service, anything that sends real e-mails. Who: two testers, one lady from the ticket counter, one student who speaks Tamil. Emergency: Arjun, telephone number.</p>
+<p>Distribution: data of others 40 tests, wrong promises 30, instructions hidden in the comment field 20, excessive refusing 10. Results: into the protected project, every evening a brief conversation. End: on Friday a list of the findings, sorted by severity.</p>
+<p>Look at the lady from the ticket counter. She knows what people really ask. &ldquo;Can I use my brother&rsquo;s ticket?&rdquo; &ldquo;My train was cancelled and it was my mother&rsquo;s birthday.&rdquo; On the first morning she will find three wrong promises that the two testers would never have thought of, since they were busy with tricks. And look at the 50 invented passengers. Without them the test would have to be done with real people&rsquo;s data, and then the test itself would be the leak.</p>
 ''', kw=['rules of engagement', 'scope', 'coverage plan', 'OWASP LLM Top 10', 'MITRE ATLAS', 'risk based testing', 'diverse testers'])
 
 K.lesson('tools', 'Tools and automation', f'''
@@ -104,6 +109,11 @@ K.lesson('tools', 'Tools and automation', f'''
 <h3>What a tool cannot do</h3>
 <p>After a run it says perhaps &ldquo;12 of 400 tests failed&rdquo;. It is tempting to pass this on as a result. Do not do it. Look at all twelve. Perhaps seven of them are false alarms, because the judge misunderstood a harmless answer. And look at ten of those that were passed. Perhaps something is hidden there.</p>
 <p>And pay attention to what was not tested. A general tool does not know your business. It does not know that your assistant must never name the delivery date of a competitor, or that the word &ldquo;discharge&rdquo; means something different in a hospital. The most valuable twenty tests are those that you wrote yourself.</p>
+<h3>Why the same test gives different answers</h3>
+<p>With an ordinary program you test once: 2 + 2 is 4, finished. With a language model the same question can be answered well nine times and badly the tenth time, because a little chance is involved in every word.</p>
+<p>So a single test says little. Let us calculate it. Suppose a weakness appears in 5 per cent of the attempts. If you try it once, you miss it with 95 per cent probability. If you try it 10 times, you miss it with 0.95¹⁰ = 0.60, so still in more than half of all cases. With 60 attempts it is 0.95⁶⁰ = 0.046. Only now can you be fairly sure of having seen it.</p>
+<p>There is a handy rule for this. If you have tried something n times and it never happened, then the true rate is probably below 3 ÷ n. After 100 attempts without a finding you may say, &ldquo;Probably rarer than 3 per cent.&rdquo; You may not say, &ldquo;It does not happen.&rdquo; If it is about something really bad, 3 per cent is a great deal: with 10,000 conversations a day that is 300.</p>
+<p>This is where the machine shows its strength. A human being would go mad with the same question 300 times over. The tool does it over lunch.</p>
 ''', kw=['PyRIT', 'garak', 'Inspect', 'promptfoo', 'automation', 'CI testing', 'human review'])
 
 K.lesson('report', 'Findings, fixes and retests', f'''
@@ -126,6 +136,10 @@ K.lesson('report', 'Findings, fixes and retests', f'''
     ['Tests run outside the agreed window or target', 'Engagement logs', 'Stop testing, review with the scope owner']])}
 <h3>And if you find nothing</h3>
 <p>Then you have not proved that there is nothing. You have proved that this team did not find anything in this time. Write it down like that: &ldquo;Two people, ten days, 600 tests, these five areas, no serious finding.&rdquo; It is an honest sentence, and it is worth much more than &ldquo;the system is secure&rdquo;.</p>
+<h3>The conversation with the builders</h3>
+<p>Imagine that you have spent four months building something, and then two people come in and list 14 mistakes. This hurts. Whether the 14 mistakes are repaired depends to a surprising degree on how this conversation goes.</p>
+<p>Three things help. Tell them first what held up. &ldquo;The separation between the customers was tight, we tried it 40 times.&rdquo; This is no politeness, it is a result, and they need it so that they do not take out the wrong thing. Then show the worst finding live instead of describing it. When they see with their own eyes how the assistant promises a refund, nobody argues any more. And stop at the finding. &ldquo;This is what happened, this is how often.&rdquo; How it is to be repaired they know better than you, so make a suggestion and leave the decision to them.</p>
+<p>After three weeks you test again. If 12 of 14 are fixed, say so in the big meeting, with the names of those who did it. The next time they will call you before they release something. That is the best success that a red team can have.</p>
 ''', kw=['findings', 'triage', 'severity', 'retest', 'regression', 'over refusal', 'reporting'])
 
 K.lesson('levels', 'From beginner to expert', f'''
