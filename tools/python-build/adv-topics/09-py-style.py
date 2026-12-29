@@ -244,6 +244,10 @@ K.lesson('recommend', 'Rules that prevent bugs', f'''
 <h3>Leaving early</h3>
 <p>A pattern that makes functions much easier to read is called leaving early. Instead of wrapping the real work in three <code>if</code>s, one inside the other, you deal with the special cases at the beginning and are done with them. No customer? Return. No items? Return. Not logged in? Exception. After these three lines everything is normal, and the actual task stands there without any indentation.</p>
 <p>It is like at a door with a doorman. He sends away those who have no ticket. Inside nobody has to ask about it again. The Zen has a sentence for that too: &ldquo;Flat is better than nested.&rdquo;</p>
+<h3>The order in a file</h3>
+<p>A well-kept workshop has a fixed place for everything. The person who comes in the morning does not need to look for the hammer. In a Python file the places are also fixed by custom.</p>
+<ul><li>At the very top one sentence saying what this file is for.</li><li>Then the imports, in three groups: from Python itself, from other people, from this project.</li><li>Then the constants, in capital letters.</li><li>Then functions and classes, with the important ones further up.</li><li>At the very end the part that starts everything, under <code>if __name__ == "__main__":</code>.</li></ul>
+<p>Nobody forces you to do this. But whoever opens a file by somebody they do not know and finds everything in the usual place needs a minute instead of ten. You are doing it for this somebody. In a year&rsquo;s time it will be you yourself.</p>
 ''', kw=['is None', 'truthiness', 'isinstance', 'endswith', 'mutable default', 'programming recommendations'])
 
 K.lesson('docstrings', 'Docstrings and doctest (PEP 257)', f'''
@@ -306,6 +310,9 @@ K.lesson('hints', 'Type hints', f'''
 <h3>A wrong belief: tidy code is a matter of taste</h3>
 <p>Part of it is taste. Whether a line has 79 or 100 characters decides nothing. But one can measure how long people need to find a mistake in a text, and in one with speaking names, short functions and a clear structure they find it more quickly. Tidying up is therefore not politeness but saves working time, mostly your own.</p>
 <p>On the other hand it is not an end in itself either. A script that you use once and throw away needs no docstrings. The longer something lives and the more people touch it, the more care is worthwhile.</p>
+<h3>How a team agrees without a quarrel</h3>
+<p>Questions of style can cause astonishing quarrels. Single or double quotation marks have ruined entire afternoons. The solution is not that the loudest wins. The solution is that a program decides and nobody has to talk about it any more.</p>
+<p>One agrees once on a formatter and a checker, writes their settings into the project and lets them run automatically before each saving or each upload. From then on all files look as if one person had written them. In reviews one talks about what the code does and no longer about blanks. It is as with a dishwasher in a shared flat. The question of who dries has not been answered. It has disappeared.</p>
 ''', kw=['type hints', 'annotations', 'mypy', 'typing', 'Optional', 'Union', 'Callable', 'Protocol', 'TypedDict', 'Literal', 'Final', 'generics', 'PEP 695'])
 
 K.lesson('maths', 'The maths: complexity, paths and line budgets', f'''
