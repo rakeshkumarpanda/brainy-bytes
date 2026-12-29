@@ -224,6 +224,9 @@ K.lesson('idea', 'Context managers and the with statement', f'''
 {note('A file object is its own context manager: its __exit__ calls close(). Always open files with with. In CPython an unclosed file is usually closed by garbage collection, but other Pythons (PyPy) and long running programs can run out of file handles first.', 'tip')}
 <h3>What happens if one forgets</h3>
 <p>With a small program that opens three files and then ends, nothing at all happens. The operating system tidies up at the end. That is what makes this mistake so treacherous. It only shows itself when a program runs for a long time, on a server for example. Each forgotten file occupies a place, and there is a fixed number of places. After some hours the program cannot open anything any more, neither files nor connections, and the error message is at a place that has nothing to do with it.</p>
+<h3>How it looks from the inside</h3>
+<p>A <code>with</code> is nothing but an abbreviation. If you write it out, it says roughly this. First call <code>__enter__</code> and remember what comes back. Then carry out the block inside a <code>try</code>. If an error comes, call <code>__exit__</code> with the three pieces of information about it. If the answer is False, send the error on its way again. If no error came, call <code>__exit__</code> with three times None.</p>
+<p>That is about eight lines, and nobody wants to write them each time. When a new word in a language seems strange to you, it often helps to ask: which eight lines does it save me? For <code>with</code> it is these. For <code>for</code> it was the one with <code>iter</code> and <code>next</code>. For the <code>@</code> it was a single one, <code>add = shout(add)</code>.</p>
 ''', kw=['context manager', 'with', 'open', 'close', 'clean up', 'try finally', 'resource'])
 
 K.lesson('protocol', 'Writing a context manager class', f'''
@@ -244,6 +247,9 @@ K.lesson('protocol', 'Writing a context manager class', f'''
     'write the set up and clean up once as a context manager, then every user gets safe clean up with one with line.')}
 <h3>A small useful one</h3>
 <p>The best first exercise is a stopwatch. <code>__enter__</code> notes the time, <code>__exit__</code> looks at the clock again and prints the difference. Then you write <code>with Timer():</code> around any piece of program and see how long it took. Eight lines, and you will use it for years. Notice that it also tells you the time when the piece in the middle has crashed, and that is often particularly interesting.</p>
+<h3>What the door may know about the error</h3>
+<p>The three pieces of information that <code>__exit__</code> receives are not only there for deciding whether to let the error through. A door can do something quite different depending on what happened. With a database it is precisely this: if there was no error, everything is confirmed, and if there was one, everything is taken back. The same door, two different ways of closing.</p>
+<p>Another example is a report. A program writes a long file. If it is finished without trouble, the file gets its proper name. If something went wrong, the half-finished file is deleted, so that nobody takes it for a complete one in the morning. Both decisions are made in one place, in <code>__exit__</code>, and those who use the door need not know anything about them.</p>
 ''', kw=['__enter__', '__exit__', 'as', 'exception arguments', 'traceback', 'try finally'])
 
 K.lesson('suppress', 'Suppressing exceptions', f'''
@@ -260,6 +266,9 @@ K.lesson('suppress', 'Suppressing exceptions', f'''
     ['Other errors', 'Pass through', 'Pass through']],
     'use suppress when you only want to ignore one kind of error. Use try and except when you need to do something about it.')}
 <p>A good use is deleting a file that may not exist at all. &ldquo;Delete it, and if it is not there, that is fine too.&rdquo; A bad use is <code>suppress(Exception)</code>. That is the doorman who also swallows the fire alarm.</p>
+<h3>A question of order</h3>
+<p>What happens if already the going in fails? The key is not on the hook, the file does not exist. Then <code>__enter__</code> raises an exception, the block is not even begun, and <code>__exit__</code> is not called. That is logical: whoever has not received a key does not have to return one.</p>
+<p>But it has a consequence for your own doors. If you take two things in <code>__enter__</code>, first a file and then a connection, and the connection fails, then nobody returns the file, because the door was never quite open. For this reason a door should only ever look after one single thing. For two things take two doors.</p>
 ''', kw=['suppress', 'return True', 'swallow exception', 'KeyError', 'FileNotFoundError'])
 
 K.lesson('generator', 'contextmanager: a context manager from a generator', f'''
@@ -301,6 +310,9 @@ K.lesson('stdlib', 'Context managers in the standard library', f'''
 {note('nullcontext is handy when a with is sometimes needed and sometimes not: lock if threaded else nullcontext().', 'tip')}
 <h3>Why a lock in particular needs a door</h3>
 <p>With a file a forgotten closing is annoying. With a lock it is a disaster. A lock is like the key to the only toilet on a train. Whoever has it inside is alone. If the person dies in there without unlocking, everybody else waits until the terminus. In a program this means: one part has crashed while it had the lock, and all the others stand still, without an error message, for ever. With <code>with lock:</code> that cannot happen.</p>
+<h3>A folder that clears itself away</h3>
+<p>Of all these ready-made doors, <code>TemporaryDirectory</code> is the one that beginners should get used to first. Many programs need a place to put something for a moment: a picture before it is reduced in size, a file that is only packed in order to be sent. If you simply write such things next to the program, then after a year there are four thousand files called <code>tmp_17.png</code>, and nobody dares to delete them.</p>
+<p>With the temporary folder you get a fresh place with a name that nobody else uses, and at the end it is gone, together with everything in it. That is also what makes it so good for tests: each one finds an empty room, and none leaves crumbs behind.</p>
 ''', kw=['threading.Lock', 'TemporaryDirectory', 'chdir', 'redirect_stdout', 'localcontext', 'closing', 'nullcontext', 'sqlite3', 'mock.patch'])
 
 K.lesson('many', 'Several managers and ExitStack', f'''
@@ -317,6 +329,9 @@ K.lesson('many', 'Several managers and ExitStack', f'''
 {deep('async with', '<p>Async code uses async with and the methods __aenter__ and __aexit__ (or @contextlib.asynccontextmanager), so the set up and clean up can await network calls. Advanced 5.2 uses it with asyncio.</p>')}
 <h3>A wrong belief: with is only for files</h3>
 <p>Most people meet <code>with</code> with files, and there it stays. In fact it fits wherever two actions belong together like brackets. Switch on and switch off. Start and stop. Change and put back. Begin a transaction and either confirm it or take it back. As soon as you notice that you are writing &ldquo;and at the end I mustn&rsquo;t forget to&rdquo;, think of a door.</p>
+<h3>How to find such places in your own programs</h3>
+<p>Go through an old program and look for pairs. <code>open</code> and <code>close</code>. <code>start</code> and <code>stop</code>. <code>connect</code> and <code>disconnect</code>. <code>lock.acquire</code> and <code>lock.release</code>. A setting that is changed and changed back twenty lines later. Each such pair is a candidate for a door.</p>
+<p>Then ask the decisive question for each one: what happens if there is an error between the two? If the answer is &ldquo;then the second one doesn&rsquo;t happen&rdquo;, you have found a spot that will cause trouble some day. Most libraries today have already made a door for their pairs, and you only need to look in their instructions for the word &ldquo;with&rdquo;.</p>
 ''', kw=['multiple managers', 'exit order', 'LIFO', 'ExitStack', 'enter_context', 'callback', 'async with', '__aenter__'])
 
 K.lesson('maths', 'The maths: leaks, failures and exit order', f'''
