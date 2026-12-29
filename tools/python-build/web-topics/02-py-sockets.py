@@ -328,6 +328,9 @@ K.lesson('many', 'Serving many clients at once', f'''
     'So the three clients wait at the same time, and the whole run takes about 0.1 s instead of 0.3 s.',
     'Under the hood the event loop uses selectors (epoll on Linux, kqueue on macOS) to learn which sockets have data.'])}
 <p>Many people begin with one thread for each client. With fifty that works splendidly, and the code is easy to read. With ten thousand it becomes cramped. For small internal tools take threads. For something that is open to the world take asyncio, or better still a finished server that others have been hardening for years.</p>
+<h3>Why the port is sometimes already in use</h3>
+<p>You restart your server and get <code>Address already in use</code>, although you have just stopped the old one. This happens to everybody, and it has a sensible reason. After a conversation has ended, the operating system keeps the number reserved for a while. Late beads might still be on their way, and they are not to end up in the ears of the next person who gets this extension.</p>
+<p>For servers there is a switch, <code>SO_REUSEADDR</code>, which says: I know what I am doing, give it to me straight away. <code>socket.create_server</code> already sets it for you on Linux and macOS. If the message comes nevertheless, then an old program really is still running. With <code>ss -ltnp</code> on Linux or <code>lsof -i :8000</code> on macOS you can see who it is. It is very often your own, in a different window, forgotten since this morning.</p>
 ''', kw=['concurrency', 'threading', 'socketserver', 'ThreadingTCPServer', 'selectors', 'epoll', 'asyncio', 'start_server', 'open_connection', 'event loop'])
 
 K.lesson('addresses', 'IP addresses, ports and layers', f'''
