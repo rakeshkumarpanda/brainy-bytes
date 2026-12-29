@@ -92,6 +92,11 @@ K.lesson('drift', 'Drift and what to watch', f'''
 {run('alerts')}
 <p>The program watches how often the filter steps in. In the first days it is about 1 per cent, that is the baseline. On day 6 it is 3.1, and on day 7 it is 3.4. That is three times as much, and the alarm goes off at double. What does this mean? Perhaps somebody is attacking. Perhaps an update made the filter oversensitive. The number does not say what it is. It says: look now.</p>
 <p>Be careful with what you record. The conversations are the best evidence and at the same time full of private things. So hide names and numbers, limit who can read it, and delete it after a set time.</p>
+<h3>Finding a good threshold</h3>
+<p>At what value should an alarm ring? If it is too low, it rings every day, and after two weeks nobody listens. If it is too high, it rings when everything is over. There is a simple way of finding the right one.</p>
+<p>Take the numbers of the last eight quiet weeks. For the rate of refusals they are perhaps 2.1, 1.8, 2.4, 2.0, 2.2, 1.9, 2.3 and 2.1 per cent. The average is 2.1, and the values move between 1.8 and 2.4. An alarm at 2.3 would already have rung twice for nothing. At 4, so about double, it would never have rung, and a real jump would be noticed at once.</p>
+<p>Then ask what would happen if it came true: with a rate of 4 per cent, about 400 people a day would be turned away without a reason. Can we bear this for one day? Then a message in the morning is enough. If it is about payments going to the wrong place, then you do not need a percentage but an alarm at the very first one, in the middle of the night too.</p>
+<p>And every alarm needs a sentence that belongs to it: &ldquo;If this rings, do this first.&rdquo; An alarm for which nobody knows what to do is only noise. Once a month look at which alarms rang and what was done. If it was nothing three times in a row, change the threshold or delete it.</p>
 ''', kw=['data drift', 'concept drift', 'PSI', 'population stability index', 'guardrail metrics', 'logging', 'privacy in logs'])
 
 K.lesson('respond', 'AI incident response', f'''
@@ -117,6 +122,11 @@ K.lesson('respond', 'AI incident response', f'''
     ['PSI above 0.25 on key inputs', 'Drift monitor', 'Review model fitness, consider retraining or fallback'],
     ['Agent tool calls to unusual destinations', 'Tool call logs', 'Kill switch for the agent, investigate'],
     ['Complaints about wrong policy answers', 'Support tickets', 'Check retrieval sources and grounding, roll back prompt']])}
+<h3>A drill in forty minutes</h3>
+<p>You can practise it without breaking anything. Four people sit down at a table, and one of them has a sheet of paper with a story.</p>
+<p>&ldquo;It is Friday, 16.40. A journalist writes: your assistant advised a customer to stop taking her medicine. She has a screenshot. What do you do?&rdquo; Then everybody is silent for a moment, and that is the most instructive part. Who answers the journalist? Who can find the conversation? How long does it take? Is the assistant switched off, and who decides that? What do the 200 people see who are talking to it right now?</p>
+<p>After ten minutes there is a new card: &ldquo;The person with the password for the switch is on holiday.&rdquo; After twenty minutes: &ldquo;A second case has turned up.&rdquo; In the end you write down what was missing. Usually it is quite simple things: a telephone number, a second person with access rights, a finished text for customers.</p>
+<p>One hour, no costs, and after it the team is considerably better prepared than after a training course with a hundred slides. Do it twice a year, and each time let somebody else write the story.</p>
 ''', kw=['AI incident', 'incident response', 'kill switch', 'rollback', 'feature flag', 'NIST SP 800-61', 'blameless review', 'containment'])
 
 K.lesson('report', 'Reporting incidents and learning from others', f'''
