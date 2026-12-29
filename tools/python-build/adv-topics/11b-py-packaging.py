@@ -270,6 +270,10 @@ K.lesson('lock', 'Resolving and locking: the same install everywhere', f'''
 <h3>Raising versions without fear</h3>
 <p>Whoever never updates will after three years be standing in front of a mountain. Everything is old, much has holes, and because everything has changed at once, nothing works any more. Whoever updates constantly without testing is repairing something every week.</p>
 <p>The middle way: once a month, on a quiet morning. Make a new branch in Git. Let the tool raise everything. Run the tests. If they are green, take it over. If something is red, you know that it is because of one of these few packages, and can look at them one by one. With the lock file you can go back to yesterday&rsquo;s state at any time. Security updates are the exception. They do not wait for the end of the month.</p>
+<h3>When two packages quarrel</h3>
+<p>You install something, and the tool says that package A needs at least version 3 of a third one and package B at most version 2. There is no version that pleases both. This is called a conflict, and it is nobody&rsquo;s fault in particular.</p>
+<p>Go through it calmly. Is there a newer version of B which already gets along with 3? Very often there is, and the quarrel is over. Do you really need both in the same environment? A command-line tool can get one of its own, for example with <code>uvx</code> or <code>pipx</code>, and never meets the other. And do you need both at all? Sometimes B was installed three years ago for a function that one can write oneself in six lines.</p>
+<p>What you should not do is force it. With <code>--no-deps</code> one can silence the tool. That is like taking the battery out of the smoke alarm.</p>
 ''', kw=['resolver', 'dependency tree', 'lock file', 'uv.lock', 'pylock.toml', 'PEP 751', 'hashes', 'reproducible builds', 'requirements.txt', 'dependency groups', 'PEP 735', 'graphlib', 'topological sort'])
 
 K.lesson('build', 'Building and publishing a wheel', f'''
