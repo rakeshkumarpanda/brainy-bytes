@@ -145,6 +145,9 @@ K.lesson('params', 'Parameters, never string gluing', f'''
 <p><code>query_row</code> expects a row. If there is none, that is an error. With <code>.optional()</code> it becomes an <code>Option</code>, and this is nearly always what you mean: <code>ravi</code> is a reader, <code>zoya</code> does not exist. In a web service <code>None</code> then becomes a 404, and not a 500.</p>
 <h3>Asking the same thing many times</h3>
 <p>If you ask the same question with a thousand different values, prepare it once with <code>prepare</code> and then only pass in the values. The database otherwise has to read the question anew each time and to think about how best to find the answer. For small questions that is often more work than the finding itself.</p>
+<h3>Lists and things that are not values</h3>
+<p>Sometimes you want to ask for several numbers at once: all orders with the numbers 4, 9 and 17. A gap takes exactly one value. So you build as many gaps as there are values, <code>?1, ?2, ?3</code>, and hand over the list. What gets glued together here are only question marks that you yourself wrote, never something that somebody typed.</p>
+<p>A second case is sorting. &ldquo;Sort by price&rdquo; or &ldquo;sort by name&rdquo; is chosen by the visitor, and the name of a column cannot be a value. So take a <code>match</code>: if &ldquo;price&rdquo; comes, then the text <code>price</code>, if &ldquo;name&rdquo; comes, then <code>name</code>, and for everything else a default. What ends up in the question comes from your code, not from the visitor. The visitor only chooses which one.</p>
 ''', kw=['SQL injection', 'parameters', 'params!', '?1', 'optional', 'Heartland', 'OWASP'])
 
 K.lesson('tx', 'Transactions: all or nothing', f'''
