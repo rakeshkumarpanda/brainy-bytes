@@ -218,12 +218,18 @@ def main():
 main()'''
 
 K.lesson('idea', 'Big O: how the work grows', f'''
+<h3>The wedding with ten and with a thousand guests</h3>
+<p>At a small wedding with ten guests everybody shakes hands with everybody. That takes two minutes. Somebody has the idea of doing the same at a wedding with a thousand guests. There are half a million handshakes. At one per second and pair, one after another, that would be almost six days.</p>
+<p>At the small wedding nobody notices that the idea is bad. It works perfectly. It is just the same with programs. With your ten test rows everything is quick. Then the real data come, a hundred thousand rows, and the program is still running in the evening.</p>
+<p>This chapter is about how one sees this beforehand. The question is never &ldquo;how many seconds does it take&rdquo;. It is: what happens to the work when there is ten times as much to do?</p>
 {src('Python 3.14 documentation of timeit, cProfile, pstats, tracemalloc, sys.getsizeof and functools.lru_cache, and the TimeComplexity page of the Python wiki. Terminal outputs are real runs with CPython 3.14.')}
 {wwh('<b>Time complexity</b> says how the number of steps of an algorithm grows when the input gets bigger. We write it in <b>Big O</b> notation: O(1), O(log n), O(n), O(n log n), O(n²). <b>Space complexity</b> says the same about memory.',
      'A program that is quick with 100 items can take hours with 1,000,000. Timing it on your laptop does not tell you that, because the time depends on the computer and the data you tried. Big O tells you, before you run anything, how the program will behave when the data grows.',
      'Count the basic steps (a comparison, an addition, a lookup) as a function of n, the size of the input. Keep only the part that grows fastest and drop constant factors: 3n² + 5n + 7 becomes O(n²). Then check with real measurements (timeit) and find the slow part with a profiler (cProfile).')}
 {viz('pybigo')}
+<p>Choose the size at the top. With 16 the lines are still close together. With 64 the first shoots off upwards. With 1000 most of the others lie flat on the floor. It is worth going to and fro between the sizes a few times. This picture is what you should have in your head when somebody says &ldquo;quadratic&rdquo;.</p>
 {run('counting')}
+<p>Three ways of working, and each one counts its steps. If there are ten times as many numbers, the first needs ten times as many steps. The second only three more. And the third needs a hundred times as many. For this behaviour there is a short notation, Big O: O(n), O(log n) and O(n²).</p>
 {note('Look at the table: for 1000 items linear search needs 1000 steps, binary search only 10, and comparing every pair needs 1,000,000. The same computer, the same data size, and a 100,000 times difference.', 'tip')}
 {table(['Big O', 'Name', 'n = 1000 needs about', 'Typical code'], [
     ['O(1)', 'constant', '1 step', 'd[key], x in a set, list[i], append'],
@@ -232,15 +238,24 @@ K.lesson('idea', 'Big O: how the work grows', f'''
     ['O(n log n)', 'linearithmic', '10,000 steps', 'sorted(), list.sort()'],
     ['O(n²)', 'quadratic', '1,000,000 steps', 'a loop inside a loop over the same data'],
     ['O(2<sup>n</sup>)', 'exponential', 'more than the atoms in the universe', 'trying every subset, naive recursion']])}
+<h3>An everyday picture for each one</h3>
+<ul><li>O(1): you know the hook number of your coat. How many coats are hanging there does not matter.</li><li>O(log n): you look up a word in a dictionary. Open in the middle, too far, back by half, and so on. If the dictionary is twice as thick, you need one more step.</li><li>O(n): you look for a book on an unsorted shelf. Twice as many books, twice as long.</li><li>O(n log n): you sort a pile of cards by halving it again and again. A little more than once through.</li><li>O(n²): everybody shakes hands with everybody.</li><li>O(2ⁿ): a lock with n switches, and you try out every position. One more switch doubles the work.</li></ul>
 ''', kw=['time complexity', 'Big O', 'space complexity', 'O(1)', 'O(log n)', 'O(n)', 'O(n log n)', 'O(n^2)', 'growth'])
 
 K.lesson('rules', 'Finding the Big O of code', f'''
+<h3>Reading without a stopwatch</h3>
+<p>One can read off this behaviour from the program without starting it. All one needs is to look at the loops.</p>
 {steps('Four rules', [
     '<b>Drop constants.</b> 2n + 10 steps is O(n). Big O is about the shape of the growth, not the exact count.',
     '<b>Keep the biggest term.</b> n² + n is O(n²), because for large n the n² part is almost all the work.',
     '<b>Loops one after another add.</b> A loop over n, then another loop over n: O(n + n) = O(n).',
     '<b>Loops inside loops multiply.</b> A loop over n inside a loop over m: O(n &times; m). Over the same list: O(n²).'])}
+<p>Why may one simply leave out the 10 in 2n + 10? Because it concerns the shape and not the exact number. Whether you need two seconds per guest or three, the evening gets longer in proportion to the guests. That is O(n). But if each new guest has to greet all the previous ones, it is a different kind of evening, and no fast handshake will save you.</p>
 {note('Hidden loops count too. x in my_list, my_list.index(x), my_list.remove(x), my_list.insert(0, x), "".join and slicing a[i:j] each walk through items. Putting one of them inside a loop is the most common way Python code becomes quadratic by accident.', 'warn')}
+<h3>Loops that you do not see</h3>
+<p>This box is the most important place in the chapter. In Python there are lines that look like one step and are a loop. <code>if name in names:</code> with a list goes through all the names. If this line itself is in a loop, you have a loop in a loop, and nowhere does it say so.</p>
+<ul><li><code>x in list</code>: goes through from the front.</li><li><code>list.remove(x)</code>: searches, and then everybody moves up.</li><li><code>list.insert(0, x)</code>: everybody moves to the side.</li><li><code>text += piece</code> in a loop: copies everything written so far each time.</li></ul>
+<p>Take a set instead of the list, a <code>deque</code> for adding at the front, <code>join</code> for texts. In each case it is one small word that makes the difference between a second and an hour.</p>
 {table(['Operation', 'list', 'dict / set', 'collections.deque'], [
     ['Get or set by index or key', 'O(1)', 'O(1) on average', 'O(n) in the middle, O(1) at the ends'],
     ['x in container', 'O(n)', 'O(1) on average', 'O(n)'],
@@ -260,7 +275,11 @@ K.lesson('rules', 'Finding the Big O of code', f'''
 ''', kw=['Big O rules', 'drop constants', 'nested loops', 'hidden loops', 'list complexity', 'dict complexity', 'deque', 'average case', 'worst case'])
 
 K.lesson('timing', 'Measuring with timeit', f'''
+<h3>The stopwatch and how to hold it</h3>
+<p>Sometimes one does want to know the seconds. Then one should measure in such a way that the result is worth something. If a runner runs a hundred metres once, against the wind, with a stone in his shoe, that says little about him. One has him run several times and takes the best time.</p>
 {run('timing')}
+<p><code>timeit</code> runs a piece of program very often and measures. It takes the smallest time and not the average. That is surprising at first. But a program can only be slowed down by a disturbance from outside, never speeded up. The quickest run is the one with the least disturbance.</p>
+<p>The programs in this chapter print &ldquo;True&rdquo; and not milliseconds. That is on purpose: on your computer the times would be different ones. The ratio is what counts.</p>
 {term(['$ python -m timeit -s "nums = list(range(10_000))" "9_999 in nums"',
        '5000 loops, best of 5: 60.9 usec per loop',
        '$ python -m timeit -s "nums = set(range(10_000))" "9_999 in nums"',
@@ -277,11 +296,16 @@ K.lesson('timing', 'Measuring with timeit', f'''
     ['Repeats the code', 'No', 'No', 'Yes, many loops, several rounds'],
     ['Best for', 'Dates and times of day', 'Timing one block in a real program', 'Comparing two small pieces of code']],
     'timeit for small comparisons, perf_counter around a step of a real program, and time.time only for the time of day.')}
+<h3>A trap when measuring</h3>
+<p>You compare two ways with a list of ten elements, and the &ldquo;bad&rdquo; one wins. That is quite possible. With small quantities the simple method is often the quickest, since it has no preparation. That is why you should always measure with the size that really occurs. And best of all with two sizes, one ten times the other. Then you see the kind of growth, and that tells you more than any single number.</p>
 ''', kw=['timeit', 'timeit.repeat', 'python -m timeit', 'perf_counter', 'benchmark', 'fair timing'])
 
 K.lesson('profile', 'Finding the slow part with cProfile', f'''
+<h3>First the diagnosis, then the operation</h3>
+<p>The heating bill is too high. You could replace the windows, insulate the roof, buy a new boiler. Or you have somebody come with a thermal camera, and he shows you that the heat is escaping through a single cellar door.</p>
+<p>A profiler is this camera. It shows where the time goes.</p>
 {run('profiling')}
-<p>The same idea from the terminal. This is the file and a real run of <code>python -m cProfile -s cumulative dedupe.py</code>:</p>
+<p>Three functions, and <code>slow_unique</code> is the culprit. In it there is one of those invisible loops: <code>if item not in result</code>, and result is a list.</p>
 {show('dedupe.py', DEDUPE)}
 {term(['$ python -m cProfile -s cumulative dedupe.py',
        '2000 2000 True',
@@ -302,7 +326,9 @@ K.lesson('profile', 'Finding the slow part with cProfile', f'''
     ['tottime', 'Time spent in the function itself, without the functions it calls'],
     ['cumtime', 'Time in the function including everything it calls'],
     ['percall', 'tottime / ncalls and cumtime / ncalls']])}
+<p><code>tottime</code> is the time that a function itself spent, <code>cumtime</code> includes everything it had called. If a function has a large cumtime and a small tottime, it is only the client. The work is done by somebody further down.</p>
 {note('slow_unique takes 0.136 of the 0.138 seconds, so that is the only function worth fixing. Speeding up anything else could save at most 0.002 seconds. Always profile before you optimise: the slow part is often not where you expect.', 'tip')}
+<p>That is the real lesson. Of 0.138 seconds one function uses 0.136. Whoever makes all the others twice as fast gains practically nothing. Even experienced people guess wrong when they have to say where a program is slow. So do not guess. Measure.</p>
 {versus('Profilers', ['', 'cProfile (built in)', 'line_profiler', 'py-spy, Scalene'], [
     ['Shows', 'Time per function', 'Time per line', 'A live sampling of a running program, Scalene also memory'],
     ['Install', 'Nothing', 'pip install line_profiler', 'pip install py-spy or scalene'],
@@ -312,7 +338,11 @@ K.lesson('profile', 'Finding the slow part with cProfile', f'''
 ''', kw=['cProfile', 'pstats', 'profiling', 'tottime', 'cumtime', 'line_profiler', 'py-spy', 'optimise'])
 
 K.lesson('memory', 'Memory: getsizeof, tracemalloc and generators', f'''
+<h3>The desk and the archive</h3>
+<p>Time is one thing, space the other. A desk has room for one file at a time. If you want to have ten thousand on it at once, you need a very large desk.</p>
 {run('memory')}
+<p>The list of the squares needs over 100 kilobytes, the generator less than one, and in the end both give the same sum. If you only want to add up, the desk may remain small.</p>
+<p>The last line warns of a tool. <code>sys.getsizeof</code> says how large the list is and not how large the things in it are. It weighs the folder and not the papers. A list with one gigantic number is just as &ldquo;large&rdquo; as one with a small number.</p>
 {note('sys.getsizeof is shallow. For a list it counts the list and its slots, not the objects inside, which is why a list holding a huge number has the same size as one holding a small number. tracemalloc counts every allocation made while it runs, so it shows the real memory a piece of code needed.', 'exam')}
 {table(['Way to save memory', 'How'], [
     ['Generators instead of lists', 'sum(x * x for x in data) makes one value at a time'],
@@ -320,21 +350,32 @@ K.lesson('memory', 'Memory: getsizeof, tracemalloc and generators', f'''
     ['array.array or NumPy for numbers', 'Raw numbers in one block instead of separate int objects'],
     ['Read files line by line', 'for line in f instead of f.read() or f.readlines()'],
     ['del large objects you no longer need', 'The memory can be reused as soon as nothing refers to it']])}
+<p>When memory runs short, the computer moves things to the disk, and suddenly everything is a hundred times slower. A program that swells up is therefore often noticed as a slow program. If the fan is howling and the mouse is sticking, look at the memory first.</p>
 ''', kw=['memory', 'sys.getsizeof', 'tracemalloc', 'generator memory', '__slots__', 'array module', 'space complexity'])
 
 K.lesson('amortized', 'Amortized cost and trading memory for time', f'''
+<h3>The move to a larger flat</h3>
+<p>A list in Python has room for a certain number of elements. When it is full, it moves to a flat that is twice as large and takes everything along. A move is laborious. But since the new flat is so much larger, the next one is a long time away.</p>
 {run('amortized')}
+<p>Look at the last column. After 1,024 elements 1,023 have been carried in total, so on average not even one per element. Most of the time adding costs nothing extra, now and then a lot, and spread over everything it is a small fixed amount. This is called amortized O(1). Like a monthly ticket: on the first day it costs a great deal, and per journey hardly anything.</p>
 {note('Most appends cost one step. Now and then the array is full and must copy everything, which costs n steps. But because the space doubles each time, the copies add up to less than n in total, so the average (amortized) cost per append stays about 1. That is why list.append is called O(1) amortized.', 'tip')}
+<p>If the list only got ten places larger each time, it would have to move every ten elements, and the last moves would be enormous. The doubling is the trick.</p>
+<h3>Buying time with memory</h3>
 {run('memo')}
+<p>You know this one already: 21,891 calls without a memory, 21 with one. A little room for 21 answers, and the work shrinks by a factor of a thousand. This is the most common exchange in programming. You store something so as not to have to work it out again. A dictionary, an index at the back of a book, a cache in a browser, all of them are this same trade.</p>
 {note('fib_slow(20) makes 21,891 calls because it works out the same values again and again. With lru_cache each value from 0 to 20 is computed once: 21 calls. We spend a little memory (21 stored answers) to save a huge amount of time, which is the idea behind dynamic programming.', 'tip')}
 {versus('Making code faster', ['', 'A better algorithm or data structure', 'Caching (lru_cache, a dict)', 'Small tweaks (local variables, fewer function calls)'], [
     ['Typical gain', '10 to 1,000,000 times', 'Big when the same inputs repeat', '10 % to 2 times'],
     ['Cost', 'Thinking', 'Memory, and care with changing data', 'Harder to read code'],
     ['When', 'First', 'When profiling shows repeated work', 'Last, and only in the hot spot']],
     'fix the Big O first. A better algorithm beats any amount of tuning.')}
+<h3>A wrong belief: fast code is clever code</h3>
+<p>Many people begin by swapping tiny things: this instead of that way of writing, one variable fewer. That brings a few percent and makes the text hard to read. A better data structure brings a factor of a thousand and is often even shorter. The order should be: first correct, then readable, then measure, and only then, if it is really too slow, change the one place that the profiler has shown you. Most programs are fast enough. The time that you save on them is worth less than the time in which somebody has to understand them.</p>
 ''', kw=['amortized', 'dynamic array', 'list.append O(1)', 'lru_cache', 'memoization', 'dynamic programming', 'space time trade off'])
 
 K.lesson('maths', 'The maths behind Big O', f'''
+<h3>Will it be finished by this evening</h3>
+<p>You have 100,000 customers and want to compare each with each to find duplicates. How many comparisons is that? The first with 99,999 others, the second with 99,998, and so on. Together about five billion.</p>
 {fxs(fx('Definition of Big O', 'f(n) = O(g(n)) if there are numbers c &gt; 0 and n<sub>0</sub> with f(n) &le; c &middot; g(n) for every n &ge; n<sub>0</sub>', '3n + 5 = O(n): take c = 4 and n<sub>0</sub> = 5, since 3n + 5 &le; 4n when n &ge; 5.', key=True),
      fx('Big Omega and Big Theta', '&Omega;(g) is a lower bound, &Theta;(g) means both O(g) and &Omega;(g)', 'Comparison sorting is &Omega;(n log n): no comparison sort can do better.'),
      fx('Sum of a loop inside a loop', '1 + 2 + ... + n = n(n + 1) / 2 = O(n²)', 'Comparing each item with the ones after it: 1000 items give 499,500 comparisons.', key=True),
@@ -348,16 +389,30 @@ K.lesson('maths', 'The maths behind Big O', f'''
     'At about 10<sup>7</sup> simple steps per second in Python: 5 &times; 10<sup>9</sup> / 10<sup>7</sup> = 500 seconds.',
     'Sorting first (n log<sub>2</sub> n &asymp; 100,000 &times; 17 = 1.7 &times; 10<sup>6</sup>) and then one scan takes well under a second.',
     eq('O(n²): about 8 minutes. O(n log n): under 1 second')])}
+<p>Python manages roughly ten million simple steps per second. Five billion divided by ten million is 500 seconds, a good eight minutes, and with somewhat more elaborate comparisons it is hours. If instead you put them in a dictionary, you need 100,000 steps, a hundredth of a second.</p>
+<p>You can do this estimate on a beer mat, before you have written a line. Quantity, kind of growth, divided by ten million. Make a habit of it.</p>
 {deep('Why log n has no base in Big O', '<p>log<sub>2</sub> n = log<sub>10</sub> n / log<sub>10</sub> 2, so logs with different bases differ only by a constant factor, and Big O drops constant factors. O(log<sub>2</sub> n), O(ln n) and O(log<sub>10</sub> n) are the same class.</p>')}
 ''', kw=['Big O definition', 'Big Omega', 'Big Theta', 'arithmetic series', 'geometric series', 'master theorem', 'logarithm', 'time estimate'])
 
 K.lesson('levels', 'From beginner to expert', f'''
+<h3>From counting to choosing</h3>
 {ladder(
     '<p>Know O(1), O(n) and O(n²), see that a loop inside a loop is slow, and use a set for "is it there" questions.</p>',
     '<p>Work out the Big O of functions with the four rules, know the costs of list, dict, set and deque operations, measure with timeit and find the slow function with cProfile.</p>',
     '<p>Use amortized analysis, the master theorem and recurrences, measure memory with tracemalloc, and trade memory for time with caching and dynamic programming.</p>',
     '<p>Reason about lower bounds (&Omega;(n log n) for comparison sorting), cache misses and memory layout, hash collision attacks, sampling profilers in production, and when C extensions, NumPy or PyPy change the constants.</p>')}
 {grow('Spot slow loops and pick the right container.', 'Analyse, measure and profile.', 'Prove bounds and tune real systems.')}
+<h3>A second example: the seed bank in Braga</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>In Braga in Portugal Inês manages a collection of old bean varieties. Each entry has a name, a place and a year. Farmers from the whole country send in lists, and she wants to know which varieties she already has.</p>
+<p>Her program goes through the new list and asks for each entry: <code>if name in known</code>. <code>known</code> is a list. With 300 varieties it is finished before she has lifted her finger from the key. Two years later there are 40,000 known ones, and a university sends a list with 60,000 entries. She starts the program at noon. At four o&rsquo;clock it is still running.</p>
+<p>She suspects the reading of the file and rebuilds it. It makes no difference. She suspects the printing and takes it out. No difference. Then she remembers the thermal camera and lets the profiler run with a small part of the list. 98 percent of the time is spent in one line, and it is the one with the <code>in</code>.</p>
+<p>She calculates: 60,000 times on average 20,000 comparisons, that is 1.2 billion. She changes one word, <code>known = set(known)</code>. The next run takes less than a second. At first she believes that something is broken.</p>
+<p>Encouraged, she wants to find similar names too, &ldquo;Feijão Tarreste&rdquo; and &ldquo;Feijao tarrestre&rdquo;. To do this she would have to compare each with each. She calculates beforehand this time: 40,000 times 40,000 divided by two, 800 million comparisons, and each one is laborious. That would be several days. So she thinks of something else. She only compares names that begin with the same three letters. From one large wedding she makes many small ones. It runs in four minutes.</p>
+<p>On the wall above her desk there is now a slip of paper: &ldquo;How many times how many?&rdquo;</p>
+<h3>What you should take with you</h3>
+<ul><li>Do not ask how long it takes. Ask what happens with ten times as much.</li><li>One loop: n. A loop in a loop: n times n. Halving again and again: log n.</li><li><code>in</code> with a list is a hidden loop. Take a set.</li><li>Measure with real quantities and take the smallest time.</li><li>First the profiler, then the change. Never guess.</li><li>Memory can be exchanged for time.</li><li>A better data structure beats every small trick.</li></ul>
+<p>Something for today: search one of your programs for <code>in</code> within a loop. Look at what stands to the right of it. If it is a list, make a set out of it, and measure before and after with 10,000 elements.</p>
 ''', kw=['beginner', 'expert', 'lower bound', 'cache', 'PyPy', 'NumPy'])
 
 lc(219, 'Contains Duplicate II', 'contains-duplicate-ii', 'e', 'Remember the last index of each value', 'A dict from value to its last index answers "where did I see this before" in O(1), so one pass is enough: O(n) instead of comparing all pairs.', r'''
@@ -484,6 +539,7 @@ def first_missing_positive(nums):
 K.lesson('leetcode', 'LeetCode practice', leet('<p>Every problem here has an easy O(n²) answer that is too slow for the real limits (often n up to 100,000). The downloadable solutions use the ideas of this chapter: a dict or set for O(1) lookups, prefix sums, sliding windows, meet in the middle, a sieve and in place tricks for O(1) memory.</p>'), kw=['LeetCode', 'hash map', 'prefix sum', 'sliding window', 'sieve', 'Floyd cycle', 'meet in the middle'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<h3>The chapter in short</h3>
 {recap([
     'Big O says how steps grow with n. Drop constants, keep the biggest term. Loops in a row add, loops inside loops multiply.',
     'O(1) dict and set lookups, O(log n) binary search, O(n) one pass, O(n log n) sorting, O(n²) nested loops.',
