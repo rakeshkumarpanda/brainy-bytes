@@ -80,6 +80,10 @@ K.lesson('frameworks', 'The main frameworks', f'''
 <p>The program compares what a team is doing with the four parts of the guideline. Secure design: threat model there, the abuse cases are missing. Development: complete. Deployment: there is no plan for incidents. Operation: nobody has thought about how updates are done. Three gaps, found in one second. For this you do not need any software from a consultant. A table with four rows would do.</p>
 <h3>Which one should you take</h3>
 <p>Take one, and not all five. Choose the one that the people around you know already, and begin. The time that some teams spend comparing guidelines would have been enough to close two gaps. If an auditor asks about another one later, you will find out that you have already fulfilled three quarters of it.</p>
+<h3>Reading a guideline without falling asleep</h3>
+<p>Such documents are written for everybody and therefore sound as if they were written for nobody. &ldquo;Organisations should consider the security of their supply chain.&rdquo; Everyone nods, and nobody does anything. There is a trick for translating them.</p>
+<p>Turn every sentence into a question that can be answered with yes or no, about your own system. &ldquo;Consider the security of the supply chain&rdquo; becomes: &ldquo;Do we know from which page our model was downloaded, and have we written down its fingerprint?&rdquo; No. Good, now you have a task.</p>
+<p>&ldquo;Plan for incidents&rdquo; becomes: &ldquo;Could Priya switch it off at three in the morning without calling anybody?&rdquo; &ldquo;Document your data&rdquo; becomes: &ldquo;If somebody asks where line 5,000 comes from, can we say it within an hour?&rdquo; Take an afternoon with three colleagues and one of these documents. In the end you have about twenty questions, and perhaps eleven of them have the answer no. Sort them by how bad it would be, and begin with the first one. That is worth more than the entire framework, neatly filed.</p>
 ''', kw=['NCSC CISA four areas', 'SAIF six elements', 'UK Code of Practice 13 principles', 'AI data security', 'OWASP AI Exchange'])
 
 K.lesson('gates', 'Security gates stage by stage', f'''
@@ -98,6 +102,11 @@ K.lesson('gates', 'Security gates stage by stage', f'''
 <h3>Not so many gates that nobody gets through</h3>
 <p>There is an opposite mistake as well. Some companies have so many tests that a small change takes three weeks. What do people do then? They find a way round it. They try something with a private account, and suddenly there is an AI in the company that nobody knows about.</p>
 <p>So a gate has to be quick and has to give help. &ldquo;BLOCKED&rdquo; alone is annoying. &ldquo;BLOCKED: line 40 contains a telephone number, remove it with this command&rdquo; is a colleague. And adapt the strictness to the danger. You remember the levels from the chapter on model risk.</p>
+<h3>One gate, built from beginning to end</h3>
+<p>Let us build a small one. The problem: again and again passwords and telephone numbers end up in the training data.</p>
+<p>What does it check? Every new file in the data folder. How? It searches for patterns, for example ten digits in a row, or the word &ldquo;password&rdquo; followed by something. When? Every time before the training begins, by itself. What happens if it finds something? The training does not start, and the message says in which file and in which line. Who may open it all the same? Two people, and they have to write down a reason, since sometimes ten digits are an article number.</p>
+<p>In the first week it finds 340 places. 300 of them are article numbers. Now comes the moment at which many gates die. People are annoyed and switch it off. Instead you improve it: numbers that begin with &ldquo;ART&rdquo; are ignored. In the second week it is 12 findings, 9 of them real. Now the people see that it helps them.</p>
+<p>After three months somebody asks whether it is worth it. You count: 31 real findings. Each of them would otherwise have ended up in a trained model, and to get it out again would have meant training again, two days each time. Of course some of them would have been noticed together. But even if it had been only five times, it would have been ten days. Building it took one day.</p>
 ''', kw=['security gates', 'threat model', 'abuse cases', 'data provenance', 'dependency pinning', 'MLSecOps', 'CI CD'])
 
 K.lesson('culture', 'People and process', f'''
@@ -119,6 +128,11 @@ K.lesson('culture', 'People and process', f'''
 {see('ai-security', 'as-threatmodel', 'Threat modelling AI systems: STRIDE, trust boundaries and ATLAS', 'How to write the threat model that starts the lifecycle.')}
 <h3>The first four weeks</h3>
 <p>If you have nothing at all today, do not begin with everything. In week 1 make a list of your AI systems. In week 2 choose the most dangerous one and do a threat model with four people and a whiteboard, in two hours. In week 3 build one single gate, for example the search for passwords and private data. In week 4 practise switching it off. After a month you are further than most.</p>
+<h3>What the management has to do</h3>
+<p>A lot can be done from below. Three things only the management can do.</p>
+<p>It can give time. If security is important but there is no hour for it in the plan, then it is not important, and everybody notices this. A tenth of the working time is a fair beginning.</p>
+<p>It can bear a delay. One day a gate will be shut although the customer is waiting. If the boss then says, &ldquo;Just this once,&rdquo; the gate is worthless from that day on, since everybody has seen that it opens if one pushes hard enough. If they say, &ldquo;Then the customer will get it on Thursday, I will ring them,&rdquo; this has more effect than ten training courses.</p>
+<p>And it can praise the right people. In many companies the one who puts out the fire becomes a hero. The one who saw to it that there was no fire is not noticed by anybody. So ask in the monthly meeting, &ldquo;What did we find early this time?&rdquo; and say thank you for it.</p>
 ''', kw=['security champions', 'training', 'secure templates', 'paved road', 'joint review', 'lessons loop'])
 
 K.lesson('levels', 'From beginner to expert', f'''
