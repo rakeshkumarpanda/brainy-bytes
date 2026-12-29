@@ -240,6 +240,9 @@ K.lesson('idea', 'Big O: how the work grows', f'''
     ['O(2<sup>n</sup>)', 'exponential', 'more than the atoms in the universe', 'trying every subset, naive recursion']])}
 <h3>An everyday picture for each one</h3>
 <ul><li>O(1): you know the hook number of your coat. How many coats are hanging there does not matter.</li><li>O(log n): you look up a word in a dictionary. Open in the middle, too far, back by half, and so on. If the dictionary is twice as thick, you need one more step.</li><li>O(n): you look for a book on an unsorted shelf. Twice as many books, twice as long.</li><li>O(n log n): you sort a pile of cards by halving it again and again. A little more than once through.</li><li>O(n²): everybody shakes hands with everybody.</li><li>O(2ⁿ): a lock with n switches, and you try out every position. One more switch doubles the work.</li></ul>
+<h3>Where the logarithm comes from</h3>
+<p>The word frightens many people, and there is a simple question behind it: how often can I halve something until only one is left? 1,000 names, then 500, 250, 125, and so on. After ten times one is left. A million names: twenty times. A billion: thirty times.</p>
+<p>That is why halving is so powerful. Whether a telephone book has a thousand or a billion entries, it makes a difference of twenty steps. There is only one condition, and it is easily forgotten: it must be sorted. In an unsorted pile you do not know after looking into the middle in which half you should go on searching. That is why sorting something once is often worthwhile if you want to search in it many times.</p>
 ''', kw=['time complexity', 'Big O', 'space complexity', 'O(1)', 'O(log n)', 'O(n)', 'O(n log n)', 'O(n^2)', 'growth'])
 
 K.lesson('rules', 'Finding the Big O of code', f'''
@@ -252,6 +255,10 @@ K.lesson('rules', 'Finding the Big O of code', f'''
     '<b>Loops inside loops multiply.</b> A loop over n inside a loop over m: O(n &times; m). Over the same list: O(n²).'])}
 <p>Why may one simply leave out the 10 in 2n + 10? Because it concerns the shape and not the exact number. Whether you need two seconds per guest or three, the evening gets longer in proportion to the guests. That is O(n). But if each new guest has to greet all the previous ones, it is a different kind of evening, and no fast handshake will save you.</p>
 {note('Hidden loops count too. x in my_list, my_list.index(x), my_list.remove(x), my_list.insert(0, x), "".join and slicing a[i:j] each walk through items. Putting one of them inside a loop is the most common way Python code becomes quadratic by accident.', 'warn')}
+<h3>Practising on three small examples</h3>
+<p>Try to say what kind of growth it is before you read the answer.</p>
+<ul><li>A loop goes through all customers and adds up their sales. After that a second loop goes through all customers and prints them. Two loops one after another: n plus n, that is 2n, and the 2 is dropped. O(n).</li><li>For each customer the program goes through all invoices to find theirs. A loop inside another: customers times invoices. If there are about the same number of both, O(n²). With a dictionary &ldquo;customer number to invoices&rdquo; it becomes one after another again.</li><li>In a loop the quantity is halved each time until nothing is left. O(log n).</li></ul>
+<p>The word on which everything depends is &ldquo;for each&rdquo;. If you explain what your program does and say &ldquo;for each ... it goes through all ...&rdquo;, then you have a multiplication in front of you. If you say &ldquo;first ... and then&rdquo;, it is an addition.</p>
 <h3>Loops that you do not see</h3>
 <p>This box is the most important place in the chapter. In Python there are lines that look like one step and are a loop. <code>if name in names:</code> with a list goes through all the names. If this line itself is in a loop, you have a loop in a loop, and nowhere does it say so.</p>
 <ul><li><code>x in list</code>: goes through from the front.</li><li><code>list.remove(x)</code>: searches, and then everybody moves up.</li><li><code>list.insert(0, x)</code>: everybody moves to the side.</li><li><code>text += piece</code> in a loop: copies everything written so far each time.</li></ul>
@@ -298,6 +305,9 @@ K.lesson('timing', 'Measuring with timeit', f'''
     'timeit for small comparisons, perf_counter around a step of a real program, and time.time only for the time of day.')}
 <h3>A trap when measuring</h3>
 <p>You compare two ways with a list of ten elements, and the &ldquo;bad&rdquo; one wins. That is quite possible. With small quantities the simple method is often the quickest, since it has no preparation. That is why you should always measure with the size that really occurs. And best of all with two sizes, one ten times the other. Then you see the kind of growth, and that tells you more than any single number.</p>
+<h3>Good, average and unlucky</h3>
+<p>If you are looking for a name in an unsorted list, it may be right at the front. Then it takes one step. It may be at the very back, then n. On average half. People usually speak of the worst case, because that is the one on which one can rely. &ldquo;It never takes longer than this&rdquo; is a more useful sentence than &ldquo;with luck it is quick&rdquo;.</p>
+<p>With a dictionary the talk is of the average instead. In theory all keys could land on the same hook, and then the search would be as slow as with a list. In practice this does not happen, since Python deliberately mixes the numbers differently at each start. That is why everybody calculates with O(1) here.</p>
 ''', kw=['timeit', 'timeit.repeat', 'python -m timeit', 'perf_counter', 'benchmark', 'fair timing'])
 
 K.lesson('profile', 'Finding the slow part with cProfile', f'''
@@ -351,6 +361,9 @@ K.lesson('memory', 'Memory: getsizeof, tracemalloc and generators', f'''
     ['Read files line by line', 'for line in f instead of f.read() or f.readlines()'],
     ['del large objects you no longer need', 'The memory can be reused as soon as nothing refers to it']])}
 <p>When memory runs short, the computer moves things to the disk, and suddenly everything is a hundred times slower. A program that swells up is therefore often noticed as a slow program. If the fan is howling and the mouse is sticking, look at the memory first.</p>
+<h3>How to notice that the memory is growing</h3>
+<p>A program that runs for days and needs a little more memory each hour has what is called a leak. Nothing is dripping. Somebody is collecting something and never throws it away: a list at the edge of a file to which entries are added, a cache without a limit, a log in memory.</p>
+<p><code>tracemalloc</code> helps with this. Take a picture of the memory, wait an hour, take a second one, and let it show you the difference, sorted by line. The line at the top is the collector. In most cases the solution is a boundary: a <code>deque</code> with <code>maxlen</code>, a <code>lru_cache</code> with a size, or a file in the place of a list.</p>
 ''', kw=['memory', 'sys.getsizeof', 'tracemalloc', 'generator memory', '__slots__', 'array module', 'space complexity'])
 
 K.lesson('amortized', 'Amortized cost and trading memory for time', f'''
@@ -392,6 +405,9 @@ K.lesson('maths', 'The maths behind Big O', f'''
 <p>Python manages roughly ten million simple steps per second. Five billion divided by ten million is 500 seconds, a good eight minutes, and with somewhat more elaborate comparisons it is hours. If instead you put them in a dictionary, you need 100,000 steps, a hundredth of a second.</p>
 <p>You can do this estimate on a beer mat, before you have written a line. Quantity, kind of growth, divided by ten million. Make a habit of it.</p>
 {deep('Why log n has no base in Big O', '<p>log<sub>2</sub> n = log<sub>10</sub> n / log<sub>10</sub> 2, so logs with different bases differ only by a constant factor, and Big O drops constant factors. O(log<sub>2</sub> n), O(ln n) and O(log<sub>10</sub> n) are the same class.</p>')}
+<h3>When slow is fast enough</h3>
+<p>Not every quadratic program is a bad one. If you compare each of the 30 pupils in a class with each other in order to put together good pairs, that is 435 comparisons. Nobody will ever notice it, and there will never be 30,000 pupils in the class. The simple solution with two loops is here the better one, because everybody understands it at once.</p>
+<p>The question is therefore always: how large can n become? If there is a natural limit, 7 days, 12 months, 64 squares, you may stay simple. If n is the number of your customers, your photos or the lines in a log file, it will grow, and usually faster than you think.</p>
 ''', kw=['Big O definition', 'Big Omega', 'Big Theta', 'arithmetic series', 'geometric series', 'master theorem', 'logarithm', 'time estimate'])
 
 K.lesson('levels', 'From beginner to expert', f'''
