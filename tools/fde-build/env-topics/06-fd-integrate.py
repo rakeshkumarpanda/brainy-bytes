@@ -347,7 +347,10 @@ Contacts: <their on call>, <our on call>. Escalation after <hours>'''
 
 # ------------------------------------------------------------------------------------------------ lessons
 K.lesson('styles', 'Integration styles and the first rule: read before you write', f'''
-{talk('Think of all the ways a message can reach a family. You can phone them, which is fast but needs both of you at the same time. You can leave a note on the fridge, which they read when they get home. You can post a letter. Or you can read their calendar yourself, if they let you. Company systems talk in the same handful of ways: a call to an API, a shared database, a file dropped in a folder, a message on a queue, or in the worst case a robot that clicks through a screen. A good FDE picks the gentlest way that works, starts by only reading, and adds writing back only when reading has been right for a while.')}
+<h3>How do you reach great-aunt Hedwig</h3>
+<p>Great-aunt Hedwig is 84. One cousin calls her on the phone, but only between ten and eleven, as after that she is in the garden. Another one writes letters, which arrive, and she answers a week later. The neighbour simply looks over the fence and can see if the washing is hanging out. And once a year somebody drives there.</p>
+<p>None of these ways is the right one. It depends on what you want to know and how quickly. And one thing is clear: Hedwig will not buy a smartphone because it would be more practical for you.</p>
+<p>The customer&rsquo;s systems are Hedwig.</p>
 {table(['Style', 'How it works', 'Good for', 'Watch out for'], [
     ['API call (REST, GraphQL, SOAP)', 'Your code asks their service, they answer', 'Fresh data, actions with clear rules', 'Rate limits, versions, auth that expires'],
     ['Webhook or event', 'They call you when something changes', 'Near real time updates', 'Duplicates, order, signature checks'],
@@ -355,18 +358,29 @@ K.lesson('styles', 'Integration styles and the first rule: read before you write
     ['File drop (SFTP, a bucket)', 'They leave a file, you collect it', 'Nightly batches, partners, finance and health', 'Half written files, late files, encryption'],
     ['Database (replica, view, CDC)', 'You read their tables directly', 'Legacy systems with no API', 'Coupling to their schema, load'],
     ['UI automation', 'A bot drives the screen like a person', 'The last resort when nothing else exists', 'Breaks when a button moves']])}
+<h3>The gentlest one that works</h3>
+<p>Read the last column first. Each way has something that breaks. A call to an interface: they let you in only so often. A file: one night it does not come. Looking directly into the database: it works wonderfully, up to the day on which they rename a column, and they do not even know that you are looking.</p>
+<p>Take the one that disturbs the other side least and that still tells you what you need. If a list once a night is enough, do not build a line that is open around the clock.</p>
 {steps('The read before write ladder', [
     '<b>Read only</b>: pull data, show it, compare it with what users see in the old system.',
     '<b>Shadow</b>: compute what you would write, store it on your side, and let users check it.',
     '<b>Write with a person</b>: a user approves each write from a screen you built.',
     '<b>Write on your own</b>: only for well tested cases, with idempotency keys, logs and a way to undo.'])}
+<h3>First only look</h3>
+<p>In the first week in a new kitchen one watches. Where are the pans, who is standing where, who shouts when. Only then does one touch something. At step two you say: &ldquo;I would now salt this. Would you do that too?&rdquo; At step three you salt while the cook watches. And only then alone.</p>
+<p>With somebody else&rsquo;s system this order is not politeness, it is protection. If you read something wrongly, a number on your screen is wrong. If you write something wrongly, it is wrong in their books, and 40 people carry on working with it.</p>
 {deep('The anti-corruption layer', '<p>Old systems carry odd names and rules, such as a status column where 7 means shipped, unless the branch is in Scotland. If those details leak into your code, every part of your system has to know them. An anti-corruption layer is one small module at the edge that translates the old model into your own clean one and back. When the old system changes, or is replaced, you change only that layer. Eric Evans named the pattern in his book on domain driven design.</p>')}
 {deep('When the customer already has a bus', '<p>Many large companies already run an integration platform such as MuleSoft, Workato or Boomi, often called iPaaS, with a team that owns it. If the system you need is already connected there, ask that team for an endpoint or a flow instead of building your own connection. It is usually faster to approve, it is monitored, and it stays when you leave. Build your own connection only when the platform cannot do what you need, and say why in writing.</p>')}
 {story('A big bang migration', 'April 2018', '<p>The UK bank TSB moved its customers from its old banking platform to a new one in one go over a weekend. Afterwards many customers could not get into their accounts or saw wrong balances, for days and in some cases weeks. An independent review by the law firm Slaughter and May criticised how the move was planned and tested. Moving one piece at a time, with a way back, is the safer pattern this chapter teaches.</p>', 'https://www.tsb.co.uk/news-releases/slaughter-and-may/')}
+<h3>All in one weekend</h3>
+<p>The people in this story had planned for a long time and worked very hard. What was missing was a way back and a way of doing it in small pieces. If one moves with the whole house in one night, and on the Monday the beds are missing, then everybody is missing their bed at once.</p>
+<p>This is why this chapter ends with a tree that has been growing for years.</p>
 ''', kw=['integration styles', 'API', 'webhook', 'file drop', 'UI automation', 'read before write', 'anti-corruption layer', 'iPaaS', 'TSB'])
 
 K.lesson('clients', 'REST and GraphQL clients, and pagination done right', f'''
-{talk('When you ask a librarian for every book on birds, they do not carry all three thousand to your desk at once. They bring twenty, and a slip that says where to continue. APIs work the same way. Each answer is one page of results with a marker for the next page. Your client keeps asking with that marker until there are no more pages. It sounds simple, but most bugs in integrations hide here: skipped pages, repeated records, and a loop that never ends.')}
+<h3>The photo album at grandma&rsquo;s</h3>
+<p>You want to look at all 300 photos with grandma. She does not put them all on the table at once. She opens the album, you look at two pages, then she turns over. If the phone rings, she puts a ribbon in. Afterwards you carry on at the ribbon.</p>
+<p>The ribbon is the best invention in the whole album.</p>
 {table(['Pagination style', 'What you send', 'Problem it has'], [
     ['Offset and limit', '?offset=40&limit=20', 'A record added or removed while you read shifts every page, so you skip or repeat rows. Slow on deep pages'],
     ['Page number', '?page=3&per_page=20', 'The same shifting problem as offset'],
@@ -374,8 +388,14 @@ K.lesson('clients', 'REST and GraphQL clients, and pagination done right', f'''
     ['Keyset', '?since_id=40 or updated_after', 'Needs a stable sort on a unique key, often id or updated_at plus id'],
     ['Link header', 'Follow rel="next" in the Link response header', 'Read the header, do not build URLs yourself'],
     ['GraphQL connection', 'first and after, read pageInfo.hasNextPage and endCursor', 'Errors arrive in an errors list, often with HTTP 200']])}
+<h3>Why counting goes wrong</h3>
+<p>Without the ribbon you could say: &ldquo;We were at photo 40.&rdquo; Then in the meantime your aunt sticks in two new photos right at the front. Now number 40 is a different one, and you look at two of them once again. Or somebody takes two out, then you miss two and never find out.</p>
+<p>If somebody says &ldquo;Give me rows 40 to 60&rdquo;, this is precisely what happens. It works in every test, as in a test nobody sticks anything in while you are reading. With a ribbon, that is, &ldquo;Carry on after this one&rdquo;, it does not matter what happens at the front.</p>
 {cfg('A GraphQL query for one page of a connection', GQL, {1: 'Variables keep the query fixed, so it can be cached and reviewed.', 2: 'first is the page size, after is the cursor from the last page.', 5: 'Ask only for the fields you use. GraphQL lets you skip the rest.', 7: 'pageInfo says whether to ask again and with which cursor.'}, 'text')}
 {run('graphql')}
+<h3>200 and yet an error</h3>
+<p>The first line of the output is the one that costs people hours. &ldquo;HTTP 200 but failed.&rdquo; The server says: everything is fine, and in the text it says: no, you asked for too many at once. It is like a waiter who says &ldquo;With pleasure!&rdquo; and then returns with an empty plate.</p>
+<p>So with this kind of interface always read the list of errors, even if everything looks good at the top. After that it runs: three pages, numbers 1 to 7, sum 280. And the sum is not decoration. If somebody on the other side also has 280, you know that nothing is missing.</p>
 {table(['A client checklist', 'Why'], [
     ['A timeout on every call', 'A hung connection would otherwise block the job forever'],
     ['Auth that refreshes itself', 'OAuth tokens expire, often within an hour'],
@@ -383,14 +403,22 @@ K.lesson('clients', 'REST and GraphQL clients, and pagination done right', f'''
     ['Log the request id the server returns', 'Their support team will ask for it'],
     ['Pin the API version', 'Send the version header or use the versioned path, so a new default does not change your data'],
     ['Count what you got', 'Compare with the total the server reports, or with a count from their side']])}
+<h3>The last line in the list</h3>
+<p>&ldquo;Count what you got.&rdquo; It is the check that most people leave out, since it seems so silly. You fetched 4,812 orders. Is this a lot? Is it all of them? Ask the customer to count on their side, on their screen, on the same day. If they say 4,812, you may celebrate. If they say 5,103, you have found out on a Tuesday what would otherwise have come up in the annual accounts.</p>
 {note('In interviews at Palantir, candidates have reported a coding round that fetches every record from a paginated REST API and handles its edge cases. It is a good drill, because it is exactly the field skill.', 'tip')}
 {see('python', 'py-requests', 'HTTP with requests', 'Sessions, timeouts, headers and JSON with the requests library.')}
 {see('python', 'py-api-data', 'Working with API data', 'Turning JSON from APIs into clean Python data.')}
 ''', kw=['REST', 'GraphQL', 'pagination', 'cursor', 'offset', 'keyset', 'Link header', 'pageInfo', 'timeouts', 'API versioning'])
 
 K.lesson('limits', 'Rate limits, retries, backoff and bulk APIs', f'''
-{talk('A shop that lets only ten people in at a time puts a guard at the door. If you push in, the guard says come back in five minutes. If a hundred people all come back at exactly five minutes, the crowd is back. Busy APIs do the same. They send the answer 429, too many requests, often with a Retry-After header that says how long to wait. When a server is briefly broken it sends a 5xx error. A polite client waits as told, waits a little longer after each failure, adds a random wobble so clients do not all return at once, and gives up after a few tries with a clear alert.')}
+<h3>The ferry with 40 places</h3>
+<p>In front of a small ferry there are 60 people. The boatman lets 40 on and says to the others: &ldquo;In a quarter of an hour.&rdquo; Most sit down on the bench. One stands at the barrier and asks every ten seconds if he can come along now. He does not get across any sooner. He just makes sure that the boatman remembers him.</p>
+<p>Servers do that too. And some of them then close the barrier for this one for the whole day.</p>
 {viz('fdintpage')}
+<h3>60 orders in 21.6 seconds</h3>
+<p>In the animation the program fetches 60 orders, ten each time. Twice it goes well. Then the server fails: 503. Short wait, again: 503. Again: now it says 429, that was too much, come back in 8 seconds. It waits 8 seconds. Then it goes through.</p>
+<p>At the end: eleven calls, 60 orders, each exactly once. And in the meantime a new order had come in at the top, and it was not counted twice.</p>
+<p>Now switch off that it waits. It asks, asks, asks and gets the same answer. It is no faster by a single second. After that switch the ribbon to counting and look at the number of repeats at the end.</p>
 {run('pager')}
 {table(['Response', 'Meaning', 'What the client does'], [
     ['200, 201', 'Done', 'Move on'],
@@ -400,15 +428,27 @@ K.lesson('limits', 'Rate limits, retries, backoff and bulk APIs', f'''
     ['429', 'Too many requests', 'Wait for Retry-After, then retry'],
     ['500, 502, 503, 504', 'The server had a problem', 'Retry with exponential backoff and jitter, a few times only'],
     ['Timeout, connection reset', 'Unknown: it may or may not have happened', 'Retry only if the call is idempotent or has an idempotency key']])}
+<h3>Which errors one should repeat</h3>
+<p>If you are told &ldquo;Closed today&rdquo;, you come back tomorrow. If you are told &ldquo;We do not sell shoes here&rdquo;, there is no point in coming back tomorrow. This distinction is the whole table.</p>
+<p>The unpleasant one is the last line: no answer. The line dropped. Did they still hear what you said? You do not know. With a question it does not matter, you simply ask again. With &ldquo;Please transfer 500 euros&rdquo; it matters a great deal. The next section is about just this.</p>
 {deep('Backoff with full jitter', '<p>Exponential backoff doubles the wait after each failure: 1, 2, 4, 8 seconds, up to a cap. If many clients fail at the same moment they still retry in step. The AWS Architecture Blog post on backoff and jitter compares variants and recommends full jitter, a wait chosen at random between zero and the backoff value, which spreads the retries out. Always set a maximum number of tries and a total time budget, then park the work with enough detail to resume it.</p>')}
+<h3>The little bit of chance</h3>
+<p>After a power cut 200 programs all ask at the same moment. The server falls over. All wait for one second. And all 200 ask again at the same moment. This can go on for a long time, always in step.</p>
+<p>If each one rolls a dice on how long it waits, they spread out by themselves. In the output of the program you can see it at &ldquo;wait 0.3s&rdquo;: this number is random, and next time a different one.</p>
 {deep('Bulk and async APIs', '<p>Enterprise systems often offer a separate path for large volumes. Salesforce Bulk API 2.0 takes a job with a CSV of records and processes it asynchronously, so you poll the job for its state and fetch the results. ServiceNow import sets load rows into a staging table, and a transform map moves them into the real tables. These paths have their own daily limits, separate from the normal API calls, and the customer\u2019s other integrations share them. Ask the system owner for the current limits and usage before you plan a backfill of millions of rows.</p>')}
 {ts('pager.ts', PAGER_TS, {2: 'One type for every answer of the stand in API.', 7: 'Every fourth call is refused with 429 and a wait of 2 seconds.', 17: 'A guard on the loop, so a server bug cannot keep it running for ever.', 22: 'Wait exactly as long as the server asked.', 26: 'A null next cursor means this was the last page.'})}
 {see('api-manual-testing', 'manual-api-testing', 'Manual API testing', 'Status codes, headers and how to test an API by hand before you automate it.')}
 ''', kw=['rate limit', '429', 'Retry-After', 'exponential backoff', 'jitter', 'retry policy', 'bulk API', 'Salesforce Bulk API', 'ServiceNow import set'])
 
 K.lesson('idem', 'Idempotency keys: safe retries for writes', f'''
-{talk('Pressing a lift button five times does not call five lifts. The lift knows it has already been asked. A refund API should behave the same way. If your request to refund a claim times out, you cannot tell whether the refund happened. If you simply try again, the customer might be refunded twice. An idempotency key fixes this. You make up a unique key for the action and send it with the request. If the same key arrives again, the server does not do the work again, it returns the answer it gave the first time.')}
+<h3>The button at the crossing</h3>
+<p>You press the button at the pedestrian crossing. A boy comes and presses it too, eleven times. It turns green once. The box knows: somebody wants to cross, I have already noted this.</p>
+<p>Now imagine that every press ordered a pizza.</p>
 {cfg('A write with an idempotency key, and a rate limit answer', IDEM_HTTP, {3: 'Never paste the token itself into code or a ticket.', 4: 'A new random key per action. Reuse it only when you retry that same action.', 7: 'The body must be the same on a retry. Stripe, for example, returns an error if the parameters differ.', 9: 'The server asks you to slow down.', 10: 'Retry-After says how many seconds to wait.'}, 'http')}
+<h3>A number on the slip</h3>
+<p>You send: &ldquo;Refund 80 euros to Mrs Lind.&rdquo; No answer comes. If you send it again, she may get 160. If you do not send it again, perhaps nothing.</p>
+<p>With a number on the slip it is easy. &ldquo;Slip 7f3a: refund 80 euros to Mrs Lind.&rdquo; You send it a second time, with the same number. On the other side somebody looks in their pile, finds 7f3a and says: &ldquo;I did that already, here is the receipt.&rdquo; They do not do it again.</p>
+<p>And that is why the number has to be there before the first attempt. If you invent a new one each time, it is a new slip each time, and Mrs Lind is delighted.</p>
 {table(['Rule', 'Why'], [
     ['Make the key once per business action, before the first try', 'A retry then carries the same key'],
     ['Store the key with the action in your own database', 'If your process crashes, the restart reuses it'],
@@ -416,20 +456,33 @@ K.lesson('idem', 'Idempotency keys: safe retries for writes', f'''
     ['Know how long the server keeps keys', 'Stripe removes keys after they are at least 24 hours old, and a later retry counts as new'],
     ['GET and DELETE do not need a key', 'They are idempotent by design when the API follows HTTP rules'],
     ['No key support at all', 'Read before write: check whether the refund exists, then write, and keep your own record of the attempt']])}
+<h3>If the other side does not know such numbers</h3>
+<p>Old systems do not have this. Then look for a field in which you can write something, &ldquo;reference&rdquo; or &ldquo;comment&rdquo;. You write your number in there. And before you send something a second time, you look: is there already one with my number?</p>
+<p>It is more work. But it is the same trick, only that you have to look through the pile yourself.</p>
 {deep('When the other side has no idempotency', '<p>Many older systems have no idempotency keys. You then build the same protection yourself. Give each action a unique id on your side, write it into a field the other system keeps, such as an external reference, and search for that reference before you retry. If the write did happen, record it as done. Agents that act in real systems need this even more, because a model may call the same tool twice. Each write should also have a compensating action, such as a cancel or a reversal, so a mistake can be undone.</p>')}
 {field('writes at a customer', [
     ['A timeout on a payment or refund call', 'Retry with the same idempotency key, never with a new one'],
     ['The ERP has no idempotency', 'Write your own reference id into it, and look it up before any retry'],
     ['An agent wants to send an email to a customer', 'Draft first, a person approves, the send carries a unique id'],
     ['A batch job is restarted halfway', 'Each row carries its key, so the rows already written are skipped']])}
+<h3>For assistants all the more</h3>
+<p>A model can decide on its own to do something twice. It got an unclear answer, thinks &ldquo;Perhaps it did not work&rdquo;, and repeats it, politely, as it was taught. For this reason every writing tool that you give it needs a number that is attached not by the model but by your code. It cannot forget something it does not know about.</p>
 {see('fde', 'fd-agentint', 'Agents inside the company', 'Tools, approvals and compensating actions for agents that write to real systems.')}
 ''', kw=['idempotency key', 'Idempotency-Key', 'safe retries', 'duplicate writes', 'compensating action', 'external reference', 'Stripe'])
 
 K.lesson('hooks', 'Webhooks: signatures, replays, duplicates and order', f'''
-{talk('A webhook is like a courier who rings your bell whenever something happens, such as an order being paid. Before you open the door you check the courier\u2019s badge, which is the signature. You check the date on the parcel, so nobody can bring back an old parcel and pretend it is new. You check your list, so a parcel delivered twice is not unpacked twice. And you check the order number, because parcels can arrive out of order. Then you sign for it quickly and unpack it later, so the courier is not kept waiting at the door.')}
+<h3>The call from the bank</h3>
+<p>The phone rings. &ldquo;Good afternoon, this is your bank.&rdquo; Perhaps it is. A careful person does not begin by telling them the number of their account. They ask for something that only the real bank can know. They wonder whether this is about something from yesterday that has long been dealt with. And if somebody calls for the third time about the same thing, they say: &ldquo;We have already done that.&rdquo;</p>
+<p>With a webhook the other system calls you. You did not dial. So it is up to you to check who is there.</p>
 {viz('fdintwebhook')}
+<h3>Four checks at the door</h3>
+<p>In the animation a message arrives: order A1 is paid, 120. First the signature. Your side does the same calculation with the same secret, and the result is the same number: <code>732cb0787e16…</code>. Then the age: one minute, fine. The number of the message: never seen. The version: 2, we hold 1, so it is newer. Only now is it believed. It goes into a queue, and the answer &ldquo;Thank you&rdquo; goes out immediately.</p>
+<p>Tick &ldquo;Someone changes the amount on the way&rdquo; and look at how the first check notices it straight away. Then set the age to ten minutes. The signature is still right! Somebody recorded a real message and is playing it again. Only the date gives it away.</p>
 {cfg('A webhook event as JSON', HOOK_JSON, {2: 'The event id: store it to drop duplicates.', 4: 'When the sender made it. Signed together with the body, so it cannot be changed.', 5: 'A version or sequence number lets you ignore events older than what you hold.'}, 'json')}
 {run('hook')}
+<h3>Seven visitors</h3>
+<p>Go through the list like a doorkeeper on a busy evening. The first: genuine, in. The same again: already here, but politely &ldquo;200&rdquo;, otherwise they keep coming back. The next: shipped. Then &ldquo;created&rdquo; arrives, which should have been first. It is genuine, but out of date, and if you believed it, the order would suddenly be back at the beginning. The next one has been changed on the way: 401. The next is ten minutes old: 400. And the last is genuine and new, but contains a word that nobody knows. It is not thrown away. It goes on a separate pile for a person.</p>
+<p>In the end the order says &ldquo;shipped&rdquo;, and that is right, although the messages came in the wrong order.</p>
 {table(['Check', 'What it stops', 'How'], [
     ['Signature', 'Forged or changed events', 'HMAC-SHA256 of the raw body (and timestamp) with the shared secret, compared in constant time'],
     ['Timestamp tolerance', 'Old events sent again by someone who copied them', 'Reject if older than a few minutes. Stripe\u2019s libraries default to 300 seconds'],
@@ -437,13 +490,17 @@ K.lesson('hooks', 'Webhooks: signatures, replays, duplicates and order', f'''
     ['Version or sequence', 'An old state overwriting a new one', 'Only apply an event that is newer than what you hold'],
     ['Fast 2xx, work later', 'Timeouts and repeated deliveries', 'Store the event, answer quickly, process from a queue'],
     ['Dead letter queue', 'Events that fail every time', 'Park them with the error, alert, and replay after a fix']])}
+<h3>First say thank you, then unpack</h3>
+<p>A courier at the door does not wait until you have unpacked the parcel, tried on the jacket and put it in the cupboard. If you do that, they think nobody is at home and come back tomorrow with the same one. Sign, put it in the hall, close the door. Unpack later.</p>
 {deep('Raw bytes, not parsed JSON', '<p>The signature covers the exact bytes the sender sent. If your web framework parses the JSON and you sign the re-serialised text, spaces and key order change and every check fails. Read the raw body first, verify, then parse. GitHub sends the signature in the X-Hub-Signature-256 header as sha256= followed by the hex HMAC. Stripe sends a Stripe-Signature header with a timestamp t and a v1 signature over the timestamp, a dot and the body. Compare with a constant time function such as <code>hmac.compare_digest</code>, so the time taken does not hint at how many characters matched.</p>')}
 {note('Webhooks miss events too: your endpoint was down, or the sender gave up. Run a regular reconcile job that lists recent changes through the API and fills gaps. The OWASP Webhook Security Cheat Sheet is a good review list.', 'tip')}
 {see('cyber-security', 'cy-api', 'API security', 'Authentication, signatures and the common API weaknesses, from the defender\u2019s side.')}
 ''', kw=['webhook', 'HMAC', 'signature verification', 'timestamp tolerance', 'replay', 'at least once', 'out of order', 'dead letter queue', 'reconcile'])
 
 K.lesson('files', 'SFTP drops and file feeds', f'''
-{talk('Many banks, insurers and hospitals still swap data by leaving files in a shared folder overnight, like a milkman leaving bottles on the doorstep. The milkman needs rules: you only take a bottle when the delivery is complete, you check none are broken, you put broken ones aside and tell the dairy, and if no milk arrives at all you call them before breakfast. File feeds need the same rules, plus locks on the doorstep, which here means encryption and keys.')}
+<h3>The newspaper at the door</h3>
+<p>Every morning at six the newspaper is on the mat. You do not see who brings it. You only notice them on the day on which it is not there. And if there are only eight pages, you know that something is wrong, although the eight pages themselves look quite all right.</p>
+<p>A surprisingly large part of the economy still works like this. In the night somebody puts a file into a folder.</p>
 {table(['Rule', 'Why', 'How'], [
     ['Only read finished files', 'A file being uploaded looks like a short, broken file', 'A .done marker written last, or an upload to a temp name then a rename'],
     ['Check a checksum', 'Files get cut or damaged in transfer', 'A SHA-256 file next to the data, or a count of rows in a trailer line'],
@@ -453,6 +510,9 @@ K.lesson('files', 'SFTP drops and file feeds', f'''
     ['Alert on late files', 'No file is a failure too, and often the first sign', 'Expect a file per day and alert when it is missing by a set hour'],
     ['Make loads repeatable', 'Partners resend files', 'Load by file name and date, so the same file twice changes nothing']])}
 {run('filedrop')}
+<h3>Four nights</h3>
+<p>On the first night the file is there, the checksum matches: load it. On the second it is there, but the checksum is different, something got lost on the way: on the separate pile, and the others carry on. On the third it is there, but the sign that it is finished is missing. Somebody is still writing. If you took it now, you would have half of the orders and would not notice. So wait. And on the fourth night there is nothing.</p>
+<p>The fourth is the most important one. Most programs do nothing if there is nothing to do, and are satisfied. &ldquo;No errors tonight!&rdquo; It is right, and nobody has any data. The program must know that there should have been a newspaper.</p>
 {cfg('Collect, check and decrypt a daily file', SFTP_SH, {3: 'Stop at the first failing command.', 5: 'Log in with an SSH key, and run the commands from the here document.', 9: 'Check the checksum before doing anything else with the file.', 10: 'Decrypt with your private key, kept in the customer\u2019s key store.', 11: 'Move into the inbox only when everything passed.'}, 'bash')}
 {field('file feeds', [
     ['The partner changes a column without telling anyone', 'Check the header row against the agreed layout and quarantine the file if it differs'],
@@ -462,7 +522,9 @@ K.lesson('files', 'SFTP drops and file feeds', f'''
 ''', kw=['SFTP', 'file drop', 'done marker', 'checksum', 'PGP', 'GPG', 'quarantine', 'late file alert', 'atomic rename'])
 
 K.lesson('legacy', 'Legacy databases, SOAP, mainframe exports and the strangler fig', f'''
-{talk('Some of the most important systems in a bank or an airline are older than the people who run them. They may only speak SOAP, an older style of web service that sends XML envelopes, or only export fixed width files from a mainframe, written in a text code called EBCDIC with numbers packed two digits to a byte. You do not rip these systems out. You learn to read them carefully, wrap them so the rest of your code never sees their quirks, and replace them one piece at a time, the way a fig vine slowly grows around a tree.')}
+<h3>The farmhouse of the grandparents</h3>
+<p>You inherit a farmhouse. The light switches are upside down. If you flush in the bathroom, the shower turns cold. One must not close the door to the cellar completely, only grandpa knows why. You could tear it down. But 60 years of life are in it, and in winter it is warm, and it stands.</p>
+<p>So you do it like everybody who has ever renovated a house and carried on living in it. One room after another.</p>
 {table(['You meet', 'What it is', 'How to read it'], [
     ['A legacy database with no API', 'Tables written by an old app', 'A read replica or a view, never writes. Ask which columns the old app really fills'],
     ['SOAP and WSDL', 'XML requests in an envelope, described by a WSDL file', 'Generate a client from the WSDL, or send the XML template, and log the raw messages'],
@@ -470,20 +532,50 @@ K.lesson('legacy', 'Legacy databases, SOAP, mainframe exports and the strangler 
     ['EBCDIC', 'The character code of IBM mainframes, such as code page 037', 'Decode with the right code page, never as ASCII'],
     ['COMP-3 packed decimal', 'Two digits per byte, the sign in the last half byte', 'Unpack with the copybook\u2019s digits and decimals'],
     ['A COBOL copybook', 'The record layout, written as PIC clauses', 'Turn it into your layout table and keep it in version control']])}
+<h3>Reading other people&rsquo;s handwriting</h3>
+<p>In the cellar of many banks there is a computer from a time in which every single character cost money. It writes numbers in a different way, and it packs two digits into the space of one. If you open such a file with a normal program, you see nonsense, and most people think it is broken.</p>
+<p>It is not. It is just somebody else&rsquo;s handwriting, and there is a sheet on which it says how to read it.</p>
 {cfg('A COBOL copybook for one customer record', COPYBOOK, {2: 'PIC 9(6): six digits, stored as text characters.', 3: 'PIC X(12): twelve characters of text.', 4: 'S9(5)V99 COMP-3: a signed number with 5 digits, 2 decimals after an implied point, packed into 4 bytes.', 5: 'Three more characters. The record is 25 bytes long.'}, 'text')}
 {run('mainframe')}
+<h3>From the numbers to Ana</h3>
+<p>Look at the first line of the output. <code>f0 f0 f0 f0 f0 f1</code>: that is 000001, the customer number. In our world a zero would be called 30, there it is called f0. Then comes ANA SILVA. And then the beautiful part: <code>01 25 07 5c</code>. Read it aloud: 0 1 2 5 0 7 5, and at the end a c. It is 1250.75, packed into four characters, and the c means plus.</p>
+<p>With Ben there is a d in this place, and so it says minus 42.10. If somebody overlooks this last letter, a debt becomes a credit balance. This is the kind of mistake for which one compares sums before one is happy.</p>
 {steps('The strangler fig, one route at a time', [
     '<b>Put a router in front</b> of the old system, so every call goes through one place you control.',
     '<b>Build one piece new</b>, such as order lookups, behind the anti-corruption layer.',
     '<b>Shadow it</b>: send the same request to both, compare answers, and fix differences.',
     '<b>Switch that route</b> to the new piece for a small share of traffic, then all of it, with a switch to go back.',
     '<b>Repeat</b> for the next route, and retire the old system when nothing calls it.'])}
+<h3>The fig tree</h3>
+<p>There is a kind of fig that begins as a small plant in the branches of another tree. It lets its roots down around the trunk, for years. The old tree carries it. At some point the fig stands on its own, and nobody has noticed on which day that happened.</p>
+<p>You put something in front of the old system that all questions pass through. At first it passes everything on. Then you answer one single kind of question yourself, while the old one answers too, and you compare. If they are the same for four weeks, you take over this one. Then the next.</p>
+<p>It is slow and not very glorious. There is no big evening with champagne. But there is also no Monday on which nobody can get at their account.</p>
 {deep('Versions, deprecations and contract tests', '<p>The customer\u2019s APIs change too. Ask how they announce breaking changes and how much notice they give, subscribe to that channel, and pin the version you call. Write contract tests: a small suite that calls their sandbox every night with the requests you depend on and checks the fields and types you read. When their change lands in the sandbox first, the test fails a week before production does. Keep one page per integration with the agreed contract, so the next engineer knows what was promised.</p>')}
 {tmpl('integration contract', CONTRACT_TMPL)}
 {see('golang', 'go-grpc', 'gRPC in Go', 'Typed service contracts with protocol buffers, the modern cousin of WSDL.')}
 ''', kw=['legacy', 'SOAP', 'WSDL', 'fixed width', 'EBCDIC', 'COMP-3', 'copybook', 'mainframe', 'strangler fig', 'contract tests', 'deprecation'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<h3>What double costs</h3>
+<p>An example calculation. A program sends 2,000 refunds a day, on average 60 euros. With one in 200 the line drops. If it then simply tries again, and in half of these cases the first attempt had worked after all, this makes 5 double refunds a day, 300 euros, just under 110,000 in a year. Most people do not call to say that they have received too much.</p>
+<p>A number on the slip costs one afternoon.</p>
+<h3>A second example: the freight office in Lerwick</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>In Lerwick on the Shetland Islands everything arrives by ship. The freight office knew what was on board from a list which the ferry company left in a folder each night. The booking was done in a program from 1994. Whoever wanted to know where their washing machine was called Morag Leask, and Morag called three people.</p>
+<p>Tunde Bakare was sent from Aberdeen for four months, to build a page on which people could look for themselves.</p>
+<p>In the first two weeks he only read. He put what he read next to what Morag knew. On day three there were 212 pieces of freight with him and 219 with her. The seven were on a second sheet that had been stuck to the monitor for years: horses. The old program could not do horses.</p>
+<p>On the 9th day the list was empty. No error, nothing. On the page it now said that no freight was coming. A fisherman turned round with his van. From then on the program knew that a list had to be there by four o&rsquo;clock, and if not, it did not say &ldquo;nothing&rdquo; but &ldquo;We do not know yet&rdquo;, and Morag got a message.</p>
+<p>Twice in the first month half of the list was there. The ferry company&rsquo;s computer wrote slowly. Tunde asked if they could put an empty file next to it as soon as they were finished. A man called Sandy said that he could do it in ten minutes, and why nobody had ever asked for it.</p>
+<p>In the third month people were supposed to be able to book. Now he would have to write into the old program for the first time. He did not do so. For two weeks the page only showed Morag what it would have written, and she typed it in herself. She found two mistakes. One concerned dangerous goods, a gas bottle that would have ended up next to the hay. After that she only pressed &ldquo;OK&rdquo;. And after another month she no longer had to do that with ordinary parcels, but still with gas and horses.</p>
+<p>In a storm in November the line dropped 30 times in one night. In the morning there were 30 bookings that had been sent twice, and 30 in the system. He had written a number in the &ldquo;remarks&rdquo; field of the old program. Morag had always wondered what this field was for.</p>
+<p>The program from 1994 is still running. It now does the invoices and the horses.</p>
+<h3>A wrong belief: the old system has to go first</h3>
+<p>&ldquo;With this old thing nothing can be done. First we need a new one.&rdquo; This sentence is very popular, and it has the advantage that nobody has to do anything for three years.</p>
+<p>The old system works. It has been doing so for 30 years, every night. It knows about special cases that nobody remembers any more. What it cannot do is talk to others, and you can help it with that, from outside, in a few weeks.</p>
+<p>Then the customer has something in their hands. And the question of whether the old thing has to go will be answered in a completely different mood.</p>
+<h3>What you should take with you</h3>
+<p>Take the gentlest way that works, and only read at first. A ribbon instead of counting. Wait as long as you were told, and a random bit longer. A number on every slip that changes something, given out before the first attempt. If somebody calls you, check who it is, how old it is, and whether you know it already. No newspaper is news. And renovate a house room by room.</p>
+<p>Something for today: think of something that you get regularly without asking for it, a bill, a message, a delivery. How long would it take you to notice if it stopped coming?</p>
 {recap([
     '<b>Styles</b>: API, webhook, messaging, file, database and UI automation. Pick the gentlest that works, read before you write, and use the customer\u2019s iPaaS if it already connects the system.',
     '<b>Clients</b>: timeouts, auth refresh, pinned versions, and pagination by cursor or keyset. GraphQL errors can come with HTTP 200.',
