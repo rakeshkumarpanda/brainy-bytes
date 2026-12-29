@@ -97,57 +97,109 @@ for name, bw in links.items():
 ''')
 
 K.lesson('spaces', 'Five places a value can live', f'''
-<p>A GPU has several memories because no memory can be big, fast and visible to everyone all at once. Fast memory sits on the chip and is small. Big memory is far away and slow. CUDA gives you a menu and lets you choose.</p>
+<h3>Where a dressmaker keeps her pins</h3>
+<p>Look at a dressmaker at work. She holds two pins between her lips. The next ten are in the cushion on her wrist. On the table lies a box with a hundred, and the other women at the same table reach into it as well. In the storeroom at the end of the corridor there are ten thousand, for the whole house. And on the wall hangs the table of sizes, which everybody may read and nobody may write on.</p>
+<p>She could keep all ten thousand between her lips. She would only have to be rather large. But every place has one thing that it does well. Lips are quick and hold two. The storeroom holds everything and is far away. So she constantly moves things from the back to the front and doesn&rsquo;t even think about it any more.</p>
+<p>A graphics card has exactly these five places, and in contrast to the dressmaker you have to say for each value where it is to lie.</p>
 {table(['Memory', 'Who sees it', 'Lives for', 'Speed', 'How you get it'], [
     ['Registers', 'one thread', 'the thread', 'about 1 tick', 'any normal local variable'],
     ['Local', 'one thread', 'the thread', 'DRAM speed (cached)', 'big private arrays, spilled registers'],
     ['Shared', 'all threads of one block', 'the block', 'about 20 to 30 ticks', '__shared__'],
     ['Global', 'all threads, all kernels, the host', 'until cudaFree', 'about 400 to 800 ticks', 'cudaMalloc'],
     ['Constant', 'all threads, read only', 'the application', 'fast when the warp reads one address', '__constant__ and cudaMemcpyToSymbol']])}
-{viz('memhier')}
+<p>Go through the table with her in mind. Registers are the lips. Each worker has their own, and access costs practically nothing. Shared memory is the box on the table, for all those who are sitting in the same block. Global memory is the storeroom. Constant memory is the table of sizes on the wall.</p>
+<p>Local memory remains, and that has a misleading name.</p>
 {note('Local memory is not near the thread. "Local" means private. It lives in device DRAM and is only cached on chip.', 'warn')}
+<p>&ldquo;Local&rdquo; sounds near. It means &ldquo;only for me&rdquo;. It is a drawer that belongs to the dressmaker alone, but the drawer is in the storeroom. The translator puts things there when the registers aren&rsquo;t enough, or if you create a large array inside the kernel. You never write anywhere that you want local memory. You only notice that your kernel has become slow.</p>
+{viz('memhier')}
+<p>Choose a declaration and press Step. It shows where the value lies, who can see it, how long it exists and how fast it is. Try the last one in the list, the big private array. In the program it looks like an ordinary variable. In the picture it goes a very long way.</p>
+<h3>The same value in five places</h3>
+<p>Take a single number, a weight of 0.25, and put it in each of the five places one after the other. If you write <code>float w = 0.25f;</code> in the kernel, every worker has a copy of their own in a register. With a million workers that is a million copies, and it doesn&rsquo;t matter in the least, since nobody has to fetch anything. If you write <code>__shared__ float w;</code>, there is one per block, and somebody has to put it in there first. If it lies in an array that comes from <code>cudaMalloc</code>, there is precisely one, and every worker fetches it from the storeroom. With <code>__constant__</code> there is also only one, but a whole warp hears it at once.</p>
+<p>And if you write a large table, <code>float w[500];</code>, inside the kernel, each worker gets one of their own. 500 numbers don&rsquo;t fit into any register. So it goes into local memory, a million tables with 500 numbers each. Nobody would build that on purpose. It happens because one line looks as harmless as the other.</p>
 {scene('a kitchen', '<p>The chopping board in front of a cook is a register: tiny, private, instant. The shared counter of one cooking team is shared memory. The big store room everyone walks to is global memory. The recipe card pinned on the wall that nobody may change is constant memory.</p>')}
+<h3>How far is far</h3>
+<p>The figures in the table say little until you turn them into something that you can feel. Suppose that one tick were one second. A value in a register would then be there after a second. From the shared memory you would have it after 20 to 30 seconds, about as long as it takes to fetch something from the next table. From the global memory it would take between seven and thirteen minutes. That is a walk to the shop round the corner, for one single number.</p>
+<p>Now you understand why the rest of this chapter and of the two following ones is about hardly anything else. A calculation costs a second. Fetching what is to be calculated costs ten minutes. Whoever makes a program faster nearly always works on the fetching.</p>
 ''', kw=['registers', 'local memory', 'shared memory', 'global memory', 'constant memory', 'scope', 'lifetime'])
 
 K.lesson('q8', 'Quiz 1 question 8: visible to all SMs, for the whole application', f'''
-<p>The question asks which memory every SM can reach directly and which lasts for the whole program. Test each option for both properties.</p>
+<h3>The town library and the shelf in the hallway</h3>
+<p>Two questions about a book. Can everybody in the town get at it? And will it still be there tomorrow? The book on your bedside table fails the first. The newspaper on the bench in the park passes the first for an hour and fails the second. The library passes both.</p>
+<p>One of the questions in quiz 1 asks exactly these two things about the memories of a graphics card: which of them can be reached by all the rooms, and which remains for the entire duration of the program.</p>
 {steps('Rakesh\'s worked solution', [
     'Shared memory belongs to one block on one SM, so it fails the "all SMs" test.',
     'L1 cache is private to each SM, so it fails too.',
     'L2 cache is shared by all SMs, but it is a cache, not a memory space. You cannot allocate in it and the hardware evicts what it likes.',
     'Global memory is addressed by every thread on every SM, and an allocation lives until cudaFree or program exit.',
     eq('Answer: option 1, global memory')])}
+<p>Three of the options fail, and each for a different reason. That is worth more than the right answer. Shared memory belongs to one block. When the block is finished, the box is emptied and the next ones get it. L1 belongs to one room. L2 is the tricky one. It really is common to all of them. Many people tick it for that reason.</p>
+<p>But L2 isn&rsquo;t a place in which you can put something. It is like the trolley at the entrance to the library on which the books lie that have just been returned. If you are lucky, what you are looking for is lying on it, and you save yourself the walk to the shelf. But you can&rsquo;t say &ldquo;please put my book on the trolley and leave it there until Friday&rdquo;. Whoever is running the library decides what lies there, and they clear it away when they need the space.</p>
+<p>You can turn the two test questions into a small table for yourself, and with it you can answer every variant of this question. Who sees it: a worker, a block, everybody. How long: as long as the worker, as long as the block, until somebody gives it back. Registers and local memory are &ldquo;worker, worker&rdquo;. Shared memory is &ldquo;block, block&rdquo;. Global memory is &ldquo;everybody, until given back&rdquo;. Constant memory is &ldquo;everybody, for the whole program&rdquo;, but nobody may write on it from the card. If the question were &ldquo;which memory can everybody read that lives for the whole program and that a kernel can&rsquo;t change&rdquo;, the answer would be a different one. So read the question to its end.</p>
 {note('A memory space is something you name and address. A cache is a hardware copy of global data that fills and empties by itself. This difference decides questions like Q8.', 'exam')}
+<p>This distinction runs through the entire subject. A memory space is a place with an address. You put something in it, and it is there. A cache is a habit of the machine. It keeps copies of things that were needed recently, in the hope that they will soon be needed again. You can make it easier for it, by looking twice at the same thing shortly one after the other. You can&rsquo;t give it orders.</p>
+<p>One further word on &ldquo;the whole application&rdquo;. Global memory isn&rsquo;t cleared between two kernels. What the first one has written there the second one finds. That is why the data only has to go over once, even if you start a hundred kernels one after the other. And it is also why nobody clears up for you. If you don&rsquo;t call <code>cudaFree</code>, it stays occupied until your program ends.</p>
 ''', kw=['Quiz 1 question 8', 'global memory', 'L2 cache', 'memory space against cache'])
 
 K.lesson('constant', 'Constant memory and caches', f'''
-<p>Constant memory holds small read only values such as filter weights. The host writes it before the launch. When all 32 threads of a warp read the <b>same</b> address, one fetch is broadcast to the whole warp. If they read different addresses, the reads are done one after another.</p>
+<h3>The recipe on the wall of the canteen kitchen</h3>
+<p>In a canteen kitchen thirty-two people are making the same dish at the same time. The head cook could give everybody a slip with the quantities. Or she calls it out once: &ldquo;two hundred grams of flour&rdquo;. All of them hear it, and all of them weigh. That took one sentence.</p>
+<p>But if one of them needs the flour, the second the sugar and the third the salt, she has to call out one after the other, and everybody waits until it is their turn.</p>
+<p>Constant memory is this calling out. It is small, 64 kilobytes, and the workers may only read it. If all 32 in a warp read the same address at the same moment, one fetch is enough for all of them. If they read different ones, the advantage is lost, and it can even take longer than in the ordinary way.</p>
 {cu('blur_constant.cu', CONST, {3: '__constant__ puts the array in the 64 KB constant bank. Kernels may read it but never write it.', 12: 'Every thread of the warp reads the same weight at the same loop step, so the broadcast works perfectly.', 18: 'The weights are made on the CPU first.', 19: 'cudaMemcpyToSymbol copies host data into a __constant__ variable by its name.'}, out='weights copied to constant memory')}
+<p>The kernel blurs a series of measurements. Each worker takes their own value and the neighbours to the left and right of it and multiplies each by a weight. The weights are the same for everybody. At the first step of the loop all of them need the first weight, at the second step all need the second. This is the ideal case, one call for all.</p>
+<p>Note in which way it gets there. The array stands outside of all the functions with <code>__constant__</code> in front of it. The CPU fills it with a function of its own, <code>cudaMemcpyToSymbol</code>, and that has to happen before the kernel is started.</p>
 {table(['Cache', 'Where', 'What it holds'], [
     ['L1 / texture', 'per SM, shares space with shared memory', 'recent global and local loads'],
     ['Constant cache', 'per SM', 'recent constant memory reads'],
     ['L2', 'one for the whole GPU', 'all traffic to device DRAM (40 MB on an A100)']])}
+<p>These are the trolleys. Each room has one or two of its own, and there is a big one for the entire building. Notice that L1 and the shared memory of a room share the same space. Whoever takes a lot of shared memory leaves less for L1. In small kernels that doesn&rsquo;t matter. In large ones it is one of the reasons for riddles.</p>
 {deep('read only loads and __restrict__', '<p>Marking pointers <code>const float *__restrict__ in</code> tells the compiler that no other pointer writes the same data, so it may use the read only data path. The function <code>__ldg(&amp;in[i])</code> asks for it directly.</p>')}
+<p>The word in the box is a promise. With <code>__restrict__</code> you assure the translator that nobody else is writing on what you are reading here. Without this promise it has to be careful. After each writing it has to assume that something may have changed in the input, and fetches it again. With the promise it may keep things in registers. It is one word per pointer and costs nothing. But if you break the promise, the results are wrong, and nobody complains.</p>
 ''', kw=['constant memory', 'cudaMemcpyToSymbol', 'broadcast', 'L1', 'L2', 'texture cache', '__restrict__', '__ldg'])
 
 K.lesson('host', 'Host memory: pageable, pinned and unified', f'''
-<p>Data starts in the CPU\'s RAM. Normal <code>malloc</code> memory is <b>pageable</b>: the operating system may move it. The GPU\'s copy engine cannot read such memory directly, so the driver first copies it into a hidden locked buffer. <b>Pinned</b> (page locked) memory from <code>cudaMallocHost</code> skips that extra copy and is required for copies that overlap with kernels (chapter 7.2).</p>
+<h3>The removal firm that isn&rsquo;t allowed to touch the wardrobe</h3>
+<p>You are moving. The removal men stand in front of the door with an empty van. But they aren&rsquo;t allowed to take the things out of your rooms themselves, since in your flat somebody is constantly moving the furniture around. So everything has to be carried into the hallway first, where nobody moves anything. From there they load it. Every box is lifted twice.</p>
+<p>If you had said in advance &ldquo;this room stays exactly as it is until Saturday&rdquo;, they could have gone straight in.</p>
+<p>The memory that you get from <code>malloc</code> is the flat with the moving furniture. The operating system may push it back and forth, and may even put parts of it on the disk if space gets scarce. That is called pageable. The unit that carries the data to the card can&rsquo;t deal with this. So the driver first copies everything into a corner that is fixed, and from there it goes on its way.</p>
+<p>With <code>cudaMallocHost</code> you order a room that stays as it is. That is called pinned. The detour is saved.</p>
 {fxs(
     fx('Copy time', 't = bytes ÷ bandwidth', 'The PCIe link is far slower than the GPU\'s own DRAM, so copy once and reuse.', key=True),
     fx('Worth sending to the GPU', 't<sub>copy in</sub> + t<sub>kernel</sub> + t<sub>copy out</sub> &lt; t<sub>CPU</sub>', 'From chapter 1.2: count the copies too.'))}
 {viz('hostmem')}
+<p>Go through all four kinds with Step. With &ldquo;pageable&rdquo; you see the two journeys for each piece. With &ldquo;pinned&rdquo; the first is missing. &ldquo;Managed&rdquo; is the shelf that both can see, from chapter 2.2. Without prefetching, the kernel comes across an empty place for every piece, stops and waits until it has been brought. With prefetching everything is brought over in one go, before the kernel begins. The speeds in it are only examples. Your own computer has others.</p>
 {cu('pinned_vs_pageable.cu', PINNED, {8: 'cudaMallocHost returns page locked memory. Use it for buffers you copy often, and do not lock too much of the RAM.', 12: 'CUDA events time work on the GPU timeline. Elapsed time comes back in milliseconds.', 20: 'bytes ÷ ms ÷ 10⁶ gives GB/s.', 28: 'Every cudaMallocHost needs a cudaFreeHost.'}, out='(typical result: pinned is faster than pageable, how much depends on the machine)')}
+<p>This program measures both kinds on your own machine. How large the difference is varies a great deal. In a new server it can be small, on an old computer a factor of two. One warning about it: a pinned room is taken away from everybody else. If you pin nearly all the memory in the computer, the operating system has no space in which to push things around, and everything else becomes slow. Take it for what is constantly travelling, not for everything.</p>
 {cu('unified.cu', UNIFIED, {11: 'cudaMallocManaged gives one pointer that works on both CPU and GPU. Pages move on demand.', 13: 'Prefetching moves the pages before the kernel starts, so the kernel does not stop on page faults.', 15: 'The CPU must wait before reading results, otherwise it reads old values.'}, out='a[10] = 11.0')}
+<p>Here you see the convenient way with its one important extra line. <code>cudaMemPrefetchAsync</code> says: this will be needed over there in a moment, please bring it over already. With this line, unified memory is often nearly as fast as copying by hand. Without it the kernel trips over every single page.</p>
+<h3>A mistake that everybody makes when measuring</h3>
+<p>You want to know how long the copying takes, and write down the time before and after <code>cudaMemcpy</code>. The result is too large. You look for the reason and don&rsquo;t find it. If a kernel was started just before it, <code>cudaMemcpy</code> first waits for this kernel, and you have measured both together. The slip on the counter from chapter 2.2 again. So first wait, then start the watch, then copy. Or use the events from the program above, which note down the time on the card itself.</p>
+<p>A second trap: the very first copying in a program is always slow, because the driver is still setting everything up. Do it once without measuring, and only then in earnest.</p>
 {code('copy')}
+<p>Let the last line of the output sink in. The same 256 megabytes take 19 milliseconds over the road of a laptop, 11 over that of a desktop computer, and within the card&rsquo;s own memory 0.17. That is a factor of over sixty between the last two. The storeroom that seemed so far away earlier on is a paradise compared with the road to the other village. Bring things over once, and let them stay there.</p>
 {nb('03-memory-and-timing.ipynb', 'Notebook: copies, pinned memory and honest timing', 'CUDA events, pageable against pinned copies, and Amdahl with the copy time.')}
 ''', kw=['pageable', 'pinned memory', 'cudaMallocHost', 'unified memory', 'cudaMallocManaged', 'prefetch', 'PCIe', 'copy time'])
 
 K.lesson('levels', 'From intuition to research', f'''
+<h3>From the lips to the storeroom</h3>
 {ladder(
     '<p>Close memory is small and fast, far memory is big and slow. Keep the things you use again and again close by.</p>',
     '<p>Registers (thread), shared (block), global (all, host too), constant (all, read only, broadcast), local (private, but in DRAM). Copy time = bytes ÷ bandwidth. Pinned memory is needed for async copies.</p>',
     '<p>A good kernel loads each byte from DRAM once and reuses it many times from registers and shared memory. That is the idea of tiling (chapters 5.2 to 5.4). The roofline (chapter 4.2) turns this into numbers.</p>',
     '<p>Hopper adds distributed shared memory between the blocks of a cluster and the Tensor Memory Accelerator, which copies whole tiles from global to shared memory without using threads.</p>')}
+<h3>A second example: the stained glass of Maramureș</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>In Maramureș in the north of Romania, Ilinca paints icons on the back of glass, as her grandmother did. Now a museum shop has ordered 400 small ones, and she has asked her brother Radu and two neighbours to help. They sit at a round table in the kitchen.</p>
+<p>On the first evening everybody has a brush and fetches the paint from the shed, where the big tins stand. For every colour you go out, open the tin, dip in, come back. It is winter. After two hours they have finished nine icons, and the path to the shed is trodden down like a road.</p>
+<p>On the second evening Radu counts. An icon has about sixty strokes, and in between there are fifty walks. A stroke lasts four seconds, a walk one minute. &ldquo;We&rsquo;re not painters,&rdquo; he says, &ldquo;we&rsquo;re walkers.&rdquo; They bring in one small jar of each colour and put it in the middle of the table. Now fifty walks have become fifty movements of the hand. After two hours there are 70.</p>
+<p>Ilinca notices something else. The gold is needed by everybody at the same time, for the halo, always as the last step. And everybody bends over the same jar. So she does it differently: when all of them have got that far, she goes round once with the jar and puts a drop on everybody&rsquo;s saucer. One round, four drops.</p>
+<p>On the third evening a neighbour has the idea of putting all the colours that you need in the next ten minutes on your own saucer. It is quicker again. But the saucer is small. When she tries to put eleven colours on it, they run into each other, and she has to go out into the shed for clean water. She stays with six.</p>
+<p>Radu, who teaches computer science at the school in Baia Mare, has a photo of the table hanging in his classroom. There are arrows on it: saucer, jar, shed. Under the photo there are three numbers, 1, 25, 600. The pupils ask him what the drop of gold is. &ldquo;That comes on Thursday,&rdquo; he says.</p>
+<h3>A wrong belief: the cache will sort it out</h3>
+<p>With a CPU this is often true. It has several large caches and a great deal of hardware that guesses what you will need next. With a graphics card there is much less cache for each worker. An L2 of 40 megabytes on an A100 sounds like a lot. Divided among 108 rooms with 2,048 workers each, less than 200 bytes are left for each. That is fifty numbers. Nothing sorts itself out there. If you want something to be close by, you have to put it there yourself, and that is what shared memory is for.</p>
+<h3>What you should take with you</h3>
+<p>There are five places, and they differ in who can see them, for how long they exist and how far away they are. Registers belong to a worker, shared memory to a block, global memory to everybody. Constant memory is read out aloud once for a whole warp. Local memory is private and nevertheless far away. A cache isn&rsquo;t a place but a habit. Calculation costs a second, fetching costs ten minutes, and the road to the CPU is longer still. So bring things over once and use them often.</p>
+<p>Something for today: watch yourself while cooking, and count how often you walk to the refrigerator and how often to the cutlery drawer. Then put everything for one dish next to the chopping board before you begin, and count again. You have just written your first tiled kernel.</p>
 ''', kw=['ladder', 'reuse', 'distributed shared memory', 'TMA'])
 
 K.quiz('e', 'A normal local variable like int i lives in', ['Global memory', 'A register', 'Shared memory', 'Constant memory'], 1,
