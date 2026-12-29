@@ -114,42 +114,66 @@ print("Batch TD:   ", {s: round(V[s], 3) for s in ("A", "B")})
 ''', long=True)
 
 K.lesson('idea', 'Learning without a model: Monte Carlo prediction', f'''
+<h3>The tasting that takes a whole meal</h3>
+<p>You move to a new town, and on the corner there is a restaurant. How good is it? There is no rule book. Nobody gives you the recipe or the chance of the soup being oversalted. But you can go there. You eat, and afterwards you know: today 7 out of 10. You go again: 4. Then 8. After twenty evenings you have an average, and it is quite reliable.</p>
+<p>You have found out something about the world without knowing its rules. You have only lived in it and taken notes. This is called the Monte Carlo method, after the town with the casino, because it works with chance and many repetitions.</p>
 {src('Sutton and Barto (2018) sections 5.1 and 5.2, and example 6.2 (the random walk).')}
+<p>Now a somewhat more interesting case. You do not want to know only how good the restaurant is but how good it is to be sitting at the bus stop at six o&rsquo;clock, on the way there. Or to be standing in the car park. So you write down after each evening: today I was at the bus stop, in the car park and at the table, and at the end it was a 7. Then all three places get the 7 on their list. Next time perhaps you were at the bus stop, missed the bus, and it was a 3. After many evenings each place has its average. It says how the evening usually ends when one is there.</p>
 {wwh('When the transition probabilities are unknown, the agent can still learn values from experience. <b>Monte Carlo</b> (MC) prediction plays whole episodes and, for each state visited, averages the returns that actually followed it. <b>First visit</b> MC counts only the first visit to a state in an episode, <b>every visit</b> MC counts them all.',
      'Most real problems have no model: nobody can write down the chance of every outcome in a game against people, or in a robot’s contact with the floor. MC needs only the ability to run episodes, in the world or in a simulator, and its estimates have no bias because they average real returns.',
      'Run an episode with the policy. Walk backwards through it to compute the return G from each step. Update V(s) towards G with a running average or a small constant step size. Repeat for many episodes.')}
 {run('mc_prediction')}
+<p>Five places in a row, A to E. In the middle somebody starts and tosses a coin: left or right. Whoever comes out on the right gets 1, on the left 0. The value of a place is therefore the chance of coming out on the right, a sixth to five sixths. We know this because it is so simple. The program does not know it.</p>
+<p>After one evening: it came out on the right, so every place that was visited gets a 1. This is a wild exaggeration. After ten evenings the error is 0.115, after a hundred 0.095, after a thousand 0.011. It gets there. But it takes its time, and it has a peculiarity: it learns nothing at all during the evening. Only when it is over does it take out its notebook.</p>
 {note('The walk starts in C and moves left or right at random. Reaching the right end gives 1, so the true value of a state is its chance of finishing on the right: 1/6 to 5/6. After one episode MC knows only that one walk ended on the right. After 1,000 episodes its averages are within 0.011 of the truth (RMS error). MC is unbiased but needs many episodes because single returns vary a lot.', 'exam')}
 {fxs(fx('Monte Carlo update', 'V(S<sub>t</sub>) &larr; V(S<sub>t</sub>) + &alpha;[G<sub>t</sub> &minus; V(S<sub>t</sub>)]', 'Target: the full return G<sub>t</sub>. Waits for the episode to end.', key=True),
      fx('Sample average form', '&alpha; = 1 / N(S<sub>t</sub>)', 'Converges to v<sub>&pi;</sub> by the law of large numbers.'))}
 ''', kw=['Monte Carlo prediction', 'first visit', 'every visit', 'model free', 'return', 'random walk'])
 
 K.lesson('td', 'Temporal difference learning: TD(0)', f'''
+<h3>The driver who learns at every junction</h3>
+<p>You are driving home and think: &ldquo;30 minutes.&rdquo; After five minutes you turn onto the main road, and it is jammed. Now you think: &ldquo;From here another 35.&rdquo; Do you have to wait until you get home to learn that the first estimate was too optimistic? Of course not. You know it now. At the beginning you had said 30. Five are over, 35 are still to come, that makes 40. So you were 10 out, and next time, when you set off in weather like this, you will say something more like 35.</p>
+<p>The trick: you corrected one guess by means of another guess. You do not know yet how long it will really take. But your guess at the main road is better than the one at the front door, since you are closer and know more.</p>
+<p>This is temporal difference learning, TD for short. At every step one compares: what did I think before? And what do I think now, one step later, with the reward I have just received? The difference between these is the surprise, and one corrects the old opinion by a piece of it.</p>
 {src('Sutton, Learning to Predict by the Methods of Temporal Differences (1988), and Sutton and Barto (2018) sections 6.1 to 6.3.')}
 {viz('mltdstep')}
+<p>In the animation you watch a single evening. The walker steps from place to place, and after every step a number moves. In the first few steps nothing happens at all, because all the places think the same and there is no surprise. Only the last step out of the door brings news. In the next evening this news travels one place further back. Then turn alpha up. The numbers jump. Turn it down, and they creep.</p>
 {wwh('<b>Temporal difference</b> (TD) learning updates after every single step. Its target is the reward just received plus the discounted current estimate of the next state: r + &gamma;V(s&prime;). The gap between target and old estimate is the <b>TD error</b> &delta;. Using an estimate to update an estimate is called <b>bootstrapping</b>.',
      'TD learns during the episode, works for tasks that never end, and its targets vary much less than full returns, so it usually learns faster than MC. It is the core of Q learning, SARSA, actor critic methods and DQN. Tesauro’s TD-Gammon learned to play backgammon at world class level with it in the early 1990s.',
      'After each step compute &delta; = r + &gamma;V(s&prime;) &minus; V(s) and set V(s) &larr; V(s) + &alpha;&delta;. Terminal states have value 0. Keep &alpha; small and constant for drifting problems, or shrink it over time for exact convergence.')}
 {run('td_prediction')}
+<p>After the first evening only one single number has changed, E from 0.5 to 0.55. From there somebody walked out on the right and received 1. After a hundred evenings the error is 0.075, Monte Carlo was at 0.095. But after a thousand it is still at 0.071, and Monte Carlo is at 0.011. So this one is quicker at first and then trembles around the truth. The reason is alpha, which is fixed at 0.1. It listens to every new evening just as closely as to the first. If one makes alpha smaller over time, the trembling stops.</p>
 {note('TD reaches an error of 0.075 after 100 episodes, against MC’s 0.095 in the previous program. With a constant &alpha; of 0.1 it then keeps fluctuating around the truth (0.071 after 1,000 episodes) instead of settling, while MC with sample averages kept improving. A constant step size trades exact convergence for the ability to track change.', 'exam')}
 {fxs(fx('TD(0) update', 'V(S<sub>t</sub>) &larr; V(S<sub>t</sub>) + &alpha;[R<sub>t+1</sub> + &gamma;V(S<sub>t+1</sub>) &minus; V(S<sub>t</sub>)]', 'Target: one reward plus a guess.', key=True),
      fx('TD error', '&delta;<sub>t</sub> = R<sub>t+1</sub> + &gamma;V(S<sub>t+1</sub>) &minus; V(S<sub>t</sub>)', 'Also the signal dopamine neurons appear to carry (Schultz, Dayan and Montague, 1997).', key=True),
      fx('MC error as TD errors', 'G<sub>t</sub> &minus; V(S<sub>t</sub>) = &Sigma;<sub>k&ge;t</sub> &gamma;<sup>k&minus;t</sup> &delta;<sub>k</sub>', 'If V does not change during the episode.'))}
+<p>In the second formula there is a remark about the brain that is worth a moment. In monkeys, nerve cells were measured that release the substance dopamine. They do not fire when there is juice. They fire when there is more juice than expected. If the animal already knows that it is coming, they stay calm. If the expected juice does not come, they fall silent. This is precisely the surprise in our formula. The formula came from computer scientists, and the brain had apparently had it for a long time.</p>
 ''', kw=['temporal difference', 'TD(0)', 'TD error', 'bootstrapping', 'TD target', 'TD-Gammon', 'dopamine'])
 
 K.lesson('compare', 'Monte Carlo against TD: bias, variance and batch learning', f'''
+<h3>The one who waits and the one who guesses</h3>
+<p>Two people learn the same route. The first one writes down only what the clock says on arrival. The second corrects themselves at every junction. Who learns better?</p>
 {src('Sutton and Barto (2018) sections 6.2 and 6.3, figure 6.2 and example 6.4.')}
+<p>The first one is honest. What they write down really happened. But it contains everything that happened along the way, including the dropped ice cream and the herd of sheep. That fluctuates a lot. The second takes only one single step of truth and then trusts their next guess. That fluctuates little. But if the next guess is nonsense, they learn nonsense, at least at the beginning.</p>
 {viz('mlmctd')}
+<p>In the second animation both run side by side, and you see how large their error is. Take the standard settings first. Then turn the step size for TD up to 0.3 and see how the line drops quickly and then gets stuck. Then give Monte Carlo a large step. It becomes restless, because each evening pulls it over to the other side.</p>
 {wwh('MC targets (whole returns) are <b>unbiased but high variance</b>: they include the randomness of every later step. TD targets are <b>biased but low variance</b>: they depend on one step of randomness plus a guess that may be wrong. On the same fixed data, MC finds the values that best fit the observed returns, while batch TD finds the values of the <b>most likely Markov model</b> behind the data.',
      'Knowing why TD usually wins, and when it does not, helps choose between them. TD exploits the Markov property. If the state is not truly Markov, MC can be safer.',
      'Compare them on the same episodes with several step sizes, as below, and look at the error curves over time. For batch data, replay the whole set many times with small steps until the values settle.')}
 {run('mc_vs_td')}
+<p>A hundred experiments, averaged. After 100 evenings TD with a small step is at 0.035 and Monte Carlo at 0.094, no matter which of the two steps. Almost three times as good. And with the large step TD is the fastest at the beginning, 0.095 after only ten evenings, but then it remains stuck at 0.07. The pattern is always the same: large steps learn quickly and tremble afterwards.</p>
 {note('Averaged over 100 runs, TD with &alpha; = 0.05 reaches an error of 0.035 after 100 episodes, against 0.094 for MC with either step size. TD with a large &alpha; of 0.15 is fastest early (0.095 after 10 episodes) but then stalls near 0.07, because each step jumps too far. Step size matters as much as the method.', 'exam')}
+<h3>One evening and an argument</h3>
+<p>Now a riddle over which clever people have argued. Eight evenings. Once you were in A, then in B, and at the end there was nothing. Six times you were only in B, and there was 1. Once you were only in B, and there was nothing. How much is B worth? 6 out of 8, 0.75, everybody agrees. And how much is A worth?</p>
 {run('batch_mc_td')}
+<p>Monte Carlo says 0. &ldquo;I was in A once, and at the end there was nothing. Those are the facts.&rdquo; TD says 0.75. &ldquo;From A one always goes to B. And B is worth 0.75. So A is too. That it went wrong that one time was bad luck in B and has nothing to do with A.&rdquo;</p>
+<p>Both are right, each in their own way. The first describes what was. The second has understood how the world is built and uses it. If you had to bet on the ninth evening, you would bet with TD. This is where its strength comes from: it uses the experiences of B to understand A better.</p>
 {note('Eight episodes: A then B with no reward once, then B alone six times with reward 1 and once with 0. Both methods give V(B) = 0.75. MC gives V(A) = 0, because the only return seen after A was 0. Batch TD gives V(A) = 0.75, because A always led to B and B is worth 0.75. TD’s answer is the one a Markov model of the data implies, and it usually predicts future data better.', 'tip')}
 ''', kw=['bias variance trade off', 'MC vs TD', 'batch TD', 'certainty equivalence', 'step size'])
 
 K.lesson('nstep', 'Between the two: n step TD and TD(&lambda;)', f'''
+<h3>How long do you wait before you speak</h3>
+<p>Between &ldquo;correct at every step&rdquo; and &ldquo;wait until the end&rdquo; there is a lot of room. One could wait for three steps and then guess. In driving that would be: do not correct at every traffic light but at every third.</p>
 {src('Sutton and Barto (2018) chapters 7 and 12, and Singh and Sutton (1996).')}
 {wwh('<b>n step TD</b> uses n real rewards and then bootstraps: G<sub>t:t+n</sub> = R<sub>t+1</sub> + &gamma;R<sub>t+2</sub> + ... + &gamma;<sup>n&minus;1</sup>R<sub>t+n</sub> + &gamma;<sup>n</sup>V(S<sub>t+n</sub>). n = 1 is TD(0), and n = &infin; is Monte Carlo. <b>TD(&lambda;)</b> averages all n step returns with weights (1 &minus; &lambda;)&lambda;<sup>n&minus;1</sup>, and <b>eligibility traces</b> compute this online, step by step.',
      'An intermediate n often beats both ends: fewer steps of variance than MC, less reliance on wrong guesses than TD(0). Eligibility traces also solve the <b>credit assignment</b> problem neatly: each TD error is shared among recently visited states, more for more recent ones.',
@@ -159,15 +183,18 @@ K.lesson('nstep', 'Between the two: n step TD and TD(&lambda;)', f'''
     ['n step TD', 'n rewards + &gamma;<sup>n</sup>V', 'Medium', 'Medium', 'n steps late'],
     ['TD(&lambda;)', 'Weighted mix of all n step returns', 'Tunable', 'Tunable', 'Every step, with traces'],
     ['Monte Carlo', 'Full return G', 'None', 'Highest', 'End of episode']])}
+<p>That is n-step TD. And then there is a version in which one does not have to decide, but takes a mixture of all of them. It is called TD(λ), and it works with footprints. Every place that you walk through gets a fresh footprint. With every further step the old ones fade a little. When a surprise comes, all the places get a piece of it, the more the fresher their footprint is.</p>
 {steps('TD(&lambda;) with accumulating traces, one step', [
     'Compute &delta; = r + &gamma;V(s&prime;) &minus; V(s).',
     'Increase the trace of the current state: e(s) &larr; e(s) + 1.',
     'For every state x: V(x) &larr; V(x) + &alpha;&delta;e(x).',
     'Decay every trace: e(x) &larr; &gamma;&lambda;e(x).',
     'Move to s&prime;. At the end of an episode reset all traces to 0.'])}
+<p>You can see why this is clever. In the simple version the news of the treasure only creeps back by one place per evening. With footprints it reaches everybody who was there on the same evening. The ones just now a lot, those from long ago a little.</p>
 ''', kw=['n step TD', 'TD lambda', 'eligibility traces', 'lambda return', 'credit assignment'])
 
 K.lesson('versus', 'Prediction methods compared', f'''
+<h3>Three ways of learning about a restaurant</h3>
 {versus('Three ways to estimate v<sub>&pi;</sub>', ['', 'Dynamic programming', 'Monte Carlo', 'Temporal difference'], [
     ['Needs a model', 'Yes', 'No', 'No'],
     ['Bootstraps', 'Yes', 'No', 'Yes'],
@@ -176,9 +203,12 @@ K.lesson('versus', 'Prediction methods compared', f'''
     ['Bias, variance', 'No sampling noise', 'Unbiased, high variance', 'Biased, low variance'],
     ['Uses the Markov property', 'Yes', 'No', 'Yes']],
     'use DP when you have the model, TD as the default when learning from experience, and MC when episodes are short and the state may not be Markov.')}
+<p>The first has the recipe and calculates how it will taste. The second eats up everything and then judges. The third tastes after every spoonful and changes their opinion as they go.</p>
+<p>Which do you take? If you have the rules, calculate. If not and the evenings are short, Monte Carlo is wonderfully simple and does not fool itself. If the evenings are long or never end, as with a heating system, then it has to be TD, because Monte Carlo would wait for the end for ever. And in case of doubt something in between, with four or five steps. In practice this is very often the best.</p>
 ''', kw=['DP vs MC vs TD', 'bootstrapping vs sampling', 'model free prediction'])
 
 K.lesson('maths', 'The maths, all in one place', f'''
+<h3>Everything on one card</h3>
 {fxs(fx('Return', 'G<sub>t</sub> = R<sub>t+1</sub> + &gamma;G<sub>t+1</sub>', 'The Monte Carlo target.', key=True),
      fx('TD(0)', 'V(s) &larr; V(s) + &alpha;[r + &gamma;V(s&prime;) &minus; V(s)]', 'The TD target bootstraps.', key=True),
      fx('n step return', 'G<sub>t:t+n</sub> = &Sigma;<sub>k=0</sub><sup>n&minus;1</sup> &gamma;<sup>k</sup>R<sub>t+k+1</sub> + &gamma;<sup>n</sup>V(S<sub>t+n</sub>)', 'n = 1 TD(0), n = &infin; MC.', key=True),
@@ -192,15 +222,30 @@ K.lesson('maths', 'The maths, all in one place', f'''
     'Suppose the episode later ends on the right, so the return from s is G = 1.',
     eq('MC: V(s) = 0.5 + 0.1 &times; (1 &minus; 0.5) = 0.55'),
     'TD moved towards its neighbour’s guess at once. MC waited and moved towards what really happened.'])}
+<p>The same evening, two notes. TD sees: I was at 0.5, now I am at a place worth 0.7. A bit better than I thought, so 0.52. Monte Carlo waits and sees at the end the 1. Much better than I thought, so 0.55. The second takes the larger step. Next time it may lose, and then it takes a large step back. In this way one of them walks steadily and the other staggers, and both are heading for the same place.</p>
 {deep('Why TD converges, and when it can fail', '<p>For a fixed policy and a table of values, TD(0) converges to v<sub>&pi;</sub> with probability 1 if every state is visited infinitely often and the step sizes meet the Robbins Monro conditions (Sutton 1988, Dayan 1992, Jaakkola, Jordan and Singh 1994). With linear function approximation and on policy data, TD converges to a point close to the best linear fit (Tsitsiklis and Van Roy, 1997). The danger appears when three things combine, which Sutton and Barto call the <b>deadly triad</b>: function approximation, bootstrapping and off policy training. Then values can diverge, which is why DQN needs extra tricks such as target networks (chapter 3.1).</p>')}
+<p>The box contains a warning for later. As long as every place has its own line in a table, TD is safe. If one replaces the table with a network, learns from other people&rsquo;s experience and at the same time corrects guesses with guesses, then the numbers can grow without limit. Each of the three alone is harmless. All three together are called the deadly triad. We will meet it again in the chapter on deep Q networks.</p>
+<h3>A second example: the delivery bikes of Bhubaneswar</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>In Bhubaneswar a small kitchen delivers lunch by bicycle. Customers ring up and ask: &ldquo;When will it arrive?&rdquo; Meera, who answers the phone, always says &ldquo;40 minutes&rdquo;. Sometimes it is 25, sometimes 70. People are annoyed about both.</p>
+<p>Her brother Arjun wants to do it properly. A delivery goes through stations: ordered, cooked, packed, on the bike, over the railway crossing, at the door. For each station he would like to know: from here, how much longer?</p>
+<p>First he does it the honest way. The riders write down the time of arrival, and in the evening every station gets its number. After three weeks he has averages, but they jump about terribly. On one day the crossing was closed for twenty minutes, and because of that even &ldquo;ordered&rdquo; has got worse, although the kitchen had nothing to do with it. He would need months until this evens out.</p>
+<p>Then he changes it. Each time an order moves on by one station, he compares. &ldquo;Packed&rdquo; says 22 minutes to go. Four minutes later it is on the bike, and &ldquo;on the bike&rdquo; says 21 to go. So it was 25 and not 22, so &ldquo;packed&rdquo; gets a small piece more. Nobody has to wait for the arrival. The kitchen&rsquo;s stations are now corrected dozens of times a day, and the closed crossing only appears where it belongs, at &ldquo;on the bike&rdquo;.</p>
+<p>After one week Meera is saying different numbers. &ldquo;Twenty-eight minutes.&rdquo; &ldquo;Forty-five today, the kitchen is full.&rdquo; In four out of five cases it is right to within five minutes.</p>
+<p>Then the municipality builds a bridge over the railway line. Overnight it is eight minutes quicker. The average of the last three months would have needed weeks to notice. With Arjun&rsquo;s method &ldquo;on the bike&rdquo; drops by a good piece on the very first day, and the next day &ldquo;packed&rdquo;, and then &ldquo;cooked&rdquo;. The good news travels backwards, one station a day, exactly as in the animation.</p>
+<p>One thing goes wrong at the beginning. He had started all the stations at 0 minutes. On the first morning the phone says: &ldquo;It&rsquo;ll be there in 0 minutes.&rdquo; Since guesses are being corrected with guesses, the first ones were all nonsense. Now he starts with Meera&rsquo;s 40, which was not so bad.</p>
+<h3>A wrong belief: correcting a guess with a guess leads nowhere</h3>
+<p>It sounds like two blind people leading each other. But it is not quite like that. In each step there is a tiny piece of truth: the reward and the real next place. Four minutes really have passed. And at the last station there is no guess any more, the food is there. From there the truth seeps back station by station. The guesses only pass it on.</p>
 ''', kw=['TD update formula', 'n step return', 'lambda return', 'eligibility trace', 'Robbins Monro', 'deadly triad'])
 
 K.lesson('levels', 'From beginner to expert', f'''
+<h3>From the menu to the bridge</h3>
 {ladder(
     '<p>Without a map of the world, you can still learn how good each place is: either wait to see how things end (Monte Carlo) or adjust after every step using your next guess (TD).</p>',
     '<p>Code first visit MC and TD(0), compute TD errors, compare their learning curves, and choose a step size.</p>',
     '<p>Explain bias and variance of MC and TD targets, batch TD as the certainty equivalence estimate, n step returns and TD(&lambda;) with eligibility traces.</p>',
     '<p>Study convergence proofs, TD with function approximation and the deadly triad, true online TD(&lambda;), emphatic TD, and the TD error as a model of dopamine signals.</p>')}
+<p>First you eat up everything and take the average. Then you correct yourself at every junction. After that you know why one is honest and restless and the other calm and biased. And at last you choose how many steps to wait, and you know that the good news always travels from the back to the front.</p>
 {grow('Explain how values can be learned from experience alone.',
       'Implement and compare MC and TD prediction.',
       'Analyse bias, variance and convergence of TD methods.')}
@@ -289,6 +334,8 @@ K.lesson('leetcode', 'LeetCode practice', leet('<p>MC and TD keep running estima
          kw=['LeetCode', 'sliding window', 'queue', 'deque', 'prefix product', 'streams'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<h3>What you should take with you</h3>
+<p>Without a rule book one learns by living. Monte Carlo waits for the end and is honest but restless. TD corrects itself after every step with the help of its own next guess and is calm and quick, but it depends on a sensible beginning. The surprise is: reward plus value of the next place minus old value. Between the two there is everything from one step to infinitely many. And if the evening never ends, only TD can learn.</p>
 {recap([
     '<b>Monte Carlo</b> averages real returns after episodes end. No model, no bias, high variance.',
     '<b>TD(0)</b> updates every step towards r + &gamma;V(s&prime;). The <b>TD error</b> &delta; drives learning. It bootstraps.',
@@ -297,6 +344,7 @@ K.lesson('recap', 'Chapter summary', f'''
     '<b>n step TD</b> and <b>TD(&lambda;)</b> sit between TD(0) and MC. Eligibility traces share each TD error with recent states.',
     'Function approximation + bootstrapping + off policy data (the deadly triad) can diverge.'],
     'Reinforcement 2.3 turns prediction into control: SARSA, Q learning and expected SARSA on the cliff walk.')}
+<p>Something for today: when you set off, say out loud how long you will need. At three points along the way say it again. In the evening look at which of the four numbers was the best, and by how much each one corrected the one before it. You have collected three surprises, and each one could improve tomorrow&rsquo;s first guess.</p>
 {files('Three tasks: a TD(0) update, first visit Monte Carlo averages, and an n step return.')}
 ''', kw=['summary', 'recap'])
 
