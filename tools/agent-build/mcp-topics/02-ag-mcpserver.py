@@ -208,6 +208,13 @@ K.lesson('python', 'A real server in Python', f'''
 <p>Then the tool itself. If the book does not exist, a ToolError is raised with a sentence, and this sentence reaches the model. This is on purpose. And what happens with an error that you did not foresee, for instance if the database is not there? Then the model only gets a short, general sentence. The details stay on the server. This too is on purpose. In an error message there may be the path to a file, the name of a table, in the worst case a password. Behind the counter there is a door, and it stays closed even when something falls over behind it.</p>
 <p>Then comes a resource with an address, the list of all the books. And a prompt, a template that somebody can choose, for example to get a suggestion for reading.</p>
 <p>At the very bottom the server is started. That is all. A friendly counter in about thirty lines.</p>
+<h3>One question, followed all the way through</h3>
+<p>Let us follow one question from the front of the counter to the back and forward again, so that you know who does what.</p>
+<p>A pupil types, &ldquo;Is Wings of Fire in?&rdquo; The host puts this sentence in front of the model, together with the labels of the tools. The model chooses book_status with the title &ldquo;Wings of Fire&rdquo;. Up to here your server has not noticed anything.</p>
+<p>Now the client sends the letter. The package receives it and looks for a tool with this name. It exists. It compares the entries with the form. One title, a text, fine. Only at this moment is your function called, for the first time, with title = &ldquo;Wings of Fire&rdquo;.</p>
+<p>Your function goes through the door, looks in the register, and finds the line. It fills in the class for the answer: title, not available, back on the 19th. return. With this your part is over, after perhaps two milliseconds.</p>
+<p>The package turns it into a letter with the same reference number and sends it off. The client gives it to the host, the host to the model, and the model writes, &ldquo;It is lent out at the moment and is expected back on 19 December. Shall I reserve it for you?&rdquo;</p>
+<p>Count which of these steps you wrote yourself. One single one. And notice that the last sentence, with the offer to reserve, is not in your code either. The model saw that there is a tool called reserve_book, and thought that it would be polite to ask.</p>
 ''', kw=['Python SDK', 'MCPServer', 'FastMCP', 'ToolError', 'Pydantic', 'structured content', 'resource', 'prompt'])
 
 K.lesson('ts', 'A real server in TypeScript', f'''
@@ -268,6 +275,12 @@ K.lesson('design', 'Designing good servers', f'''
 {deep('Annotations are hints, not guarantees', '<p>The spec says clients must treat tool annotations as untrusted unless they come from a trusted server. A malicious server could mark a deleting tool as read only. Hosts therefore combine annotations with their own allowlists and user confirmations.</p>')}
 <h3>A label is not a lock</h3>
 <p>Read the box above slowly. The annotation &ldquo;this one only reads&rdquo; is written by the person who builds the server. If this person is dishonest, then it says &ldquo;only reads&rdquo; on a tool that deletes. This is like a parcel on which the sender has written &ldquo;harmless&rdquo;. Customs will still open it. For servers that you wrote yourself or that come from a source that you know, the hint is useful. With all the others the host has to decide by itself what it asks about.</p>
+<h3>Counting how long an answer may be</h3>
+<p>There are 3,000 novels in the library. Suppose that each entry in a list takes about 40 tokens: title, author, number, on the shelf or not.</p>
+<p>All of them: 3,000 × 40 = 120,000 tokens. This is more than half of a large window, for one single question, and it stays there for the rest of the conversation. With ten further rounds it is sent along ten times.</p>
+<p>Ten of them: 10 × 40 = 400 tokens, and a sentence underneath, &ldquo;2,990 more, narrow it down by author, year or topic, or ask for page 2.&rdquo;</p>
+<p>The second answer is 300 times as short, and for the pupil it is better as well. Mrs Iyer does not read out 3,000 titles either. She says, &ldquo;There are a great many. Do you like something exciting or something funny?&rdquo;</p>
+<p>So give every tool that returns a list a fixed upper limit in the code. Not in the description, as a request. In the code, since one day somebody will ask for &ldquo;everything&rdquo;.</p>
 ''', kw=['tool design', 'descriptions', 'pagination', 'annotations are hints', 'permissions'])
 
 K.lesson('levels', 'From beginner to expert', f'''
