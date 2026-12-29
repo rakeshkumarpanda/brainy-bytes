@@ -118,6 +118,12 @@ K.lesson('why', 'Why we split documents into chunks', f'''
 <p>There is a second, quite mechanical reason. Embedding models read only up to a certain length. The well-known small one reads 256 pieces of words, about 180 words. What comes after that it silently throws away. No error, no warning. If you give it a page with 600 words, then two thirds of it do not exist for the search. Many people find this out after three months.</p>
 <h3>The quiet decision</h3>
 <p>Nobody likes to talk about cutting. It is in the second line of the example code, with a number that somebody has copied from somewhere. And yet it decides what can ever be found. If the sentence &ldquo;Electronics can be returned within&rdquo; is at the end of one piece and &ldquo;7 days&rdquo; at the beginning of the next, then there is no piece in the whole cupboard that contains the answer. No model in the world can mend this afterwards.</p>
+<h3>The same question with three ways of cutting</h3>
+<p>A handbook for a coffee machine, 40 pages. The question is, &ldquo;Why is the red light flashing?&rdquo;</p>
+<p>Cut into whole chapters: &ldquo;Troubleshooting&rdquo; is found, six pages. The answer is in there, together with 30 other faults. The model has to look for it, and you pay for six pages each time.</p>
+<p>Cut into single sentences: &ldquo;If it flashes, fill the tank.&rdquo; is found. Which light? The model says, &ldquo;Fill the tank&rdquo;, and it was the light for the descaling.</p>
+<p>Cut into sections with the heading: &ldquo;Troubleshooting > Red light: flashes slowly when the water tank is empty, quickly when the machine has to be descaled.&rdquo; One piece, four lines, everything is in it. The model asks, &ldquo;Is it flashing slowly or quickly?&rdquo; This is the answer that you would like to have from a good shop assistant.</p>
+<p>The model was the same all three times. So was the question.</p>
 ''', kw=['chunking', 'chunks', 'input limit', 'truncation', 'retrieval quality', 'document splitting'])
 
 K.lesson('size', 'Size and overlap', f'''
@@ -146,6 +152,9 @@ K.lesson('size', 'Size and overlap', f'''
     'Start in the middle, then test both directions on real questions.')}
 <h3>A sensible beginning</h3>
 <p>For ordinary texts: 300 to 500 tokens, so a longish paragraph or two, with about a tenth of overlap. Then test in both directions. For frequently asked questions one question with its answer is one piece, however long it is. For contracts a whole paragraph, even if it is long, since half a paragraph can mean the opposite.</p>
+<h3>What a change costs</h3>
+<p>If you change the size, everything has to be done again. All the documents have to be cut again, turned into numbers again and stored again. With 10,000 pages this is an hour and a few cents. With ten million it is a week.</p>
+<p>So do your trials with a small part. Take 200 pages from which your test questions come. Try three sizes on them, on one afternoon. Only then let it loose on everything. And write down next to each piece with which settings it was made. One day half of the cupboard will be cut in the old way and half in the new one, and then you will be glad about this line.</p>
 ''', kw=['chunk size', 'overlap', 'tokens', 'boundary', 'fixed size', 'trade off'])
 
 K.lesson('strategies', 'Smarter cuts: recursive, structural and semantic', f'''
@@ -187,6 +196,10 @@ K.lesson('context', 'Keep context with each chunk', f'''
 <h3>Half as many misses</h3>
 <p>In their tests the searches that failed became 49% fewer. Together with a careful sorting afterwards 67%. In absolute numbers: from 5.7 out of 100 to 1.9.</p>
 <p>This is more than most people get from a new, more expensive model. A piece of paper with an address on it.</p>
+<h3>What else belongs on the label</h3>
+<p>Besides the text there are things that nobody reads aloud, but that help with searching. They are called metadata.</p>
+<p>The source and the page, so that somebody can look it up. The date, so that the newer one wins. The language. The product, so that whoever asks about the K200 gets nothing about the K300. Who may read it. And a number for the document, so that you can find all of its pieces again when it is replaced. If this number is missing, then with every new version the old pieces stay lying in the cupboard, and after a year you have the holiday rules in there five times.</p>
+<p>It is like with jars in the cellar. The jam does not get any better because there is a label on it. But without one you will be opening twelve of them.</p>
 ''', kw=['contextual retrieval', 'heading path', 'metadata', 'chunk context', 'prompt caching', 'Anthropic 2024'])
 
 K.lesson('loaders', 'Getting clean text out of real files', f'''
@@ -207,6 +220,9 @@ K.lesson('loaders', 'Getting clean text out of real files', f'''
 <p>Take five documents at random. Look at what came out of them, with your own eyes, as text. Not whether it worked, but what is there. You will find &ldquo;Accept cookies&rdquo; 300 times, page numbers in the middle of sentences, and one file with nothing but question marks.</p>
 <p>Nobody wants to do this. Everybody who builds such systems for a living tells the same story: after weeks of trying out models they looked at the texts, and there it was.</p>
 {lab('Compare three chunkings', 'Take one long document you know. Make three chunkings: fixed 200 words, fixed 600 words, and by headings. Index each in a separate Chroma collection. Ask the same eight questions to all three and count how often the right passage is in the top 3. Write down which chunking won and why.')}
+<h3>Tables deserve a page of their own</h3>
+<p>Take a price list: rows are rooms, columns are seasons. &ldquo;Double room, winter 90, summer 140.&rdquo; As a table it is beautiful. Cut across, there is a piece that says &ldquo;90 140&rdquo;, without a heading.</p>
+<p>There are three ways of rescuing it. Write each row as a sentence: &ldquo;Double room: 90 euros in winter, 140 euros in summer.&rdquo; This can be found very well. Or keep the table in one piece, with its heading, and put one sentence in front of it that says what it is about. Or, if the table is long and people want to calculate with it, do not put it into this cupboard at all but into a proper database, and let the model ask there. &ldquo;Which is the cheapest room in August?&rdquo; is not a question for a search by meaning. It is a question for a calculation.</p>
 ''', kw=['document loaders', 'PDF', 'OCR', 'tables', 'PyMuPDF', 'Unstructured', 'Docling', 'Beautiful Soup', 'data cleaning'])
 
 K.lesson('levels', 'From beginner to expert', f'''
