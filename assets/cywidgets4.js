@@ -521,10 +521,11 @@ const CYP = (() => {
     title: 'A sandwich attack in the mempool',
     sub: 'Before a transaction is put in a block it waits in a public waiting room, the mempool. Priya wants to buy ETH with 20,000 USDC from a pool of 200,000 USDC and 100 ETH. She sets a slippage limit: the trade is cancelled if she would get too little ETH. A bot watches the mempool.',
     W: 640, H: 350,
-    params: [{ k: 'slip', label: 'Priya’s slippage limit', type: 'select', v: '0.05', opts: [['0.005', '0.5%'], ['0.02', '2%'], ['0.05', '5%'], ['0.1', '10%']] }],
+    params: [{ k: 'slip', label: 'Priya’s slippage limit', type: 'select', v: '0.05', opts: [['0.001', '0.1%'], ['0.005', '0.5%'], ['0.02', '2%'], ['0.05', '5%'], ['0.1', '10%']] }],
     tips: [
       { t: 'Play with a 5% limit. The bot buys just before Priya and sells just after her.', play: true },
-      { t: 'Choose 0.5%. There is almost no room to squeeze, so the bot’s profit falls below its fees and it does not attack.', set: { slip: '0.005' }, play: true }
+      { t: 'Choose 0.5%. The bot still attacks, but it earns less than a tenth.', set: { slip: '0.005' }, play: true },
+      { t: 'Choose 0.1%. There is almost no room to squeeze, so the bot’s profit falls below its fees and it does not attack.', set: { slip: '0.001' }, play: true }
     ],
     frames(p) {
       const slip = +p.slip, X = 200000, Y = 100, V = 20000, fair = buy(X, Y, V), minOut = fair * (1 - slip), gas = 30;
