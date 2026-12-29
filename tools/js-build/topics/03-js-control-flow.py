@@ -301,34 +301,59 @@ console.log(failures === 0 ? "All cases pass" : `${failures} case(s) failed`);
 
 PARTS = [
     part('if-else', '🔀', 'Making decisions with if and else', '''
-<p>An <code>if</code> statement runs a block only when a condition is truthy. <code>else if</code> adds more conditions, checked from the top, and the first one that matches wins.</p>
+<h3>At the ticket window</h3>
+<p>At the ticket window of a small open-air pool sits a woman with a small sign next to her. &ldquo;Children under six free. School pupils 3 euros. Everybody else 6 euros.&rdquo; A family comes. She looks at the youngest child and asks: under six. Yes, free. She does not go on reading. For the next child the answer is no, so she takes the next line: school pupil. Yes, 3 euros.</p>
+<p>This is exactly how a program decides. It has a list of questions, starts at the top, and as soon as one is answered with yes, it does what is written there and ignores the rest. The words for it are <code>if</code>, <code>else if</code> and <code>else</code>. The last one has no question. It takes everybody who is left over.</p>
 [[if-else]]
+<p>The program calculates the postage of a shop. Go through the five calls by hand. An order for 1200: is it zero or less, no. Is the customer a member or is it at least 999, yes. Postage 0. An order for 600 fails at the first two questions and gets a yes at the third: 40. A member with 300 pays nothing, because the second question asks for one <b>or</b> the other. The same 300 without membership falls through to the end: 80. And minus 5 is stopped at the first question.</p>
 <div class="tip">Order matters. Put the most specific condition first. If <code>total >= 500</code> came before <code>total >= 999</code>, a ₹1200 order would wrongly pay ₹40.</div>
-<h3>Guard clauses</h3>
-<p>Deep nesting is hard to read. Handle the bad cases first and return early, so the main logic stays at the left edge.</p>
-[[guard]]
-<div class="qa-box">Every <code>if</code> and <code>else</code> is a path that needs a test. The shipping fee above has five paths, so it needs at least five test cases, plus the boundary values 499, 500, 998 and 999. Branch coverage reports count exactly these paths.</div>
-
+<p>The order of the questions is part of the meaning. If the woman at the pool asked first &ldquo;Are you a person?&rdquo;, everybody would pay the same.</p>
+<p class="key">An if chain is read from top to bottom and the first true condition wins. So the strictest question belongs at the top and else takes everything that is left.</p>
+<h3>Four small films</h3>
+<p>Reading about branches is one thing, watching them is another. The next four animations show the same idea from the simplest to the most complicated form.</p>
 <p class="cf-intro">Step through it. The box that runs lights up yellow, the road already taken turns green, and the road not taken fades.</p>
+<p>The first one has a single question. If the answer is no, simply nothing happens.</p>
 <div class="viz" data-viz="pk" data-pk="cf-if" data-lang="javascript typescript"></div>
+<p>The second has two ways, and exactly one of them is taken.</p>
 <div class="viz" data-viz="pk" data-pk="cf-ifelse" data-lang="javascript typescript"></div>
+<p>The third is the chain from the ticket window. Pay attention to how the questions further down are never asked once one has said yes.</p>
 <div class="viz" data-viz="pk" data-pk="cf-elif" data-lang="javascript typescript"></div>
+<p>The fourth puts a question inside another question. The inner one is asked only by those who have got through the outer one.</p>
 <div class="viz" data-viz="pk" data-pk="cf-nested" data-lang="javascript typescript"></div>
+<h3>The doorman first</h3>
+<p>Questions inside questions quickly become hard to read. After the third level nobody knows any more which bracket belongs to what. There is a simple way out. A concert hall does not check the ticket in front of the stage, it checks it at the door. Whoever has no ticket goes home at once, and nobody inside has to think about it any more.</p>
+[[guard]]
+<p>The first three lines are the doorman. No cart, out. Empty cart, out. Unknown coupon, out. These lines are called <b>guard clauses</b>. Whoever gets past them has everything they need, and the real work stands below, flat and easy to read. For the last call it calculates 500 times 0.1 and reports 50 saved.</p>
+<div class="qa-box">Every <code>if</code> and <code>else</code> is a path that needs a test. The shipping fee above has five paths, so it needs at least five test cases, plus the boundary values 499, 500, 998 and 999. Branch coverage reports count exactly these paths.</div>
 ''', qa=True, qa_why='Each branch is a test case, and coverage tools measure how many branches your tests reach.',
         kw=['if', 'else', 'else if', 'condition', 'guard clause', 'early return', 'branch coverage', 'boundary value']),
     part('switch', '🎛️', 'switch and lookup tables', '''
-<p><code>switch</code> compares one value against many cases with <code>===</code>. Cases without a <code>break</code> or <code>return</code> fall through into the next one, which is useful for shared results and a classic bug otherwise.</p>
+<h3>The key board in the hotel</h3>
+<p>Behind the reception of a small hotel in Pushkar hangs a board with hooks. Room 1, room 2, room 3. The guest says a number, and the man reaches for the hook. He does not ask: &ldquo;Is it room one? No. Is it room two? No.&rdquo; He looks at one thing, the number, and goes straight to the right place.</p>
+<p>When all your questions concern the same value, <code>switch</code> says this more clearly than a long chain of <code>if</code>.</p>
 [[switch]]
-<p>When each case only picks a value, an object used as a lookup table is shorter and easier to extend.</p>
-[[lookup]]
-
+<p>In the first half there is a status, and for each status an icon. &ldquo;failed&rdquo; and &ldquo;broken&rdquo; stand directly below each other and share one result. <code>default</code> is the box for everything unknown, and &ldquo;flaky&rdquo; ends up there.</p>
+<p>The second half shows the famous trap. The value is 2, so the program jumps to <code>case 2</code> and prints &ldquo;two&rdquo;. But then it does not stop. It runs on into <code>case 3</code> and into <code>default</code>, because nobody has said stop. This is called <b>fall through</b>. Imagine a lift that lets you in on the second floor and then opens its doors on every floor above, although you wanted to get out at once. The word for getting out is <code>break</code>. In the first half it is not needed, since <code>return</code> leaves the whole function.</p>
 <p class="cf-intro">Step through it. The box that runs lights up yellow, the road already taken turns green, and the road not taken fades.</p>
 <div class="viz" data-viz="pk" data-pk="cf-switch" data-lang="javascript typescript"></div>
+<p>Step through it and watch how the value is compared with one case after the other. The comparison is a strict one. The text &ldquo;2&rdquo; does not match the number 2.</p>
+<p class="key">switch compares one value with many cases. Without break or return the program runs on into the next case, which is useful for shared results and otherwise a mistake.</p>
+<h3>A list on the wall is often enough</h3>
+<p>When every case only delivers a value, you do not need any instructions at all. A price list on the wall is no program. It is simply a table in which you look something up.</p>
+[[lookup]]
+<p>The object <code>ICONS</code> is this table. <code>ICONS[status]</code> looks up the row, and <code>?? "❓"</code> says what happens if there is none. A new status now means one new entry and no new line of logic. And a table like this can also come from a file or be tested on its own.</p>
+<p>There is a rule of thumb. If each case does something different, take <code>switch</code>. If each case only gives a different answer, take a table.</p>
 ''', kw=['switch', 'case', 'default', 'break', 'fall through', 'lookup table', 'object map']),
     part('loops', '🔁', 'Loops', '''
-<p>Loops repeat work. Pick the loop by what you are repeating over.</p>
+<h3>Stairs, buckets and a box of letters</h3>
+<p>Three people do something again and again, and each of them knows in a different way when it is over.</p>
+<p>The first one climbs the church tower. There are 214 steps, and she counts. The second one fills a rain barrel with a bucket. He does not know how many buckets it will take. He looks before each one: is it full yet. The third one sorts a box of letters. She does not count at all. She takes one after the other until the box is empty.</p>
+<p>These three are the three kinds of loops: <code>for</code> with a counter, <code>while</code> with a condition, and <code>for...of</code> for a collection.</p>
 <div class="viz" data-viz="lanes" data-k="loop"></div>
+<p>In the animation you see the first kind. Watch how three things take turns: the condition is checked, the body runs, the counter goes up. Then it starts again. At the end the counter is 4, the condition is false, and the loop is over. The 4 is never added.</p>
 [[loops]]
+<p>The output follows the code from top to bottom. <code>for</code> counts to three. <code>while</code> tries twice. <code>do...while</code> prints its line although the condition 10 < 5 is false from the start, because it asks only <b>after</b> the first round. It is like tasting soup. You have to have tasted once before you can decide whether to add salt.</p>
+<p><code>for...of</code> takes the three browsers out of the list. <code>for...in</code> takes the keys of an object, so name and role.</p>
 <div class="tw"><table class="jt"><tr><th>Loop</th><th>Use it when</th></tr>
 <tr><td><code>for (let i = 0; i &lt; n; i++)</code></td><td>you need the counter, or a fixed number of repeats</td></tr>
 <tr><td><code>for (const x of list)</code></td><td>you want each value of an array, string, Map or Set. The usual choice.</td></tr>
@@ -336,67 +361,116 @@ PARTS = [
 <tr><td><code>while (condition)</code></td><td>you do not know how many times, such as polling until something is ready</td></tr>
 <tr><td><code>do { } while (condition)</code></td><td>the body must run at least once</td></tr>
 </table></div>
-
+<p>If you are unsure, begin with <code>for...of</code>. In most programs you have a list and want to do something with every entry.</p>
+<p class="key">Use for...of to go through a list, for with a counter for a fixed number of rounds and while when you only know the condition for stopping.</p>
+<h3>The kinds in motion</h3>
 <p class="cf-intro">Step through it. The box that runs lights up yellow, the road already taken turns green, and the road not taken fades.</p>
+<p>First the counted loop. Look at the arrow that leads back up.</p>
 <div class="viz" data-viz="pk" data-pk="cf-for" data-lang="javascript typescript"></div>
+<p>Then <code>while</code>, which asks first and works afterwards.</p>
 <div class="viz" data-viz="pk" data-pk="cf-while" data-lang="javascript typescript"></div>
+<p>Then <code>do...while</code>, which works first.</p>
 <div class="viz" data-viz="pk" data-pk="cf-dowhile" data-lang="javascript typescript"></div>
+<p>Then the loop through a list.</p>
 <div class="viz" data-viz="pk" data-pk="cf-foreach" data-lang="javascript typescript"></div>
+<p>The next one shows a loop inside a loop. A clock works like this. For each single step of the hour hand the minute hand goes round completely.</p>
 <div class="viz" data-viz="pk" data-pk="cf-nested-loops" data-lang="javascript typescript"></div>
+<p>And the last one never stops. The condition stays true, because nobody changes the value it asks about. Such an <b>infinite loop</b> freezes a page completely.</p>
 <div class="viz" data-viz="pk" data-pk="cf-infinite" data-lang="javascript typescript"></div>
-<h3>break, continue and labels</h3>
-[[break-continue]]
-[[entries]]
 <div class="warn">A <code>while</code> loop whose condition never becomes false runs forever and freezes the page or the test. Every polling loop needs a timeout, as shown later in this chapter.</div>
-
+<h3>Leaving early and skipping</h3>
+<p>While sorting letters two things can happen. A letter is an advertisement, so you put it aside and take the next one. Or you find the letter you were looking for, so you stop, even though the box is not empty. The first is <code>continue</code>, the second is <code>break</code>.</p>
+[[break-continue]]
+<p>&ldquo;skip&rdquo; is left out without a word. At &ldquo;fail&rdquo; the loop ends, and the last &ldquo;pass&rdquo; is never looked at. The second half shows a <b>label</b>. <code>break</code> normally leaves only the innermost loop. With the word <code>outer:</code> in front of the outer loop you can say which one you mean. You will rarely need this. When you do, a function of its own with <code>return</code> is often easier to read.</p>
 <p class="cf-intro">Step through it. The box that runs lights up yellow, the road already taken turns green, and the road not taken fades.</p>
 <div class="viz" data-viz="pk" data-pk="cf-break" data-lang="javascript typescript"></div>
 <div class="viz" data-viz="pk" data-pk="cf-continue" data-lang="javascript typescript"></div>
+<h3>Number and content at the same time</h3>
+<p>Sometimes you need both, the entry and its position, or the key and its value.</p>
+[[entries]]
+<p><code>Object.entries</code> turns an object into pairs, and the loop takes each pair apart into a name and a score. <code>tests.entries()</code> does the same for a list and delivers the position along with it. It begins at 0, so the example adds 1 to number the lines as people do.</p>
 ''', kw=['for loop', 'while', 'do while', 'for...of', 'for...in', 'break', 'continue', 'label', 'Object.entries', 'infinite loop']),
     part('async-loops', '⏱️', 'Loops with async steps', '''
-<p>Test code is full of steps that take time: open a page, click, wait for a response. These steps return promises and are written with <code>await</code> ({{ch:js-async}} explains how they work). Loops and <code>await</code> have one trap that breaks many first test suites.</p>
+<h3>Three errands at once</h3>
+<p>A father gives his three children one errand each. &ldquo;You get bread, you get milk, you get the newspaper.&rdquo; Then he says: &ldquo;All done!&rdquo; and sits down. Nothing is done. He has only sent them off. If he wants to have breakfast, he has to wait until they are back.</p>
+<p>Many steps in programs are such errands. Opening a page, clicking, asking a server. They take time, and the program gets a receipt for each one, called a <b>promise</b>. With <code>await</code> it waits until the errand is finished. {{Ch:js-async}} explains all of this in detail. Here it is about one single trap, because nearly everybody falls into it.</p>
 [[foreach-await]]
+<p>Look at the first half of the output. &ldquo;forEach returned already&rdquo; stands <b>above</b> the three &ldquo;done&rdquo; lines. <code>forEach</code> has sent out the children one after the other and then reported that it was finished. That is not wrong. Its task is to call a function for every entry. Nobody has told it to wait for the result.</p>
+<p>In the second half stands <code>for...of</code> with <code>await</code>. Now the father waits at the door until the first child is back, and only then sends out the second one. &ldquo;every step finished&rdquo; stands at the end, where it belongs.</p>
 <ul>
 <li><code>array.forEach</code> calls the function for every item and does not wait for any of them. The loop is "finished" while the steps are still running.</li>
 <li><code>for...of</code> with <code>await</code> inside runs the steps one after another, in order. Use it for UI steps.</li>
 <li>To start many independent requests at once and wait for all of them, use <code>await Promise.all(list.map(async x => ...))</code>.</li>
 </ul>
+<p class="key">forEach does not wait for async steps. Use for...of with await when the steps must follow one another, and Promise.all when they may run at the same time.</p>
+<p>You may ask which of the two is right. It depends on the errands. If you fill in a form, the order matters: first the name, then the button. Take <code>for...of</code>. If you want to fetch the data of twenty products and they have nothing to do with each other, it would be a waste of time to go twenty times one after the other. Take <code>Promise.all</code>.</p>
 <div class="qa-box">In Playwright and WebdriverIO, <code>items.forEach(async item => await page.click(item))</code> makes clicks race each other and the test may end before they finish. Write <code>for (const item of items) await page.click(item)</code>. Cypress queues its commands, so a plain <code>forEach</code> with <code>cy</code> commands inside works there, which is one of the main differences between the tools.</div>
+<p>What makes this mistake so unpleasant is that it does not always show itself. On your own fast machine the errands are often back before anybody looks. On the slow test machine at night they are not. So a test fails that has been green for weeks, and nobody has changed anything.</p>
 ''', qa=['Playwright', 'WebdriverIO', 'Selenium', 'Cypress'], qa_why='Awaiting inside forEach is one of the most common causes of flaky UI tests.',
         kw=['forEach await', 'async loop', 'for of await', 'Promise.all', 'sequential', 'parallel', 'flaky test']),
     part('errors', '🧯', 'Throwing and catching errors', '''
-<p>Code signals a problem by <b>throwing</b> an error. The error travels up through the functions that called it until a <code>try</code> block catches it. If nothing catches it, the program stops.</p>
+<h3>The broken jar on the shelf</h3>
+<p>A new employee in a delicatessen drops a jar of olives. She could sweep the pieces under the shelf and say nothing. Then somebody finds them on Friday, and nobody knows what happened. Or she calls out: &ldquo;Broken glass in aisle three!&rdquo; The person who is responsible comes and takes care of it.</p>
+<p>In a program <code>throw</code> is this call. It says: here something is wrong and I cannot solve it at this point. The current function stops at once. The call travels upwards, from the function to the one that called it, and from there further up, until somebody catches it with <code>catch</code>. If nobody does, the program ends.</p>
 <div class="viz" data-viz="flow" data-k="trycatch"></div>
+<p>Step through the three ways. In the first one everything goes well, <code>catch</code> is skipped and <code>finally</code> runs. In the second one something breaks, the rest of <code>try</code> is left out and <code>catch</code> takes over. In the third one <code>catch</code> decides that this is not its business and passes the error on.</p>
 [[throw]]
+<p>Three amounts are withdrawn from a balance of 100. 30 works, 70 remain. &ldquo;ten&rdquo; is not a number, so a <code>TypeError</code> is thrown. 500 is too much, so a <code>RangeError</code>. After each of the three, &ldquo;finally always runs&rdquo; appears. Notice that the messages name the values: &ldquo;cannot withdraw 500, balance is 100&rdquo;. Whoever reads this at night does not have to guess.</p>
 <ul>
 <li>Throw <code>Error</code> objects (or subclasses such as <code>TypeError</code>), never plain strings. Only <code>Error</code> objects carry a stack trace.</li>
 <li><code>finally</code> runs whether the block passed, threw or returned. It is the place for cleanup.</li>
 <li>Catch only what you can handle. Rethrow everything else with <code>throw err</code>.</li>
 </ul>
-<h3>Custom errors and causes</h3>
-<p>A subclass of <code>Error</code> lets callers tell your error apart from others with <code>instanceof</code>. The <code>cause</code> option (ES2022) wraps a low level error in a clearer one without losing it.</p>
+<p class="key">throw reports a problem that cannot be solved here, catch handles what it understands and passes on the rest, and finally cleans up in every case.</p>
+<h3>Passing on the note without throwing it away</h3>
+<p>A customer calls the head office: &ldquo;My registration did not work.&rdquo; Head office asks the branch and learns: the age was filled in with letters. If they tell the customer only &ldquo;error 7&rdquo;, that helps nobody. If they tell him only &ldquo;not a whole number&rdquo;, he does not know what it is about. Good is both together: the registration failed, and the reason was this.</p>
 [[custom-error]]
-<h3>finally for cleanup</h3>
+<p>First the program creates an error class of its own, <code>ValidationError</code>, which also remembers the name of the field. <code>parseAge</code> throws it. <code>signUp</code> catches it, wraps it in a more understandable error and puts the original in as the <b>cause</b>. In the output you see both: &ldquo;sign up failed for asha@example.com&rdquo; and below it the reason, &ldquo;twenty&rdquo; is not a whole number.</p>
+<p>With <code>instanceof</code> the program first asks whether it knows this kind of error at all. Everything else is passed on with <code>throw err</code>. This is important. If you catch everything and say nothing, you are the employee who sweeps the pieces under the shelf.</p>
+<h3>Closing the door behind you</h3>
 [[finally-cleanup]]
+<p>Two tests, one passes and one fails. After both the browser is closed. If the closing stood at the end of <code>try</code>, it would be skipped in the second case, and after a hundred failed tests there would be a hundred open browsers. What has been opened belongs in <code>finally</code>: files, connections, browsers.</p>
 <div class="qa-box">A test runner is a giant <code>try</code>, <code>catch</code> and <code>finally</code>. Each test body runs inside <code>try</code>, a failed assertion is a thrown error, and <code>afterEach</code> hooks run like <code>finally</code>. That is why a failed assertion stops the rest of that test but not the suite.</div>
 ''', qa=['Jest', 'Playwright', 'Mocha'], qa_why='An assertion failure is a thrown error. Knowing how errors travel explains how runners report and clean up.',
         kw=['throw', 'try', 'catch', 'finally', 'Error', 'TypeError', 'RangeError', 'custom error', 'instanceof', 'error cause', 'rethrow', 'cleanup']),
     part('polling', '⏳', 'Polling and retry loops', '''
-<p>Two loops sit at the centre of every test framework. You will rarely write them yourself, but knowing how they work explains timeouts, flaky tests and the options every tool offers.</p>
-<h3>Wait until something is true</h3>
+<h3>Is the cake done yet</h3>
+<p>The recipe says 40 minutes. But every oven is different. An inexperienced baker sets the clock to 40 and takes the cake out, whether it is raw or black. An experienced one looks through the window after 30 minutes, again after 33, again after 36, and takes it out when it is ready. And if it is still liquid after 70 minutes, she knows that something is wrong with the oven and stops.</p>
+<p>This is a <b>polling loop</b>: check, wait a little, check again, and give up after a limit. It is at the heart of every test tool.</p>
 [[wait-for]]
+<p><code>waitFor</code> receives a function that checks and two numbers, the limit and the pause. In the first use an order becomes ready at the fourth check, and the program reports <code>attempt: 4</code>. In the second use the condition never becomes true. After 200 milliseconds, with checks at about 0, 50, 100, 150 and 200, it gives up after 5 attempts. The message tells you what happened, and the program does not hang forever.</p>
 <div class="viz" data-viz="wait"></div>
-<p>Playwright's auto-waiting, <code>expect.poll</code>, Cypress retry-ability, WebdriverIO's <code>waitUntil</code> and Selenium's <code>driver.wait</code> are all versions of this loop: check, wait a short interval, check again, fail with a clear message after the timeout.</p>
-<h3>Retry an action that sometimes fails</h3>
+<p>With the slider you decide when the button appears. The upper row sleeps for two seconds, no matter what. The lower row clicks as soon as the button is there. Push the slider beyond two seconds: the fixed sleep now clicks into nothing, and the waiting one still works. Push it far to the left: the fixed sleep wastes nearly two seconds, and in a suite with 500 tests that adds up to a quarter of an hour.</p>
+<p class="key">Wait for a condition and not for a fixed time. Check, pause briefly, check again, and always set a limit after which you give up.</p>
+<p>Playwright, Cypress, WebdriverIO and Selenium all have this loop built in under different names. When a report says &ldquo;timeout of 5000 ms exceeded&rdquo;, you now know what stood behind it: many small checks and in the end the decision to stop.</p>
+<h3>Knocking once more</h3>
+<p>You ring at a friend&rsquo;s door and nobody opens. You ring once more after a few seconds. If still nothing happens, you wait a little longer before the third attempt, because maybe they are in the shower. You do not press the bell a hundred times a minute.</p>
 [[retry]]
+<p>The first two attempts receive a 503, which means the server is overloaded at the moment. After the first failure the program waits 50 milliseconds, after the second 100. It doubles each time. This is called <b>exponential backoff</b>. The third attempt works. The growing pause is a courtesy: a server that is just getting back on its feet does not get knocked over again by a thousand impatient callers.</p>
 <div class="rule">Retry infrastructure problems (a 503 from a test server, a slow container). Never retry to hide a real bug. A test that only passes on the third try is reporting something.</div>
 ''', qa=['Playwright', 'Cypress', 'Selenium', 'WebdriverIO'], qa_why='Auto-waiting and retries are loops like these, and their timeout options are the loop limits.',
         kw=['polling', 'wait for', 'waitUntil', 'timeout', 'interval', 'retry', 'exponential backoff', 'expect.poll', 'auto waiting', 'flaky']),
     part('scenario', '🎬', 'Real world scenario: data driven password checks', '''
+<h3>The same question for seven guests</h3>
+<p>Now we put decisions, loops and errors together. A rule has to be checked, and one single example is not enough.</p>
 <div class="scenario"><b>The situation</b>A sign up form has a password rule: 8 to 64 characters, at least one capital letter and one digit. You need to check the rule on all the important inputs, including the boundaries, and show a readable report.</div>
+<p>A person who tests a new door lock does not only try the right key. She tries a key that is a bit too short, one that is a bit too long, one from another house, and she tries it with no key at all. Every attempt has a purpose. We do the same with a table.</p>
 [[scenario]]
-<p>This is <b>data driven testing</b>: the logic of the check is written once and the cases live in a table. Adding a case means adding one row. Every test runner has a built in version: <code>test.each</code> in Jest and Vitest, a loop over <code>test()</code> in Playwright, and data providers in TestNG.</p>
+<p>The upper half is the rule, written with guard clauses. Is it a text at all. Is the length right. Is there a capital letter. Is there a digit. Whoever gets through is valid.</p>
+<p>The lower half is the table. Each row has an input, the expected answer and a short reason. The loop goes through the rows, asks the rule and compares. Look at how the rows are chosen. 7 characters and 8 characters, 64 and 65. Mistakes like to live at the borders, because there somebody wrote <code>&lt;</code> and meant <code>&lt;=</code>. The rows in the middle of the table each break exactly one rule. If one of them fails, you know at once which.</p>
 <div class="qa-box">The rows were chosen with boundary value analysis: 7, 8, 64 and 65 characters, plus one row for each rule broken on its own. Each row has a short "why", which becomes the test name and tells the reader what failed.</div>
+<h3>A second example: the boat house in Ystad</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>Elin looks after the boat house of a rowing club in Ystad. Twelve boats lie there, and every evening she checks whether all of them are back. Her brother Nils wants to help and writes a program. It is supposed to ask the lock of each boat place and report the missing ones.</p>
+<p>His first version uses <code>forEach</code> with an <code>async</code> function. It reports every evening: &ldquo;0 boats missing&rdquo;. Elin is pleased, until one morning a boat is missing that had already been gone the evening before. Nils looks at the program. It printed the result before the first lock had answered.</p>
+<p>He changes to <code>for...of</code> with <code>await</code>. Now the number is right, but on Tuesday the program hangs. The lock of place 7 has an empty battery and never answers. So Nils adds a limit of three seconds per lock. If it is exceeded, an error is thrown, <code>catch</code> writes &ldquo;place 7: no answer&rdquo; on the list, and the loop goes on with place 8.</p>
+<p>&ldquo;Do not simply count it as missing,&rdquo; says Elin. &ldquo;And not as present either.&rdquo; So the report now has three lines: present, missing, unknown. On Tuesday it says 10, 1 and 1. Elin takes a torch, walks to place 7 and finds the boat there and the battery dead.</p>
+<h3>A wrong belief: catching every error makes a program safe</h3>
+<p>It is tempting to put <code>try</code> around everything and to write nothing into <code>catch</code>. The program never crashes any more. But it now does what Nils&rsquo;s first version did: it reports that all is well. A crash is unpleasant, and it is honest. An empty <code>catch</code> is comfortable, and it lies. Catch what you can really handle, and write down or pass on everything else.</p>
+<p class="key">Put the cases into a table, let one loop check them all, choose the values at the borders of the rule, and give every row a short reason.</p>
+<h3>What you should take with you</h3>
+<p>A program decides with a list of questions, and the first yes wins. It repeats with loops, and each kind of loop knows in its own way when to stop. Steps that take time need <code>await</code>, and <code>forEach</code> does not wait. When something goes wrong, the program calls out loud with <code>throw</code>, and somewhere above there should be somebody who can do something about it. And if you have to wait for something, look again and again with a limit, and do not simply sleep.</p>
+<p>Something for today: write a loop that prints the numbers from 1 to 20. Every number divisible by 3 is skipped with <code>continue</code>, and at the first number above 15 that is divisible by 4 the loop stops with <code>break</code>. Work out on paper first which number is printed last. It is 14, and if you got a different one, step through the <code>continue</code> animation once more.</p>
 ''', qa=['Jest', 'Vitest', 'Playwright'], kw=['data driven testing', 'test table', 'test.each', 'boundary values', 'password validation', 'test cases']),
 ]
 
