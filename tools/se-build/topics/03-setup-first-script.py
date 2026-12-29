@@ -135,42 +135,54 @@ except SessionNotCreatedException as e:  ## The driver answered with the W3C err
 ''', expect='only supports Chrome version 147', why='Python only, because the error comes from chromedriver and reads the same in every language. The driver path is given by hand, so Selenium Manager never gets the chance to fix it.')
 
 K.lesson('install', 'Install Selenium for your language', f'''
-<p>Before any code runs you need two things on your machine: the Selenium library for your language and a browser. The third piece, the driver, is handled for you, as the next lesson shows.</p>
+<h3>A choir that sings from the same edition</h3>
+<p>At the first rehearsal of a village choir the conductor says: &ldquo;Page 14, second line.&rdquo; Half of the singers turn to page 14. The other half have an older edition from the attic, and there the second line on page 14 belongs to a different song. Nobody is doing anything wrong. They simply do not have the same book. From the second rehearsal on the edition is written on the notice board, and whoever is new gets it handed to them at the door.</p>
+<p>A program that uses other people&rsquo;s work also has such a book: the library. If two people in a team have different editions of it, the same test does one thing here and another thing there. So the first question when setting up is not only &ldquo;how do I get Selenium&rdquo; but also &ldquo;how do I make sure that everybody has the same one&rdquo;.</p>
+<p>There are two things you need on your computer. The Selenium library for your language, and a browser. The third, the driver that you know from the last chapter, you no longer have to fetch yourself. That is what the next lesson is about.</p>
 {table(['Language', 'Minimum version for Selenium 4.51', 'How you add Selenium'], [
     ['Java', 'Java 11 (the jars are built for Java 11)', 'A build tool. Add <code>org.seleniumhq.selenium:selenium-java</code> to Maven or Gradle.'],
     ['Python', 'Python 3.10', '<code>pip install selenium</code>, or a line <code>selenium==4.51.0</code> in requirements.txt'],
     ['JavaScript', 'Node.js 22', '<code>npm install selenium-webdriver</code>']])}
-<p>The Selenium documentation points to the package pages for the current minimum, so check them when you upgrade. The versions above are what the 4.51.0 packages declare.</p>
-<h3>Java with Maven</h3>
-<p>The documentation shows the dependency for a Maven <code>pom.xml</code>. Maven downloads selenium-java and everything it needs when you build.</p>
+<p>The middle column names the oldest version of your language with which the library still works. Look at what is installed on your computer before you begin, with <code>java -version</code>, <code>python3 --version</code> or <code>node --version</code>. If the number is lower than the one in the table, renew this first. Otherwise you will get error messages that seem to have nothing to do with the cause. With a later version of Selenium the numbers can rise, and the page of the package always shows the current ones.</p>
+<h3>Java</h3>
+<p>In Java nobody downloads the files by hand any more. A build tool does it. You write into a file which books you need, and it fetches them and everything that they refer to in turn.</p>
 {src('java', """<dependency>
   <groupId>org.seleniumhq.selenium</groupId>
   <artifactId>selenium-java</artifactId>
   <version>4.51.0</version>
 </dependency>""", 'pom.xml')}
-<p>With Gradle the same coordinates go in <code>build.gradle</code> as <code>testImplementation 'org.seleniumhq.selenium:selenium-java:4.51.0'</code>.</p>
+<p>Three lines name the publisher, the title and the edition. If somebody else copies the project, Maven reads the same three lines and gets the same book. With Gradle, the other widespread tool, the same three pieces stand in one line: <code>testImplementation 'org.seleniumhq.selenium:selenium-java:4.51.0'</code>.</p>
 <h3>Python and JavaScript</h3>
 {shell('Install in a fresh project', """python3 -m venv .venv
 source .venv/bin/activate
 pip install selenium
 npm init -y
 npm install selenium-webdriver""")}
+<p>In Python the first two lines create a place of its own for this project and step into it. This is called a virtual environment. Think of a shelf for each choir instead of one big pile for all of them. On a Windows computer the second line is different: there it reads <code>.venv\\Scripts\\activate</code>. If you see the name of the environment in brackets at the beginning of the line, you are standing in front of the right shelf.</p>
+<p>In JavaScript <code>npm init -y</code> creates the file <code>package.json</code>, and <code>npm install</code> adds the library to it. That is the notice board.</p>
 {note('Use a virtual environment in Python and a package.json in JavaScript. Each project then pins its own Selenium version, so upgrading one project never breaks another.', 'tip')}
+<p>In Python too you should write the edition down, in a file called <code>requirements.txt</code> with the line <code>selenium==4.51.0</code>. The two equals signs mean exactly this one and no other. Then whoever joins gets the same book with <code>pip install -r requirements.txt</code>.</p>
 {scene('a new tester joins the team', '<p>Priya clones the test project on her first day. She runs <code>mvn test</code>, Maven reads the version from pom.xml and fetches selenium-java 4.51.0. She already has Chrome. She does not download chromedriver at all: the first test run asks Selenium Manager for it. Her setup takes minutes, and her machine runs the same Selenium version as everyone else.</p>')}
+<p>What took minutes in this story used to take half a day and sometimes a whole one. It is not because Priya is so quick. It is because everything she needs is written down in a file and nobody has to remember it.</p>
 ''', kw=['install', 'maven', 'gradle', 'pip install selenium', 'npm install selenium-webdriver', 'requirements', 'java 11', 'python 3.10', 'node 22', 'virtual environment'])
 
 K.lesson('manager', 'Selenium Manager finds the driver', f'''
-<p>Every browser needs its driver: chromedriver for Chrome, geckodriver for Firefox, msedgedriver for Edge. For years people downloaded the driver by hand and put it on the PATH. The documentation describes why that broke. Chrome is <b>evergreen</b>: it updates itself quietly. Your chromedriver 113 worked on Monday, Chrome updated to 115 on Tuesday, and every test failed with <code>session not created: This version of ChromeDriver only supports Chrome version 113</code>.</p>
-<p>Since Selenium 4.6, every release ships <b>Selenium Manager</b>, the official driver manager. It is a small command line program written in Rust, built for Windows, Linux and macOS, and stored inside the library you installed. Your binding calls it only as a fallback, when you have not given a driver yourself.</p>
+<h3>Ski boots and bindings</h3>
+<p>In a ski hire shop a technician adjusts the binding to the boot. The boot must sit firmly, and in a fall the binding must open. If you come back next year with new boots that are two centimetres longer, the old setting no longer fits. The ski is in order and the boot is too. But the two do not belong together any more, and nobody can ski with them.</p>
+<p>The browser is the boot. It grows. Every few weeks Chrome renews itself, quietly and without asking. The driver is the binding. It has been made for a certain version of the browser.</p>
+<p>In the past everybody had to be their own technician. You looked up which Chrome you had, searched for the matching driver on a page, unpacked it and put it into a folder where the system would find it. That went well until the next night in which Chrome grew. In the morning all the tests were red.</p>
+<p>Since version 4.6 the technician comes with the skis. He is called Selenium Manager, a small program that is inside the library. If you start a browser and have not said anything about a driver, he gets to work.</p>
 {viz('se-manager')}
+<p>Play with this animation for a few minutes, it is worth it. Begin with everything as it is. No driver given, none on the computer, Chrome installed, internet available. That is the situation of a new computer. Then tick &ldquo;A chromedriver is on PATH&rdquo; and take away the tick beside &ldquo;That driver matches the browser&rdquo;. You are looking at the most common cause of a red Tuesday morning. After that switch off the internet with an empty cache and see where the path ends.</p>
+<p>PATH, by the way, is a list of folders in which your computer looks when a program is called by name. If something old lies there, it is found before anybody asks about something new.</p>
 {steps('Automated driver management, as the documentation lists it', [
     '<b>Browser version discovery.</b> It runs a shell command such as <code>google-chrome --version</code> to learn which browser version is installed.',
     '<b>Driver version discovery.</b> It asks the browser vendor which driver version fits that browser.',
     '<b>Driver download.</b> It downloads the driver archive, unpacks it and stores it.',
     '<b>Driver cache.</b> Drivers live in <code>~/.cache/selenium</code>. Next time the same driver is taken from there.'])}
-<p>Since Selenium 4.11 it also manages <b>browsers</b>. If Chrome is missing, or you ask for a version you do not have through the <code>browserVersion</code> option, it downloads Chrome for Testing into the cache. Firefox followed in 4.12 and Edge in 4.14. Labels such as <code>stable</code>, <code>beta</code>, <code>dev</code> and <code>canary</code> work as versions too.</p>
-<h3>Watch it work</h3>
-<p>You can run Selenium Manager yourself. This log was recorded on the Linux machine that built this page, with the network switched off and a chromedriver already on PATH. Read it from the top: driver found on PATH, browser found, browser version read, then the two paths the binding will use.</p>
+<p>Four steps, and the fourth is the reason why only the first start takes longer. What has been fetched once stays in a cupboard, the cache. If the right driver is in there, nobody goes out again. If even the browser itself is missing, the technician can fetch that too. It is then called Chrome for Testing, an edition of Chrome that does not renew itself overnight.</p>
+<h3>Watching the technician at work</h3>
+<p>You can call Selenium Manager yourself and have it told to you what it is doing.</p>
 {shell('Ask Selenium Manager what it would use', 'selenium-manager --browser chrome --offline --debug', out="""
 [DEBUG] Offline flag set, but also asked not to avoid browser downloads. Honouring offline flag
 [DEBUG] Using Selenium Manager in offline mode
@@ -182,28 +194,34 @@ K.lesson('manager', 'Selenium Manager finds the driver', f'''
 [DEBUG] Exception managing chrome: Unable to discover proper chromedriver version in offline mode
 [INFO ] Driver path: /usr/local/bin/chromedriver
 [INFO ] Browser path: /opt/google/chrome/chrome""", cap='Recorded with selenium-manager 0.4.51 on Linux (timestamps removed, folder names shortened)')}
-<p>The same machine with an old chromedriver 147 on PATH gave a warning that is worth knowing by heart, because it explains many broken builds:</p>
+<p>Read the lines like a diary. There is a driver in a folder. There is a browser. It is asked for its version. The two numbers are the same, 153.0.8010.12. At the end stand the two paths that are handed to the library. The network had been switched off for this recording, hence the remarks about offline mode.</p>
 {shell('An old driver on PATH', 'selenium-manager --browser chrome --offline --debug', out="""
 [DEBUG] Found chromedriver 147.0.7727.24 in PATH: /opt/drivers/chromedriver
 [DEBUG] Detected browser: chrome 153.0.8010.12
 [WARN ] The chromedriver version (147.0.7727.24) detected in PATH at /opt/drivers/chromedriver might not be compatible with the detected chrome version (153.0.8010.12) ... so it is advised to delete the driver in PATH and retry
 [INFO ] Driver path: /opt/drivers/chromedriver""", cap='Recorded with selenium-manager 0.4.51 on Linux (timestamps removed, folder names and one line shortened)')}
+<p>And here is the same computer with an old binding. Look at the numbers: 147 for the driver, 153 for the browser. The technician sees it, and he says so. But he does not throw away your things. If you have put a driver there yourself, he assumes that you had a reason.</p>
 {MISMATCH}
+<p>This is what it looks like in the program afterwards. The message is short and names the number that the driver can handle. If you ever see it, you do not need to search in your code. Look for an old chromedriver on the computer and delete it.</p>
 {note('If you pass a driver path yourself, Selenium trusts you and never calls Selenium Manager. The documentation says that with Selenium 4.6 or newer you should not need to set a driver location at all. Delete old drivers from PATH and let Selenium Manager do the job.', 'warn')}
-<h3>Configuring it</h3>
-<p>Most people never configure Selenium Manager. When you must, for example behind a company proxy, there are three places, and the first one found wins:</p>
+<h3>If something has to be set after all</h3>
+<p>Most people never have to set anything. It is different in a company in which every connection to the outside goes through a gate, a proxy. Then the technician has to know where the gate is.</p>
 {flow(('Command line arguments', 'What the binding passes, built from your browser options, such as --browser-version.'), ('se-config.toml', 'A file in the cache folder, for example proxy = "myproxy:8080".'), ('Environment variables', 'The same key in capitals with SE_ in front, for example SE_PROXY or SE_OFFLINE.'))}
+<p>There are three places, and the first one in which something is written counts. For a single computer an environment variable is the simplest. For a build machine on which several projects run, the file is better.</p>
 {table(['Setting', 'Default', 'What it does'], [
     ['<code>cache-path</code>', '<code>~/.cache/selenium</code>', 'Where drivers, browsers and metadata are stored'],
     ['<code>ttl</code>', '3600 seconds', 'How long resolved versions are trusted before asking the vendor again'],
     ['<code>offline</code>', 'false', 'No network requests or downloads at all'],
     ['<code>avoid-stats</code>', 'false', 'Selenium Manager sends anonymous usage numbers to Plausible once a day. Set SE_AVOID_STATS=true to stop it.'],
     ['<code>proxy</code>', 'none', 'An HTTP proxy for the downloads']])}
+<p>The setting <code>ttl</code> is worth a word. For one hour the technician remembers what he has found out and does not ask again. That saves time. The other one is <code>avoid-stats</code>. By default anonymous figures about usage are reported once a day. If that is not wanted in your company, you now know the switch.</p>
 {deep('Why Rust and why a separate program', '<p>The same driver logic is needed by five bindings. Writing it once as a separate program, compiled for each operating system, means Java, Python, JavaScript, C# and Ruby all behave the same way, and a fix lands in every language at once. Selenium Manager versions mirror Selenium: Selenium 4.51.0 ships Selenium Manager 0.4.51.</p>')}
 ''', kw=['selenium manager', 'driver management', 'chromedriver', 'evergreen', 'session not created', 'cache', 'se-config.toml', 'SE_OFFLINE', 'chrome for testing', 'browserVersion', 'PATH'])
 
 K.lesson('eight', 'The eight steps of a first script', f'''
-<p>The documentation says that almost everything Selenium does is one of two things: send the browser a command, or ask it for information. A first script uses eight basic components, and you will recognise them in every test you ever read.</p>
+<h3>A visit to the library</h3>
+<p>You go into a library. You step up to the desk. You ask whether they are open until six. You wait until the person in front of you has finished. You look for the shelf. You take out the book and open it. You read the sentence you came for. And you leave and close the door behind you.</p>
+<p>That is eight steps, and nearly every errand can be broken down like this. The Selenium documentation does the same with a first script. It says that almost everything is one of two things. Either you tell the browser to do something, or you ask it something.</p>
 {table(['Step', 'What it means', 'In this example'], [
     ['1. Start the session', 'Create a driver. A browser opens.', 'Chrome'],
     ['2. Take action on the browser', 'Navigate, go back, resize and so on.', 'Open the web form'],
@@ -213,28 +231,51 @@ K.lesson('eight', 'The eight steps of a first script', f'''
     ['6. Take action on an element', 'Type, click, clear.', 'Type Selenium, click Submit'],
     ['7. Request element information', 'Text, attributes, size, state.', 'Read the message'],
     ['8. End the session', 'Quit the driver and close the browser.', 'quit']])}
+<p>Read the table once from top to bottom and tell yourself the visit to the library while doing so. You will meet these eight steps in every test that you read from now on. They are not always in this order, and some appear several times. But if you look at an unfamiliar test and ask of each line which of the eight it is, it loses its terror.</p>
 {EIGHT}
-<p>Press <b>Explain line by line</b> and step through it. Notice that the code for steps 5 and 6 is the same idea in all three languages, only the spelling changes: <code>findElement</code> in Java and JavaScript, <code>find_element</code> in Python. Python measures waits in seconds, Java uses a Duration, and JavaScript uses milliseconds.</p>
+<p>Now with the browser. The page is a practice form that the Selenium project keeps for exactly this purpose. You may try out whatever you like there.</p>
+<p>First the session. Then the page. The title is asked for and printed, &ldquo;Web form&rdquo;. Then comes the waiting rule: if something is not there at once, keep looking for it for up to half a second. After that two elements are looked for, a text field with the name <code>my-text</code> and the first button. Something is typed in, the button is pressed. The browser loads a new page. On it an element with the id <code>message</code> is looked for and its text is read: &ldquo;Received!&rdquo;.</p>
+<p>Notice the moment after the click. The old page has gone, the new one is on its way. If the next line looks at once, it may find nothing. The half second in step four is what makes it work. Take the line out once and start the program ten times. Perhaps it goes well every time. Perhaps it fails once. This &ldquo;perhaps&rdquo; will occupy us in chapter 4.1.</p>
 {note('The documentation itself warns that an implicit wait is rarely the best solution. It is used here because it is the easiest to show. Chapter 4.1 replaces it with explicit waits.', 'warn')}
-<h3>Try it yourself</h3>
-<p>The box below is a practice browser that runs inside this page. It does not use real Selenium, but it understands the same lines in all three languages and shows the W3C request that each line would send. Run it one line at a time, then change <code>"Selenium"</code> to your own name and run it again.</p>
+<p>In the three languages there are small differences that everybody stumbles over once. Java and JavaScript write <code>findElement</code>, Python writes <code>find_element</code>. The half second is <code>Duration.ofMillis(500)</code> in Java, <code>0.5</code> in Python and <code>500</code> in JavaScript. In JavaScript there is also an <code>await</code> in front of nearly every line, as every answer comes by post and has to be waited for.</p>
+<h3>Try it here</h3>
+<p>The box below is a practice browser that runs inside this page. It is not the real Selenium, but it understands the same lines in all three languages and shows for each which postcard would be sent. Let it run one line at a time. Then replace the word &ldquo;Selenium&rdquo; by your own name and run it again. And at the end misspell the name of the field on purpose, <code>my-txt</code>, and read what happens. It is better to see your first error message here than on a day when you are in a hurry.</p>
 <div class="sp" data-sp="first"></div>
 ''', kw=['first script', 'eight components', 'start session', 'navigate', 'title', 'implicit wait', 'find element', 'send keys', 'click', 'get text', 'quit', 'playground'])
 
 K.lesson('tidy', 'Always end the session', f'''
-<p>Step 8 is the one beginners forget. The documentation explains that quit ends the driver process, which by default closes the browser too, and that no more commands can be sent to that driver afterwards. If a test fails before it reaches quit, the browser and the driver keep running. Run a thousand failing tests and you have a thousand Chrome windows eating the memory of the build machine.</p>
-<p>The fix is to put quit where it always runs: in a <code>finally</code> block, or in Python inside a <code>with</code> block, which quits for you.</p>
+<h3>The gas stove on the campsite</h3>
+<p>On a campsite somebody is cooking soup on a small gas stove. If everything goes well, they eat, turn off the gas and wash up. But one evening the pot tips over, there is a lot of shouting, everybody runs for cloths, and nobody thinks of the gas. Turning it off belongs to cooking even if there was no soup in the end. Especially then.</p>
+<p>The last of the eight steps is the gas tap, and beginners forget it for the same reason. As long as the program runs through to the end, it works. But if something fails in the middle, the program jumps out, and the line with <code>quit</code> at the bottom is never reached. The browser stays open. The driver stays running. You do not notice it with one. On a build machine on which a hundred tests fail every night there are a hundred browsers after one night, and after three nights the machine stands still, and the message then speaks of memory and not of a forgotten line.</p>
+<p>The solution is an old one. You write the closing where it is reached in any case.</p>
 {TIDY}
+<p>In the example an element is looked for that does not exist. This is on purpose. The search fails, the program jumps, and yet at the end &ldquo;Browser closed&rdquo; stands in the output. In Java and JavaScript a block called <code>finally</code> takes care of this. It is run after everything else, whether that went well or not. In Python there is something even shorter. The line <code>with webdriver.Chrome() as driver:</code> says &ldquo;for as long as I am in this block&rdquo;. When you leave it, no matter how, the browser is closed.</p>
+<p>Look at the error message as well. It names how the search was done and for what. With this you can almost always see whether there is a typing mistake in the name.</p>
+<h3>Closing a window or leaving the house</h3>
 {table(['', 'quit', 'close'], [
     ['Closes', 'Every window and tab of the session', 'Only the current window or tab'],
     ['Driver process', 'Stopped', 'Keeps running while other windows are open'],
     ['After it', 'The driver object cannot be used again', 'Switch to another window to carry on']])}
+<p>There are two commands that sound alike. <code>close</code> closes the window you are in. If others are still open, the house stays inhabited, and the driver goes on running. <code>quit</code> goes through all the rooms, closes everything and locks the front door. At the end of a test you want <code>quit</code>. You need <code>close</code> only when a page has opened a second window and you want to get rid of just that one.</p>
 {note('In a test framework the setup and teardown hooks do this job: start the driver before each test and quit it after each test, pass or fail. Chapter 5.1 shows the hooks in JUnit 5, pytest and Mocha.', 'tip')}
+<p>When you write tests in a framework later on, you will no longer write this line into each test. You write it once, in a place that is run after every test. But you should know why it stands there, for otherwise somebody will delete it one day because &ldquo;it works without it too&rdquo;.</p>
 {ladder(
     '<p>Open the browser, do your steps, close the browser. Close it even if something goes wrong.</p>',
     '<p>Wrap your steps in try and finally, or use Python with. quit sends Delete Session, the driver closes the browser, and the binding stops the driver process.</p>',
     '<p>Driver processes and browser profiles are operating system resources. A suite that leaks them slows down and then fails with port or memory errors far from the real cause. One driver per test with guaranteed teardown keeps every test independent.</p>',
     '<p>The binding owns the driver process through a Service object. quit both ends the W3C session and stops the service. A remote session on a Grid has no local service, so there quit only ends the session and the Grid frees the slot. Chapter 6.1 covers session timeouts that clean up after clients that never quit.</p>')}
+<h3>A second example: the knitting shop in Klaksvík</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>Rannvá runs a small shop for wool and jumpers in Klaksvík on the Faroe Islands. Her nephew Jógvan is learning programming and wants to write a test for the online shop as his first real piece of work: search for a jumper in size M, put it into the basket, read the price.</p>
+<p>On the first evening he installs everything. He uses a guide from the year 2019 that he has found somewhere. It says that you have to download chromedriver, unpack it and copy it into a certain folder. He does so. It does not fit his Chrome. He looks for an older one. It does not fit either. At eleven he goes to bed.</p>
+<p>The next day he deletes everything and begins again. A place of its own for the project, one line to install, no driver. The program with the eight steps runs at the first attempt. &ldquo;What did I do for four hours yesterday?&rdquo; he asks. He had been the technician in the ski shop, although one had been standing beside him all the time.</p>
+<p>Then he changes the example to the shop. Address, field, button. The price is read, 895 kroner. He is pleased and builds in two more jumpers. While doing so he keeps making typing mistakes, and each time the program stops in the middle. Towards evening the fan of his laptop is roaring. He opens the list of running programs and counts 23 windows of Chrome that he cannot see and just as many drivers.</p>
+<p>He turns off the gas, so to speak, and puts the whole thing into a <code>with</code> block. Since then he can make as many mistakes as he likes. On Sunday he shows his aunt how the browser operates itself as if by magic. She watches the letters appear in the search field. &ldquo;It types faster than I do,&rdquo; she says, &ldquo;but it doesn&rsquo;t ask whether the customer might need a cap as well.&rdquo;</p>
+<h3>A wrong belief: first set up everything perfectly, then begin</h3>
+<p>Many people spend their first week with setting up, comparing editors and reading about folders for a hundred tests that do not exist yet. All you need is one library, one browser and one file. The first test may look ugly. It must only do two things: come to a clear result, and tidy up after itself. Everything else in this subject is there to make it more beautiful afterwards.</p>
+<h3>What you should take with you</h3>
+<p>Write down the edition, so that everybody sings from the same book. Leave the binding to the technician, and do not put any old drivers in his way. Nearly every test consists of the same eight steps, of telling and asking. And the gas is turned off even if the soup has tipped over.</p>
+<p>Something for today: set up the project on your computer and let the program with the eight steps run in your language. Then break it in three ways, one after the other. Misspell the name of the field. Take out the line for the waiting. Take out <code>quit</code>. Write down for each what you see, and after the third look in the list of running programs.</p>
 ''', kw=['quit', 'close', 'finally', 'with statement', 'context manager', 'teardown', 'resource leak', 'service'])
 
 # ---------------------------------------------------------------- quiz
