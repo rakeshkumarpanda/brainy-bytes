@@ -425,7 +425,7 @@ const GITZ = (() => {
     tips: [
       { t: 'main~1 is the first parent of main. For a merge commit the first parent is the branch you were on when you merged.', set: { expr: 'main~1', ans: true } },
       { t: 'main~1^2 is the second parent of that merge: the tip of feature.', set: { expr: 'main~1^2', ans: true } },
-      { t: 'main~3 walks first parents only: C4, C3, C1.', set: { expr: 'main~3', ans: true } },
+      { t: 'main~3 walks first parents only: C5, C4, C1.', set: { expr: 'main~3', ans: true } },
       { t: 'v1.0..main is what main has that v1.0 does not: the new work since the release.', set: { expr: 'v1.0..main', ans: true } },
       { t: 'feature...v1.0 is the symmetric difference: commits on one side but not both.', set: { expr: 'feature...v1.0', ans: true } },
       { t: 'Untick Reveal, type HEAD~2^ yourself and predict before you look.', set: { expr: 'HEAD~2^', ans: false } }
