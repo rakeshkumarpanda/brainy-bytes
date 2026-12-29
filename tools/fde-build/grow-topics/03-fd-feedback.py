@@ -151,10 +151,13 @@ groups.forEach((g) => console.log(`${g.customers.size} customers: ${g.first}`));
 
 # ------------------------------------------------------------------------------------------------ lessons
 K.lesson('loop', 'Why the feedback loop is half the job', f'''
-{talk('A doctor who visits patients at home learns things no lab can teach: which medicine people forget to take, which instructions confuse them, which stairs they cannot climb. A good doctor tells the hospital, so the next patient gets better care. An FDE is in the same spot. You see the product break in real places every day. The product team in the head office does not. If you fix things only for your customer, the next FDE fixes the same thing again next month. Carrying what you learn back to the product, with evidence, is what turns a services job into a better product for everyone.')}
+<h3>The waiter and the kitchen</h3>
+<p>In the evening a waiter carries out 90 plates. He sees which ones come back empty and on which ones the beetroot has been pushed to the edge. The cook does not see this. She is standing in the kitchen with her back to the hall and thinks that the beetroot is a great success, as it is ordered so often.</p>
+<p>If the waiter says nothing, nobody changes anything. If at the end of the evening he says &ldquo;Beetroot, 14 out of 20 left it&rdquo;, there is something else next week.</p>
 {wwh('The field to product loop is the steady habit of turning what you see at customers into evidence the product and research teams can act on, and then telling the customer what happened.',
      'Feedback to product is named in 8 of the 12 FDE job posts the course studied, more than any other non-technical skill. Without it, every engagement is custom work that never gets cheaper.',
      'Write short field notes with evidence, find patterns across customers, turn the strong ones into feature requests and RFCs, send model failures to research with a minimal repro, and close the loop with the customer without promising dates.')}
+<p>You are the waiter. You are the only person in the company who sees what is left on the plate.</p>
 {steps('The loop, from field to product and back', [
     '<b>Observe</b>: a break, a workaround or a repeated ask at a customer.',
     '<b>Note</b>: a short field note with evidence, written the same day.',
@@ -162,13 +165,21 @@ K.lesson('loop', 'Why the feedback loop is half the job', f'''
     '<b>Request</b>: a feature request or RFC that states the need, the evidence and the money at stake.',
     '<b>Decide</b>: product says yes, later or no, and says why.',
     '<b>Close</b>: tell the customer what happened, and update the field playbook.'])}
+<h3>Where the chain breaks</h3>
+<p>Six steps, and with most companies it breaks after the first. People see it. They are annoyed. They repair it for this customer, late in the evening, and are proud of it. Three weeks later a colleague at another customer repairs the same thing, likewise late in the evening. Neither knows about the other.</p>
+<p>In a year seven people have solved the same problem, and the product still has it.</p>
 {story('A product built from field work', '2010s', '<p>The Pragmatic Engineer describes how Palantir\u2019s Foundry platform grew out of repeated field work: patterns that FDEs, called Deltas, built again and again at customers were pulled back into the core product by the product engineers, called Devs.</p>', 'https://newsletter.pragmaticengineer.com/p/forward-deployed-engineers')}
 {story('From one customer\u2019s data issues to a product', '2025', '<p>Salesforce writes that its first agent for a reservation platform customer struggled with data issues. The FDE pod fixed them in about a week and the customer launched a second agent. The pod\u2019s feedback about what was hard to see inside agents fed into a new product, Agentforce Observability.</p>', 'https://www.salesforce.com/blog/forward-deployed-engineer/')}
+<h3>The same beginning twice</h3>
+<p>In both stories it began with somebody repairing something at one customer. Then came the unspectacular part. They wrote down what they had repaired, and somebody read it. Out of this came something that everybody has today.</p>
+<p>It does not always turn into something so big. Usually a word on a button is changed. But it always begins with a note.</p>
 {see('genai', 'ga-cases', 'Generative AI case studies', 'Real deployments and what each one taught the vendor.')}
 ''', kw=['feedback loop', 'field to product', 'Delta', 'Dev', 'product feedback', 'Foundry'])
 
 K.lesson('notes', 'Field notes with evidence', f'''
-{talk('A detective writes notes at the scene, not a week later from memory, and writes down what they saw, not what they guess. A field note works the same. On the day you see something break or a user find a workaround, spend ten minutes writing what happened, how often, what it costs, and the proof: a trace id, a screenshot, a number of minutes lost. One good note is small. A hundred good notes from twenty FDEs are how a product team learns what to build next.')}
+<h3>The birdwatcher&rsquo;s notebook</h3>
+<p>A birdwatcher has a small notebook with them. &ldquo;6:40, edge of the reed bed, two, grey-brown, white stripe above the eye, called three times.&rdquo; At home they look it up. If instead they had only written &ldquo;beautiful bird seen&rdquo;, it would have been a nice morning, and nobody would know anything.</p>
+<p>And they write it down there, on site, with cold fingers. At home over breakfast the stripe was perhaps yellow after all.</p>
 {tmpl('Field note (10 minutes, same day)', """
 Field note 2026-03-04, made up insurer, claims assistant          Author: <FDE>
 Title (the need, not a fix):  Handlers cannot get reports over 10k rows into their own tools
@@ -181,36 +192,60 @@ Already seen at  Made up bank (field note 2026-02-11). Possibly the made up reta
 What I did      Raised the timeout for this customer only (config, expires 2026-04-30).
 Ask             Product: a way to export large reports. Not asking for a specific design.
 """)}
+<h3>Ten minutes</h3>
+<p>Go through this note and look for sentences with an opinion. There are none. &ldquo;Three times today.&rdquo; &ldquo;6 analysts.&rdquo; &ldquo;25 minutes.&rdquo; &ldquo;Trace t-2214.&rdquo; Even the title does not say what should be built. It says what somebody cannot do.</p>
+<p>And the line at the end: &ldquo;Not asking for a specific design.&rdquo; With this you leave the people who build the product their work. They may find something better.</p>
 {table(['A weak note', 'A strong note', 'Why it matters'], [
     ['"Export is broken"', '"Export times out over 30 seconds for reports over 10k rows"', 'A product engineer can reproduce it'],
     ['"Users hate it"', '"6 analysts lose about 25 minutes, 4 times a week each"', 'Cost turns a complaint into a priority'],
     ['"Add a big export button"', '"They need large reports in their own tools"', 'The need leaves room for a better fix'],
     ['No proof', 'Trace ids, log lines, an eval slice', 'Others can check it without you'],
     ['Written at the end of the engagement', 'Written the same day', 'Details fade within days']])}
+<h3>Behind each wish</h3>
+<p>&ldquo;We need a button for export.&rdquo; Ask: &ldquo;What do you do with it afterwards?&rdquo; &ldquo;I open it in the spreadsheet.&rdquo; &ldquo;And then?&rdquo; &ldquo;I add up the third column and send it to my boss.&rdquo; So they do not need a button. They need a sum on Monday morning in somebody&rsquo;s mailbox.</p>
+<p>If you wrote &ldquo;wants a button&rdquo;, somebody would build a button in the best case.</p>
 {field('field notes', [
     ['You fixed it for this customer with a config change', 'Write the note anyway, mark the local fix with an expiry date, and link the two'],
     ['A user asks for a feature in a meeting', 'Ask what they are trying to do and what it costs today. Write that down, not the feature'],
     ['You see the same issue a second time at another customer', 'Link the new note to the old one. Two linked notes are the start of a pattern'],
     ['Notes contain names, emails or customer data', 'Remove them before notes leave the field team, keep the raw copy in the customer\u2019s space']])}
+<h3>On the same day</h3>
+<p>In the evening you are tired, and it is still 21:30. &ldquo;I will do it at the weekend.&rdquo; At the weekend you know that there was something with the export. How many rows? Who was that? You make it up a little, without wanting to.</p>
+<p>Three lines on the same day are worth more than a page on Sunday. Get into the habit of writing them before you close the laptop.</p>
 {see('agents', 'ag-observe', 'Agent observability', 'Traces and trace ids, the best evidence a field note can carry.')}
 ''', kw=['field note', 'evidence', 'trace id', 'workaround cost', 'need not solution'])
 
 K.lesson('pattern', 'One-off or pattern: reach times pain', f'''
-{talk('One child in a class with a cough is a cold. Ten children with the same cough in a week is something the school nurse must report. Field issues are the same. One customer asking for a purple theme is a one-off. Three customers whose exports fail on big reports, each describing it in different words, is a pattern. Finding patterns means putting notes from many customers side by side, grouping the ones that describe the same problem, and scoring each group by how many customers it reaches and how much it hurts.')}
+<h3>The hole in the road</h3>
+<p>Somebody calls the council: a hole in Lindenstrasse. Somebody else: &ldquo;In front of the bakery I almost fell off my bike.&rdquo; A third person: &ldquo;The road near number 12 is in a dreadful state.&rdquo; Three calls, three notes, three different words. If they lie in three drawers, then it is three small things. If somebody lays them next to each other, it is one hole.</p>
 {viz('fdfeedcluster')}
+<h3>Seven notes, four piles</h3>
+<p>In the animation the notes are laid next to one another. &ldquo;Export to csv fails on large reports.&rdquo; Then &ldquo;export to csv times out for big reports&rdquo;: many words are the same, onto the same pile. &ldquo;Purple theme&rdquo;: similar to nothing, a pile of its own.</p>
+<p>At the end each pile gets a number: how many different customers, times how much it hurts. The export has 13, the colour 5. And the colour had been the loudest, with a pain of 5!</p>
+<p>Move the threshold. If it is at 0.1, everything lands on one pile. At 0.8 each note lies on its own. In between is something useful, and no computer can tell you where. Read the piles yourself.</p>
 {run('cluster')}
 {table(['Signal', 'One-off', 'Pattern'], [
     ['Customers', 'One, however loud', 'Three or more, a common rule of thumb'],
     ['Cause', 'Their own setup, a rare legacy system', 'Something in the product or in how most customers work'],
     ['Right fix', 'Config, a field template, or a polite no', 'A product change'],
     ['Where it goes', 'The account README and the field playbook', 'A feature request or RFC to product']])}
+<h3>Count houses, not calls</h3>
+<p>If one person calls eleven times, it is one hole and one persistent person. In the output it says &ldquo;3 customers&rdquo; and not &ldquo;how many messages&rdquo;. Otherwise the one with the most time wins.</p>
 {deep('Scoring without fooling yourself', '<p>Reach times pain is a simple score, and simple is the point: everyone can see how it was made and argue with it. Count distinct customers, not tickets, so one noisy account does not look like a trend. Weight pain by cost (minutes lost, money, risk) when you have it, and by a 1 to 5 scale when you do not. Read the groups by hand before you trust them, because word overlap joins issues that share words but not causes, and misses issues that use different words for the same thing. The program is a first sort, the judgement is yours.</p>')}
 {ts('cluster_issues.ts', CLUSTER_TS, {4: 'Common small words are dropped so they do not count as shared meaning.', 10: 'Jaccard similarity: shared words divided by all distinct words.', 19: 'Join the closest group when it is similar enough.', 24: 'Otherwise the issue starts its own group.', 27: 'Groups with the most distinct customers come first.'})}
+<h3>What the words do not know</h3>
+<p>&ldquo;Login fails&rdquo; and &ldquo;I cannot get in&rdquo; do not have a single word in common, and it is the same thing. &ldquo;Report is slow&rdquo; and &ldquo;Report is wrong&rdquo; share half the words, and they are two completely different things. The program sorts beforehand. It saves you the first hour. The last ten minutes are up to you.</p>
 ''', kw=['pattern', 'one-off', 'clustering', 'Jaccard similarity', 'reach', 'pain', 'prioritisation'])
 
 K.lesson('request', 'Feature requests with evidence and money at stake', f'''
-{talk('When you ask your parents for a new bike, "I want a red bike" gets a shrug. "My bike is too small, my knees hit the handlebars, and I cannot ride to school with my friends" gets a real conversation, and maybe a better answer than the one you asked for. Product managers work the same way. A request that names a feature is easy to say no to. A request that names a need, shows evidence, says how many customers have it and how much revenue depends on it, is hard to ignore. Never promise the customer a date for it. Only product can make that promise.')}
+<h3>The letter to the town hall</h3>
+<p>&ldquo;We want a pedestrian crossing!&rdquo; A letter like this arrives every week. Another one: &ldquo;Between 7:30 and 8:00, 84 children cross here. We counted on five days. The nearest crossing is 400 metres away, and nobody uses it. In March there was a broken arm. The bus company supports this, letter enclosed.&rdquo; This one is on the table at the next meeting.</p>
+<p>Both people want the same thing. The second did not write more politely. They counted.</p>
 {viz('fdfeedreport')}
+<h3>Zero out of six</h3>
+<p>In the animation somebody sends a wish: &ldquo;Add a button for export.&rdquo; Six questions follow, and with each it says what goes through the product manager&rsquo;s head. A solution instead of a problem. Only one customer. No number. And the last is the worst: a date was promised.</p>
+<p>Zero out of six. The need behind it may be real and urgent. Nobody can tell.</p>
+<p>Now improve one after the other in the settings. Write it as a need, set the customers to 3, choose proper evidence. And take away the promise. You will notice that you need half an hour for these six things and no skill in writing whatsoever.</p>
 {table(['Part of a request', 'What to write', 'Example (made up)'], [
     ['The need', 'What the user is trying to do and cannot', 'Analysts need reports over 10k rows in their own tools'],
     ['Evidence', 'Traces, logs, minutes lost, a failing eval slice', 'Traces t-2214 to t-2230, timeouts at 30 seconds'],
@@ -219,11 +254,17 @@ K.lesson('request', 'Feature requests with evidence and money at stake', f'''
     ['Workaround cost', 'What living with it costs today', 'About 25 minutes per report, 4 times a week per analyst'],
     ['What was said to the customer', 'Exactly what was promised, if anything', '"We have raised it with product." No date given']])}
 {run('atstake')}
+<h3>What is at stake</h3>
+<p>The program works out how much money is attached to each wish. The export: 850,000. The colour: 75,000. It counts something that is blocked in full and something that is only at risk as half, and it writes that down. One can argue about the half. This is what is good about it: one argues about a number and no longer about who is more important.</p>
 {script('A customer pushes for a date', [
     ['Customer', 'Can you promise the big export will be in the product by June?'],
     ['FDE', 'I cannot promise a date, because the product team sets the roadmap. What I can do is send them the evidence today, with your traces and the time your analysts lose.'],
     ['Customer', 'And until then?'],
     ['FDE', 'I have raised the timeout for your account until the end of April, and I will tell you what product decides as soon as I hear.']])}
+<h3>The date</h3>
+<p>Of all the mistakes in this chapter this one is the most human. The customer is nice, they are looking at you, they need something they can tell their boss. &ldquo;June should work.&rdquo; You mean: I hope so. They write down: June.</p>
+<p>From then on somebody who knows nothing about it has a deadline. In May it blows up, and the first thing the customer says is your name.</p>
+<p>Look at the answer in the conversation. &ldquo;I cannot promise a date. What I can do is…&rdquo; And then come two things that you can really do, today. The person does not leave empty-handed.</p>
 {field('the roadmap and the customer', [
     ['The biggest customer wants a feature that helps nobody else', 'Separate their need from the feature. Often a config, a template or a partner tool meets the need'],
     ['Sales already promised a date', 'Tell your account team first, then reset it with the customer together, in writing'],
@@ -232,7 +273,9 @@ K.lesson('request', 'Feature requests with evidence and money at stake', f'''
 ''', kw=['feature request', 'revenue at stake', 'ARR', 'evidence', 'roadmap', 'no promises'])
 
 K.lesson('rfc', 'Writing an RFC product can accept', f'''
-{talk('Some requests are too big for a ticket. When the fix changes how the product works, product teams often ask for an RFC, short for request for comments. It is a short document that says what the problem is, who has it, what options exist, which one you suggest and what it would cost. Then people comment on it before anyone builds. Writing a good RFC from the field is how an FDE gets a seat at the product table: you bring what no one at head office has, which is the view from inside real customers.')}
+<h3>The playground in the village</h3>
+<p>The playground is old. Somebody could go to the council and say: &ldquo;We want a climbing tower with a slide, this one, page 14 in the catalogue.&rdquo; Then there is a discussion about this tower. Too expensive, too high, too red.</p>
+<p>Somebody else writes two pages. The swing has been closed since 2024. 31 children under ten. Most drive to the next village. Three possibilities: repair, cheap. New equipment, medium. Move it next to the school, expensive, but then two villages would have something from it. My suggestion: the second, and in two years look at the third again. Now there is a discussion about the playground.</p>
 {tmpl('Field RFC (two pages at most)', """
 RFC: Large report export                         Author: <FDE>   Reviewers: export PM, export tech lead
 Status: draft for comment                         Date: 2026-03-12
@@ -262,18 +305,25 @@ Status: draft for comment                         Date: 2026-03-12
 7. Not asking for
    A date for customers. A custom build for one account.
 """)}
+<h3>The cheapest option has to be in it</h3>
+<p>Look at option a: raise the limit for everybody. It costs an afternoon. The author does not think much of it and writes why. If it were missing, the first comment would be: &ldquo;Why do you not simply raise the limit?&rdquo; And then somebody would wonder what else you had not thought of.</p>
+<p>And section 7, &ldquo;Not asking for&rdquo;, is rare and works wonders. It takes away the reader&rsquo;s fear that behind the two pages there is a trap.</p>
 {table(['What reviewers look for', 'Weak RFC', 'Strong RFC'], [
     ['Problem', 'Starts with the solution', 'Starts with the need and the evidence'],
     ['Options', 'One option, the one the customer asked for', 'Two or three, including the cheapest one'],
     ['Cost', 'Not mentioned', 'A rough size for each option'],
     ['Measure', 'None', 'A number that shows the fix worked'],
     ['Scope', 'Solves one customer\u2019s edge case', 'Solves the pattern, with one customer\u2019s edge case left out']])}
+<h3>Two pages, no more</h3>
+<p>It is tempting to show everything you know. After three months at the customer you know a lot. But the one who is to read it has eleven of these. Two pages are read before lunch. Nine pages are read &ldquo;as soon as there is time&rdquo;.</p>
+<p>If somebody wants to know more, they ask. And you want them to ask, for then you are talking to each other.</p>
 {note('Keep customer names and figures in the internal copy only, and check your company\u2019s rules on what field data may be shared in product documents.', 'tip')}
 {see('fde', 'fd-writing', 'Writing for customers and your own team', 'Design docs, ADRs and BLUF writing. An RFC uses the same skills.')}
 ''', kw=['RFC', 'request for comments', 'options', 'product review', 'design doc'])
 
 K.lesson('research', 'Sending model failures to research', f'''
-{talk('When a car keeps making a strange noise, the mechanic needs to hear it. "It makes a noise sometimes" is useless. "It squeals when I brake going downhill in the rain, here is a recording" gets fixed. Model failures are the same. When the model keeps failing on a kind of input at a customer, the research team can only help if you give them a minimal repro: the smallest set of real cases that shows the failure, the expected answer for each, and the numbers from your eval. And you may only share customer data if the agreement with the customer allows it.')}
+<h3>The cake at 2,000 metres</h3>
+<p>A recipe has worked for 40 years. A woman moves up into the mountains, and the cake collapses. She writes to the publisher: &ldquo;Your recipe is wrong.&rdquo; They bake it. It is perfect. If she writes: &ldquo;At 2,000 metres above sea level, 180 degrees, 45 minutes, it collapses in the middle, three times out of three, photo enclosed. With ten minutes more and less baking powder it stays up&rdquo;, then in the next edition there is a line for mountains.</p>
 {story('Field evals that improved the model for everyone', '2025', '<p>The Pragmatic Engineer describes an OpenAI customer with a call centre that wanted to use a voice model. The FDEs\u2019 evals showed the model was not yet good enough for the task. The team took the eval data back to research, the model improved, the customer became one of the first to deploy, and the improvement also reached the Realtime API for every customer.</p>', 'https://newsletter.pragmaticengineer.com/i/170794709/3-the-fde-role-at-openai')}
 {tmpl('Model failure report to research', """
 Model failure: dates in mixed English and Arabic claim letters        Author: <FDE>
@@ -287,6 +337,9 @@ Impact           Wrong dates mean wrong payment deadlines. Kept behind human rev
 Data             Cases are synthetic rewrites of real letters. The customer approved sharing on 2026-03-30.
 Ask              Is this a known weakness? Is a model update planned that we should test?
 """)}
+<h3>55 against 94</h3>
+<p>In the report there are two numbers that say everything. Overall 94 percent are right. With letters in which two kinds of dates appear only 55. If you only say 94, nobody sees a problem. If you only say &ldquo;It is bad with dates&rdquo;, nobody knows how bad.</p>
+<p>And there are six cases, not 400. Six that somebody can look through while drinking their coffee, each with what should have come out and what did come out.</p>
 {steps('Before anything leaves the customer', [
     'Check the contract and data agreement say what you may share with your own company, and for what purpose.',
     'Prefer synthetic or rewritten cases that keep the pattern but drop the real people.',
@@ -294,23 +347,34 @@ Ask              Is this a known weakness? Is a model update planned that we sho
     'Get written approval from the customer for any real data, and record it in the report.',
     'Share through your company\u2019s approved channel, never a personal chat or email.'])}
 {run('privacy')}
+<h3>What may leave the building</h3>
+<p>In the output there are three notes from customers. No more names, no numbers. &ldquo;[person] cannot export report [number]&rdquo;. Everything that is needed is still there.</p>
+<p>And below something unexpected. Two topics are held back: only two customers, only one. Even without a name everybody in the company would know who that is. &ldquo;A large airline in the south has a problem with …&rdquo; There is only one. So three is the minimum, and until then the note stays with you.</p>
 {deep('Privacy safe aggregation across customers', '<p>Field notes from many customers are valuable to the product team, and also risky. A theme that only one customer has can identify that customer even with the name removed. A common safeguard is a minimum group size: report a theme only when at least a set number of different customers have it, and hold back smaller groups. Scrub direct identifiers such as emails, phone numbers and ids before notes leave the field team. These steps reduce risk but do not replace the contract terms and your company\u2019s privacy rules.</p>')}
 {see('fde', 'fd-evals', 'Evals as acceptance tests', 'Eval slices and failing cases are built there. This lesson only covers sending them to research.')}
 ''', kw=['model failure', 'minimal repro', 'eval slice', 'research', 'data sharing', 'privacy', 'k anonymity'])
 
 K.lesson('close', 'Closing the loop and building playbooks', f'''
-{talk('If you post a letter to a shop and never hear back, you stop writing to them. Customers and FDEs are the same. When a customer reports a problem, they need to hear what happened to it, even when the answer is no. Inside your own company, the same goes the other way: when you solve something twice, write it into a playbook so the next FDE solves it in an hour. And when your field work turns into product, say so. It shows the product team the loop works, and it makes your own impact visible when you are far from head office.')}
+<h3>The cat has been found</h3>
+<p>On every second lamp post there is a slip of paper: cat missing, grey, answers to Miezi. The whole street keeps an eye out. People look in cellars. And then the slips hang there until they are yellow. Is she back? Nobody knows. With the next slip people look a little less carefully.</p>
+<p>A second slip, &ldquo;Miezi is back, thank you!&rdquo;, would have taken two minutes.</p>
 {table(['Product decision', 'What you tell the customer', 'What you update'], [
     ['Shipped', 'What changed, when, how to use it, and thanks for the evidence', 'Remove the local workaround and its expiry entry'],
     ['Planned, no date', 'It is planned. You will update them when it ships', 'Keep the workaround, extend its expiry if needed'],
     ['Declined', 'Honest reason, the workaround that stays, any partner option', 'Mark it in the account README and the playbook'],
     ['Need more evidence', 'Ask for help collecting it, with a clear ask', 'A short plan to gather the evidence']])}
+<h3>A no is also an answer</h3>
+<p>The third line is unpleasant. Product has said no. So you wait until the customer asks. They do not ask. They think you have forgotten it, or worse, that nothing ever comes of anything.</p>
+<p>Tell them. &ldquo;It will not come. This is the reason. This is what we can do instead.&rdquo; Almost everybody takes it better than you fear. What they do not take well is silence.</p>
 {steps('A field playbook entry, written after the second time', [
     '<b>Symptom</b>: what the customer sees.',
     '<b>Cause</b>: what was really wrong, in one paragraph.',
     '<b>Fix</b>: the steps, the config, the script, with versions.',
     '<b>Check</b>: how you know it worked.',
     '<b>Product status</b>: the request or RFC it fed, and the decision.'])}
+<h3>The second time</h3>
+<p>The first time you solve something it is work. The second time it is an opportunity. Stop for a quarter of an hour and write down: this is what it looks like, this is what it is, this is how to do it, this is how you know that it worked. Then a colleague in another country finds it in the search and has their evening free.</p>
+<p>With the first time it would have been too early. You did not yet know what of it was coincidence.</p>
 {field('staying visible from the field', [
     ['Your work is invisible to promotion committees at head office', 'Send a monthly field report: notes written, patterns found, requests accepted, fixes upstreamed'],
     ['You fixed a product bug at a customer', 'Send the fix upstream as a pull request through the product team\u2019s review'],
@@ -320,6 +384,27 @@ K.lesson('close', 'Closing the loop and building playbooks', f'''
 ''', kw=['closing the loop', 'playbook', 'field report', 'upstream pull request', 'visibility'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<h3>What a note is worth</h3>
+<p>An example calculation. An export stops at 10,000 rows. At eight customers somebody finds a way round it, each time two days: 16 days, at 800 euros 12,800. And at each customer six people keep on splitting reports by hand, 25 minutes, four times a week. These are 80 hours a week at eight customers together.</p>
+<p>After the third note somebody would have built it in, once, five days, 4,000 euros. The note took ten minutes.</p>
+<h3>A second example: the potato farmers of Obihiro</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>Around Obihiro on the Japanese island of Hokkaido there are large fields with potatoes, beans and sugar beet. Aiko Tanabe looked after an assistant there that answers questions about pests, for 300 farms. Her company sat in Osaka and had customers in eleven countries.</p>
+<p>In the first month she noticed that the answers stopped being good in the late afternoon. She looked at when people asked and what. In the morning they typed. In the late afternoon they spoke, on the tractor, with gloves on. And there was the engine.</p>
+<p>She wrote it down on the same evening. &ldquo;17:10, farmer Mr Sakai, tractor running, question about leaf spots. Understood &rsquo;leaf stock&rsquo;. Third time today.&rdquo; She added a recording, with his permission, eleven seconds. She did not write &ldquo;We need noise suppression&rdquo;. She wrote: &ldquo;On the tractor people cannot ask.&rdquo;</p>
+<p>She fixed it for Hokkaido in the simplest way: a button &ldquo;Engine off?&rdquo; and a short wait. It helped a bit.</p>
+<p>In the second month she searched through the notes of the others. In Saskatchewan somebody had written: &ldquo;Bad recognition in the afternoon, perhaps the network?&rdquo; In Jutland: &ldquo;Old farmers mumble.&rdquo; She called both of them. Had the engine been running? In Canada, yes. In Denmark they had to ask first. Yes.</p>
+<p>Three countries. She made two pages out of it. The three recordings, the numbers: before 16:00 91 percent understood, afterwards 58. Three possibilities, the cheapest first, namely her button for everybody. And under &ldquo;Not asking for&rdquo;: a date.</p>
+<p>A man from the research team, Rohan, wrote to her within a day. Did she have more recordings? She asked the farmers&rsquo; association. They discussed it for two weeks and said yes, with two conditions: no names, and nobody was to hear what was said about neighbours. She listened to 200 herself and sorted out nine.</p>
+<p>In autumn it understood tractors, 87 percent, in all eleven countries. Aiko first drove out to Mr Sakai. He was sitting up there with the engine running and asked about leaf spots. It worked. He asked if this was now the thing for which she had recorded him. She said yes, and that they now had it in Canada too.</p>
+<p>He switched the engine off for this and thought about it. Then he asked what they grew in Canada.</p>
+<h3>A wrong belief: they must have known this for a long time</h3>
+<p>You see something that is obviously broken. It is so obvious that you think: &ldquo;Somebody will have reported this ages ago.&rdquo; You do not want to be the one who comes along with old news. So you say nothing.</p>
+<p>The colleague in the other country thinks precisely the same. And the third one. In the product team nobody knows anything, and they are wondering why nobody uses the function.</p>
+<p>Report it. If they know it already, then this is one more customer, and that counts too. You will never be told off for the fourth note on the same hole. But it happens that somebody asks: &ldquo;You have known this since March?&rdquo;</p>
+<h3>What you should take with you</h3>
+<p>You see what comes back on the plate, so say it in the kitchen. Write on site and on the same day, what you saw and not what you think. Lay the slips next to one another and count houses. Send numbers instead of wishes, and never a date. Two pages, with the cheapest option in them. For the researchers six cases with the right answer. And hang up a second slip when the cat is back.</p>
+<p>Something for today: think of something that annoys you regularly, in a shop, on the bus, in a program. Write a note about it that somebody could really do something with: when, how often, what it costs. And then send it off.</p>
 {recap([
     '<b>The loop</b>: observe, note, find the pattern, request, decide, close. It is named in 8 of 12 FDE posts.',
     '<b>Field notes</b>: same day, the need not a fix, how often, what it costs, and proof such as trace ids.',
