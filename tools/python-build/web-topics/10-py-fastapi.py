@@ -361,11 +361,15 @@ def play(cls, ops, args):
 WHY = 'FastAPI&#39;s test client runs the app in a helper thread, and threads do not work in the browser&#39;s Python. Install everything with <code>pip install fastapi httpx</code>.'
 
 K.lesson('idea', 'What FastAPI is and why type hints matter', f'''
+<h3>The sheet that fills in itself</h3>
+<p>When you order something at a workshop, somebody writes a slip: &ldquo;Shelf, 80 centimetres wide, oak, finished by the 15th.&rdquo; This slip is astonishingly useful. The joiner knows from it what he has to build. The apprentice can check whether the wood fits. The accountant writes the bill from it. And the customer gets a copy. One slip, four purposes, and nobody has to write anything twice.</p>
+<p>In Python you already have such slips. They are called type hints. <code>book_id: int</code>. Up to now they were notes that nobody checked. FastAPI is a framework that takes them seriously. From this one line it reads the value from the address, turns it into a number, sends a clear message if it is not one, and writes the documentation. You write the slip, and the rest follows from it.</p>
 {src('FastAPI 0.162 documentation (tutorial, dependencies, security, background tasks, testing, async, lifespan, deployment) and Pydantic 2.14 documentation (models, fields, validators, JSON Schema).')}
 {wwh('<b>FastAPI</b> is a Python framework for building APIs. You write normal functions with <b>type hints</b>, such as book_id: int or book: BookIn, and FastAPI uses them to read the request, check it with <b>Pydantic</b>, write the JSON answer and produce live API docs.',
      'In most frameworks the input rules live in one place (a serializer or form), the function signature in another and the docs in a third. They drift apart, and every endpoint repeats the same checking code. Many APIs also spend most of their time waiting for databases and other services.',
      'The type hints are the single source: they check the input (422 when wrong), convert text to numbers and dates, filter the output with response_model and feed the OpenAPI docs at /docs. Depends gives shared parts such as the database and the user. async def endpoints let one process serve many waiting requests at once.')}
 {viz('pyfastapi')}
+<p>Follow a request through FastAPI. Notice at which point it is checked: before your function begins. What gets through to your code is already right.</p>
 {versus('FastAPI, Flask and Django REST framework', ['', 'FastAPI', 'Flask', 'Django REST framework'], [
     ['Input checks', 'Pydantic from type hints', 'By hand or with an extension', 'Serializers'],
     ['Docs', 'OpenAPI, Swagger UI and ReDoc built in', 'Extensions', 'Browsable API, OpenAPI with an add on'],
@@ -373,10 +377,18 @@ K.lesson('idea', 'What FastAPI is and why type hints matter', f'''
     ['Database and admin', 'Your choice (SQLAlchemy, SQLModel)', 'Your choice', 'Django ORM and admin'],
     ['Good for', 'New API services, many waiting calls', 'Small apps and services', 'APIs next to a Django site']],
     'Choose FastAPI for a new JSON API, especially one that calls other services. Choose DRF when the data already lives in Django.')}
+<h3>Why it became popular so quickly</h3>
+<p>FastAPI first appeared at the end of 2018, and a few years later it was among the most used frameworks in Python. Three things came together. Type hints had become common. <code>asyncio</code> had grown up. And interfaces for apps and for AI models were wanted everywhere. If you want to put a model that you have trained behind an address, FastAPI is today usually the first thing people suggest.</p>
 ''', kw=['FastAPI', 'type hints', 'Pydantic', 'ASGI', 'OpenAPI', 'Swagger UI', 'async', 'Flask', 'Django REST framework'])
 
 K.lesson('pydantic', 'Pydantic: data that checks itself', f'''
+<h3>The strict and helpful clerk</h3>
+<p>Before the framework we need the part in it that does the checking. You met <code>pydantic</code> briefly in the chapter on service data. Here is the rest.</p>
 {run('pydantic_models')}
+<p>The class <code>Order</code> describes what an order looks like. Read it like a form with small print.</p>
+<ul><li><code>customer</code>: between 2 and 50 characters.</li><li><code>quantity</code>: greater than 0 and at most 10.</li><li><code>size</code>: only S, M or L, and if nothing is there, M.</li><li><code>delivery</code>: a date.</li><li><code>address</code>: another form, with a town and a postcode of exactly six digits.</li></ul>
+<p>The first order comes in untidy: blanks around the name, the quantity as the text <code>"3"</code>, the date as a text. What comes out is tidy. &ldquo;Ann Lee&rdquo;, the number 3, a real date.</p>
+<p>The second has five mistakes, and five messages come, each with the place. &ldquo;month value is outside expected range of 1-12&rdquo;. A good clerk does not say &ldquo;invalid&rdquo;. They say where and why.</p>
 {table(['Tool', 'Example', 'Effect'], [
     ['Type hint', 'quantity: int', '"3" becomes 3, "abc" is an error'],
     ['Field limits', 'Field(gt=0, le=10), Field(min_length=2), Field(pattern=...)', 'Ranges, lengths, patterns'],
@@ -386,11 +398,19 @@ K.lesson('pydantic', 'Pydantic: data that checks itself', f'''
     ['model_validator', '@model_validator(mode="after")', 'A rule across several fields'],
     ['Output', 'model_dump(), model_dump_json()', 'A dict or JSON text'],
     ['Schema', 'model_json_schema()', 'The JSON Schema that FastAPI puts in the docs']])}
+<h3>Two kinds of checks of your own</h3>
+<p><code>field_validator</code> looks at one field. Here it tidies up the name. <code>model_validator</code> looks at everything together and can say things such as: &ldquo;the end must not be before the beginning&rdquo;. Take the second whenever a rule needs two fields.</p>
 {note('Pydantic converts when it is safe: "3" becomes 3, but "3.5" for an int is an error, and so is the 13th month. Every problem is listed with its location, such as address.zip_code, which is exactly what FastAPI sends back in a 422 answer.', 'tip')}
 ''', kw=['Pydantic', 'BaseModel', 'Field', 'Literal', 'field_validator', 'model_validator', 'ValidationError', 'model_dump', 'JSON Schema'])
 
 K.lesson('first', 'Your first API: parameters, bodies and errors', f'''
+<h3>The first real address</h3>
 {local('first_api', WHY)}
+<p>Compare the function <code>get_book</code> with the one from the Flask chapter. There is no unpacking and no checking in it. <code>book_id: int</code>, and that is all.</p>
+<p>Where does FastAPI know from where the values come? From a simple rule. If the name stands in the address in curly brackets, it comes from there. If it is a simple type that does not stand there, it comes from behind the question mark. If it is a pydantic model, it comes from the body.</p>
+<p>Now go through the calls and pay attention to the 422s.</p>
+<ul><li><code>/books/abc</code>: the place is <code>path.book_id</code>.</li><li>The POST with an empty title, a year too late and without a price: three messages, <code>body.title</code>, <code>body.year</code>, <code>body.price</code>.</li><li><code>?limit=500</code>: <code>query.limit</code>, at most 100.</li></ul>
+<p>Not one of these requests got as far as your code.</p>
 {table(['Where the value comes from', 'How you write it', 'Example'], [
     ['Path', 'A name in &#123;&#125; in the route and a parameter', '@app.get("/books/&#123;book_id&#125;") def get_book(book_id: int)'],
     ['Query string', 'A simple parameter that is not in the path', 'min_year: int = 0, limit: int = Query(10, le=100)'],
@@ -404,11 +424,19 @@ K.lesson('first', 'Your first API: parameters, bodies and errors', f'''
     'limit: int = Query(10, ge=1, le=100) refused limit=500.',
     'HTTPException(404) gave &#123;"detail": "Book not found"&#125;, and status_code=204 gave an empty answer to DELETE.',
     '/openapi.json, /docs and /redoc existed without one extra line of code.'])}
+<h3>In and out are two forms</h3>
+<p>There are two classes, <code>BookIn</code> and <code>BookOut</code>. The first is what somebody may send. The second is what goes back. At first sight it looks like duplicated work. But think of a user. In comes a password. Out must never go a password, not even the hash. With two forms this cannot happen by accident, because <code>response_model</code> lets nothing through that is not on the list.</p>
 {note('Run the real server with <code>fastapi dev main.py</code> while you develop (it reloads on every save) and <code>fastapi run main.py</code> or <code>uvicorn main:app --workers 4</code> in production. Then open http://127.0.0.1:8000/docs.', 'exam')}
+<h3>The page that writes itself</h3>
+<p>Open <code>/docs</code>. There you will find every address of your program, with the fields, the limits and a button with which one can try it out. Nobody has written this page. It comes from the slips. When you change something, it is changed too. For the people who are to use your interface this is worth more than a twenty-page document from last year.</p>
 ''', kw=['path parameters', 'query parameters', 'request body', 'response_model', 'status_code', 'HTTPException', '422', 'Query', 'OpenAPI', 'uvicorn'])
 
 K.lesson('depends', 'Dependencies', f'''
+<h3>The assistant in the operating theatre</h3>
+<p>A surgeon does not walk to the cupboard to fetch the scalpel. She says &ldquo;scalpel&rdquo;, and somebody puts it in her hand, clean and the right way round. Afterwards somebody clears it away. She can concentrate on what only she can do.</p>
+<p>In FastAPI this is called a dependency. Your function says in its parameters what it needs: a connection to the database, the logged-in person, the details of the page. FastAPI calls the functions which provide these, before yours begins.</p>
 {local('dependencies', WHY)}
+<p><code>my_notes(db: DB, user: User, page: Page)</code>. Three things are demanded, and none of them is fetched. Look at the output. For every request the connection is opened, and at the end it is closed, even when the answer was a 401. The <code>yield</code> in <code>get_db</code> divides the function into &ldquo;before&rdquo; and &ldquo;after&rdquo;, as with the context managers.</p>
 {table(['Use of Depends', 'Example'], [
     ['A database session per request, closed after', 'def get_db(): db = ... yield db ... close'],
     ['The current user from a token', 'def current_user(authorization: str = Header()) ...'],
@@ -422,17 +450,27 @@ K.lesson('depends', 'Dependencies', f'''
     'get_db ran before the token check, because it is the first parameter. Put cheap checks first when the order matters.',
     'Annotated[str, Depends(current_user)] gives a short name (User) that many endpoints can reuse.',
     'dependency_overrides swapped the login for a fake user without touching the endpoint.'])}
+<h3>The replaced assistant</h3>
+<p>The last part of the program shows why this is so pleasant for tests. <code>app.dependency_overrides[current_user] = lambda: "bob"</code>. For this one test somebody else hands over the instruments. You do not need a real login, no token, no second server. Bob is simply there. In the same way you replace the real database with an empty one in memory.</p>
 {note('For real logins FastAPI has OAuth2PasswordBearer, which reads "Authorization: Bearer ..." and also adds an Authorize button to /docs. The token is usually a JWT signed with a secret key (chapter 6.1).', 'tip')}
 ''', kw=['Depends', 'dependency injection', 'yield', 'Annotated', 'Header', 'dependency_overrides', 'OAuth2PasswordBearer', 'Bearer token'])
 
 K.lesson('async', 'async def, background tasks and start up', f'''
+<h3>The waiter and the cook who both fall asleep</h3>
+<p>You know the chess master in the gymnasium from the chapter on asyncio. FastAPI is built exactly like this. One master, many boards. If he waits properly, he can play with hundreds at the same time.</p>
 {local('async_background', 'It uses asyncio.run and a thread pool, which do not work in the browser&#39;s Python. Install everything with <code>pip install fastapi httpx</code>.')}
+<p>Three ways of writing a slow address, ten requests at the same time. The numbers speak for themselves.</p>
+<ul><li>**<code>async def</code> with <code>await</code>**: 0.2 seconds. The master moves on while waiting.</li><li>**Ordinary <code>def</code>**: likewise 0.2 seconds. FastAPI notices that the function does not cooperate and gives each one to a thread.</li><li>**<code>async def</code> with a blocking call in it**: 2.0 seconds. Ten times as long. The master has fallen asleep at board one, and nine sit there and wait.</li></ul>
 {versus('Three ways to write a slow endpoint', ['', 'async def with await', 'def (plain)', 'async def with a blocking call'], [
     ['Example', 'await asyncio.sleep(0.2), await client.get(...)', 'time.sleep(0.2), requests.get(...)', 'time.sleep(0.2) inside async def'],
     ['Runs on', 'The event loop', 'A thread pool', 'The event loop, which it blocks'],
     ['10 requests at once', '0.2 s', '0.2 s', '2.0 s'],
     ['Verdict', 'Best with async libraries', 'Fine with normal libraries', 'Never do this']],
     'Write async def only when everything slow inside it uses await. When you use a normal library such as requests or a sync database driver, write a plain def.')}
+<p>The third one is the trap into which nearly everybody falls. One has heard that <code>async</code> is fast, writes it in front of everything, and thereby makes it slower than before. The rule is simple. Write <code>async def</code> only if everything slow in it has an <code>await</code> in front of it. If you are not sure, write an ordinary <code>def</code>. That is never wrong.</p>
+<h3>Sending the answer first and then doing the work</h3>
+<p>Somebody registers, and an email is to go out. This takes two seconds. Must they wait for it? No. <code>BackgroundTasks</code> sends the answer first and does the rest afterwards. In the output of the program the order is clear: &ldquo;answer sent&rdquo;, then &ldquo;email sent&rdquo;.</p>
+<p>But be careful with important things. If the server is restarted in exactly these two seconds, the email is gone. For what must not be lost you need a queue outside the program, such as Celery, which remembers the job.</p>
 {table(['Tool', 'Use it for'], [
     ['BackgroundTasks', 'Small work after the answer, such as an email'],
     ['A task queue (Celery, RQ, arq)', 'Heavy or important work that must survive a restart'],
@@ -442,17 +480,24 @@ K.lesson('async', 'async def, background tasks and start up', f'''
 ''', kw=['async', 'await', 'event loop', 'thread pool', 'blocking call', 'BackgroundTasks', 'lifespan', 'ASGITransport', 'WebSocket', 'Celery'])
 
 K.lesson('testing', 'Testing a FastAPI app with pytest', f'''
+<h3>The test drive on the yard</h3>
 {local('pytest_api', 'It writes two files and runs the real pytest. Install everything with <code>pip install fastapi httpx pytest</code>.')}
+<p>Two real files and a real run of pytest. Look at the <code>fixture</code>. For every test it makes a new, empty store and replaces the real one with it. After the test it is taken away again. That is why the second test can say &ldquo;adding the same twice gives 409&rdquo; without the first one getting in its way.</p>
 {steps('The pattern', [
     'Keep the app in main.py and the tests in test_main.py.',
     'A fixture makes TestClient(app) and swaps the real store or database with dependency_overrides, so each test starts empty.',
     'Each test sends a request and checks the status code and the JSON with plain assert.',
     'pytest.mark.parametrize runs one test with many bodies, here three bad ones that must all give 422.',
     'Clear dependency_overrides after the test so it never leaks into the next one.'])}
+<p>The third test is one function and becomes three tests. <code>parametrize</code> feeds it with three wrong bodies: nothing at all, a missing price, a price made of letters. All three have to give 422. With one more line you check a fourth case.</p>
 {scene('a team that ships an API every day', '<p>A team runs a price API. Every pull request runs pytest in CI: about 300 tests with TestClient finish in a few seconds because no server or network is involved. The OpenAPI JSON is saved as a CI artifact, and the mobile team generates its client code from it, so a renamed field breaks the build at once instead of the app in production.</p>')}
+<h3>What you do not have to test</h3>
+<p>That an <code>int</code> is a number is what pydantic checks, and pydantic has thousands of tests of its own. Test your rules: that nobody can order for somebody else, that the discount only counts once, that an order without a delivery address is rejected. Whoever tests the framework feels industrious and has not found a single one of their own mistakes.</p>
 ''', kw=['pytest', 'TestClient', 'fixture', 'dependency_overrides', 'parametrize', 'CI'])
 
 K.lesson('maths', 'The maths: concurrency, workers and timeouts', f'''
+<h3>How many can wait at the same time</h3>
+<p>500 requests per second come in. Each one waits 0.2 seconds for a different service. So at any moment 100 are waiting. With threads you would need 100 threads. For one asynchronous process 100 waiting tasks are nothing special.</p>
 {fxs(fx('Time with await', 'total &asymp; the longest single wait', '10 requests that each wait 0.2 s: about 0.2 s.', key=True),
      fx('Time with a blocked loop', 'total &asymp; n &times; wait', '10 &times; 0.2 = 2.0 s.', key=True),
      fx('Requests one process can hold (Little&#39;s law)', 'in flight = rate &times; time per request', '500 requests a second at 0.2 s each: 100 in flight at once.', key=True),
@@ -465,9 +510,11 @@ K.lesson('maths', 'The maths: concurrency, workers and timeouts', f'''
     'A plain def endpoint has 40 threads per process, so one process manages at most 40 / 0.2 = 200 requests a second, and 3 processes are needed.',
     'An async def endpoint with httpx.AsyncClient keeps all 100 waiting requests on one event loop, so one process is enough, if the CPU work per request is small.',
     eq('waiting is cheap with await, and CPU work still needs more processes')])}
+<p>But the calculation is only right for waiting. If each request also calculates for 10 milliseconds, then one process can manage at most 100 per second, no matter how cleverly it waits, because there is only one master and he is busy. Then you need several processes. Always ask both: how long does it wait, and how long does it calculate? The first determines how many can be there at the same time, the second how many get through.</p>
 ''', kw=["Little's law", 'concurrency', 'event loop', 'thread pool', 'workers', 'timeouts', 'asyncio.gather'])
 
 K.lesson('levels', 'From beginner to expert', f'''
+<h3>From the first slip to a service for thousands</h3>
 {ladder(
     '<p>Write endpoints with path and query parameters, Pydantic body models, response_model and HTTPException.</p>',
     '<p>Share code with Depends, close resources with yield, test with TestClient and dependency_overrides.</p>',
@@ -475,6 +522,18 @@ K.lesson('levels', 'From beginner to expert', f'''
     '<p>Design versioned APIs from the OpenAPI schema, measure the event loop under load, and deploy with several workers behind a proxy.</p>')}
 {grow('Typed endpoints.', 'Shared, testable parts.', 'Fast under real load.')}
 {deep('ASGI, Starlette and Uvicorn', '<p>FastAPI is built on <b>Starlette</b>, a small ASGI toolkit that does the routing, requests, responses and WebSockets. <b>ASGI</b> is the async successor of WSGI: the server calls an async function with the request and awaits messages. <b>Uvicorn</b> is the ASGI server that speaks HTTP. FastAPI adds the type hint magic, Pydantic, dependencies and the docs on top.</p>')}
+<h3>A second example: the mushroom advice service of Wrocław</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>In Wrocław in the west of Poland there is an advice centre for mushrooms. People bring what they have found, and an expert says whether one can eat it. Jagoda has trained a model that makes a first guess from a photograph. It is never to say &ldquo;edible&rdquo;. It is only to sort: &ldquo;show this one first, it is probably dangerous.&rdquo;</p>
+<p>She puts it behind an address with FastAPI. Thirty lines. In the test everything goes splendidly. In the first week of September 60 people send photographs at the same time, and nothing works any more. The model calculates for half a second for each picture, inside an <code>async def</code>. As long as it is calculating, the whole service stands still, not even the start page loads. She turns it into an ordinary <code>def</code>. Now at least the rest can be reached. And she starts four processes, because the calculating itself does not get any quicker.</p>
+<p>Then she finds an answer in the log: &ldquo;Amanita phalloides, 0.03 percent&rdquo;. Somebody had read it as &ldquo;0.03 percent dangerous&rdquo;, when it was the certainty with which the model had made the guess. She changes the form for the output. No bare numbers any more, but one of three words, written down as a <code>Literal</code>: &ldquo;urgent&rdquo;, &ldquo;soon&rdquo;, &ldquo;unclear&rdquo;. Anything else cannot leave the house.</p>
+<p>One evening somebody sends a video of 400 megabytes instead of a photograph, and the server runs out of memory. Since then a file may be at most eight megabytes, and this is checked before it is read.</p>
+<p>At the end of the season the head of the centre asks what the address <code>/docs</code> is, which her nephew had found. Jagoda is startled for a moment and then laughs. &ldquo;That&rsquo;s the only thing I didn&rsquo;t have to write.&rdquo;</p>
+<h3>A wrong belief: FastAPI is fast, so my service will be fast</h3>
+<p>&ldquo;Fast&rdquo; refers to two things: to how quickly one writes a service with it, and to how little the framework itself needs per request. Both are true. But in most services the framework accounts for one percent of the time. The rest is the database, other services and your own code. A FastAPI program with an N + 1 problem is just as slow as every other one. First measure where the time goes. Usually it is not at the place where one had suspected it.</p>
+<h3>What you should take with you</h3>
+<ul><li>Type hints are slips that FastAPI really reads.</li><li>What is wrong is sent back with 422 before your function begins.</li><li>One form for the way in, another for the way out.</li><li>Dependencies: say what you need and have it handed to you.</li><li>In tests you replace a dependency with a false one.</li><li><code>async def</code> only with <code>await</code>. When in doubt, an ordinary <code>def</code>.</li><li>Work for afterwards into <code>BackgroundTasks</code>, important things into a queue.</li><li><code>/docs</code> writes itself.</li></ul>
+<p>Something for today: build a service with one single address that takes a name and a year of birth and returns the age. Send it nonsense, five different kinds, and read the answers. Then open <code>/docs</code>.</p>
 ''', kw=['beginner', 'expert', 'Starlette', 'ASGI', 'Uvicorn', 'SQLAlchemy', 'deployment'])
 
 lc(1122, 'Relative Sort Array', 'relative-sort-array', 'e', 'Sort with a key: (position in the order, value)', 'Like an API that lists fields in a fixed order and the rest A to Z after them. A dict gives each wanted value its position, and the sort key puts the others at the end.', r'''
@@ -731,6 +790,7 @@ class BookMyShow:
 K.lesson('leetcode', 'LeetCode practice', leet('<p>Problems that match the work of an API service: ordering fields, close values, a quick check in sorted data, splitting a total, calling a hidden function as few times as possible, a state machine that wraps around, an order book with two heaps, a stream checked letter by letter, the cheapest path between services and a seat booking system with a segment tree.</p>'), kw=['LeetCode', 'sorting', 'two pointers', 'heaps', 'trie', 'Dijkstra', 'segment tree', 'design'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<h3>The chapter in short</h3>
 {recap([
     'FastAPI reads type hints: path, query, body and header values are converted and checked by Pydantic, and bad input gets 422 with locations.',
     'Pydantic models use Field limits, Literal, nested models and validators, and give model_dump and a JSON Schema for the docs.',
