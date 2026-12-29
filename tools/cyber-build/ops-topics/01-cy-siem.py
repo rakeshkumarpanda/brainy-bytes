@@ -1,6 +1,6 @@
 # Security Operations 1.1: logging, monitoring and the SIEM. Checked against RFC 3164 and RFC 5424 (syslog), the
 # Microsoft Windows security auditing event reference (4624, 4625, 4672, 4688, 4720, 1102), the Sigma project
-# specification (Roth and Patzke, 2017), MITRE ATT&CK techniques T1110, T1078 and T1070, NIST SP 800-92 Guide to
+# specification (Roth and Patzke, 2017), MITRE ATT&CK techniques T1110, T1078 and T1685.005 (T1070.001 before version 19), NIST SP 800-92 Guide to
 # Computer Security Log Management (2006), Axelsson, The Base-Rate Fallacy and its Implications for the Difficulty of
 # Intrusion Detection (ACM CCS 1999), Schneier and Kelsey, Secure Audit Logs to Support Computer Forensics (1998),
 # PCI DSS v4.0 requirement 10, CERT-In Directions of 28 April 2022, and public reports on the Target (2013) and
@@ -109,7 +109,7 @@ K.code('sigma_rule', r'''
 # This one looks for the Windows security log being cleared (event 1102), a common step to hide an attack.
 RULE = {
     "title": "Security event log cleared",
-    "attack_technique": "T1070.001 Indicator Removal: Clear Windows Event Logs",
+    "attack_technique": "T1685.005 Disable or Modify Tools: Clear Windows Event Logs",
     "level": "high",
     "selection": {"source": "windows", "EventID": "1102"},
     "filter_admin_tool": {"user": "backup-svc"},          # a known, approved job that rotates logs
@@ -325,7 +325,7 @@ K.lesson('rules', 'Detection rules: thresholds, correlation and Sigma', f'''
 <h3>Writing rules so that others can use them</h3>
 <p>In 2017 Florian Roth and Thomas Patzke started Sigma. Until then every SIEM had its own query language, and a good rule for one was useless for the other. Sigma is a plain text format, like sheet music: everybody who can read it plays the piece on his own instrument. A converter turns the Sigma rule into a search for the SIEM in question.</p>
 {run('sigma_rule')}
-<p>The rule looks for a cleared security log. It fires once, on PC-22, by the user asha, severity high, and it gives the number T1070.001 of the ATT&CK collection. Two other events stayed quiet: the backup job, which is allowed to do this at night and is therefore in the filter, and an event from a Linux machine that has nothing to do with it. Selection, filter, condition: three parts, and every one of them can be read aloud.</p>
+<p>The rule looks for a cleared security log. It fires once, on PC-22, by the user asha, severity high, and it gives the number T1685.005 of the ATT&CK collection. Two other events stayed quiet: the backup job, which is allowed to do this at night and is therefore in the filter, and an event from a Linux machine that has nothing to do with it. Selection, filter, condition: three parts, and every one of them can be read aloud.</p>
 {attack([
     ['Guess many passwords on one account fast', 'Threshold rule per account and per IP, account lockout or slow down, MFA'],
     ['Try one common password on many accounts (password spraying)', 'Count distinct accounts failed per IP, not only failures per account'],

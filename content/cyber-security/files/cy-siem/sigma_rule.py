@@ -7,7 +7,7 @@
 # This one looks for the Windows security log being cleared (event 1102), a common step to hide an attack.
 RULE = {
     "title": "Security event log cleared",
-    "attack_technique": "T1070.001 Indicator Removal: Clear Windows Event Logs",
+    "attack_technique": "T1685.005 Disable or Modify Tools: Clear Windows Event Logs",
     "level": "high",
     "selection": {"source": "windows", "EventID": "1102"},
     "filter_admin_tool": {"user": "backup-svc"},          # a known, approved job that rotates logs
