@@ -232,7 +232,13 @@ LT_CHROME = ('<p>Docker Desktop does not run on ChromeOS. Start the FastAPI serv
              + term(['source .venv/bin/activate', 'uvicorn fastapi_serve:app --port 8000 --workers 2 &', 'python3 load_test.py --url http://127.0.0.1:8000/predict', 'kill %1                               # stop the server'], 'Terminal (ChromeOS Linux)'))
 
 K.lesson('frame', 'Start with the problem, then size the system', f'''
-{src('Huyen, Designing Machine Learning Systems (2022) chapters 1 and 2, and Kleppmann, Designing Data-Intensive Applications (2017) chapter 1.')}
+<h3>The kitchen for a wedding with four hundred guests</h3>
+<p>Zuzka cooks well. At her table there is room for six, and everybody asks for a second helping. Now her cousin asks her to cook for her wedding, for four hundred. Zuzka does not take out her recipe book first. She takes a pencil. Four hundred portions of goulash at 300 grams are 120 kilograms. Her largest pot holds ten. So she would have to cook twelve times, two and a half hours each time. That makes thirty hours. The party begins at six.</p>
+<p>She has not yet peeled a single onion, and she already knows the most important thing. The recipe is not the difficulty. She needs larger pots, or more stoves, or a dish that can be prepared the day before.</p>
+<p>With a model it is just the same. In the chapters so far you have cooked for six. Everything worked on your laptop. Now it is to be used by ten million people, and the first question is not which model. The first question is how many, how fast and how fresh.</p>
+{wwh('<b>ML system design</b> is the plan for everything around a model: data pipelines, features, training, serving, evaluation and monitoring, sized for real traffic.',
+     'In production the model is a small part of the code. Most failures come from the system around it: slow serving, features that differ between training and serving, or a rollout with no way back. Interviews at large companies test exactly this.',
+     'Turn every requirement into a number, do quick arithmetic for traffic, latency and storage, and let those numbers choose the design.')}
 {steps('A framework for any ML system design question', [
     'Clarify the goal: the business metric (for example watch time or fraud losses) and the ML task that serves it (ranking, classification).',
     'Write the requirements: how many users, how fast an answer must be, how fresh the data, what a wrong answer costs, privacy and fairness limits.',
@@ -241,18 +247,24 @@ K.lesson('frame', 'Start with the problem, then size the system', f'''
     'Design serving: batch or online, one stage or retrieval then ranking, and how many replicas.',
     'Plan evaluation: offline metrics first, then a shadow run, a canary and an online A/B test.',
     'Plan operations: monitoring, retraining and rollback (MLOps 3.1 and 3.2).'])}
-{wwh('<b>ML system design</b> is the plan for everything around a model: data pipelines, features, training, serving, evaluation and monitoring, sized for real traffic.',
-     'In production the model is a small part of the code. Most failures come from the system around it: slow serving, features that differ between training and serving, or a rollout with no way back. Interviews at large companies test exactly this.',
-     'Turn every requirement into a number, do quick arithmetic for traffic, latency and storage, and let those numbers choose the design.')}
+<p>Notice how late the model comes in this list. It is only the fourth of seven points. Many people begin with it, because it is the interesting part. But if the answer has to be there in ten milliseconds, half of all models are out from the start. And if nobody can say where the right answers for learning are to come from, there is nothing to choose at all.</p>
+<h3>Doing sums on the back of an envelope</h3>
 {run('capacity_plan')}
+<p>The program does what Zuzka did with her pencil. Ten million people open the app and look at twenty pages each. That is two hundred million requests a day. A day has 86,400 seconds, so on average there are 2,315 per second. But people do not come evenly. In the evening it is three times as many, 6,944. One has to build for the evening, not for the average. A restaurant that has enough chairs for the average of a day has half of its guests standing at eight in the evening.</p>
+<p>Then it says how much one kitchen manages. Four workers, each busy for 40 milliseconds with one request, make a hundred per second. If one lets them work at only sixty percent so that there is room for a rush, one needs 116 kitchens. This number is not exact. It does not have to be. It says that three will not do and that a thousand would be a waste.</p>
+<p>The second half is more surprising. In the catalogue there are a million articles. To score a single one takes a millionth of a second. That sounds like nothing. For all of them it is a whole second, and nobody waits that long. So it is done in two steps. First a quick and rough method fishes out five hundred that might fit. Then the good model looks only at these, and that takes half a millisecond. A librarian works in the same way. She does not read all the books in the house in order to recommend one to you. She goes to the right shelf and thinks carefully there.</p>
 {note('Ten million daily users with 20 requests each average 2,315 requests per second and peak at 6,944. One replica with 4 workers at 40 ms handles 100 per second, so 116 replicas keep each at 60 percent load. Ranking a million items per request would take a full second, which is why recommenders retrieve 500 candidates first.', 'exam')}
 {fxs(fx('Average load', 'QPS = daily requests / 86,400', 'A day has 86,400 seconds.', key=True),
      fx('Little&rsquo;s law', 'L = &lambda; &times; W', 'Requests in the system = arrival rate &times; time each one spends. So throughput = workers / latency.', key=True),
      fx('Replicas', 'replicas = &lceil; peak QPS / (per replica QPS &times; target load) &rceil;', 'A target load of 0.6 leaves room for spikes and a failed replica.'))}
+<p>Do these sums aloud when somebody asks you in an interview. Nobody expects the right number. They want to see that you ask how many guests are coming before you begin to talk about goulash.</p>
+{src('Huyen, Designing Machine Learning Systems (2022) chapters 1 and 2, and Kleppmann, Designing Data-Intensive Applications (2017) chapter 1.')}
 ''', kw=['ML system design', 'requirements', 'capacity planning', 'QPS', "Little's law", 'replicas', 'back of the envelope'])
 
 K.lesson('serve', 'Batch, online and streaming predictions', f'''
-{src('Huyen (2022) chapter 7, Covington, Adams and Sargin, Deep neural networks for YouTube recommendations (2016), and Breck and colleagues, The ML test score (2017).')}
+<h3>Three kinds of weather report</h3>
+<p>There is the calendar on the kitchen wall that says &ldquo;July, mostly dry&rdquo;. It was printed a year ago, costs nothing and is good enough for planning a holiday. There is the telephone call to the weather station: &ldquo;Can I set out in the boat now?&rdquo; One gets an answer at once, for this place and this hour. And there is the siren at the harbour. Nobody asks it. It goes off by itself as soon as the wind passes a certain strength.</p>
+<p>These are the three ways in which a model can deliver its answers. Calculated ahead for everybody, on request, or whenever something happens.</p>
 {versus('Three ways to deliver predictions', ['', 'Batch', 'Online (on request)', 'Streaming'], [
     ['When it predicts', 'On a schedule, for everyone', 'When a request arrives', 'When an event arrives'],
     ['Latency', 'Hours, results read from a table', 'Milliseconds', 'Seconds'],
@@ -260,17 +272,29 @@ K.lesson('serve', 'Batch, online and streaming predictions', f'''
     ['Example', 'Nightly churn scores for the sales team', 'Fraud check during a payment', 'Live delivery time estimates'],
     ['Main risk', 'Stale scores, wasted work for inactive users', 'Tail latency and cost', 'Complex pipelines (Kafka, Flink)']],
     'Many systems mix them: batch for heavy features, online for the final score.')}
+<p>One rarely has to choose only one of them. A usual mixture looks like this. During the night the slow things are calculated, for example what somebody has bought in the past year. During the day, when the person opens the page, only the little that is new is added and the final score is calculated. The calendar on the wall and the telephone call together.</p>
+<h3>The same word for two different things</h3>
 {wwh('<b>Training-serving skew</b> means the model sees features in production that were computed differently from the ones it was trained on. A <b>feature store</b> keeps one definition of each feature and serves it both to training jobs (as of a past date) and to the live service (the latest value).',
      'Skew is silent. The service answers, the offline score looked great, and the live accuracy is poor. It is one of the most common reasons why a model that won offline loses online.',
      'Compute every feature with one shared function or a feature store, log the features the service actually used, and add a parity test that sends the same raw rows through the training path and the serving path.')}
+<p>There is a mistake that nearly every team makes once. The person who trains the model calculates a column in a notebook, for example the money spent in the last thirty days. Later somebody else builds the service and calculates the same column again, in different code. It has the same name. It is only not the same number.</p>
+<p>Two carpenters agree on a board with a length of twelve. The one means inches, the other centimetres. Both have measured carefully. On the building site the board does not fit, and each of them can prove that he did everything right.</p>
 {run('skew_check')}
+<p>In the program the two differences are quite ordinary ones. In the training a missing value was filled with the middle one, in the service with zero. In the training the amounts are in pounds, in the service in pence. The model scores 0.730 in the test and 0.550 in use. There is no error message. The service answers with 200 throughout.</p>
+<p>The most important line is the second from the bottom. The same raw rows are sent through both paths, and the results are compared. In a hundred percent of the rows they differ. This test takes no knowledge of machine learning, no labels and no waiting for weeks. It is a comparison of two numbers. Whoever runs it once before the release will not have this chapter&rsquo;s most expensive problem.</p>
 {note('The model scored 0.730 offline. The serving code filled missing spend with 0 instead of the training median and received spend in pence, not pounds, so live accuracy fell to 0.550 and the mean predicted churn collapsed from 0.435 to 0.124. A parity test on the same raw rows finds the difference on 100 percent of rows before release.', 'warn')}
+<p>The better remedy is not to have two paths in the first place. One function that both use. In large companies there is a shared store for it, a feature store, in which each column has exactly one definition.</p>
 {deep('Two stage recommenders', '<p>Large recommenders answer in two stages. <b>Retrieval</b> picks a few hundred candidates out of millions with a cheap method, such as nearest neighbours of a user embedding in a vector index. <b>Ranking</b> scores only those candidates with a heavier model that uses many features. Some systems add a third <b>re-ranking</b> step for business rules such as diversity and freshness. The capacity program above shows why: at 1 microsecond an item, ranking everything takes 1,000 ms, ranking 500 candidates takes 0.5 ms.</p>')}
+{src('Huyen (2022) chapter 7, Covington, Adams and Sargin, Deep neural networks for YouTube recommendations (2016), and Breck and colleagues, The ML test score (2017).')}
 ''', kw=['batch prediction', 'online prediction', 'streaming', 'training-serving skew', 'feature store', 'parity test', 'retrieval and ranking'])
 
 K.lesson('rollout', 'Shadow, canary and rollback', f'''
-{src('Google, The Site Reliability Workbook (2018), chapter 16, Canarying releases.')}
+<h3>The new bridge and the lorries</h3>
+<p>When a new bridge is finished, it is not opened with a ribbon and a traffic jam. First come lorries full of gravel, without any passengers, and engineers lie underneath with measuring instruments. Then one lane is opened. Then the second. And the old bridge is left standing beside it for a few months. It costs money and it is ugly, and still nobody would tear it down on the first day.</p>
+<p>A new model has passed all the tests. But tests are gravel. They cannot show everything that real people do.</p>
 {viz('mlrollout')}
+<p>In the animation begin with &ldquo;A good model&rdquo; and watch the share of the users grow from stage to stage. Then choose &ldquo;A model with a hidden bug&rdquo;. In the first stage, shadow, it sees all the requests, but nobody sees its answers. There it looks perfectly healthy. Only when one percent of the users really act on its answers does the fault show up. The limit is broken, and within seconds everyone is back on the old version. About a thousand requests were affected and not a hundred thousand.</p>
+<p>That is the whole idea. One cannot prevent every mistake. One can decide beforehand how many people it is allowed to reach.</p>
 {wwh('A <b>shadow deployment</b> sends a copy of live requests to the new model and logs its answers without showing them. A <b>canary</b> gives the new model to a small share of users and grows the share step by step. A <b>guardrail</b> is a metric with a limit, such as error rate or latency, checked after every step.',
      'Offline tests never cover everything real users do. A gradual rollout limits how many people a bad model can hurt, and an automatic rollback fixes it in seconds instead of hours.',
      'Run in shadow first to compare answers and latency. Then route 1, 5, 25, 50 and 100 percent of traffic, check the guardrails at each step, and keep the old version deployed until the new one has been stable for a while.')}
@@ -280,35 +304,60 @@ K.lesson('rollout', 'Shadow, canary and rollback', f'''
     ['Blue-green', 'All at once, with an instant switch back', 'Simple, fast rollback', 'No gradual exposure'],
     ['A/B test', 'A fixed random half (or share)', 'Measuring the effect on a business metric', 'Needs enough users and a fixed plan'],
     ['Multi-armed bandit', 'More traffic to the version that is winning', 'Many variants, short campaigns', 'Harder to read the final effect']])}
+<p>The five ways in the table are not competitors. Often one follows another. First in the shadow, to see whether it is fast enough and does not crash. Then a small share, to see whether anything goes wrong. And then a proper comparison with two groups, to see whether it is any better at all. The first two answer the question &ldquo;does it do any harm&rdquo;. Only the third answers the question &ldquo;does it do any good&rdquo;.</p>
+<p>Three things have to be settled before the first stage begins. Which number is the limit. How long one waits at each stage. And who, or better what, switches back. If it says &ldquo;then we will have a look&rdquo;, then at the decisive moment nobody will want to be the one who spoils the release. A program has no such scruples.</p>
+{src('Google, The Site Reliability Workbook (2018), chapter 16, Canarying releases.')}
 ''', kw=['shadow deployment', 'canary release', 'guardrail metric', 'rollback', 'blue-green deployment', 'multi-armed bandit'])
 
 K.lesson('abtest', 'A/B testing a new model', f'''
-{src('Kohavi, Tang and Xu, Trustworthy Online Controlled Experiments (2020) chapters 2, 17 and 18.')}
+<h3>Tasting the soup too often</h3>
+<p>A cook wants to know whether his soup tastes better with thyme. He asks each guest and counts. After the first ten it stands at seven to three for thyme. He is delighted, stops counting and changes the menu. If he had gone on asking, it would have been fifty to fifty after a hundred guests. The seven to three was chance, and he stopped at exactly the moment at which chance was on his side.</p>
+<p>This is the most common way of deceiving oneself with a comparison, and it does not feel like deceit at all. One looks every day, and one stops when the result is good.</p>
 {viz('mlpeek')}
+<p>In the animation forty comparisons run at the same time, and in none of them is there any difference. Both groups get the same model. The lines wander up and down by chance alone. Choose &ldquo;Check once, on day 20&rdquo; first. At the end only a few lines lie outside the band, as is to be expected. Then &ldquo;Check every day&rdquo;. Now it counts if a line has touched the edge even once, on any day. There are far more of these. Each of them would have been announced as a victory.</p>
 {wwh('An <b>A/B test</b> assigns users at random to the old model (A) or the new one (B) and compares a metric such as conversion. A <b>two proportion z test</b> says whether the difference is larger than chance. The <b>sample size</b> is fixed before the test from the smallest lift worth detecting.',
      'Offline gains often vanish online, because users react to the model and the offline metric is only a proxy. A randomised test is the only reliable way to measure the real effect, but only if it is run honestly.',
      'Choose the metric, the smallest lift that matters (minimum detectable effect, MDE), &alpha; and power. Compute n per group, run until both groups reach n, then test once. Watch guardrail metrics during the test, but do not stop early because the p value looks good.')}
+<h3>Working out beforehand how many one has to ask</h3>
 {run('ab_test')}
+<p>The first line answers a question that has to be asked before the start. Up to now five out of a hundred visitors buy something. We hope for five and a half. How many people do we need in order to see such a small difference at all. The answer is 31,235 in each group. People are always shocked by this number. It becomes understandable if one thinks of the noise. In a group of a thousand, 50 buyers are expected, but 43 or 58 would also be quite normal. In this noise a difference of five cannot be heard.</p>
+<p>Then comes a real comparison. 4.98 percent against 5.37, and a p value of 0.0289. It lies below 0.05, so the new one wins. And then the program plays through two thousand comparisons between two identical models. Whoever looks once at the end is wrong in 4.4 percent of the cases. That is roughly what was promised. Whoever looks every day and stops at the first good value is wrong in 22 percent. More than one victory in five, out of nothing.</p>
 {note('To detect a lift from 5.0 to 5.5 percent with &alpha; = 0.05 and 80 percent power you need 31,235 users per group. In 2,000 A/A tests a single look at the end gave 4.4 percent false alarms, close to the promised 5. Stopping on the first day with p &lt; 0.05 gave 22.0 percent, more than four times as many.', 'exam')}
 {fxs(fx('Sample size per group', 'n = (z<sub>1&minus;&alpha;/2</sub> + z<sub>1&minus;&beta;</sub>)&sup2; &middot; 2 p&#772;(1 &minus; p&#772;) / &delta;&sup2;', 'p&#772; is the average rate, &delta; the lift. Halving &delta; needs four times the users.', key=True),
      fx('Two proportion z test', 'z = (p<sub>B</sub> &minus; p<sub>A</sub>) / &radic;( p(1 &minus; p)(1/n<sub>A</sub> + 1/n<sub>B</sub>) )', 'p is the pooled rate of both groups.', key=True),
      fx('Many looks', 'P(at least one false alarm) &le; 1 &minus; (1 &minus; &alpha;)<sup>k</sup>', 'An upper limit for k looks. Real looks share data, so the true rate is lower but still far above &alpha;.'))}
+<p>Keep the first formula in mind in this form: a difference half as large needs four times as many people. That is why one rarely tests tiny improvements by themselves. And if you cannot get so many people together, say so beforehand. A comparison that is too small does not answer &ldquo;no&rdquo;. It answers &ldquo;I do not know&rdquo;, and it is often heard as &ldquo;no&rdquo;.</p>
+<p>You are allowed to look every day, by the way, at the numbers that warn you of harm. If the new model causes crashes, you stop at once. Only the victory may not be declared early.</p>
+{src('Kohavi, Tang and Xu, Trustworthy Online Controlled Experiments (2020) chapters 2, 17 and 18.')}
 ''', kw=['A/B test', 'minimum detectable effect', 'sample size', 'statistical power', 'z test', 'peeking', 'A/A test', 'sequential testing'])
 
 K.lesson('load', 'Load test your model service on your own computer', f'''
-{src('Python documentation: http.server, urllib.request and concurrent.futures.')}
+<h3>How many people can the raft carry</h3>
+<p>On the raft it says &ldquo;at most 8 persons&rdquo;. Somebody worked this out at a desk. A careful raftsman nevertheless lets people get on one after the other on the first day, close to the bank, and watches the waterline. With six it lies well. With nine the first feet get wet. Now he knows it, and not merely from a sign.</p>
+<p>Your calculation from the first lesson is the sign. It said that one worker manages so many requests. A load test lets the people get on.</p>
 {wwh('A <b>load test</b> sends many requests at once to a service and records throughput (requests per second) and latency percentiles at growing numbers of simultaneous users.',
      'Capacity plans are guesses until you measure. A load test shows the real requests per second of one replica, the number you divide the peak by, and the point where latency starts to climb.',
      'Start the service from MLOps 2.2 or the Docker image from MLOps 2.3, run the load test against it, and find the number of users where requests per second stop growing. Use that, with headroom, in the capacity plan.')}
 {local('load_test', WHY_LOAD)}
+<p>The program sends requests to a small practice server which can work on four at the same time and needs 20 milliseconds for each. First comes one user, then two, four, eight, sixteen. The numbers are a little different in each run. Watch how they move.</p>
+<p>From one to four users the number of requests per second grows with them, and the waiting time stays the same. There is room on the raft. From eight on the number of requests hardly grows any more. It sticks just below two hundred. But the waiting time doubles, and with sixteen it doubles again. The four workers are busy, and everybody else is standing in the queue. More users do not bring more output from here on. They only bring more waiting.</p>
+<p>This bend is the number that you are looking for. Not the largest possible throughput but the point at which the waiting begins.</p>
 {note('The built-in demo server can work on 4 requests at once, each taking 20 ms, so Little&rsquo;s law predicts 4 / 0.020 = 200 requests per second. The test gets close to 200 with 4 users and stays just under 200 with 8 and 16 users, while the median latency rises from about 21 ms to about 40 ms and then higher. Past the saturation point, more users only add waiting time. Timings change a little on every run.', 'exam')}
 {ossteps('Start the model service and load test it', LT_MAC, LT_WIN, LT_LINUX, LT_CHROME)}
 {REAL_RUN}
+<p>These are measurements of the real container from the chapter on Docker. Look for the bend yourself. Between four and eight users it still rises a little, from 1,060 to 1,182, and after that no more. So one such container manages almost twelve hundred requests per second, much more than the hundred in our example with 40 milliseconds, because this small model calculates so quickly.</p>
 {note('The real FastAPI container from MLOps 2.3 levelled off at about 1,180 requests per second from 8 users, while its p50 went from 2.1 ms to 12.1 ms at 16 users. For the 6,944 requests per second peak, that machine would need about 10 such replicas at 60 percent load, a number you can now defend.', 'tip')}
+<p>One word of warning. Test only services that belong to you, and never the one that real people are using at the moment. A load test looks from outside exactly like an attack.</p>
+{src('Python documentation: http.server, urllib.request and concurrent.futures.')}
 ''', kw=['load test', 'throughput', 'saturation', 'latency percentiles', 'concurrency', 'ThreadPoolExecutor'])
 
 K.lesson('case', 'Worked design: real time fraud detection', f'''
+<h3>A whole design, thought through once</h3>
+<p>Now all of it comes together. Read the task first and then put the page aside for ten minutes. Write down on a sheet what you would ask and how you would begin.</p>
 {scene('A payment company asks for a fraud model', '<p>Every card payment must be approved or blocked within 100 ms, at a peak of 3,000 payments a second. Fraud is about 0.1 percent of payments. A missed fraud costs the full amount, and a wrongly blocked payment costs an angry customer. Fraud labels arrive weeks later, when customers dispute charges.</p>')}
+<p>Begin with what hurts. If a fraud is missed, the whole amount is gone. If an honest customer is stopped, she stands at the till with a full trolley and is embarrassed. So there are two sorts of mistake, and they do not cost the same. Now the number of 0.1 percent. A model that always says &ldquo;no fraud&rdquo; is right in 99.9 percent of the cases. It is worthless. So accuracy is the wrong measure, and this sentence belongs right at the beginning of every answer.</p>
+<p>Then the time. A hundred milliseconds for everything, including the way there and back. Perhaps twenty are left for the model. With 3,000 payments per second and 20 milliseconds each, sixty are being worked on at any moment. At sixty percent load one needs a hundred workers.</p>
+<p>Then the most awkward thing. The truth arrives weeks later. So in the first days after a release one cannot know whether the model recognises fraud. What can one measure in the meantime. The share of the blocked payments. If it jumps from 0.2 to 2 percent overnight, something is wrong, whatever the truth will be later.</p>
 {table(['Part of the design', 'Choice', 'Why', 'Chapter'], [
     ['Metric', 'Fraud losses saved, with a cap on wrongly blocked good payments', 'Accuracy is useless at 0.1 percent fraud', 'ML 2.x metrics'],
     ['Features', 'Payment amount, merchant, card history counts over 1 hour and 30 days', 'History counts come from a feature store, updated from the payment stream', 'This chapter'],
@@ -317,10 +366,27 @@ K.lesson('case', 'Worked design: real time fraud detection', f'''
     ['Rollout', 'Shadow for two weeks, then canary with guardrails on block rate', 'Fraud labels are slow, so start with safe signals', 'This chapter'],
     ['Monitoring', 'Score PSI, block rate, latency p99, dispute rate when labels arrive', 'Fraudsters adapt, so concept drift is certain', 'MLOps 3.2'],
     ['Retraining', 'Weekly through the tested pipeline and the registry gate', 'New fraud patterns appear all the time', 'MLOps 3.1']])}
+<p>Compare the table with your sheet. It does not matter whether you have chosen the same things. What matters is whether you have a reason in each row. The word &ldquo;because&rdquo; is worth more than the name of any tool.</p>
+<p>Look at the row about serving once more, at &ldquo;rules as a fallback&rdquo;. If the model does not answer in time, the payment still has to be decided. A few simple rules, such as &ldquo;small amounts at a shop where the customer often buys are allowed&rdquo;, are then better than an error message. Good designs always answer the question of what happens when the clever part is missing.</p>
 {note('Interviewers look for the trade-offs, not one right answer. Say what you would measure, what you would try first, and how you would know it failed.', 'tip')}
+<h3>A second example: the ski bus of Tirano</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>In the valley near Tirano a bus company runs shuttle buses to the ski slopes. Each morning Fabrizio decides how many buses he sends to which stop. Too few, and families stand in the snow. Too many, and empty buses drive up the mountain. He has asked his niece Chiara, who has finished her studies, whether a model could help him.</p>
+<p>She comes with a sheet of paper and asks him questions for an hour. How early does he have to decide. By five in the morning, as the drivers get up then. How many stops. Thirty four. What is worse, one bus too many or one too few. One too few, by a long way, because these people do not come back. How does he know afterwards what would have been right. The drivers count the passengers, and since last winter they also note how many had to stay behind.</p>
+<p>After this hour the design is nearly finished, and the word model has not yet been spoken. Thirty four stops, once a day, at four in the morning. No service has to run, no server waits for requests. A small program calculates at night and sends a table to his telephone. Whoever had begun with the tools would have built him a web service with three containers.</p>
+<p>For the first model she takes the average of the past three Saturdays, or of the past three weekdays. She calls it the baseline. The second one also looks at the snow report and the school holidays. In the test with last winter&rsquo;s data it leaves only half as many people standing.</p>
+<p>But Fabrizio does not simply switch over. For two weeks he goes on deciding himself, and the table is only compared with it in the evening. In the first week it is badly wrong once, on a day on which a race takes place. Nobody had told the model about it. Chiara adds a column for special events. In the third week he follows the table at six of the stops, and at the others he decides himself. At the end of January it is all of them.</p>
+<p>In February there is a week in which the buses to one of the villages are always half empty. The column for the snow comes from the weather service, and there somebody has changed it from centimetres to metres in the new version. For the model there was hardly any snow left. Chiara compares the numbers of the night with those from the training, sees the factor of a hundred within five minutes, and writes a check that looks at this every night.</p>
+<p>In all, the model consists of forty lines. The questions, the comparison, the check and the slow switching over took nine tenths of the time. That is the usual ratio.</p>
+<h3>A wrong belief: a good design has many boxes</h3>
+<p>In drawings from large companies there are thirty boxes with arrows between them, and one gets the impression that this is what it has to look like. But every box is something that can break down at night. These companies did not begin with thirty. They added one each time they could no longer do without it.</p>
+<p>A good design is the simplest one that fulfils the numbers. If you leave out a box and can say why, that is a better sign than three more that you could not explain.</p>
 ''', kw=['fraud detection', 'case study', 'class imbalance', 'real time features', 'fallback rules', 'design interview'])
 
 K.lesson('levels', 'From beginner to expert', f'''
+<h3>How far you go</h3>
+<p>At the beginning you see that the model is only one part and that before it there are questions and after it there is a round to be made.</p>
+<p>Then you do the sums. How many per second, how many workers, how many people for a comparison. Someone with experience prevents the two paths from differing, releases in stages and waits with the victory until the number of people has been reached. And someone who leads the design reviews of others mainly asks questions, and usually the first one is what this is all for.</p>
 {ladder(
     '<p>See a model as one part of a bigger system that collects data, answers users and needs watching.</p>',
     '<p>Size a system with QPS, Little&rsquo;s law and replicas, choose batch or online serving, and load test a service.</p>',
@@ -332,6 +398,9 @@ K.lesson('levels', 'From beginner to expert', f'''
 ''', kw=['beginner', 'expert', 'CUPED', 'sequential testing'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<h3>What you should take with you</h3>
+<p>Take the pencil first. How many guests, how fast, how fresh, and which mistake costs more. These numbers choose the design for you.</p>
+<p>One definition for each column, for training and for use. Let new things out in small steps, with a limit that was fixed beforehand and a way back. Compare honestly, with a number of people that you worked out earlier, and look for the winner once. And measure where the raft begins to sink before the guests get on.</p>
 {recap([
     'Turn requirements into numbers: 10 million users &times; 20 requests is 2,315 per second on average, 6,944 at peak, 116 replicas at 60 percent load.',
     'Choose batch, online or streaming serving. Retrieve cheaply, then rank: 500 candidates take 0.5 ms instead of 1,000 ms.',
@@ -339,6 +408,7 @@ K.lesson('recap', 'Chapter summary', f'''
     'Release in steps: shadow, canary with guardrails, automatic rollback. A/B test with a fixed n (31,235 per group). Peeking raised false alarms from 4.4 to 22 percent.',
     'Load test on your own computer: throughput levels off at workers / latency, and after that only waiting time grows.'],
     'Coming next: revising every MLOps chapter for interviews and certification exams.')}
+<p>Something for today: choose an app that you use every day and in which something is recommended to you. Estimate on a sheet of paper how many people open it per day, how many requests per second that makes in the evening, and how many workers would be necessary at 40 milliseconds each. It takes five minutes, and you will never look at the app again as before.</p>
 {files('Three tasks: replicas from traffic, A/B test sample size, and a canary guardrail check.')}
 ''', kw=['summary', 'recap'])
 
