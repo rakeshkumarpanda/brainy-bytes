@@ -64,6 +64,10 @@ K.lesson('what', 'The AI PC', f'''
     ['Gaming laptop or desktop', 'Strong graphics card', '8 to 24 GB of GPU memory', '100 W and more', 'Bigger models, fast generation'],
     ['Mac with Apple silicon', 'Neural Engine, GPU, CPU', 'Unified memory up to hundreds of GB', 'Efficient', 'Large local models thanks to fast shared memory']])}
 <p>The abbreviation TOPS means a trillion operations per second. Microsoft says that a laptop may only be called Copilot+ PC if its NPU manages at least 40. The table shows three typical machines. Compare the last two. A computer for games has a lot of power and little of its own memory, 8 to 24 gigabytes. A Mac has less power and sometimes several times the memory. For large language models this is an important difference, as you will see in the last lesson.</p>
+<h3>What was there before, and why it was not enough</h3>
+<p>You may ask why the graphics card was not simply made more economical. The reason lies in what it was built for. A graphics card has to be able to do many things: triangles, light, shadows, films, and in addition any calculation that a programmer thinks up. For this it needs a lot of machinery that goes along each time, whether it is needed or not.</p>
+<p>A neural network, however, consists of nine tenths of the same step: multiply two numbers, add the result to a sum. If you build a chip that can do only this, you can leave out almost everything else. The numbers flow through a grid of small calculators, from one neighbour to the next, without going back to the memory in between. You know from the chapter on hardware that carrying is the expensive part. So the NPU does not save because it calculates more cleverly. It saves because it carries less.</p>
+<p>The price is its narrowness. If a step comes along that was not planned when the chip was designed, it can do nothing at all with it.</p>
 ''', kw=['AI PC', 'NPU', 'Copilot+ PC', '40 TOPS', 'Snapdragon X', 'Core Ultra', 'Ryzen AI', 'Apple M4', 'Neural Engine'])
 
 K.lesson('which', 'CPU, GPU or NPU?', f'''
@@ -83,6 +87,10 @@ K.lesson('which', 'CPU, GPU or NPU?', f'''
 <h3>What the number on the box means</h3>
 <p>&ldquo;45 TOPS&rdquo; on the packaging is measured under ideal conditions, like the fuel consumption in a car advertisement. All the calculators have to be busy at all times, and all the numbers have to be there already. In reality they wait for data most of the time. 20 to 40 per cent is normal, and 10 is not rare.</p>
 <p>So do not compare two laptops by this number alone. A chip with 40 and a good program can overtake one with 50 and a bad one. And for language models it is, as you know, not the calculating but the memory that decides.</p>
+<h3>How to find out in an afternoon</h3>
+<p>You do not have to believe any table. Take your model and run it three times, once on each unit, for one minute each. Write down the median time. For the energy unplug the laptop and let each version run for 20 minutes, and note by how many per cent the battery has fallen. This is rough, but it is honest.</p>
+<p>Here is a result from such an afternoon, with a model for removing noise from speech. CPU: 6 milliseconds, 9 per cent of the battery. Graphics card: 4 milliseconds, 11 per cent. NPU: 3 milliseconds, 2 per cent. Each piece of sound is 10 milliseconds long. So all three are fast enough. The decision was therefore made by the battery alone.</p>
+<p>With another model, for improving a single photo, it was the other way round: the NPU did not know two of the layers and needed 900 milliseconds, the graphics card 70. For something that a user does ten times a day, nobody asks about the battery. The graphics card won.</p>
 ''', kw=['CPU', 'GPU', 'NPU', 'TOPS', 'utilisation', 'efficiency', 'TOPS per watt', 'operator support'])
 
 K.lesson('windows', 'Windows: Windows ML and ONNX Runtime', f'''
@@ -97,6 +105,8 @@ K.lesson('windows', 'Windows: Windows ML and ONNX Runtime', f'''
 <p>You have an app that removes the background from photos. On your own laptop with a Snapdragon chip it takes 12 milliseconds. A customer writes that it takes 400. You ask for the last line of the output, and it says &ldquo;CPUExecutionProvider&rdquo;. Their laptop is from 2021 and does not have an NPU at all.</p>
 <p>Is this a mistake? No. The app works, only more slowly. But you could have thought of it: if there is only the CPU, take the smaller model. For this you put two files into the app, a good one and a quick one, and decide at the start. Two lines of code, and the customer waits for 60 milliseconds instead of 400.</p>
 <p>For language models there is something similar from Microsoft by the name of Foundry Local. It fetches a suitable model for the computer and offers it under a local address, exactly like llama-server from the last chapter but one.</p>
+<h3>If something does not work</h3>
+<p>There are three usual causes, and one can check them in five minutes. First, the driver of the NPU is old. The laptop maker offers a new one, and suddenly it is recognised. Second, the model has flexible sizes. NPUs want fixed ones, so export it once more with a fixed shape. Third, the model has floating point numbers with 32 bits. Many NPUs want int8 or 16 bits. Then nothing at all goes to the NPU, and you know the way from the section on quantising. In nine out of ten cases it is one of these three.</p>
 ''', kw=['Windows ML', 'ONNX Runtime', 'QNN', 'OpenVINO', 'Vitis AI', 'execution provider', 'device selection', 'Foundry Local'])
 
 K.lesson('mac', 'Macs and Linux machines', f'''
