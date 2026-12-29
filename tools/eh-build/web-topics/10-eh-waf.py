@@ -146,8 +146,8 @@ K.lesson('crs', 'The OWASP Core Rule Set: scoring and paranoia levels', f'''
 <p>The free rules of OWASP, the Core Rule Set, work like this. No single small rule decides. Each one gives points. Only from five onwards is the request considered an attack.</p>
 {viz('ehwaf')}
 <h3>Mr O&rsquo;Brien-Smith has bad luck again</h3>
-<p>In the animation he wants to register, at the strictest level but one. His name contains an apostrophe, three points. And with the hyphen there are two special characters, another two. Together five. Refused! An honest man with the name of his parents.</p>
-<p>Now go to level 1. Zero points, he is a customer. Then choose the comment with bold type, and as the mode &ldquo;Detection only&rdquo;. It gets five points and is noted, but it is let through. It is a model with four rules, the real one has several hundred. But the feeling is right.</p>
+<p>In the animation he wants to register, at level 3, the strict one. His name contains an apostrophe, three points. And with the hyphen there are two special characters, another two. Together five. Refused! An honest man with the name of his parents.</p>
+<p>Now go to level 1. Zero points, he is a customer. Then choose the comment with bold type, and as the mode &ldquo;Detection only&rdquo;. It gets five points and is noted, but it is let through. It is a model with four rules, the real one has a few hundred. But the feeling is right.</p>
 {run('anomaly')}
 <h3>Three inputs, three levels</h3>
 <p>Garden chairs always get zero, no matter how strict one is. O&rsquo;Brien-Smith gets 0, 3 and 5. This is the most instructive line. With the strictness it is not the attack that has changed but the number of people who are innocently stopped.</p>
