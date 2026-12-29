@@ -85,9 +85,13 @@ K.lesson('kinds', 'DPIA, FRIA and algorithmic impact assessments', f'''
     ['Bias audit', 'NYC Local Law 144 and others', 'Impact ratios by group for hiring tools']])}
 <h3>Which ones do I need</h3>
 {run('triggers')}
-<p>The program answers this for an example: a system that processes personal data and is in a high risk area, used by an authority. All three. This sounds like three times the work. In fact the three share perhaps two thirds of their contents: what does the system do, which data, whom does it concern, what can happen? The European change of 2026 expressly allows the FRIA to refer to an existing DPIA. So write one good document and add two short parts to it.</p>
+<p>The program answers this for an example: a loan assistant that processes personal data, falls into a high risk area and is used by a lender. All three. This sounds like three times the work. In fact the three share perhaps two thirds of their contents: what does the system do, which data, whom does it concern, what can happen? The European change of 2026 expressly allows the FRIA to refer to an existing DPIA. So write one good document and add two short parts to it.</p>
 {run('aia')}
 <p>The second program imitates the Canadian idea. For every answer there are points, here 11 of 15, and this results in level III. The number itself does not matter much. What matters is that it was determined in advance what level III means, for example that a person must make the final decision and that an outside expert must look at it. Nobody can then say in the discussion, &ldquo;But in our case this is not necessary.&rdquo;</p>
+<h3>How deep does it have to go</h3>
+<p>Not every project needs forty pages. There is a short preliminary check for this, five questions that you can answer in ten minutes. Does it decide about people or influence such a decision? Does it process personal data? Could somebody lose money, work, a home, health or freedom through it? Does it concern children, ill people or others who can hardly defend themselves? Is it difficult to undo?</p>
+<p>Five times no: write down the five answers with a date, and you are done. This is important. The proof that you asked is worth something even if the result is &ldquo;harmless&rdquo;. One or two times yes: a short assessment, two pages, an hour with three people. Three or more: the whole thing, with those affected at the table.</p>
+<p>An example for each. A program that suggests songs for the canteen: five times no. A program that sorts applications for a parking space: once yes, somebody could be disadvantaged, so two pages. A program that recommends which children in a school should get extra lessons: four times yes. Extra lessons sound friendly, and this is exactly why nobody would have thought of it without the five questions. A child who is passed over loses something and will never know about it.</p>
 ''', kw=['DPIA', 'FRIA', 'Canada Directive on Automated Decision-Making', 'AIA tool', 'impact levels', 'bias audit', 'Digital Omnibus FRIA template'])
 
 K.lesson('register', 'The AI risk register', f'''
@@ -106,6 +110,11 @@ K.lesson('register', 'The AI risk register', f'''
 <h3>Be careful with the numbers</h3>
 <p>A 4 times 5 looks like mathematics and is an estimate. Two people will give different numbers. This is not bad, as long as they talk about it. If one says 2 and the other 5, one of them knows something that the other does not know, and exactly this conversation is the value of the table.</p>
 <p>There is also a trap in multiplying. Something that is very unlikely and terrible, 1 × 5 = 5, has almost the same value as something that is frequent and harmless, 4 × 1 = 4. By the number alone both would be accepted. But with the first, people may die. So look at everything with impact 5 separately, no matter what the product says.</p>
+<h3>A list that lives</h3>
+<p>Most registers die after three months. At the beginning everybody fills them in, then it becomes a file with 87 lines that nobody opens. How do you prevent this?</p>
+<p>Keep it short. Ten real risks are better than eighty that somebody copied from a template. &ldquo;Data could be lost&rdquo; is not a risk but a sigh. &ldquo;The assistant could show a patient the findings of another one because both have the same name&rdquo; is one. You see a person in it, and you know at once what you would have to do.</p>
+<p>Look at it on a fixed day, for example on the first Monday of the month, for twenty minutes. For each line only three questions: has anything changed, is the measure finished, is it still in the right place? Delete what has been dealt with, or put it in an archive.</p>
+<p>And let it have consequences. If the same line has been &ldquo;in progress&rdquo; for the third time in a row, then it goes to the management automatically. After this has happened once, the lines move more quickly.</p>
 ''', kw=['risk register', 'likelihood', 'impact', 'inherent risk', 'residual risk', 'risk appetite', 'heat map', 'risk owner'])
 
 K.lesson('how', 'Running a good assessment', f'''
