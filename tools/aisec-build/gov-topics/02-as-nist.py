@@ -46,15 +46,23 @@ for key in target:
 ''')
 
 K.lesson('what', 'What the NIST AI RMF is', f'''
-{talk('The US National Institute of Standards and Technology (NIST) released the AI Risk Management Framework, version 1.0, on 26 January 2023. It is voluntary, free and not tied to any one country or industry, and it has become one of the most used guides for organising AI risk work around the world. It does not tell you which model to build. It gives a shared way to think about risk and a set of outcomes to aim for, grouped into four functions: Govern, Map, Measure and Manage. NIST also publishes a Playbook with suggested actions for each outcome.')}
+<h3>Everyone means something different by &ldquo;safe&rdquo;</h3>
+<p>Five friends are planning a mountain tour. &ldquo;It is safe,&rdquo; says the first, and means that the path is marked. The second means that the weather is good. The third means that they have a telephone with them. They all nod, and each thinks of something different. At the top it turns out that nobody has thought of water.</p>
+<p>In a company it is the same with AI. The developer says &ldquo;safe&rdquo; and means that the accuracy is high. The lawyer means the law. The head of security means attackers. All of them are right, and there are gaps between them that nobody feels responsible for.</p>
+<p>What they need is a common checklist and a common language. NIST has written one. This is the American institute for standards and technology, which also looks after such things as the exact length of a metre. Its AI Risk Management Framework, version 1.0, appeared on 26 January 2023. It is free, and it is voluntary. In the summer of 2025 the American government asked for it to be revised, and in autumn 2026 NIST wrote that this was still under way. Until something new appears, 1.0 applies.</p>
 {wwh('The NIST AI RMF is a voluntary framework that helps organisations find, measure and manage the risks of AI systems through four functions.',
      'It gives teams, lawyers, auditors and leaders one shared language, and it lines up well with laws and standards such as the EU AI Act and ISO/IEC 42001.',
      'Set up governance first, then for each system map its context and risks, measure them with tests, and manage them with controls, repeating as things change.')}
+<h3>What it is and what it is not</h3>
+<p>It is not a law. Nobody will punish you if you ignore it. It is no recipe either: it does not say &ldquo;your accuracy has to be 95 per cent&rdquo;. It says: &ldquo;Decide which accuracy you need, write down why, and measure it.&rdquo;</p>
+<p>This is annoying at first, because one would like to have a number. But a number that is right for a film recommendation would be reckless for a heart patient. The framework gives you the questions, in a sensible order. The answers have to come from you.</p>
 {risk('Without a shared framework, each team invents its own idea of “safe enough”, risks fall between teams, and leaders cannot compare one AI system with another.')}
 ''', kw=['NIST AI RMF', 'AI 100-1', 'voluntary framework', 'January 2023', 'Playbook', 'risk management'])
 
 K.lesson('trust', 'Seven traits of trustworthy AI', f'''
-{talk('The framework lists seven characteristics of trustworthy AI. Valid and reliable is the base: the system does what it should, consistently. On top of that it should be safe, secure and resilient, accountable and transparent, explainable and interpretable, privacy enhanced, and fair with harmful bias managed. These pull against each other at times. More privacy can mean less accuracy, and more explanation can help attackers. The framework asks you to make these trade offs on purpose and write down why.')}
+<h3>What makes a good babysitter</h3>
+<p>What do you look for if you want to leave your child with somebody for an evening? They should be reliable. The child should be safe with them. No stranger should be able to talk his way in. They should tell you honestly what happened. You should be able to understand why they did something. They should not chatter about your family. And they should be fair to both children.</p>
+<p>If you count, you come to seven. The framework names precisely these seven qualities for AI.</p>
 {table(['Characteristic', 'Plain meaning', 'Chapter in this subject'], [
     ['Valid and reliable', 'Works correctly, every time it should', 'Evaluating AI systems'],
     ['Safe', 'Does not endanger people or property', 'Human oversight'],
@@ -63,34 +71,62 @@ K.lesson('trust', 'Seven traits of trustworthy AI', f'''
     ['Explainable and interpretable', 'Reasons people can follow', 'Explainability'],
     ['Privacy enhanced', 'Protects personal data', 'Privacy attacks and differential privacy'],
     ['Fair, harmful bias managed', 'Does not treat groups unjustly', 'Fairness and bias']])}
+<p>The first one, valid and reliable, supports all the others. A babysitter who is friendly, discreet and fair and forgets to come is of no use. So first ask whether the thing works at all, on real cases and not only on the sample ones.</p>
+<h3>They pull in different directions</h3>
+<p>You cannot have everything at a hundred per cent. If you protect the privacy with noise, as in the chapter on it, the answers become a little less exact. If you explain exactly how your fraud detection decides, the fraudsters are glad too. If you choose the simple model that everybody understands, it may make more mistakes.</p>
+<p>The framework does not say which one is to win. It says: decide it consciously, and write it down. One sentence is enough: &ldquo;We accept 2 points less accuracy because the patients have a right to know why.&rdquo; In three years somebody will ask about it, and then it is either a decision or an accident.</p>
 ''', kw=['trustworthy AI', 'valid and reliable', 'safe', 'secure and resilient', 'accountable', 'explainable', 'privacy enhanced', 'fair'])
 
 K.lesson('functions', 'Govern, Map, Measure, Manage', f'''
-{talk('Govern is the foundation and runs through everything: policies, roles, risk tolerance, training, and a culture where people can raise concerns. Map sets the context for one system: its purpose, users, people affected, laws, and the risks that could arise. Measure uses tests and metrics to assess those risks, such as accuracy by group, robustness, privacy leaks and red team results. Manage decides what to do about each risk: reduce it with controls, transfer it, accept it with sign off, or stop the system, and then monitor and respond to incidents. The functions repeat over the system’s life.')}
+<h3>Four activities that never end</h3>
+<p>The heart of the framework consists of four words: Govern, Map, Measure, Manage. Let us stay with the mountain tour.</p>
+<p>Govern is what applies before every tour. Who leads? Who may decide to turn back? What risk are we prepared to take? And, very important: may the youngest say &ldquo;I am scared&rdquo; without being laughed at?</p>
+<p>Map means looking at the map for this one tour. Where are we going? Who is coming, and who has a bad knee? What could happen on this route?</p>
+<p>Measure means measuring instead of guessing. How many metres of altitude are there? How much water does each of us have? What does the weather report say?</p>
+<p>Manage means doing something. Take more water, choose the easier route, or stay at home. And look again on the way, since the weather is changing.</p>
 {viz('asnist')}
+<p>The animation does this with a chatbot in customer service. Govern: such bots are allowed if they rely on documents and everything is logged, and the head of support is responsible. Map: it answers questions about orders, and it might invent things, be tricked, or give away data. Measure: they test it with 300 real questions, and 0.93 of the answers are supported by the documents. Manage: they had demanded 0.95. So it does not go live. It has to show its sources and say &ldquo;I don&rsquo;t know&rdquo; more often, and is tested again.</p>
+<p>Go to the second suggestion, a system for applications. The four words are the same, and yet something completely different is measured, namely whether groups are treated alike. This is the whole trick of the framework: the same questions, different answers.</p>
 {run('register')}
+<p>The program sorts a list of risks. Each has a number for how likely it is and one for how bad it would be, and they are multiplied. On top with 12 are the wrong information about refunds and the smuggled in commands. At the bottom with 3 is the slow answer at midday. Without the list people would probably have dealt with the slowness first, since they notice it every day.</p>
 {run('measure')}
+<p>And this program compares measurements with limits. 0.93 instead of at least 0.95: FAIL. Harmful answers 0.004, permitted 0.01: PASS. Successful tricks 0.03 instead of at most 0.02: FAIL. The important thing is when the limits were set, namely before measuring. If you first see 0.93 and then think about which limit would be sensible, you will be surprised how sensible 0.92 suddenly seems.</p>
 ''', kw=['Govern', 'Map', 'Measure', 'Manage', 'risk tolerance', 'risk register', 'metrics', 'treatment'])
 
 K.lesson('genai', 'The Generative AI Profile and other profiles', f'''
-{talk('A profile tailors the framework to a use or a sector. On 26 July 2024 NIST published AI 600-1, the Generative AI Profile. It names 12 risks that are new or worse with generative AI: chemical, biological, radiological or nuclear information, confabulation (making things up), dangerous or violent content, data privacy, environmental impacts, harmful bias and homogenisation, human and AI configuration problems such as over reliance, information integrity, information security, intellectual property, obscene or degrading content, and value chain and component integration. For each it suggests actions mapped to the four functions. Organisations also write their own current and target profiles to find gaps. NIST AI 100-2 adds a shared vocabulary for attacks on AI, and in June 2025 the US AI Safety Institute at NIST was renamed the Center for AI Standards and Innovation.')}
+<h3>A supplement for machines that write</h3>
+<p>When the framework appeared in January 2023, ChatGPT was two months old. A year and a half later, on 26 July 2024, NIST added a supplement for generative AI, with the number AI 600-1. It is called a profile. A profile is the general checklist, adapted to one purpose, as with a checklist for &ldquo;mountain tour&rdquo; that becomes one for &ldquo;mountain tour in winter&rdquo;.</p>
+<p>It names twelve risks that are new or have become larger. You need not learn them by heart. But a few are worth understanding.</p>
+<p>Confabulation is the technical word for making things up. The machine says something wrong in a tone of complete certainty. NIST avoids the word &ldquo;hallucination&rdquo;, because a machine perceives nothing.</p>
+<p>Homogenisation means that everything becomes alike. If a million applications are written with the same model, they all sound the same. And if a hundred companies use the same model for selecting, then a person who does not suit it is refused a hundred times.</p>
+<p>Human and AI configuration means that people deal with the machine in the wrong way: they trust it too much, or they treat it as a friend.</p>
+<p>And the value chain means that you no longer know what is inside. Your supplier uses a model from another one, who uses data from a third.</p>
 {run('gapcheck')}
+<p>A profile can also be used as a mirror. You write down where you stand today and where you want to be, each from 0 to 3. The program calculates the gap. In this example the greatest one is in MEASURE 2.11, the measurement of fairness: today 1, target 3, gap 2. So you begin there, and not with what is the most fun.</p>
 {see('ai-security', 'as-threats', 'The AI threat landscape: attacks across the life of a model', 'NIST AI 100-2 and MITRE ATLAS are introduced in Foundations.')}
+<h3>What comes next</h3>
+<p>In April 2026 NIST announced a further profile, for AI in critical infrastructure, meaning electricity, water and similar things. So the family keeps growing. Look at the page of NIST from time to time, at least before you write a larger document. The bare number &ldquo;AI RMF 1.0&rdquo; in a text from you with a date beside it saves every reader the question of how current it is.</p>
 ''', kw=['NIST AI 600-1', 'Generative AI Profile', 'confabulation', '12 risks', 'profiles', 'CAISI', 'NIST AI 100-2'])
 
 K.lesson('use', 'Putting it to work', f'''
-{talk('Start small. Write an AI policy and name owners (Govern). Pick your highest impact system and fill in a context sheet and risk register (Map). Agree metrics and thresholds and test against them before launch (Measure). Record a decision for every high risk: the control, the owner and the date, or a signed acceptance (Manage). Then repeat for the next system. Many organisations map the NIST outcomes to ISO/IEC 42001 controls and EU AI Act duties, so one piece of evidence serves all three.')}
+<h3>Begin with one system</h3>
+<p>Many projects fail because someone tries to introduce the whole framework in the whole company at once. After four months there is a 90-page document, and no system has become safer.</p>
+<p>Do it the other way round. Take one single system, the one with the greatest potential for damage. Fill one page for each of the four words.</p>
+<p>Govern: who is responsible, and who may switch it off? Map: what is it for, whom does it concern, what are the five worst things that could happen? Measure: how do we measure each of these five, and where is the limit? Manage: what do we do about each one, who, by when? These are four pages. A small team can do this in a week. With the second system you will need three days, because half of the first page remains the same.</p>
 {controls([
     ['AI policy and roles', 'Sets rules and owners', 'Govern'],
     ['Context sheet and risk register', 'Lists purpose, people affected, risks', 'Map'],
     ['Test plan with thresholds', 'Turns risks into pass or fail checks', 'Measure'],
     ['Risk decisions with owners', 'Controls, acceptances, stop decisions', 'Manage'],
     ['Incident response', 'Handles failures after launch', 'Manage']])}
+<h3>Do the work only once</h3>
+<p>The clever part comes afterwards. The European AI Act demands risk management. ISO/IEC 42001 demands it. Large customers send questionnaires. If you keep your proof well, the same test report answers all of them. There are official tables that show which point of the framework corresponds to which point of the standard, and they save weeks.</p>
 {note('The AI RMF is voluntary in the US, but contracts, sector regulators and some state laws refer to it, so following it can be how you show reasonable care.', 'tip')}
+<p>One more word on &ldquo;voluntary&rdquo;. If something goes wrong and it comes to court, somebody will ask: &ldquo;Did you do what careful people in your field do?&rdquo; A well-known, free checklist that you did not even look at is then a bad answer. Some American state laws even name the framework expressly as a way of showing one&rsquo;s care.</p>
 ''', kw=['implementation', 'AI policy', 'context sheet', 'thresholds', 'crosswalk', 'ISO 42001 mapping'])
 
 K.lesson('levels', 'From beginner to expert', f'''
-{talk('A beginner knows the four functions. A student fills in a risk register and a test plan. A professional runs the framework across many systems and maps it to other standards. An expert writes profiles for sectors and shapes guidance.')}
+<h3>Where you stand</h3>
 {ladder(
     '<p>Govern, Map, Measure, Manage: rules, risks, tests, actions.</p>',
     '<p>Seven trustworthy traits, risk registers, thresholds.</p>',
@@ -98,9 +134,12 @@ K.lesson('levels', 'From beginner to expert', f'''
     '<p>Sector profiles, measurement science, standards bodies.</p>')}
 {grow('Learn the four functions.', 'Run them for one system.', 'Run them for a whole organisation.')}
 {deep('why Govern sits in the middle', '<p>In NIST’s picture, Govern surrounds the other three. Without leadership support, clear risk tolerance and people allowed to raise concerns, mapping, measuring and managing become paperwork. Many failed AI programs had good tests but nobody with the authority to act on bad results.</p>')}
+<h3>A wrong belief</h3>
+<p>&ldquo;We have introduced the NIST framework, so our AI is safe.&rdquo; The framework is a list of good questions. You can answer all of them and write in the last field: &ldquo;Risk known, nothing done about it.&rdquo; It does not walk the tour for you. It only makes sure that nobody forgets the water.</p>
 ''', kw=['beginner', 'expert', 'Govern culture'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<p>Plan something small, a children&rsquo;s birthday party for example, with the four words. Who decides? Who is coming and what could go wrong? What do you count or measure? What do you do about it? After ten minutes you will never have to look up the four words again.</p>
 {recap([
     '<b>What</b>: NIST AI RMF 1.0 (26 January 2023), voluntary, with a Playbook.',
     '<b>Seven traits</b>: valid and reliable, safe, secure and resilient, accountable and transparent, explainable, privacy enhanced, fair.',
