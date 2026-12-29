@@ -177,18 +177,27 @@ console.log("Products with a missing price:", problems.map(p => p.sku));
 
 PARTS = [
     part('variables', '📦', 'Variables with let and const', '''
-<p>A <b>variable</b> is a name for a value. Modern JavaScript has two keywords for creating one.</p>
+<h3>Labels on the jars</h3>
+<p>In the pantry of a house in Alleppey there are jars with labels. One says &ldquo;rice&rdquo;, another one &ldquo;sugar&rdquo;. When the rice is used up, the grandmother fills the jar again and the label stays. On one jar the label is not made of paper. It is engraved in the glass: &ldquo;cardamom, from Mother&rdquo;. Nobody will ever put anything else in there.</p>
+<p>A <b>variable</b> is a label for a value. You write the name, and from then on the name stands for what is behind it. JavaScript has two words with which you make one. <code>const</code> is the engraved label. <code>let</code> is the one made of paper.</p>
 <div class="vs"><div><b>const</b>The name always points at the same value. Use it by default, for URLs, selectors, test data and almost everything else.</div><div><b>let</b>The name can be pointed at a new value later. Use it for counters, totals and values that really change.</div></div>
+<p>It may surprise you that the engraved label is supposed to be the normal case. But think of somebody who has to read your program in a year. If they see <code>const</code>, they can stop worrying: this name means the same from the first line to the last. If they see <code>let</code>, they know they have to watch out. So begin with <code>const</code> every time. If the program complains later because you want to change the name, make it a <code>let</code>. Then the change is a decision and not an accident.</p>
 [[let-const]]
+<p><code>baseUrl</code> never changes, so it is <code>const</code>. <code>attempts</code> counts, so it is <code>let</code>, and after two increases it says 2. Then it gets interesting. <code>user</code> is a <code>const</code>, and still the line <code>user.name = "Ravi"</code> works. After that <code>user = {}</code> stops the program with &ldquo;Assignment to constant variable&rdquo;.</p>
+<p>The jar explains it. Engraved is the label on this one jar. You may open the jar and put other things into it. What you may not do is take the label off and stick it on a different jar.</p>
 <div class="exam"><code>const</code> does not freeze an object. It only stops the name from being reassigned. Use <code>Object.freeze(obj)</code> when the contents must not change either.</div>
-<h3>And var</h3>
-<p><code>var</code> is the original keyword from 1995. It ignores blocks and can be used before its line runs, which causes bugs. You will still see it in old code and old tutorials. Do not use it in new code.</p>
+<p class="key">Use const for every name and let only when the name must point to a new value later. const protects the label and not the contents behind it.</p>
+<h3>The old word</h3>
+<p>Until 2015 there was only <code>var</code>. You will find it in old code everywhere. It has one unpleasant habit: it does not respect the curly brackets.</p>
 [[var-scope]]
+<p>After the first loop <code>i</code> is still there, with the value 3, although it was only needed inside. After the second loop <code>j</code> is gone. Imagine a painter who leaves his ladder in your living room after work. It does no harm until somebody walks through the dark and falls over it. In long programs people fall over such leftovers. So: read <code>var</code>, but do not write it.</p>
 <div class="tip">Names are case sensitive and use camelCase: <code>totalPrice</code>, <code>isLoggedIn</code>, <code>maxRetries</code>. Constants that never change across the whole project are often written as <code>MAX_RETRIES</code>.</div>
 <div class="qa-box">Keep test configuration in <code>const</code> values at the top of a file or in a config module: <code>const BASE_URL = process.env.BASE_URL ?? "http://localhost:3000"</code>. Changing environments then means changing one line.</div>
 ''', qa=True, kw=['let', 'const', 'var', 'variable', 'reassign', 'Object.freeze', 'camelCase', 'block scope']),
     part('types', '🧬', 'The types of value', '''
-<p>Every value in JavaScript is one of eight types. Seven are <b>primitives</b>, simple values that cannot be changed. Everything else is an <b>object</b>.</p>
+<h3>What you may do with a thing depends on what it is</h3>
+<p>You can pour milk. You can fold a letter. If somebody asks you to fold the milk, you will look at them in surprise. Before you do something with a thing, you know what kind of thing it is.</p>
+<p>In a program every value has such a kind, called its <b>type</b>. Numbers can be multiplied. Texts can be joined. There are eight types altogether. Seven of them are simple values, called <b>primitives</b>. Everything else, from a shopping cart to a date, is an <b>object</b>.</p>
 <div class="tw"><table class="jt"><tr><th>Type</th><th>Examples</th><th>typeof</th></tr>
 <tr><td>string</td><td><code>"Asha"</code>, <code>'ok'</code>, <code>`Hi ${name}`</code></td><td>"string"</td></tr>
 <tr><td>number</td><td><code>42</code>, <code>3.14</code>, <code>NaN</code>, <code>Infinity</code></td><td>"number"</td></tr>
@@ -199,54 +208,92 @@ PARTS = [
 <tr><td>symbol</td><td><code>Symbol("id")</code>, a unique key</td><td>"symbol"</td></tr>
 <tr><td>object</td><td><code>{}</code>, <code>[]</code>, functions, dates, maps</td><td>"object" or "function"</td></tr>
 </table></div>
+<p>Three of these rows are worth a closer look. <code>boolean</code> knows only two values, true and false, like a light switch. <code>undefined</code> and <code>null</code> both mean &ldquo;nothing&rdquo;, but not the same nothing. If a form has a field that nobody has filled in, that is <code>undefined</code>. If somebody has written &ldquo;no telephone&rdquo; in it, that is <code>null</code>. The first one happened, the second one was meant.</p>
+<p>With <code>typeof</code> you ask a value about its type.</p>
 [[typeof]]
+<p>The output goes through eleven values. Text, two numbers, a very large whole number with an <code>n</code> at the end, true, undefined. Everything is as expected. Then comes <code>null</code>, and the answer is <code>object</code>. That is a mistake from the year 1995. It was never repaired, because too many old pages rely on it. And a list also answers <code>object</code>, so in the last column the program asks separately whether it is an array.</p>
 <div class="warn"><code>typeof null</code> is <code>"object"</code> and <code>typeof []</code> is <code>"object"</code> too. Check for null with <code>value === null</code> and for arrays with <code>Array.isArray(value)</code>.</div>
-<h3>Copied or shared</h3>
+<p class="key">Every value has one of eight types. Seven are simple values that are copied, and everything else is an object that is shared.</p>
+<h3>A photocopy or a key</h3>
+<p>A neighbour wants the recipe for your plum cake. You make a photocopy. If she writes &ldquo;less sugar&rdquo; on it, your own recipe stays as it is. Another neighbour is supposed to water your flowers. She gets a second key. If she moves the sofa, you will find it in the wrong place when you come home, because there is only one flat.</p>
+<p>Simple values are photocopied. Objects are given away as a key.</p>
 <div class="viz" data-viz="lanes" data-k="copy"></div>
+<p>In the first three steps you see two numbers, each with its own value. From step 4 on a second column fills up, the objects in memory. <code>cart1</code> holds only an arrow to it. When <code>cart2 = cart1</code> runs, no second cart appears, only a second arrow.</p>
 [[copy]]
+<p>The output says the same in numbers. <code>5 10</code>: the copy of the number has changed, the original has not. <code>99 99</code>: both names lead to the same cart. The last line shows the way out. The three dots in <code>{ ...cart1 }</code> make a new object and copy the entries into it. Now <code>cart3</code> can be changed without touching <code>cart1</code>, so 99 and 0.</p>
 <div class="qa-box">This explains a common test bug. A shared object used as test data is changed by one test and the next test sees the change. Build fresh data in a <code>beforeEach</code> hook or copy it with <code>structuredClone(data)</code>.</div>
+<p>This one difference is behind more puzzling errors than anything else in this chapter. If a value changes and nobody seems to have changed it, look for the second key.</p>
 ''', qa=['Jest', 'Playwright'], kw=['primitive', 'string', 'number', 'bigint', 'boolean', 'undefined', 'null', 'symbol', 'object', 'typeof', 'reference', 'copy by value', 'shared object']),
     part('numbers', '🔢', 'Numbers, NaN and BigInt', '''
-<p>JavaScript has one number type for whole numbers and decimals. It stores them in binary, so some decimals cannot be stored exactly.</p>
+<h3>A third of a cake</h3>
+<p>Divide a cake among three people and write down the share as a decimal number. 0.33. No, 0.333. No matter how many threes you write, a crumb is always missing. With three pieces it cannot be written exactly in our decimal system. As a fraction, one third, it is very easy.</p>
+<p>A computer counts with twos instead of tens. For it the number 0.1 is such a case. In its system it goes on without end, and at some point the computer has to stop writing. So it stores a number that is extremely close to 0.1, but not quite the same.</p>
 [[numbers]]
+<p>0.1 + 0.2 gives <code>0.30000000000000004</code>. The second line asks whether that is equal to 0.3 and gets <code>false</code>. This is not a mistake of JavaScript. Python, Java and your spreadsheet store numbers in the same way, though some of them hide it when they print.</p>
+<p>The third line shows how you compare properly: is the difference tiny. <code>Number.EPSILON</code> is a very small number that serves as a limit. The fourth line rounds to two places and gets a text, <code>0.30</code>.</p>
+<p>After that come a few useful operations. <code>7 / 2</code> is 3.5, <code>Math.floor</code> rounds down to 3, <code>7 % 2</code> is the <b>remainder</b>, 1, and <code>2 ** 10</code> is two to the power of ten, 1024. Dividing by zero gives no error but <code>Infinity</code>, and zero divided by zero gives <code>NaN</code>. That stands for &ldquo;not a number&rdquo;, and it is the answer of a calculation that has no answer.</p>
+<p>The last lines show the upper limit. Up to about nine quadrillion every whole number is exact. The program writes 9007199254740993 and gets 9007199254740992 back, one less, without a word. With an <code>n</code> at the end the number becomes a <b>BigInt</b>, and that keeps every digit.</p>
 <ul>
 <li><code>0.1 + 0.2</code> is not exactly <code>0.3</code>. Compare decimals with a small tolerance, or round them first.</li>
 <li><code>NaN</code> means "not a number", the result of a failed calculation. It is the only value not equal to itself, so test it with <code>Number.isNaN</code>.</li>
 <li>Whole numbers are exact up to <code>Number.MAX_SAFE_INTEGER</code> (about 9 quadrillion). Larger IDs, such as some database keys, need <b>BigInt</b> or must stay strings.</li>
 </ul>
+<p class="key">Decimal numbers are stored with a tiny error, so compare them with a tolerance. Whole numbers are exact up to about nine quadrillion, and beyond that you need BigInt or text.</p>
+<h3>Why the baker counts in paise</h3>
+<p>A tiny error does not matter for the weather. With money it does, because errors add up and at the end of the year the auditor asks where the one rupee has gone. The way out is old and simple. You do not count in rupees with a point, but in paise. There are only whole numbers there, and they are exact.</p>
 [[money]]
+<p>₹1299.50 are 129950 paise. Three pieces are 389850 paise. Only at the very end, for the eye of the customer, do we divide by 100 and let <code>Intl.NumberFormat</code> write the comma and the currency sign: ₹3,898.50.</p>
 <div class="rule">Store money in the smallest unit as a whole number and format it only for display. Never add up prices as decimals.</div>
 <div class="qa-box">Checking a cart total such as <code>expect(total).toBe(0.3)</code> can fail for the wrong reason. Use <code>toBeCloseTo</code> in Jest or Vitest, or compare the formatted text the user sees, such as <code>"₹3,898.50"</code>.</div>
 ''', qa=['Jest', 'Vitest', 'Playwright'], kw=['floating point', '0.1 + 0.2', 'NaN', 'Infinity', 'Number.EPSILON', 'MAX_SAFE_INTEGER', 'BigInt', 'toFixed', 'Intl.NumberFormat', 'money', 'toBeCloseTo']),
     part('coercion', '🔄', 'Type conversion and coercion', '''
-<p><b>Conversion</b> is when you change a type on purpose. <b>Coercion</b> is when JavaScript does it for you behind the scenes. Both follow fixed rules.</p>
+<h3>The helpful assistant who guesses</h3>
+<p>In a hardware shop you ask for &ldquo;two times five&rdquo;. The assistant wonders for a moment. Do you mean ten screws or two packs of five. A careful one asks. An overeager one guesses, puts something on the counter and says nothing. Often he is right. When he is wrong, you notice it at home.</p>
+<p>JavaScript is overeager. If the types do not match, it does not ask. It converts one value into the other type and carries on. This is called <b>coercion</b>. If you do the converting yourself, on purpose, it is called <b>conversion</b>. Let us begin with that.</p>
 [[parse]]
-<p>When an operator gets the "wrong" type, JavaScript converts the value. The <code>+</code> operator prefers text: if either side is a string, it joins. The other maths operators convert to numbers.</p>
+<p><code>Number</code> is strict. <code>"42"</code> becomes 42, but <code>"42px"</code> becomes <code>NaN</code>, because it is not a number as a whole. <code>parseInt</code> is generous: it reads as far as it can and gives 42. Which one is better depends on what you want. If somebody types &ldquo;12 apples&rdquo; into a field for a price, you probably do not want to accept 12. Notice also the second value in the first line. An empty text becomes 0, and a forgotten field thus turns into a price of zero.</p>
+<h3>What happens when you do not say anything</h3>
 [[coercion]]
-<h3>Truthy and falsy</h3>
-<p>In an <code>if</code> or with <code>&amp;&amp;</code>, <code>||</code> and <code>!</code>, every value counts as true or false. Only eight values are <b>falsy</b>. Everything else, including <code>"0"</code>, <code>"false"</code>, <code>[]</code> and <code>{}</code>, is <b>truthy</b>.</p>
+<p>The first two lines are the classic. <code>"5" + 3</code> gives <code>53</code>, and <code>"5" - 3</code> gives <code>2</code>. The plus sign has two jobs, adding and joining. As soon as a text is involved, it joins. The minus sign has only one job, so it turns the text into a number.</p>
+<p>That is not a game. A field on a web page always delivers text. If a customer has 5 pieces in the cart and a program adds 3 with a plus sign, the customer suddenly orders 53. So convert the text to a number at the moment when it enters your program, and not somewhere later.</p>
+<p>In the last line two texts are compared, <code>"10" &gt; "9"</code>. The answer is <code>false</code>, because texts are compared letter by letter, as in a phone book, and 1 comes before 9. With a number on one side the comparison is done with numbers and gives <code>true</code>.</p>
+<p class="key">JavaScript converts values without asking when the types do not match. Plus joins as soon as a text is involved, so turn input into numbers yourself as soon as it arrives.</p>
+<h3>Yes or no</h3>
+<p>In an <code>if</code> every value has to answer with yes or no. Eight values mean no. They are called <b>falsy</b>. All others mean yes and are called <b>truthy</b>.</p>
 [[falsy]]
+<p>The first eight lines are the complete list: false, the three zeros, the empty text, null, undefined and NaN. They all have something of &ldquo;nothing&rdquo; about them. The last four are the traps. The text <code>"0"</code> is not empty, there is a character in it, so it counts as yes. The text <code>"false"</code> as well. And an empty list is still a list, just as an empty box is still a box.</p>
 <div class="exam">Values read from an input field, a URL or an environment variable are always strings. <code>process.env.HEADLESS</code> set to <code>"false"</code> is truthy. Compare it with the text: <code>process.env.HEADLESS === "true"</code>.</div>
 ''', qa=True, qa_why='Every value read from the page with textContent, inputValue or getAttribute is a string.',
         kw=['coercion', 'type conversion', 'Number()', 'String()', 'Boolean()', 'parseInt', 'parseFloat', 'truthy', 'falsy', 'string concatenation', 'environment variable']),
     part('equality', '⚖️', 'Equality: ==, === and Object.is', '''
-<p>JavaScript has three ways to ask "are these the same".</p>
+<h3>Is it the same umbrella</h3>
+<p>Two people pull an umbrella out of the stand at the same time. &ldquo;That one is mine.&rdquo; The other says: &ldquo;I have the same one.&rdquo; Both are right, and the word &ldquo;same&rdquo; means two different things. It is the same model, and it is not the same umbrella.</p>
+<p>JavaScript has three ways of asking for sameness, and they differ in how strict they are.</p>
 <div class="viz" data-viz="coerce"></div>
+<p>In the animation you can enter two values and watch what <code>==</code> does before it compares. It converts step by step until both sides have the same type. The strict version, <code>===</code>, does not do that. If the types are different, the answer is no, and the matter is settled.</p>
 [[equality]]
+<p>Go through it line by line. <code>5 == "5"</code> is true, because the text was converted. <code>5 === "5"</code> is false. <code>0 == false</code> is true, which is rather a lot of helpfulness. <code>null</code> and <code>undefined</code> are equal for the loose question and different for the strict one. In the fourth line the strict comparison says that <code>NaN</code> is not equal to itself. <code>Object.is</code> sees that differently.</p>
+<p>And then come the umbrellas. <code>a</code> and <code>b</code> have the same contents, but they are two objects, so <code>false</code>. <code>c</code> is another name for <code>a</code>, so <code>true</code>. If you want to compare the contents, one simple way is to turn both into text and compare the texts.</p>
 <ul>
 <li><code>===</code> (strict equality) compares without converting. Use it everywhere.</li>
 <li><code>==</code> (loose equality) converts first, which gives surprises such as <code>0 == ""</code>. The one useful case is <code>x == null</code>, which is true for both <code>null</code> and <code>undefined</code>.</li>
 <li><code>Object.is</code> is like <code>===</code> except that <code>NaN</code> equals <code>NaN</code> and <code>0</code> differs from <code>-0</code>.</li>
 <li>Objects and arrays are equal only when they are the <b>same object</b>. Two objects with the same contents are not <code>===</code>.</li>
 </ul>
-<p>Test runners have the same split. In Jest and Vitest, <code>toBe</code> uses <code>Object.is</code> and <code>toEqual</code> compares contents. The first test below fails on purpose so you can read the message.</p>
+<p class="key">Compare with === because it does not convert anything. Two objects are equal only if they are one and the same object, even if their contents match.</p>
+<h3>The same question in a test</h3>
+<p>Whoever writes tests has to choose between the two meanings of &ldquo;same&rdquo; every day.</p>
 [[jest-eq]]
+<p>The first test fails on purpose. <code>toBe</code> asks: is it the same umbrella. The message is worth remembering: &ldquo;serializes to the same string&rdquo;. In plain words: they look exactly alike, and yet they are two. When you read this, you almost always wanted <code>toEqual</code>, which compares the contents. And the third test shows the right question for decimal numbers.</p>
 <div class="qa-box">Choose the matcher by what you compare: <code>toBe</code> for numbers, strings and booleans, <code>toEqual</code> or <code>toStrictEqual</code> for objects and arrays, <code>toBeCloseTo</code> for decimals. Chai uses <code>equal</code> and <code>deep.equal</code>, and Playwright's <code>expect</code> has the same <code>toBe</code> and <code>toEqual</code>.</div>
 ''', qa=['Jest', 'Vitest', 'Chai', 'Playwright'], qa_why='Picking the wrong equality is the most common reason a correct assertion fails.',
         kw=['==', '===', 'strict equality', 'loose equality', 'Object.is', 'NaN', 'toBe', 'toEqual', 'toStrictEqual', 'deep equal', 'reference equality']),
     part('operators', '➕', 'Operators', '''
-<p>Operators combine values. Most of them you know from maths. A few are special to JavaScript and very handy.</p>
+<h3>Tools with one letter</h3>
+<p>An <b>operator</b> is a sign that makes a new value out of one or two values. You have known plus and minus since your first year at school. A few others are new, and some of them save you a lot of writing.</p>
 [[operators]]
+<p>The first block is one number that goes through several hands: 10 plus 5 is 15, times 2 is 30, minus 4 is 26, and the remainder of 26 divided by 7 is 5. <code>score += 5</code> is just a short way of writing <code>score = score + 5</code>.</p>
+<p>Then comes a small question in one line: <code>age &gt;= 18 ? "adult" : "minor"</code>. Read it as: is the age at least 18, if so adult, otherwise minor. In the next line <code>&amp;&amp;</code> means &ldquo;and&rdquo;, <code>||</code> means &ldquo;or&rdquo;, and <code>!</code> turns the answer around.</p>
 <div class="tw"><table class="jt"><tr><th>Group</th><th>Operators</th></tr>
 <tr><td>Arithmetic</td><td><code>+ - * / % **</code>, and <code>++</code> and <code>--</code> to add or take away one</td></tr>
 <tr><td>Assignment</td><td><code>= += -= *= /= %= **=</code></td></tr>
@@ -257,16 +304,36 @@ PARTS = [
 <tr><td>Logical assignment</td><td><code>||= &amp;&amp;= ??=</code> assign only when needed</td></tr>
 <tr><td>Conditional</td><td><code>condition ? a : b</code></td></tr>
 </table></div>
-<h3>?? against ||</h3>
-<p><code>||</code> replaces every falsy value, so a real <code>0</code> or an empty string is lost. <code>??</code> replaces only <code>null</code> and <code>undefined</code>. For defaults such as a timeout or a retry count, <code>??</code> is almost always what you want.</p>
+<h3>The empty glass and the missing glass</h3>
+<p>You ask your guests: &ldquo;Would you like some water?&rdquo; One has no glass in front of him. You bring one. Another has a glass and has drunk it empty on purpose, because she does not want any more. If you fill it anyway, you have not looked closely.</p>
+<p>This is the difference between <code>??</code> and <code>||</code>. Both give a replacement. <code>||</code> replaces everything that counts as no, including the 0 and the empty text. <code>??</code> replaces only what is really missing, namely <code>null</code> and <code>undefined</code>.</p>
+<p>If a user sets the number of retries to 0, they mean zero. With <code>||</code> you turn it into 3 and ignore their wish. In the example below you see exactly that.</p>
 [[optional]]
+<p>The first half shows <code>?.</code>, called <b>optional chaining</b>. The address of the user is <code>null</code>. Without the question mark the program would crash at <code>.city</code>. With it, it stops politely and delivers <code>undefined</code>. Together with <code>??</code> this gives a very common pattern: go as deep as you can, and if there is nothing there, take this. That is how &ldquo;Unknown&rdquo; appears.</p>
+<p>At the end stand the settings. <code>retries</code> was 0 and has become 3, because <code>||=</code> was used. <code>timeout</code> was <code>null</code> and has become 5000. For the first one it was probably a mistake.</p>
+<p class="key">Use ?? for default values, because it replaces only null and undefined and leaves a real 0 alone. Use ?. to read a value that may be missing without a crash.</p>
 <div class="qa-box">API responses are full of optional fields. <code>body.data?.items?.[0]?.id</code> reads deep values without a crash, so the assertion that follows fails with a clear message instead of a TypeError.</div>
 ''', qa=['Playwright', 'Cypress', 'Jest'], kw=['operators', 'modulo', 'exponent', 'ternary', 'logical AND', 'logical OR', 'nullish coalescing', '??', 'optional chaining', '?.', '||=', '??=', '&&=']),
     part('scenario', '🎬', 'Real world scenario: clean up data from an API', '''
+<h3>The delivery that nobody has unpacked yet</h3>
+<p>Fruit arrives at a market hall in the morning. In one crate the weight is written on the lid in kilograms, in the next one in pounds, and in the third one somebody has forgotten to write it. Nobody puts these crates straight on the scales of the customers. First everything is unpacked, weighed and labelled in the same way. Data from other systems arrives in the same condition.</p>
 <div class="scenario"><b>The situation</b>A product API returns prices as text with a currency sign, stock as text and a discount that is sometimes missing. Before you can check the numbers, you must turn them into real numbers without crashing on the gaps.</div>
 [[scenario]]
-<p>Every tool from this chapter is here: <code>??</code> for missing values, <code>?.</code> for the optional discount, explicit <code>Number</code> conversion, and a check with <code>Number.isNaN</code> for anything that went wrong.</p>
+<p>The function <code>toNumber</code> is the person who unpacks. It takes a text, removes everything that is not a digit or a point, and converts the rest. So <code>"₹1,299.50"</code> becomes 1299.5. If nothing is left, it does not return 0. It returns <code>null</code>, which means: no price known. That is an important decision. A price of 0 would mean that the thing is free.</p>
+<p>After that <code>map</code> goes through the three products and builds a clean record from each. <code>p.discount?.percent ?? 0</code> says: if there is a discount, take its percentage, otherwise 0. In the finished table every column has only one type. Product C3 has the price <code>null</code>, and the last line names it, so that somebody can take care of it.</p>
+<h3>A second example: the school kitchen in Hampi</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>Latha runs a school kitchen near Hampi. Every morning six classes send her the number of children who will eat. One teacher writes &ldquo;28&rdquo;, another one &ldquo;28 children&rdquo;, a third one leaves the field empty when his class is on a trip, and one writes &ldquo;0&rdquo; for the same reason.</p>
+<p>Her nephew Kiran has written a small program that adds up the numbers. On the first day three classes have answered by eight o’clock, and the program reports 283170. Latha laughs and says that the pot is not that big. Kiran looks at the code. The numbers arrived as texts, &ldquo;28&rdquo;, &ldquo;31&rdquo; and &ldquo;70&rdquo;, and the plus sign has joined them together.</p>
+<p>He converts each entry with <code>parseInt</code>. Now the sum is right, 129. But on Thursday the program says <code>NaN</code>. One field was empty, <code>parseInt("")</code> is NaN, and NaN swallows every sum that it touches. So he adds a check. If the field is empty, the class is put on a separate list: please ask. If it says 0, it is counted as 0.</p>
+<p>&ldquo;Why do you not simply make it 0 if it is empty?&rdquo; asks Latha. &ldquo;Because then the children of a teacher who forgot would get nothing to eat,&rdquo; says Kiran. That is the difference between the empty glass and the missing one. This time it is about rice.</p>
+<h3>A wrong belief: JavaScript calculates badly</h3>
+<p>You will hear this as soon as somebody sees 0.1 + 0.2 for the first time. But the number format is the same as in nearly all languages, and an engineer can send a rocket to the moon with it. What is really special about JavaScript is something else: it converts without asking. And against that there is a simple remedy that Latha&rsquo;s kitchen uses too. Check and convert everything at the door. Inside there are only clean values.</p>
+<p class="key">Clean data at the door. Convert texts to numbers once, keep &ldquo;missing&rdquo; apart from &ldquo;zero&rdquo;, and check for NaN before you calculate.</p>
 <div class="dev-box">The same <code>toNumber</code> helper is useful in the app itself. Parsing input once, at the edge, keeps the rest of the code working with clean types.</div>
+<h3>What you should take with you</h3>
+<p>A name is a label, and <code>const</code> is the label you should reach for first. Behind the label there is a value with a type, and the type decides what you can do with it. Simple values are copied, objects are shared, and a lot of puzzling behaviour comes from forgetting this. JavaScript helps without asking, so you convert by yourself at the place where data comes in. You ask with <code>===</code>, and you replace what is missing with <code>??</code>.</p>
+<p>Something for today: open the console of your browser and predict the result of four lines before you press Enter: <code>"7" + 1</code>, <code>"7" - 1</code>, <code>[] === []</code> and <code>0 ?? 5</code>. For each one that surprises you, find the part of this chapter that explains it.</p>
 ''', qa=True, kw=['normalise data', 'API response', 'parse price', 'test data', 'console.table', 'map', 'filter']),
 ]
 
