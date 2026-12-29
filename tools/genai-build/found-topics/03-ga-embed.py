@@ -87,66 +87,140 @@ print(emb @ query)          # cosine scores, higher is closer'''
 
 # ------------------------------------------------------------------------------------------------ lessons
 K.lesson('what', 'Embeddings: turning tokens into numbers with meaning', f'''
-{talk('A neural network can only do arithmetic, so every token must become a list of numbers. That list is called an embedding, or a vector. At first the numbers are random. During training they are nudged again and again so that tokens used in similar ways end up with similar numbers. After training, cat and dog sit close together, and car sits far away. You can think of each embedding as an arrow in a space with hundreds or thousands of directions. The direction of the arrow carries meaning. An embedding layer is simply a big table with one row per token in the vocabulary, and looking up a token means reading its row.')}
+<h3>The seating plan</h3>
+<p>For a wedding with 80 guests somebody has to make a seating plan. The aunt who does this knows everybody. She puts the cousins who are all crazy about football next to one another. The two doctors at one table. The neighbour who only talks about her garden next to the uncle with the bees. In the end she has a sheet with a place for each person. And if you had never seen any of the guests, you could learn a lot from this sheet alone. Whoever sits close together has something in common.</p>
+<p>A computer needs such a sheet for words. It cannot do anything with &ldquo;cat&rdquo;. It can only calculate. So each word gets a place, and a place is nothing but a few numbers. Two steps to the right, three to the front. If the plan is well made, then &ldquo;cat&rdquo; sits next to &ldquo;dog&rdquo;, and &ldquo;car&rdquo; sits at the other end of the hall.</p>
+<p>This place, so the list of numbers, is called an embedding. The word means that something is embedded into a space.</p>
+<h3>Who makes the plan</h3>
+<p>Nobody. At the beginning all the guests are put anywhere, at random. Then the model reads. Whenever two words are used in similar sentences, &ldquo;I feed the ...&rdquo;, &ldquo;The ... is asleep on the sofa&rdquo;, they are moved a tiny bit closer to each other. After billions of such small pushes the cat sits next to the dog. Nobody has told the machine what an animal is.</p>
+<p>A linguist put it like this in 1957: you know a word by the company it keeps.</p>
 {wwh('An embedding is a list of numbers (a vector) that represents a token, a sentence or a whole document, so that similar meanings get similar vectors.',
      'Computers cannot compare meanings of words directly, but they can compare vectors very fast. Embeddings power search, recommendations, clustering and the first layer of every LLM.',
      'A model learns the vectors from huge amounts of text by predicting words from their neighbours, so words that appear in similar places get similar vectors.')}
 {run('lookup')}
+<h3>Looking at the small table</h3>
+<p>There are four words and four numbers for each. In the computer this is a table with four rows. &ldquo;cat&rdquo; is number 0, so row 0: 0.13, −0.13, 0.64, 0.10. To look up a word means nothing more than to read out a row.</p>
+<p>4 × 4 = 16 numbers that can be learned. In a real model there are 128,256 rows with 4,096 numbers each. The principle is precisely the same.</p>
+<p>Do not look for a meaning in a single number. 0.64 does not mean &ldquo;furry&rdquo;. In a seating plan &ldquo;seat 4&rdquo; does not mean anything by itself either. Only when compared with the others does it say something.</p>
 {scene('a supermarket map', '<p>In a supermarket, apples sit near bananas and far from washing powder. If you only knew the shelf position of each item, you could still guess which items are related. Embeddings are a shelf map for meanings, except the shop has hundreds of aisles in different directions at once.</p>')}
+<h3>Why it takes so many numbers</h3>
+<p>In a hall there are two directions, length and width. With this, one can put cats next to dogs. But where does &ldquo;lion&rdquo; go? It is an animal like the cat, but it is dangerous like &ldquo;thunderstorm&rdquo;, and it belongs to Africa like &ldquo;savannah&rdquo;. In two directions it cannot be close to all of them at the same time. With hundreds of directions it can. It is close to the cat in one respect, close to the thunderstorm in another. We cannot imagine such a space. The computer does not have to imagine it. It only does sums with longer lists.</p>
 ''', kw=['embedding', 'vector', 'embedding table', 'embedding layer', 'dimensions', 'distributional hypothesis'])
 
 K.lesson('cos', 'Measuring closeness: dot product and cosine similarity', f'''
-{talk('To compare two embeddings we usually measure the angle between their arrows. The cosine of that angle is one when they point the same way, zero when they are at right angles and minus one when they point in opposite directions. To compute it, multiply the two vectors number by number, add up the products, which gives the dot product, and divide by the two lengths. Cosine ignores length, so a long arrow and a short arrow in the same direction count as identical. Many systems normalise every vector to length one first, and then cosine is just the dot product, which is very fast. Play with the animation and type your own words and coordinates.')}
+<h3>Two people pointing at a mountain</h3>
+<p>Two hikers are standing side by side. &ldquo;Which mountain do you mean?&rdquo; Both stretch out an arm. If the arms point in the same direction, they mean the same one. It does not matter that one of them has long arms and the other short ones. Only the direction counts.</p>
+<p>This is how one compares two embeddings. One regards each as an arrow and asks how large the angle between them is. For this there is a number, the cosine. 1 means the same direction. 0 means at a right angle, so nothing to do with each other. −1 means the opposite direction.</p>
 {viz('gaembed')}
+<h3>Calculating along with the animation</h3>
+<p>Each word has only two numbers here, so that it can be drawn. The query is &ldquo;puppy&rdquo; at (0.8, 0.5). Compare it with &ldquo;dog&rdquo; at (0.85, 0.4).</p>
+<p>First step: multiply the first numbers with each other, the second numbers with each other, and add.</p>
+<p>0.8 × 0.85 + 0.5 × 0.4 = 0.68 + 0.20 = 0.88</p>
+<p>This is called the dot product.</p>
+<p>Second step: how long are the two arrows? With Pythagoras. For puppy the root of 0.64 + 0.25, that is 0.94. For dog the root of 0.7225 + 0.16, also 0.94.</p>
+<p>Third step: divide.</p>
+<p>0.88 ÷ (0.94 × 0.94) = 0.993 with the exact values</p>
+<p>Nearly 1. With the cat it is 0.972, with the bus 0.853, with the car 0.616. And with the banana −0.312. It points away.</p>
+<p>The ranking is right: dog, cat, bus, car, banana, apple. Now type &ldquo;car&rdquo; as the query. The bus moves to the top, and the animals slide down. And try the third suggestion. A kitten at (1.8, 0.6) is precisely twice as long as the cat at (0.9, 0.3). The cosine is 1.</p>
 {fxs(fx('Dot product', 'a &middot; b = a<sub>1</sub>b<sub>1</sub> + a<sub>2</sub>b<sub>2</sub> + ... + a<sub>n</sub>b<sub>n</sub>', 'Large when the vectors are long and point the same way.'),
      fx('Cosine similarity', f'cos(a, b) = {frac("a &middot; b", "|a| |b|")}', 'Between &minus;1 and 1. Only the direction matters, not the length.', key=True),
      fx('Euclidean distance', f'd(a, b) = {sqrt("&sum; (a<sub>i</sub> &minus; b<sub>i</sub>)<sup>2</sup>")}', 'Straight line distance. For unit length vectors it ranks results the same way as cosine.'))}
+<h3>Three ways of measuring and when each one is right</h3>
+<p>The dot product becomes larger if the arrows point in the same direction, and also if they are long. In the program below cat and kitten have 1.82, more than cat with itself.</p>
+<p>The cosine takes the length out.</p>
+<p>The distance is the line from one arrowhead to the other, like with a ruler.</p>
+<p>In practice people like to make all the arrows the same length beforehand, precisely 1. Then the division is no longer needed, and all three give the same ranking. This saves a lot of time if you have to compare with ten million others.</p>
 {run('cosine')}
+<h3>What is a high value</h3>
+<p>This is a question everybody asks, and the answer is disappointing: it depends on the model. With one model two unrelated texts have 0.1, with another 0.7, simply because in that one all the arrows point roughly in the same direction. So a fixed limit such as &ldquo;above 0.8 is similar&rdquo; cannot be copied from an article. Take 50 pairs of which you know whether they belong together, and look at which value separates them with your model.</p>
 {note('For vectors of length one, cosine similarity and dot product are the same number, and Euclidean distance gives the same ranking. Normalise once and use the fast dot product.', 'tip')}
 ''', kw=['cosine similarity', 'dot product', 'Euclidean distance', 'normalise', 'unit vector', 'angle'])
 
 K.lesson('analogy', 'Directions with meaning: the king and queen analogy', f'''
-{talk('In 2013 Tomas Mikolov and colleagues at Google trained word2vec and noticed something striking. If you take the vector for king, subtract man and add woman, the nearest word is queen. Directions in the space capture relationships such as male to female, or country to capital. The program below shows the arithmetic with made up three number vectors. Real analogies are noisier than the famous example suggests, and they also reveal social biases that were in the training text, for example jobs linked to one gender. The NLP subject builds word2vec and GloVe from scratch.')}
+<h3>The way to the same shop</h3>
+<p>You live in Lisbon and explain to a visitor: &ldquo;From my door 200 metres to the north and 50 to the east, there is the bakery.&rdquo; In your cousin&rsquo;s town there is, by chance, also a bakery 200 metres to the north and 50 to the east. The same way leads to the same kind of thing, although one starts in a different place.</p>
+<p>In 2013 a group at Google noticed that something like this happens with words. The way from &ldquo;man&rdquo; to &ldquo;woman&rdquo; was nearly the same as the way from &ldquo;king&rdquo; to &ldquo;queen&rdquo;. And the way from &ldquo;France&rdquo; to &ldquo;Paris&rdquo; the same as the one from &ldquo;Italy&rdquo; to &ldquo;Rome&rdquo;. Nobody had planned this. It had come about from reading alone.</p>
 {run('analogy')}
+<h3>Following the calculation</h3>
+<p>The program takes the numbers of &ldquo;king&rdquo;, subtracts those of &ldquo;man&rdquo;, and adds those of &ldquo;woman&rdquo;. A new point comes out at which no word is sitting. Then it looks for the nearest one. &ldquo;queen&rdquo; with 0.995. For comparison: &ldquo;apple&rdquo; 0.615.</p>
+<p>These numbers were made up for the example, so that it works out nicely. With real models it is less tidy.</p>
 {fx('Analogy by vector arithmetic', 'king &minus; man + woman &asymp; queen', 'Find the word whose vector has the highest cosine with the result, leaving out the three input words.')}
+<h3>Two honest remarks</h3>
+<p>The first. In the search the three words from the question are left out. If you leave them in, the winner is often simply &ldquo;king&rdquo; itself, because the way from man to woman is short. In many presentations this is not mentioned.</p>
+<p>The second one weighs more. If you calculate &ldquo;doctor − man + woman&rdquo;, then with old models the answer was often &ldquo;nurse&rdquo;. The model has not thought this up. It stood like this in the texts, thousands of times, and the machine has drawn the way neatly. Researchers showed this in 2016, and it frightened a lot of people. If you use embeddings to sort applications, then such a way is in them, and nobody sees it. It is like a seating plan that a prejudiced aunt has made. It looks tidy. One has to test on purpose what happens if in an application one only changes the first name.</p>
 {see('nlp', 'nn-word2vec', 'Word2vec in the NLP subject', 'Skip-gram, the softmax and how the vectors are actually learned, step by step.')}
 {note('Word vectors learn the biases of their training text, such as stereotypes about jobs and gender. Test for them before using embeddings to rank people.', 'warn')}
 ''', kw=['word2vec', 'analogy', 'king queen', 'Mikolov 2013', 'GloVe', 'bias in embeddings'])
 
 K.lesson('context', 'Static versus contextual embeddings', f'''
-{talk('Word2vec gives each word one fixed vector, a static embedding. But the word bank means something different in river bank and bank loan. Inside a transformer, the embedding of each token is updated layer by layer using the other tokens around it, so by the top layers bank near river and bank near loan have different vectors. These are contextual embeddings, and they are a big reason LLMs understand language so well. For search we usually want one vector for a whole sentence or passage. Sentence embedding models, such as Sentence-BERT from 2019, are trained so that texts with the same meaning get close vectors even when they share no words.')}
+<h3>The word with two lives</h3>
+<p>&ldquo;I will just go to the bank.&rdquo; If it is an angler speaking, he means the river. If it is a woman with an envelope, she means money. The word is the same. You understand it at once, because you look at the rest of the sentence.</p>
+<p>The first embeddings could not do this. For each word there was one row, once and for all. &ldquo;bank&rdquo; sat somewhere in the middle, halfway between the river and the money, and suited neither of the two.</p>
+<p>Inside a transformer it is different. There each word begins with its fixed row. Then it looks round: who else is in the sentence? &ldquo;fishing&rdquo;, &ldquo;water&rdquo;, &ldquo;wet&rdquo;. Layer by layer it moves in the direction of the river. In another sentence, with &ldquo;loan&rdquo; and &ldquo;interest&rdquo;, it moves in the direction of the money. In the end &ldquo;bank&rdquo; has two completely different places in the two sentences. These are called contextual embeddings.</p>
+<p>It is like with a person at two parties. The same Robert. At the choir party he is &ldquo;the second bass&rdquo;, at the class reunion &ldquo;the one with the moped&rdquo;.</p>
 {versus('Kinds of embeddings', ['', 'Static word', 'Contextual token', 'Sentence or document'], [
     ['One vector per', 'Word type, always the same', 'Token in this exact sentence', 'Whole text'],
     ['Example models', 'word2vec, GloVe, fastText', 'Hidden states inside any transformer', 'Sentence-Transformers, Voyage, OpenAI text-embedding-3'],
     ['“bank” in two sentences', 'Same vector', 'Different vectors', 'Each whole sentence gets its own vector'],
     ['Main use', 'Older NLP, analysis', 'Inside LLMs', 'Search, RAG, clustering, deduplication']],
     'For search and retrieval you want a sentence or document embedding model.')}
+<h3>Three kinds that should not be mixed up</h3>
+<p>One row per word, fixed: word2vec, GloVe. Small and fast, today mostly for studies.</p>
+<p>One per word in this sentence: this is what goes on inside every chat model. You normally never get to see it.</p>
+<p>One for a whole text: this is what you need for searching. A whole paragraph becomes one single arrow. Models for this are trained in a special way. They are shown pairs, &ldquo;these two mean the same&rdquo;, &ldquo;these two do not&rdquo;, until &ldquo;How do I get my money back?&rdquo; and &ldquo;Refund policy&rdquo; lie close together, although not a single word is the same.</p>
+<h3>What gets lost with this</h3>
+<p>A paragraph of 300 words is squeezed into, let us say, 1,024 numbers. It is a summary, and a summary leaves things out. &ldquo;The machine may be used under water&rdquo; and &ldquo;The machine may not be used under water&rdquo; often lie very close together, since they are about the same thing. For a search this is fine, both come up. For the answer it would be a disaster if one did not read on. So always remember: embeddings find what is about the same subject. They do not find out what is right.</p>
 ''', kw=['static embedding', 'contextual embedding', 'polysemy', 'Sentence-BERT', 'sentence embedding', 'mean pooling'])
 
 K.lesson('search', 'Embeddings for search, and choosing a model', f'''
-{talk('Semantic search means finding text by meaning, not by matching words. You embed every document once and store the vectors. When a question arrives, you embed it with the same model and return the documents with the highest cosine similarity. A user who types forgot my login finds a page called Steps to change your password, even though the words barely overlap. This is the heart of retrieval augmented generation, which you build in the RAG section. When choosing an embedding model, look at the MTEB leaderboard, the number of dimensions, the longest text it accepts, price and whether you can run it yourself. Anthropic does not make its own embedding model and its documentation points to Voyage AI. Some newer models are trained so that you can cut the vector short and keep most of the quality, a trick called Matryoshka embeddings.')}
+<h3>The librarian who listens</h3>
+<p>In one library there is a catalogue with keywords. You type &ldquo;forgot login&rdquo;, and nothing comes, since the brochure is called &ldquo;Changing your password&rdquo;. In another one there is Mrs Bergström. You say, &ldquo;I cannot get into my account any more,&rdquo; and she puts the right brochure down in front of you. She has not compared words. She has understood what you want.</p>
+<p>Searching with embeddings is Mrs Bergström as a program. Beforehand you turn each document into an arrow, once, and store them all. When a question comes, you turn it into an arrow as well, with the same model. Then you look for the arrows that point in the same direction.</p>
 {run('search')}
+<h3>The four results</h3>
+<p>The question is about forgotten access. 0.998 for &ldquo;How do I reset my password?&rdquo; and 0.997 for &ldquo;Steps to change your login password&rdquo;. Then a deep gap: 0.184 for the opening hours, 0.169 for the refunds.</p>
+<p>It is this gap that matters. In real data it is not so wide. There you get 0.71, 0.69, 0.66, 0.64, and you have to decide where to stop. People usually take the best five and let a language model read them. This is called retrieval augmented generation, and a whole section of this subject is about it.</p>
 {show('embed_local.py (open model on your own computer)', ST_CODE, {1: 'pip install sentence-transformers. It downloads the model the first time.', 3: 'all-MiniLM-L6-v2 is small and fast, with 384 dimensions.', 5: 'normalize_embeddings makes every vector length one.', 8: 'With unit vectors the dot product is the cosine similarity.'})}
+<h3>The same on your own computer</h3>
+<p>Eight lines. The model all-MiniLM-L6-v2 is small, about 90 MB, and it runs on any laptop, without a key and without a bill. It turns each text into 384 numbers. The first time it is downloaded, after that it also works in an aeroplane.</p>
+<p>normalize_embeddings makes all the arrows the same length. After that the simple product is enough.</p>
 {stack([
     ['Sentence-Transformers (open)', 'Free models you run locally, such as all-MiniLM-L6-v2 (384 dims)', 'Learning, privacy, no per call cost'],
     ['Voyage AI', 'Hosted embedding models, also for code and finance', 'Used with Claude, strong retrieval quality'],
     ['OpenAI text-embedding-3', 'Hosted, 1,536 (small) or 3,072 (large) dims, can be shortened', 'Teams already on OpenAI'],
     ['Cohere Embed', 'Hosted, many languages', 'Multilingual search'],
     ['MTEB leaderboard', 'A public benchmark of embedding models', 'Comparing quality before you choose']])}
+<h3>How to choose</h3>
+<p>Look first at the language. Many models can do English excellently and everything else only in passing.</p>
+<p>Then the length. Some only read the first 256 pieces and silently cut off the rest. If your documents are longer, half of it is missing in the arrow, and there is no error message.</p>
+<p>Then the number of numbers. Do the sum: a million texts with 1,024 numbers of 4 bytes each are about 4 GB. With 3,072 numbers it is 12 GB. Some new models allow you to cut off the back part of the arrow and still find well. They have been trained like the Russian dolls that fit inside one another, so that the most important things are in front. This is called Matryoshka.</p>
+<p>And there is one rule that has no exception. Question and documents must come from the same model. If you change the model, you have to calculate all the documents afresh. Two models are two seating plans for two different weddings. &ldquo;Table 4, seat 2&rdquo; means something different in each.</p>
 {note('Always embed the documents and the questions with the same model. Vectors from two different models live in different spaces and cannot be compared.', 'warn')}
 ''', kw=['semantic search', 'embedding model', 'MTEB', 'Voyage AI', 'text-embedding-3', 'all-MiniLM-L6-v2', 'Matryoshka embeddings', 'dimensions'])
 
 K.lesson('levels', 'From beginner to expert', f'''
-{talk('A beginner knows that embeddings turn words into numbers with meaning, and that similar things get close numbers. A student computes cosine similarity and runs semantic search. A professional picks embedding models with benchmarks, normalises vectors, stores them in a vector database and watches retrieval quality. An expert trains embedding models with contrastive learning, studies anisotropy and bias, and compresses vectors for billion scale search.')}
+<h3>Where you stand</h3>
 {ladder(
     '<p>Every word or sentence becomes a list of numbers, like an address on a meaning map. Close addresses mean similar meanings.</p>',
     '<p>Embedding tables map token ids to vectors. Cosine similarity compares directions. Static (word2vec) and contextual (transformer) embeddings differ.</p>',
     '<p>Pick a sentence embedding model from MTEB, normalise, store in a vector database, use the same model for queries and documents, and evaluate retrieval with real questions.</p>',
     '<p>Contrastive training (InfoNCE with hard negatives), Matryoshka representations, quantised and binary vectors, anisotropy of embedding spaces, and bias measurement.</p>')}
 {grow('Explain embeddings and cosine similarity.', 'Build semantic search with an embedding model.', 'Choose, tune and evaluate embeddings for production retrieval.')}
+<h3>A second example: Mr Fofana sorts the spices</h3>
+<p>Mr Fofana takes over a spice shop with 340 jars. They stand in alphabetical order. This is tidy and no help at all. A customer says, &ldquo;I would like something like cumin, but a bit fresher,&rdquo; and he runs along the shelves: cumin stands between cress and curry.</p>
+<p>He empties the whole shop and starts again. On the floor he lays the jars out, at first anywhere. Then he smells. Two that smell alike he pushes a bit closer together. Caraway to cumin. Fennel to aniseed. After three evenings there is an order that nobody has ever written down. In one corner everything that is warm: cinnamon, cloves, nutmeg. In another everything green. The chillies far away at the back.</p>
+<p>Now he can help. &ldquo;Like cumin, but fresher?&rdquo; He goes to the cumin and from there three steps in the direction of the green ones. There is coriander seed. The customer smells it and is amazed.</p>
+<p>He discovers something strange. From the fresh ginger to the dried one it is about two steps in the direction of the window. From fresh basil to dried basil also two steps in the direction of the window. &ldquo;Dried&rdquo; is a direction in his shop. He did not plan this.</p>
+<p>Some jars cause him trouble. Paprika is sweet, or smoked, or hot. Where should it go? On the floor there is not enough room for all the similarities. &ldquo;One would need more directions,&rdquo; he sighs. In the end he makes three jars out of one. And with &ldquo;pepper&rdquo; he asks back: &ldquo;For a steak or for strawberries?&rdquo; The same word, and he goes to two different corners.</p>
+<p>Once a cook comes with a sample in a small bag. She does not know what it is called. Mr Fofana does not need a name. He smells it, holds it over the shelves, and walks until it smells the same. &ldquo;Here,&rdquo; he says. &ldquo;Fenugreek.&rdquo; On the shelf next to it there is another jar which smells nearly the same. &ldquo;This one is close too. But if you are allergic, then please read the label. My nose only knows what is similar. It does not know what is harmless.&rdquo;</p>
+<p>His sister opens a second shop. She smells and pushes as well, and in the end she also has a good order. One day she rings up. &ldquo;What do you have on shelf 7, at the front on the left?&rdquo; &ldquo;Cardamom.&rdquo; &ldquo;With me it is mustard.&rdquo; They both laugh. Each order is right, and each only for itself. When she wants to take over his list with the places, he says, &ldquo;Then you will have to smell everything again from the beginning.&rdquo;</p>
+<h3>A wrong belief</h3>
+<p>&ldquo;Similar means right.&rdquo; Somebody asks the search in a company, &ldquo;Are we allowed to work from abroad?&rdquo; and gets three texts with 0.89, 0.88 and 0.87. The first is a rule from 2019 that is no longer valid. The second is about Austria only. The third is a joke from the Christmas newspaper. All three are extremely similar to the question. Not a single one is the answer. The number says, &ldquo;This is about the same subject.&rdquo; Whether it is current, whether it applies to you, and whether it is true, somebody has to check afterwards.</p>
 ''', kw=['beginner', 'expert', 'contrastive learning', 'InfoNCE', 'hard negatives', 'binary quantization'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<p>Take ten things from your kitchen and lay them on the table in such a way that similar things lie close to one another. Then ask somebody else to do the same with the same ten things without seeing yours. Compare. Which two were next to each other for both of you? Where did you argue? There you have understood why two models have two different maps.</p>
+<p>After that do one calculation on paper: the cosine of (1, 0) and (1, 1). You should get about 0.71. This is an angle of 45 degrees.</p>
 {recap([
     '<b>Embedding</b>: a vector that stands for a token or text. The embedding layer is a table with one row per token.',
     '<b>Cosine</b> = a &middot; b / (|a| |b|), from &minus;1 to 1. For unit vectors it equals the dot product.',
