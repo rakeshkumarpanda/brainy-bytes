@@ -60,6 +60,11 @@ K.lesson('why', 'Why watch a test while it runs', f'''
 <p>Grafana draws. It asks the database every few seconds for something new and makes curves out of it.</p>
 <p>And the fourth is for the other side, the server that is being tested. JMeter does not know anything about its processor. This is covered in the last lesson.</p>
 <p>You could also imagine it like this: a nurse who takes the temperature every hour, the chart at the foot of the bed into which she enters it, and the doctor who glances at the chart. Each of the three can be replaced without the others noticing.</p>
+<h3>What one does when the curve climbs</h3>
+<p>A device that beeps is only useful if somebody knows what they will do then. So agree on it before the test, in three sentences.</p>
+<p>First: from when on do we stop? For example, &ldquo;If more than 5% are errors for two minutes, or if an answer takes longer than ten seconds.&rdquo; If this has been settled, then nobody has to discuss at eleven at night whether to go on.</p>
+<p>Second: who presses the button? One person, with a name. If all six are allowed to, none of them does it.</p>
+<p>Third: what do we look at before we stop? This is what most people forget. The moment at which it goes wrong is the most precious one in the whole test. Take two minutes, save a picture of the page with the curves, write down the time, look at the processor, the memory and the database. Only then press the button. If you stop at once, you know that it went wrong, but the reason disappears with the last user.</p>
 ''', kw=['live monitoring', 'Backend Listener', 'InfluxDB', 'Grafana', 'time series'])
 
 K.lesson('setup', 'Set up InfluxDB and Grafana, step by step', f'''
@@ -108,6 +113,13 @@ K.lesson('setup', 'Set up InfluxDB and Grafana, step by step', f'''
 <p>percentiles: which ones you want.</p>
 <p>And TAG_ for things of your own: TAG_build=4711. With it you can later compare the versions.</p>
 {note('For InfluxDB 2 create a bucket named jmeter, then set influxdbUrl to the v2 write address with the org and bucket, like http://localhost:8086/api/v2/write?org=myorg&amp;bucket=jmeter, and paste an API token into influxdbToken. Keep the token out of the plan: use ${__P(influxtoken)}.', 'tip')}
+<h3>Four checks if nothing appears</h3>
+<p>Nearly everybody sees an empty page in Grafana the first time. Go along the path from the front to the back.</p>
+<p>Does JMeter send anything? Look in jmeter.log for &ldquo;influx&rdquo;. If there is an error with &ldquo;Connection refused&rdquo; there, the address or the door is wrong.</p>
+<p>Does the database accept it? A 404 in the log with the words &ldquo;database not found&rdquo; means that the drawer is missing, so the third command.</p>
+<p>Does Grafana reach the database? In the settings of the data source there is a button, &ldquo;Save and test&rdquo;. If it is red, it is nearly always localhost in place of influxdb.</p>
+<p>Does Grafana ask for the right thing? At the top of the page there is a field for the application and one for the period. If it says &ldquo;last 6 hours&rdquo; there and your test ran for one minute, then your curve is a dot at the right-hand edge. Set it to &ldquo;last 5 minutes&rdquo;.</p>
+<p>These are four checks, and with each one you rule out one of the pieces. It is the same order as with a lamp: plug, fuse, switch, bulb.</p>
 ''', kw=['Docker', 'InfluxDB 1.8', 'CREATE DATABASE jmeter', 'Grafana', 'dashboard 5496', 'data source', 'InfluxDB 2 token', 'Backend Listener parameters'])
 
 K.lesson('real', 'A real run: what JMeter sends', f'''
@@ -136,6 +148,10 @@ K.lesson('real', 'A real run: what JMeter sends', f'''
     ['<code>transaction=Product,statut=ok</code> and <code>statut=ko</code>', 'The same label split into passed and failed'],
     ['<code>responseCode=Assertion\\ failed ... count=3</code>', 'How often each error message appeared'],
     ['<code>transaction=internal minAT=1,maxAT=4,meanAT=3</code>', 'Active threads: min, max and mean']])}
+<h3>How a bad moment would look</h3>
+<p>In this quiet run nothing much happens. Let us imagine what the same lines would look like if the shop got into trouble.</p>
+<p>&ldquo;transaction=all, count=50, countError=3, avg=22&rdquo; is a normal parcel. Five seconds later: &ldquo;count=48, countError=3, avg=60&rdquo;. Slightly fewer, slightly slower. Then &ldquo;count=21, countError=2, avg=410&rdquo;. Now less than half as many came through in the same five seconds, although the number of users is the same. And then &ldquo;count=9, countError=9, avg=5003&rdquo;. Nine requests, all of them wrong, and each after precisely five seconds. This round number is no chance. It is the timeout that you set yourself.</p>
+<p>You can learn from this to look at count as well. Many people only watch the time. But a count that is falling while the users remain the same is often the earliest sign that something is stuck.</p>
 ''', kw=['line protocol', 'statut', 'events annotation', 'influx_catch.py', 'send_interval'])
 
 K.lesson('server', 'Watch the servers too', f'''
@@ -168,6 +184,10 @@ K.lesson('server', 'Watch the servers too', f'''
 <p>Put six pictures onto one page and leave everything else out. Top left: active users. Next to it: requests per second. Next to it: errors. Bottom left: response time, 95%. Next to it: processor of the server. Next to it: processor of the measuring computer.</p>
 <p>All with the same time axis, one below another. Then you can draw a vertical line with your finger: &ldquo;Here, at 20:14, the users went above 300. In the same second the time climbed. And here, the processor of the database was at 100.&rdquo; Three pictures, one line, and the case is half solved.</p>
 {see('jmeter', 'jm-analysis', 'Find the bottleneck', 'Pro 1: read JMeter and server numbers together.')}
+<h3>Reading two curves together</h3>
+<p>Here is a small exercise with made-up numbers. Minute by minute, users: 50, 100, 150, 200, 250. Response time: 40, 41, 44, 130, 400 ms. Processor of the shop: 18, 35, 52, 55, 55%. Connections to the database: 5, 10, 18, 20, 20.</p>
+<p>Read it from the left to the right. Up to 150 users everything grows evenly, and the time hardly changes. At 200 the time jumps. What has reached its limit at this moment? Not the processor, it stays at 55. But the connections: 20, 20. They had grown with the users until then, and now they are stuck. Somewhere it is set that there may be at most 20.</p>
+<p>The processor even stops growing, although more people come. This is a typical sign: it has nothing to do because the work does not get through to it. Whoever only looks at the processor says, &ldquo;It still has plenty of room,&rdquo; and buys nothing, or buys the wrong thing. Whoever looks at all four finds the one line in the settings within five minutes.</p>
 ''', kw=['server monitoring', 'CPU', 'garbage collection', 'Prometheus', 'node exporter', 'load generator health', 'InfluxDBRawBackendListenerClient'])
 
 K.lesson('levels', 'From beginner to expert', f'''
