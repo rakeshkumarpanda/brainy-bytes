@@ -176,6 +176,13 @@ K.lesson('format', 'The SKILL.md format', f'''
     ['assets/', 'No', 'Templates, images and data used by scripts']])}
 <h3>Reading the table as a set of three drawers</h3>
 <p>What is always open on the table: name and description. What is taken out when it is needed: the text. What remains in the cupboard until somebody explicitly asks for it: scripts, references, templates. If you are writing a skill and it is getting longer and longer, do not ask, &ldquo;What can I leave out?&rdquo; Ask, &ldquo;Which drawer does this belong in?&rdquo;</p>
+<h3>Writing a card together</h3>
+<p>Let us write one for something that happens in every office: the minutes of a meeting. The first version was written in two minutes.</p>
+<p>&ldquo;name: minutes. description: Helps with minutes. Write good minutes of the meeting. Be brief and clear.&rdquo;</p>
+<p>The agent will write minutes with this. They will look like minutes anywhere in the world. Nothing in it is about your office. Now ask the person who has been writing them for years what a newcomer always gets wrong. She says four sentences.</p>
+<p>&ldquo;Decisions at the top, not in the middle where nobody finds them. For each task a name and a date. If nobody said a date, write &rsquo;no date&rsquo; and do not invent one. And what is said about people who are not there is not written down.&rdquo;</p>
+<p>These four sentences are the skill. The description becomes, &ldquo;Writes the minutes of a team meeting from notes or a transcript in our format. Use it when somebody asks for minutes, a summary of a meeting or a list of who does what.&rdquo;</p>
+<p>Then comes an example. A short real one, with the names changed, 15 lines. It shows more than a page of rules could. The whole card has 40 lines, and you can test it at once. Take three old meetings of which you have the minutes, let the agent write them, and put the two next to each other. What is different is either a mistake of the agent, or a rule that you had forgotten to mention.</p>
 ''', kw=['SKILL.md', 'frontmatter', 'name rules', 'description', '1024 characters', 'scripts', 'references', 'assets', 'skills-ref'])
 
 K.lesson('load', 'Progressive disclosure in action', f'''
@@ -210,6 +217,10 @@ K.lesson('vs', 'Skills, MCP, AGENTS.md and prompts', f'''
 <h3>The sheet on the wall</h3>
 <p>AGENTS.md is a simple text file at the top of a project. It was agreed on among makers of coding agents and has also been part of the foundation from the start. Claude Code reads a similar file with the name CLAUDE.md. Look at the example: exact commands and no prose. &ldquo;Install with this. Test with this.&rdquo; And then a few rules that one would not guess.</p>
 <p>A good way of writing it: do not write it at all at first. Let the agent work. Each time that it does something wrong which a newcomer would get wrong too, add a line. After a month you have a sheet of 30 lines, and each of them has been earned. A sheet of 300 lines, written in one go, is read by nobody, not even by a machine.</p>
+<h3>Sorting six sentences</h3>
+<p>Try it out. Where does each of these sentences belong? Cover the answers.</p>
+<ul><li>&ldquo;Refunds above 2,000 need the approval of a person.&rdquo; It always applies, with each request. System prompt, and in addition in the code.</li><li>&ldquo;This is how our quarterly report is structured.&rdquo; It is needed four times a year. A skill.</li><li>&ldquo;In this project the tests are started with uv run pytest.&rdquo; It applies to everybody who works on this project. AGENTS.md.</li><li>&ldquo;Get the order with number 4521 from the database.&rdquo; This is an ability and not knowledge. A tool, by MCP.</li><li>&ldquo;Write dates as 3 December 2026.&rdquo; If it is true for everything that leaves the building, the system prompt. If it only applies to the report, the skill.</li><li>&ldquo;The password for the database is...&rdquo; In none of the four. This belongs in the safe from the chapter on your workshop.</li></ul>
+<p>With the fifth you see that the sentence alone does not decide. It is decided by how often it is needed and by whom. If you are unsure, ask what happens if it is missing with the wrong task. If nothing happens, it does not have to be in front of the model all the time.</p>
 ''', kw=['AGENTS.md', 'CLAUDE.md', 'MCP and skills', 'system prompt', 'README for agents'])
 
 K.lesson('safe', 'Using skills safely', f'''
