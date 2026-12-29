@@ -170,6 +170,9 @@ K.lesson('why', 'Why a standard way to plug in tools', f'''
 {scene('one charging cable for every phone', '<p>Years ago every phone brand had its own charger, and a drawer filled with cables that fitted only one phone. A common port means one cable works with every phone. MCP does the same job for AI apps and tools: one connection standard instead of a different connector for each pair.</p>')}
 <h3>What it is not</h3>
 <p>MCP does not make a model cleverer. It is not a tool either. It is only the agreement on how one asks. A socket does not make electricity. If you have one program and two tools that you have written yourself, then you do not need it. Simply write the two functions as in the chapter on tools. MCP is worth it as soon as somebody else is to use your tools, or you want to use somebody else&rsquo;s.</p>
+<h3>What an ordinary day with it looks like</h3>
+<p>A developer sits in front of her editor. Three servers are connected: one for the tickets, one for the database, one for the documentation. She writes, &ldquo;Customer 4711 says that the invoice is wrong. What is going on there?&rdquo; The model fetches the ticket, looks in the database for the invoice, finds that the address was changed afterwards, and reads in the documentation what one does in such a case. All this comes from three programs that know nothing of each other.</p>
+<p>Before that she would have had three windows open and would have copied numbers back and forth. The model could always have thought this. It only had no wires.</p>
 ''', kw=['MCP', 'Model Context Protocol', 'open standard', 'N times M problem', 'connectors', 'Agentic AI Foundation', 'Linux Foundation'])
 
 K.lesson('parts', 'Hosts, clients, servers and messages', f'''
@@ -253,6 +256,9 @@ K.lesson('build', 'Build and connect your own MCP server', f'''
 <h3>What makes a good server</h3>
 <p>Few tools. A server with 60 of them fills the desk with labels before anybody has asked anything. If each one has 150 tokens, those are 9,000, with every single message. Ask what somebody really wants to do. Not &ldquo;get customer&rdquo;, &ldquo;get address&rdquo;, &ldquo;get orders&rdquo;, &ldquo;get status&rdquo;, but &ldquo;What is going on with this customer?&rdquo; in one go.</p>
 {lab('A notes server', 'Write an MCP server with two tools: list_notes, which returns the names of the .md files in a notes folder, and read_note, which returns one note. Refuse any name that contains “..” or a slash, so the server cannot read outside the folder. Test it in the Inspector, add it to Claude Code, and ask “Which notes do I have about physics?”')}
+<h3>What happens when you change something</h3>
+<p>You add a tool to your server and nothing happens. The host still shows the old list. This confuses everybody once. The host started the server when it was opened and asked for the list then. So restart it. In Claude Code there is the command /mcp for this, which shows what is connected and what is not.</p>
+<p>And think of the people who use your server. If you rename a tool, then instructions somewhere in which the old name is written no longer work. So add new ones and leave the old ones alone for a while, just as one does when one moves house and has the post forwarded.</p>
 ''', kw=['FastMCP', 'Python SDK', 'TypeScript SDK', 'registerTool', 'MCP Inspector', 'claude mcp add', 'Claude Desktop config', 'mcpServers', 'uv', 'ClientSession'])
 
 K.lesson('security', 'MCP security: the risks are real', f'''
