@@ -49,3 +49,6 @@
 .cudap .cvz .z-read .ok{color:var(--green); font-weight:800}
 .cudap .cvz .z-read .bad{color:var(--red); font-weight:800}
 .cudap .cvz .z-read .warn{color:var(--orange); font-weight:800}
+
+/* long commands inside a sentence wrap on a phone */
+.cv-lesson li code,.cv-lesson p code,.cv-lesson td code{overflow-wrap:anywhere}
