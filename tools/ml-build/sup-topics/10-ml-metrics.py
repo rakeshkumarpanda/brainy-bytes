@@ -156,6 +156,7 @@ K.lesson('idea', 'The confusion matrix', f'''
 {run('confusion_by_hand')}
 <p>Ten cases, four of them really positive. The model reports four, and three of those are right. Accuracy: 8 out of 10.</p>
 <p>And then the two questions that are far more useful. When the dog sits down, how often is it right? 3 out of 4, that is precision. Of all the mangoes, how many did it find? Also 3 out of 4, that is recall. Here it is by chance the same number twice. Usually it is not.</p>
+<p>It is worth pausing at the number 8 out of 10. In these eight there are five cases in which the dog simply walked on past a suitcase without anything in it. That is correct, but it is not an achievement. The three mangoes are the achievement. This is the reason why precision and recall do not mention the fourth box at all. Nobody gives the dog a biscuit for not sitting down at shampoo.</p>
 <p>How does one keep them apart? Precision looks at the suitcases that were opened. Recall looks at the mangoes that exist. The traveller with the shampoo cares about the first. The farmer who is afraid of fruit flies cares about the second.</p>
 {fxs(fx('Precision', 'precision = TP / (TP + FP)', 'Of the predicted positives, the share that are real.', key=True),
      fx('Recall (sensitivity, TPR)', 'recall = TP / (TP + FN)', 'Of the real positives, the share we found.', key=True),
@@ -190,6 +191,7 @@ K.lesson('threshold', 'Thresholds and the precision recall trade off', f'''
      'Get probabilities with predict_proba, then compare them with your own threshold. precision_recall_curve gives precision and recall at every threshold, and TunedThresholdClassifierCV (scikit-learn 1.5 and later) picks one by cross validation.')}
 {run('thresholds')}
 <p>Five meshes for the same model. At 0.1 not a single cancer is missed, but of three reported people one is healthy. At 0.9 every report is correct, and 14 sick people are sent home.</p>
+<p>Look at the first step too. From 0.1 to 0.3 the precision climbs from 65 to 82 per cent, and it costs three people. From 0.3 to 0.5 it climbs to 98 and costs only one more. So the price is not the same everywhere. If somebody were to stand at 0.3, they should think about whether they do not want to go one step in either direction. Places like this can only be seen in a table, never in a single number.</p>
 <p>Go down the last column: 0, 3, 4, 8, 14. Those are human beings. No formula will tell you in which row one should stop. You have to talk to doctors about it, and with patients too. What the table can do is to make sure that everybody in this conversation is talking about the same thing.</p>
 {note('At the default 0.5 the model misses 4 of 64 cancers. At 0.1 it misses none, at the cost of precision falling from 0.984 to 0.653, so about one in three alarms is a healthy patient sent for more tests. Here that trade is usually worth it.', 'tip')}
 <p>What does one do if one needs a single number, in order to compare two models with each other? One could take the average of precision and recall. But then a dog that sits down at every suitcase would get a recall of 1 and so be at least 0.5. That is why one takes a stricter average, the F1. It sticks to the worse of the two. If one of them is close to 0, then F1 is as well.</p>
@@ -208,6 +210,7 @@ K.lesson('roc', 'ROC curves and AUC', f'''
      'roc_curve(y, scores) gives the points and roc_auc_score(y, scores) the area. Pass scores or probabilities, never the 0 or 1 predictions, or the curve collapses to a single point.')}
 {run('roc_auc')}
 <p>Four positives, four negatives, that makes 16 pairs. In 12 the positive has the larger number. 12 through 16 is 0.75. The library calculates the area under the curve and gets the same thing. Two completely different ways, and one number. If anybody ever asks you in an interview what AUC means, then do not talk about areas. Say: &ldquo;The chance that a real one is standing in front of a false one.&rdquo;</p>
+<p>What does 0.75 mean in everyday life? If you take one real case and one false one at random, the model puts them in the right order three times out of four. For the order in which a doctor goes through her pile of pictures in the morning this would already be useful. The urgent ones would be further up on average. For deciding on its own without a doctor it would be far too little.</p>
 {note('AUC equals the share of (positive, negative) pairs where the positive gets the higher score. Here 12 of 16 pairs are ordered correctly, so AUC = 0.75, exactly what scikit-learn reports. This ranking view is the Mann and Whitney U statistic.', 'exam')}
 {fx('False positive rate', 'FPR = FP / (FP + TN) = 1 &minus; specificity', 'Share of negatives wrongly flagged.', key=True)}
 ''', kw=['ROC curve', 'AUC', 'true positive rate', 'false positive rate', 'specificity', 'roc_auc_score', 'ranking'])
@@ -268,6 +271,7 @@ K.lesson('versus', 'Which metric when', f'''
     'decide which mistake costs more first, then pick the metric that measures it.')}
 <p>Here is a way of finding the right measure that nearly always works. Do not think about formulas. Imagine that the model makes one mistake of each kind and that you have to ring somebody up and explain it. Which telephone call is worse? &ldquo;We alarmed you for nothing&rdquo; or &ldquo;We overlooked you&rdquo;?</p>
 <p>If the second call is much worse, watch recall. If it is the first, watch precision. If both are about equally unpleasant, F1. And if you do not have to ring up anybody but only want to put a long list into a good order, AUC.</p>
+<p>It can also happen that no ready-made measure fits. Then make your own, in euros or in minutes. &ldquo;A missed crack costs 4,000, a false alarm costs 30.&rdquo; With that you can work out for every threshold what a month costs, and take the cheapest. Your boss understands this number without any explanation, and nobody has to know what F1 is.</p>
 <p>Write the answer down before you train the first model. If you choose the measure afterwards, you will always find one with which your model looks good.</p>
 ''', kw=['choosing a metric', 'metric selection', 'costs of errors'])
 
