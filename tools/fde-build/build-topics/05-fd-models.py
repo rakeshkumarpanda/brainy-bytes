@@ -167,25 +167,41 @@ REGISTRY_YAML = '''# models.yaml: every model the customer's apps use, with an o
 
 # ------------------------------------------------------------------------------------------------ lessons
 K.lesson('tokens', 'Token maths for one task', f'''
-{talk('A phone bill charges differently for calls, texts and data. A model bill is the same. The words you send in, called input tokens, have one price. The words the model writes back, output tokens, usually cost several times more each. And when the start of your prompt is exactly the same as last time, many providers can reuse it from a cache and charge much less for those cached input tokens. So the first job is to work out the cost of one task, line by line: fresh input, cached input and output. Every customer asks how much this will cost. This chapter turns the mechanics, taught in full in the cost chapters linked here, into the customer\u2019s forecast and decision.')}
-{see('agents', 'ag-cost', 'Agent cost and latency', 'Prompt caching, batching and routing mechanics in full, for agents that call models many times.')}
-{see('genai', 'ga-llmops', 'LLMOps', 'Running LLM apps in production: caching, batch interfaces, routing and monitoring.')}
+<h3>The taxi bill</h3>
+<p>On the bill of a taxi there are three lines. The basic fee, the kilometres, the waiting time. If you want to pay less, you have to know which line is the largest. If you live around the corner, it is the basic fee, and then it does not help to look for a shorter way.</p>
 {wwh('Model choice for an FDE is picking, from the models the customer allows, the one that meets their quality floor at the lowest cost and acceptable latency, forecasting the bill, and planning for that model to change.',
      'The sponsor needs a monthly number and a range before they sign. Finance asks what moves it. And every model you pick will be retired one day, so the choice is never made only once.',
      'Count tokens per task, price each kind, multiply by volume with a range, shortlist the allowed models on the customer\u2019s evals, route easy work to cheaper models, decide prompt, retrieval or fine tune, and keep a migration plan ready.')}
 {run('costcalc')}
+<h3>One task, three lines</h3>
+<p>The task is a summary: 6,000 tokens in, 400 out. Of the 6,000, 4,000 are the same each time, the instructions and the policy. 2,000 are new.</p>
+<p>Calculate with the medium model, without reusing anything: 0.008. If the fixed part is reused, 0.0044. A saving of 45 percent, and nobody has changed anything in the answer.</p>
+<p>With the large model it is 0.0132, with the small one 0.0011. The large one is twelve times as expensive as the small one. So before you think about saving a few words in the prompt, think about which of the three you need.</p>
 {table(['Token kind', 'What it is', 'How to lower it'], [
     ['Fresh input', 'Instructions, retrieved text, the user\u2019s message, sent new each time', 'Fewer and shorter retrieved chunks, trim old chat turns'],
     ['Cached input', 'A prompt prefix identical to a recent call, reused by the provider', 'Put fixed instructions and policy first, changing text last'],
     ['Output', 'Everything the model writes, including any reasoning it shows', 'Ask for short structured answers, cap the length'],
     ['Hidden extras', 'Retries, tool calls, agent loops, long chat histories', 'Count them per task in the trace, set budgets in code']])}
+<h3>Fixed things first</h3>
+<p>Why is the order so important? Because the provider compares from the beginning. As long as everything is the same as last time, it is cheap. From the first difference on, everything is new.</p>
+<p>If your prompt begins with &ldquo;Today is Tuesday, 14 March&rdquo;, then it is different on Wednesday from the third word on, and the 4,000 tokens after it are charged in full. Put the same line at the end, and they stay cheap. One line, moved, is half of the bill.</p>
 {note('Every price here is a made up example. Real prices differ by provider, model, region and contract, and they change. Read them from the provider\u2019s page on the day, and write that date in the forecast.', 'warn')}
+{see('agents', 'ag-cost', 'Agent cost and latency', 'Prompt caching, batching and routing mechanics in full, for agents that call models many times.')}
+{see('genai', 'ga-llmops', 'LLMOps', 'Running LLM apps in production: caching, batch interfaces, routing and monitoring.')}
 ''', kw=['token maths', 'input tokens', 'output tokens', 'cached input', 'cost per task', 'prompt caching'])
 
 K.lesson('forecast', 'A monthly forecast with a range', f'''
-{talk('Nobody can tell you exactly how much water a family will use next month. But a plumber can say: about this much on a normal month, less if you are away, more if guests come. A model forecast should sound like that. Give an expected number and a range, and say what moves it. The two biggest unknowns are volume, because nobody knows how many people will really use the tool, and the cache hit rate, because one careless prompt change can stop the cache from working. You also check the provider\u2019s limits: requests and tokens per minute for the account, and whether the busy hour needs reserved capacity, often called provisioned throughput.')}
+<h3>How much will the holiday cost</h3>
+<p>&ldquo;What will Italy cost us?&rdquo; &ldquo;Two thousand.&rdquo; After the holiday it was 2,700, and somebody is in a bad mood. If you had said &ldquo;About two thousand, and if we eat out every evening, two seven&rdquo;, nobody would have been surprised. It would have been the same holiday.</p>
 {viz('fdmodelcost')}
+<h3>From a task to a month</h3>
+<p>In the animation a task is taken apart: fresh input 0.0021, reused 0.00039, output 0.002. Together 0.00449. Less than half a cent. Then times 4,000 a day, times 22 days: 395.</p>
+<p>Notice how small the output is with its 400 tokens and how it still costs almost as much as the 2,100 fresh ones. It is five times as expensive for each word. Long answers are the expensive part, and usually nobody reads them.</p>
+<p>Set &ldquo;Share of input that is a cached prefix&rdquo; to 0. The 395 become 704. Nobody has built anything wrong. Somebody only wrote the date into the first line.</p>
 {run('forecast')}
+<h3>Three months in one table</h3>
+<p>The low month 186, the expected 419, the high one 1,028. Between the lowest and the highest there is a factor of five and a half. This is not a bad forecast. It is an honest one. In the high one two things come together: twice as many tasks, and reusing works less well.</p>
+<p>Say it like this: &ldquo;About 420. If everybody uses it and we make a mistake with the prompt, a thousand. I will tell you every Friday where we are.&rdquo;</p>
 {cfg('prices.json', PRICES_JSON, {2: 'Say in the file that these are examples, and where the real ones come from.', 3: 'The date the prices were checked. Forecasts age.', 5: 'Cached input is a fraction of the normal input price in this example.', 6: 'Batch interfaces are often cheaper for work that can wait. The discount here is made up.'}, 'json')}
 {table(['Lever', 'Effect on the bill', 'Design rule'], [
     ['Cache hit rate', 'Cached input costs a fraction of fresh input', 'Stable prefix first: instructions, policy, examples. Dates, names and the question last'],
@@ -198,17 +214,27 @@ K.lesson('forecast', 'A monthly forecast with a range', f'''
     ['The bill doubles in the second month', 'Check the cache hit rate in the trace. A date added to the start of the prompt breaks the cache'],
     ['The busy hour hits the provider\u2019s tokens per minute limit', 'Ask for a higher quota early, smooth batch work off peak, or price provisioned throughput'],
     ['An agent loop runs all night', 'Budgets per run enforced in code, not only alerts. The observability chapter covers enforcement']])}
+<h3>The second month</h3>
+<p>The third line in this table will happen to you. The bill has doubled, and everybody looks at you. If you have the log, you look first at how much was reused, and second at how many tasks there were. In nine out of ten cases it is one of the two, and you have the answer within five minutes.</p>
 {see('fde', 'fd-observe', 'Observability, SLOs and cost', 'Track cost per task and cache hit rate in production, and enforce token budgets in code.')}
 ''', kw=['monthly forecast', 'cost range', 'cache hit rate', 'stable prefix', 'batch pricing', 'provisioned throughput', 'quota'])
 
 K.lesson('shortlist', 'Shortlist and choose on the customer\u2019s evals', f'''
-{talk('When a school picks a new reading book, it does not pick the one with the best reviews online. It gives a few books to its own pupils and sees which one they understand. Model choice works the same way. Leaderboards are someone else\u2019s pupils. You take the models the customer allows, from the skeleton chapter, run each one on the customer\u2019s own acceptance suite, and record three numbers: the pass rate, the p95 latency and the cost per task. The rule is simple. Anything below the quality floor the customer signed is out, however cheap. Among the rest, pick the cheapest one that meets the latency target, and write the choice down as a short decision record.')}
+<h3>Buying shoes</h3>
+<p>In the shop there is a pair with five stars from 2,000 people. You put them on, and they pinch. The 2,000 have different feet.</p>
+<p>With models there are also stars, long tables with ranks to one decimal place. They were measured with exam questions, on puzzles, on code. Your customer has scanned claim forms from Leeds.</p>
 {ts('shortlist.ts', SHORTLIST_TS, {3: 'Three numbers per model, all measured on the customer\u2019s own suite.', 15: 'The quality floor comes first. A cheap model that fails it is not an option.', 19: 'Among the survivors, the cheapest wins.', 20: 'If nothing survives, that is a conversation with the sponsor, not a quiet lowering of the floor.'})}
+<h3>Four candidates, one winner</h3>
+<p>The program knows three numbers for each. The large one has 93 percent, the best mark, and takes 5.2 seconds: too slow. The small one is quick and cheap and has 78: below the floor. The medium one has 90 percent at 0.0044. The open one on their own computers has 86 at 0.003.</p>
+<p>Two are left, and the cheaper one wins. With 86 percent, not with 93. Many people find this hard to bear. But the customer signed that 85 is enough for them. Whatever is above it is nice, and somebody has to pay for it.</p>
 {table(['Measure', 'How to get it', 'Trap'], [
     ['Pass rate on the acceptance suite', 'Run the same suite on every candidate, same prompts adapted fairly', 'Tuning the prompt for one model only, then comparing'],
     ['p95 latency', 'Time the candidates from the customer\u2019s network, at their busy hour', 'Timing from your laptop at night'],
     ['Cost per task', 'Real token counts from the runs, times the example or contract price', 'Using price per token without counting output and retries'],
     ['Format failures', 'Schema check failures per 1,000 calls', 'Ignoring them because the content looked fine']])}
+<h3>First the bar, then the runners</h3>
+<p>The bar has to be there before anyone has jumped. If you first look at the results and then decide what is good enough, you will always end up with the model that you wanted anyway.</p>
+<p>And if nobody gets over it? Then you go to the customer and say so. You do not quietly lower the bar by three points on a Thursday evening.</p>
 {tmpl('model choice decision record', """Decision: model for <route>            Date: <date>        Owner: <name>
 Allowed options (from security and procurement): <list>
 Suite: <file>, <n> cases, quality floor <rate> signed by <name> on <date>
@@ -223,8 +249,13 @@ Revisit when: provider deprecation notice, price change, or pass rate drop of <n
 ''', kw=['model shortlist', 'model selection', 'quality floor', 'acceptance suite', 'decision record', 'ADR'])
 
 K.lesson('route', 'Routing and cascades with a quality floor', f'''
-{talk('A hospital does not send every patient to the top specialist. A nurse sees most people first, and only the hard cases go up. A cascade does that with models. A small, cheap model handles each task first and says how sure it is. When it is sure, its answer is used. When it is not, the task goes to the large model. A router is a close cousin: it looks at the task first and sends it straight to the right model. Both save money only if quality stays above the floor the customer signed, so you tune the threshold on the eval set and check it again every time something changes.')}
+<h3>The nurse at the reception</h3>
+<p>Not every patient has to see the senior consultant. The nurse at the reception sees a splinter and takes it out. With chest pain they do not hesitate for a second and pass it on. This works because they know when they do not know something.</p>
+<p>A small model at the front that passes on difficult cases is the same idea. And it depends on the same thing.</p>
 {run('cascade')}
+<h3>Ten questions and a threshold</h3>
+<p>If everything goes to the large model, 90 percent is right and it costs 0.0132. Now the small one goes first, and it says how sure it is. Below 0.6 it passes on: only one out of ten, cheap, but 80 percent right. Below the floor of 85. With 0.8 it passes on three, and it is still 80! Only with 0.9 does it pass on five, and we are at 90 again, for 0.0077.</p>
+<p>So 42 percent has been saved with the same quality. But look at why 0.8 did not help. One question had been answered wrongly by the small model, with 0.81 certainty. Somebody who is wrong and says &ldquo;I am quite sure&rdquo; does not ask anybody.</p>
 {versus('Two ways to mix models', ['', 'Router', 'Cascade'], [
     ['Decides', 'Before any model runs, from the task type or a classifier', 'After the small model runs, from its confidence or a check'],
     ['Cost', 'One model call per task', 'Two calls on escalated tasks'],
@@ -233,22 +264,31 @@ K.lesson('route', 'Routing and cascades with a quality floor', f'''
     ['Risk', 'A wrong route sends a hard task to a weak model', 'A confident wrong answer is never escalated']],
     'Whichever you use, the quality floor is checked on the full eval set, not on the easy half.')}
 {note('A cascade is only as good as the small model\u2019s sense of when it is wrong. In the program, case 7 is answered wrongly with 0.81 confidence, so a threshold of 0.8 never sends it up. Look at confident wrong answers in the eval results before you trust a threshold.', 'warn')}
+<h3>Is it worth the effort</h3>
+<p>Calculate it before you build it. If the whole thing costs 400 a month, you save 170 with it. For that you have a second model, a threshold and a test that has to be repeated with each change. For 170 a month nobody should do that. With 40,000 a month it is a different matter.</p>
 {see('edge-ai', 'ea-hybrid', 'Hybrid edge and cloud models', 'Cascades between a small local model and a large cloud model, with the mechanics of confidence routing.')}
 ''', kw=['routing', 'cascade', 'model router', 'confidence threshold', 'quality floor', 'small model'])
 
 K.lesson('finetune', 'Prompt, retrieval or fine tune', f'''
-{talk('If a new colleague keeps getting a task wrong, you try three things in order. First you explain it better, with clear instructions and an example. If they lack facts, you give them the right documents. Only if they still cannot do it after many examples do you send them on a long training course. Models are the same. Better prompts and examples come first. Retrieval gives the model the customer\u2019s facts. Fine tuning, training a model further on the customer\u2019s examples, is the training course: powerful for style, format and narrow skills, but it costs data, time and upkeep, and it ties you to one model version. When that version retires, you may have to fine tune again.')}
+<h3>The new colleague gets it wrong</h3>
+<p>They have been there for a week and make mistakes with the invoices. You could send them on a course for six months. Or you could first ask whether anybody has explained it to them. And whether they have the price list.</p>
 {table(['Option', 'Fixes', 'Needs', 'Upkeep'], [
     ['Prompt and examples', 'Instructions, tone, format, simple reasoning', 'A few good examples and an eval set', 'Low, edit a versioned file'],
     ['Retrieval (RAG)', 'Missing or changing facts, company documents', 'Clean sources, permissions, an index', 'Medium, keep the index fresh and permission correct'],
     ['Fine tuning', 'A narrow skill, a strict style or format, fewer tokens per call', 'Hundreds to thousands of labelled examples, a training run, an eval set', 'High, retrain on new data and on every base model change'],
     ['A different model', 'The task is beyond the current model', 'The shortlist process again', 'Medium, a migration plan']])}
+<h3>What the mistake looks like tells you what helps</h3>
+<p>If it does not know that the deadline has been 30 days since January, it lacks a fact. Give it the document. If it knows but writes three pages, although you wanted three lines, it lacks an instruction. Say so more clearly and show two examples.</p>
+<p>Only if it has everything, has understood it, has seen a hundred examples and still does not get it right does one think about training. This happens. It is rarer than people think.</p>
 {steps('The decision, in order', [
     '<b>The failure is about facts</b>: use retrieval. Fine tuning is a poor way to teach facts that change.',
     '<b>The failure is about instructions or format</b>: improve the prompt, add examples and a schema, and measure.',
     '<b>Still failing on a narrow, stable task with lots of labelled examples</b>: fine tuning may pay off. Price the data, the runs and the retraining.',
     '<b>The bill is the problem</b>: a fine tuned small model can replace a large one on one task. Compare total cost including upkeep.',
     '<b>Write it down</b>: the option, the eval result before and after, and who maintains it after you leave.'])}
+<h3>&ldquo;So that it knows our documents&rdquo;</h3>
+<p>This sentence comes in the first meeting, nearly every time. It sounds sensible: we train it with our handbook, then it knows our handbook. But training is not like learning by heart. Something remains, but nobody knows exactly what, and it cannot say on which page it is written.</p>
+<p>And on 1 February the handbook changes. With documents that are looked up you swap one file. With a trained model you begin again.</p>
 {field('fine tune requests at a customer', [
     ['The sponsor says fine tune it on our documents so it knows our policies', 'Policies change. Use retrieval with citations, and show the eval results'],
     ['The customer has 50 labelled examples', 'Too few for most fine tunes. Use them as prompt examples and as eval cases'],
@@ -258,21 +298,37 @@ K.lesson('finetune', 'Prompt, retrieval or fine tune', f'''
 ''', kw=['fine tuning', 'prompt engineering', 'RAG', 'decision tree', 'maintenance cost', 'labelled data'])
 
 K.lesson('lifecycle', 'Models change: pinning, deprecation and drift', f'''
-{talk('Apps on your phone update on their own, and sometimes a button moves and you cannot find it. Models change too, and the customer\u2019s app depends on them. There are two kinds of change. Silent drift happens when you call a moving name such as latest and the provider points it at a new version, so answers change with no change in your code. Pinning stops that: you call one exact version. But pinning does not stop the second kind. Providers deprecate old versions, which means they still work but have a retirement date, and on that date calls start to fail. Anthropic, for example, says it gives at least 60 days notice before retiring a publicly released model. A pin turns a surprise into a date on the calendar. It does not remove the work.')}
+<h3>The spare part for the washing machine</h3>
+<p>The washing machine has been running for nine years. Then a letter comes: spare parts will be available until 1 March. The machine does not stop on that day. But from then on it had better not break.</p>
+<p>With models it is stricter. On that day they stop.</p>
 {story('A pinned model is deprecated anyway', 'September 2026', '<p>An engineer wrote in Towards Data Science about a production system pinned to one model version for almost a year. A deprecation email arrived with a migration window, and the team had to re-qualify the system before the window closed: re-run the golden eval set, test on real traffic in shadow, re-tune prompts and examples, re-check guardrails and parsers, re-profile cost and latency, and roll out in stages with sign off. The lesson: the pin made the change scheduled instead of sudden, and re-qualification is the recurring cost.</p>', 'https://towardsdatascience.com/we-pinned-our-model-version-to-stay-safe-the-provider-deprecated-it-anyway/')}
+<h3>Two kinds of surprise</h3>
+<p>The first surprise is quiet. You called &ldquo;latest&rdquo;, and on Thursday &ldquo;latest&rdquo; is a different one. Nobody told you. The answers are 5 percent longer, a field is suddenly called something else, and your check of the shape sounds the alarm. Against this it helps to write down the exact version.</p>
+<p>The second surprise is a loud one, and it comes with an announcement. The exact version is withdrawn on a certain day. Against this nothing helps, except having seen the letter.</p>
 {table(['Status', 'What it means', 'What you do'], [
     ['Active, pinned', 'The exact version you tested, no silent changes', 'Watch the provider\u2019s deprecation page, keep the suite green'],
     ['Deprecated', 'Still works, a replacement is recommended, a retirement date is set', 'Start the migration plan now and tell the customer'],
     ['Retired', 'Calls to it fail', 'Too late to plan. This must never be the day you find out'],
     ['Alias such as latest', 'Points to whatever the provider chooses today', 'Never in production. Fine for quick experiments only']])}
 {cfg('models.yaml', REGISTRY_YAML, {3: 'An exact version string, never an alias.', 4: 'Deprecated still works. Retired calls fail.', 5: 'The retirement date drives the whole plan.', 7: 'The same acceptance suite every candidate must pass.', 9: 'Guards per model: quality, latency and cost limits a candidate must meet.', 11: 'Who at the customer hears about the change first.'}, 'yaml')}
+<h3>Who gets the letter</h3>
+<p>The mail with the date goes to the address with which somebody opened the account. This person has perhaps been in a different department since summer. This is why in the file there is a date for each model, and next to it a name at the customer. And once a month somebody looks at the provider&rsquo;s page. It takes five minutes, and it is the best insurance in this chapter.</p>
 {note('Set a calendar reminder for every pinned model, and check each provider\u2019s deprecation page every month. A notice that sits in one person\u2019s inbox is the most common way a 60 day window becomes a two week panic.', 'tip')}
 ''', kw=['model deprecation', 'model retirement', 'version pinning', 'silent drift', 'model registry', 'deprecation calendar'])
 
 K.lesson('migrate', 'The migration runbook and the customer notice', f'''
-{talk('Moving house goes well when you plan backwards from the day the keys must be handed back: book the van, pack room by room, and tell the post office before you go. Moving a customer\u2019s app to a new model works the same way. Start from the retirement date and plan backwards: run the acceptance suite on the candidate, fix prompts, run it in shadow on real traffic, switch a small share of users first, and keep a buffer. The candidate must pass the same gates as the original: quality, latency, cost and format. And the customer hears about it from you first, early, with the plan and the numbers, never from a broken app.')}
+<h3>Moving out by the 31st</h3>
+<p>The flat has to be empty by the 31st. So you count backwards. On the 30th cleaning, on the 29th the van, for which you need boxes, and these have to be packed, which takes two weeks. You arrive at the 10th. On the 10th nothing at all is urgent yet. This is exactly why you have to know the date.</p>
 {viz('fdmodelswap')}
+<h3>Counting backwards from 90</h3>
+<p>In the animation 90 days are left. Repeating the tests 10 days, running along in the background 14, a tenth of the users 7, reserve 14. That is 45. So you have to begin on day 45 at the latest. It fits.</p>
+<p>Then come four gates. Quality 92 percent, needed are 88. Slowness 3.2 seconds, allowed are 4. Costs the same. Mistakes of shape 0.4 percent, allowed is 1. Through all of them.</p>
+<p>Now set the days to 30. The candidate is just as good as before, and still it says: does not fit. Then take the candidate that is cheaper and breaks the shape in 3.5 out of 100 cases. It does not get through, and the price does not help it.</p>
 {run('migrate')}
+<h3>Better and still a problem</h3>
+<p>The program compares case by case. The new one passes c4, which the old one failed. And it fails c2, which the old one could do. In the total it even looks as if nothing had happened. But at the customer there is somebody for whom c2 is the most important case in the world, since it was their complaint in spring.</p>
+<p>So never show only the percentage. Show the list of those that no longer work, with one sentence for each. It is usually three or four, and somebody can look at them in a quarter of an hour.</p>
+<p>And the date: retired on 1 March, 45 days needed, so begin on 15 January.</p>
 {steps('Migration runbook', [
     '<b>Read the notice</b>: exact version, retirement date, recommended replacement. Log it in the model registry.',
     '<b>Plan backwards</b>: suite and prompt fixes, shadow, canary, buffer. Find the start by date.',
@@ -296,6 +352,23 @@ What we need from you: <a reviewer for the newly failing cases> by <date>.
 If results drop below the floor we signed, we stop and come back to you with options.
 
 <name>""")}
+<h3>What not having a plan costs</h3>
+<p>Counting backwards, the work takes one person perhaps 12 days, about 6,000 euros. If you find out two weeks beforehand, three people do nothing else for two weeks, that is 15,000, and there is no running along in the background, because there is no time for it.</p>
+<p>And if you find out on the day itself, the program stands still. With 4,000 tasks a day of ten minutes each that is 667 hours of work a day, which somebody now has to do by hand again.</p>
+<h3>A second example: the weather announcements of Reykjanes</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>In the southwest of Iceland, where the wind can overturn a caravan, a small company sends out warnings to 14,000 drivers. &ldquo;Gusts of 38 metres per second at the bridge from 16:00. With a trailer please wait.&rdquo; The sentences used to be written by Sigrún Pálsdóttir and two colleagues. In spring a model had taken over the first draft, in three languages.</p>
+<p>Birkir Jónsson looked after it. On one task he had worked it out: 3,000 tokens of rules on how a warning has to sound, 400 of measurements, 60 out. In a normal month 9,000 warnings, about 40 euros. In a month with storms 30,000. He gave the boss both numbers. In February it was the second one, and nobody rang him.</p>
+<p>He had pinned the exact version and entered the date in a table that hung in the kitchen. On 3 September somebody wrote next to it: &ldquo;retires 1 December&rdquo;. It was Sigrún. She looked at the page every month because Birkir always forgot.</p>
+<p>They counted backwards. Tests, running along, some of the drivers, reserve: 45 days. So 17 October. But in October the storms begin. They started in September.</p>
+<p>Their collection had 220 cases, all of them real, collected over two winters. The new model was right in 96 of 100, the old one in 94. Birkir would have been satisfied. Sigrún wanted to see the list. There were three new mistakes. In two it had written &ldquo;strong wind&rdquo; where the rule said &ldquo;dangerous&rdquo;. And in one it had translated the Icelandic word for a gust into Polish with one that means a pleasant breeze.</p>
+<p>She read this sentence out. Nobody said anything.</p>
+<p>It took two more examples in the prompt, and the three were gone. The new one ran along in the background for two weeks without anybody seeing it. Then for all drivers in one valley. On 9 November it was switched over. On the 11th a storm came with 41 metres per second.</p>
+<p>On 1 December the old one was switched off. In the kitchen Sigrún crossed out the line in the table and wrote the date of the new one underneath. It was not known yet. She wrote a question mark, and &ldquo;look on the 1st&rdquo;.</p>
+<h3>A wrong belief: the best model is the right one</h3>
+<p>There is always a best one, and every few weeks it is a different one. Whoever wants to have the best will be busy changing.</p>
+<p>Turn the question round. What is good enough, on the customer&rsquo;s own cases? Which of those is the cheapest and fast enough? And when does it stop? With these three questions a model that nobody is talking about often wins.</p>
+<p>And if a better one comes out, that is good news. You have a collection of cases, a bar and a plan. You try it in one afternoon, and then you know.</p>
 {ladder(
     '<p>Models cost money per word, and they get replaced. Work out the bill and keep a plan for the change.</p>',
     '<p>Price one task line by line, forecast the month with a range, and choose from the allowed models on the customer\u2019s evals.</p>',
@@ -306,6 +379,9 @@ If results drop below the floor we signed, we stop and come back to you with opt
 ''', kw=['migration runbook', 're-qualification', 'shadow testing', 'canary', 'customer notice', 'acceptance suite'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<h3>What you should take with you</h3>
+<p>Three lines for each task: new, reused, written. Fixed things first, changing things last. Give a forecast with a range and with the two things that move it. First the bar, then the comparison, on the customer&rsquo;s cases, and then the cheapest one above it. For facts look them up, for form explain, and train only in the end. Pin the version and know the day on which it stops. Then count backwards.</p>
+<p>Something for today: find out for a program or a device that you rely on until when it will be looked after. Work out when you would have to start with a replacement.</p>
 {recap([
     '<b>Token maths</b>: fresh input, cached input and output are priced separately. Output usually costs most per token.',
     '<b>Forecast</b>: expected and high, with volume and cache hit rate named as the assumptions. Keep the prompt prefix stable.',
