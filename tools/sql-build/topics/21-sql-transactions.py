@@ -51,6 +51,10 @@ UPDATE accounts SET balance = balance - 150 WHERE name = 'Asha';
 UPDATE accounts SET balance = balance + 150 WHERE name = 'Ravi';
 COMMIT;
 SELECT * FROM accounts ORDER BY name;""", db='', setup=ACC, hint='BEGIN, two UPDATEs, COMMIT, then SELECT.', why='Asha 350, Ravi 350, total still 700.', ordered=True)}
+<h3>How long is a transaction allowed to be</h3>
+<p>As short as possible, and there is a simple picture for it. Whoever stands in the only telephone box should have the number ready beforehand. They should not go in, pick up the receiver and only then begin to look for the slip of paper.</p>
+<p>First collect everything outside: read the form, check the values, work out the total, ask the other server. Only then <code>BEGIN</code>, two or three commands, <code>COMMIT</code>. In between there must be no waiting for a person, no email and no question to another service. If a customer goes to get a coffee while your transaction is open, others may be standing in front of the box.</p>
+<p>The other extreme is also wrong. If you import 100,000 rows and write a <code>COMMIT</code> after each one, the database waits for the disk 100,000 times. If you do everything in one, a mistake in the last row destroys two hours of work. In between lies the reasonable solution: packages of a few thousand each, with a note of how far you have got.</p>
 ''', kw=['transaction', 'BEGIN', 'COMMIT', 'ROLLBACK', 'ACID', 'atomicity', 'durability', 'autocommit'])
 K.talk('acid', '''Moving money from Asha to Ravi takes two updates, and if the power fails in between, money vanishes. A transaction groups statements so they all
 happen or none do. You write BEGIN, the statements, and COMMIT to make everything permanent at once, or ROLLBACK to throw it all away. Databases promise
@@ -180,6 +184,11 @@ SELECT name FROM sqlite_schema WHERE name = 't';""", db='', title='SQLite transa
 UPDATE accounts SET balance = balance + 700 WHERE name = 'Ravi';
 ROLLBACK;
 SELECT * FROM accounts ORDER BY name;""", db='', setup=ACC, hint='BEGIN, the UPDATE, ROLLBACK, SELECT.', why='Nothing changed: Asha 500, Ravi 200.', ordered=True)}
+<h3>What happens when the plug is pulled</h3>
+<p>You press <code>COMMIT</code>, the program says &ldquo;done&rdquo;, and a hundredth of a second later the electricity fails. When the computer starts again, the change is there. How does this work?</p>
+<p>Before the database touches the actual table, it writes down in a separate file what it is going to do. This is a diary, and it is only ever added to at the end, which is quick. Only when this entry really is on the disk does it say &ldquo;done&rdquo;. After that it can carry over the change to the big table in peace.</p>
+<p>If the power fails, it reads the diary on starting. What was finished in it is carried out once more. What was only half there is thrown away. It is like a cook who writes the order on the board before beginning to cook. If somebody calls them away, the next one can see on the board what has been ordered.</p>
+<p>With SQLite this file lies next to your database and is called <code>-journal</code> or <code>-wal</code>. Never delete it by hand because you think that it is rubbish. In it there may be the last hour of work. And if you copy a database, do not just copy the one file while a program is running. Use <code>VACUUM INTO</code> or the <code>.backup</code> command, they do it properly.</p>
 ''', kw=['lock', 'row lock', 'MVCC', 'deadlock', 'write ahead log', 'WAL', 'BEGIN IMMEDIATE', 'SELECT FOR UPDATE', 'race condition'])
 K.talk('locks', '''Engines keep their promises with two main tools. Locks make other writers wait until a transaction commits. MVCC, multi version concurrency control,
 keeps old versions of rows, so readers see a consistent snapshot while a writer works, and readers never block writers. SQLite takes a simpler path,
