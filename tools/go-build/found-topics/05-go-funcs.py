@@ -12,7 +12,9 @@ chapter('go-funcs')
 K = Kit()
 
 K.lesson('basics', 'Writing a function', f'''
-{talk('A function is a named block of code you can call again and again, like a recipe card. You give it inputs, called parameters, and it can hand back results. In Go the type comes after the name, so a function that adds two ints is written func add, open bracket, a and b int, close bracket, int. When two parameters in a row share a type, you write the type once. Every Go program starts in a function called main in the package main.')}
+<h3>The recipe card</h3>
+<p>On a recipe card it says at the top, &ldquo;Pancakes&rdquo;. Below it, what you need: flour, milk, eggs. Then what to do. And at the end there are pancakes. If somebody writes in another recipe &ldquo;serve with pancakes&rdquo;, then they do not copy out the whole thing. They write the name, and everybody knows where to look.</p>
+<p>A function is a recipe card. A name, what goes in, what is done, what comes out. You write it once and use it as often as you like. And if you find out that a pinch of salt is missing, then you change it in one place.</p>
 {gorun('funcs', """
 package main
 
@@ -39,17 +41,28 @@ func main() {
 """, {5: 'a and b share the type int, so it is written once. The result type comes after the brackets.',
       9: 'A function with no result just leaves the result type out.',
       18: 'Calling add jumps into it. Step through and watch the call stack grow and shrink.'})}
+<h3>Reading a function aloud</h3>
+<p><code>func add(a, b int) int</code>. Read it from left to right: &ldquo;function add takes a and b, both int, and gives an int.&rdquo; In Go the type stands behind the name, the other way round compared with C or Java. After a day it no longer bothers you, and with complicated things it is easier to read, since one reads from left to right and not from the inside to the outside.</p>
+<p>If two parameters next to each other have the same type, one writes it once. <code>greet</code> has nothing behind the bracket, so it gives nothing back. It only does something. <code>area(4, 3.5)</code> makes 14.</p>
+<h3>What happens when calling</h3>
+<p>You are in the middle of cooking and have to look at the card with the pancakes. You put a finger on the place where you were, go to the other card, do what it says, and come back to your finger.</p>
+<p>The computer has a pile of notes for this, the call stack. With each call one goes on top, with the place to which it has to go back and the variables of this function. With <code>return</code> the top one is taken away. Press &ldquo;Step line by line&rdquo; in the program and watch how the pile grows and gets smaller again.</p>
+<p>From this follows something important. What you give to a function is copied onto its note. If <code>add</code> changes its <code>a</code>, then nothing changes for you. In the section on pointers you will learn how to do it differently if you want to.</p>
 {table(['Part', 'Example', 'Meaning'], [
     ['Keyword', 'func', 'Starts every function'],
     ['Name', 'add', 'Capital first letter means other packages can use it'],
     ['Parameters', '(a, b int)', 'Inputs, each with a type after the name'],
     ['Result types', 'int or (int, error)', 'What comes back'],
     ['Body', '{ return a + b }', 'The work']])}
+<h3>How large should a card be</h3>
+<p>A good function does one thing, and you can say it in one sentence without the word &ldquo;and&rdquo;. &ldquo;Reads the order, checks the address and sends the e-mail&rdquo; are three. If you have to scroll in order to see the end of it, it is probably too long. And if you look for a name and only find <code>doStuff</code>, then the function does not yet know what it wants to be.</p>
 {note('Go passes arguments by value. The function gets a copy of each argument. To let a function change your variable, pass a pointer (Data section).', 'tip')}
 ''', kw=['function', 'func', 'parameters', 'return', 'pass by value', 'exported names'])
 
 K.lesson('multi', 'Many results and errors', f'''
-{talk('A Go function can return more than one value. This is used everywhere for errors: the function returns its answer and an error. If the error is nil, all went well. Think of a cash machine. It gives you money, or it gives you a slip that says why it could not. You always check the slip first. You can also give names to the results. Named results start at their zero value, and a bare return sends back whatever they hold.')}
+<h3>The cash machine and the slip</h3>
+<p>You put your card into a cash machine and ask for 50. Two things can happen. There is money. Or a slip comes out on which it says why there is none. What it never does: it does not simply give you 0 and leave you to guess. And it does not explode either.</p>
+<p>Many languages explode. They throw an exception, and somebody somewhere further up has to catch it, if they thought of it. Go took the slip. A function that can go wrong gives you two things back, the result and an error.</p>
 {gorun('multi', """
 package main
 
@@ -86,11 +99,22 @@ func main() {
       15: 'Named results start at zero and act like local variables.',
       18: 'A bare return sends back rupees and paise as they are now.',
       24: 'The blank identifier _ drops a result you do not need.'})}
+<h3>Dividing with a slip</h3>
+<p><code>divide(10, 2)</code> gives 5 and nil. nil means that there is no slip. <code>divide(1, 0)</code> gives 0 and an error with the text &ldquo;cannot divide by zero&rdquo;.</p>
+<p>First look at the slip, then at the money. If there is an error, then the other value says nothing. The 0 is not a result there. It only stands there because something had to stand there.</p>
+<p>In a Go program you will see <code>if err != nil</code> again and again. Newcomers complain about this, and they are right, it is a lot of typing. But try to look at it differently. In each such line somebody has thought for a moment about what happens if it goes wrong here. In other languages these places exist as well. One just does not see them.</p>
+<h3>Results with names</h3>
+<p><code>split(1999)</code> makes rupees and paise. Here the results have names already in the head. They behave like variables that start at 0, and a <code>return</code> with nothing behind it gives back what they have in them at the moment. 1999 / 100 is 19, the remainder is 99.</p>
+<p>This is practical with short functions and when two numbers would otherwise be confused. With long functions rather write out what comes back. Otherwise the reader has to scroll up in order to find out what the bare <code>return</code> actually returns.</p>
+<h3>The bin with the name underscore</h3>
+<p>If you do not need one of the two values, you put it into <code>_</code>. With this you say to the reader, &ldquo;I know that something comes here, and I do not want it.&rdquo; With an error think twice. <code>result, _ := divide(a, b)</code> means, &ldquo;I do not care whether it went wrong.&rdquo; There are very few cases in which this is true.</p>
 {note('Use bare returns only in short functions. In long ones they make it hard to see what is returned.', 'tip')}
 ''', kw=['multiple return values', 'error', 'nil', 'named results', 'bare return', 'blank identifier'])
 
 K.lesson('variadic', 'Variadic functions and function values', f'''
-{talk('A variadic function accepts any number of arguments of one type, like fmt dot Println does. You write three dots before the type of the last parameter, and inside the function it is a slice. If you already have a slice, add three dots after it when you call. Functions are also values in Go. You can store one in a variable, pass it to another function, or return it, just like a number.')}
+<h3>&ldquo;How many are you?&rdquo;</h3>
+<p>A waiter comes to a table. He does not have one form for two people, one for three and one for four. He asks how many there are and writes as many lines as are needed.</p>
+<p><code>Println</code> is such a waiter. You can give it one thing or eight. Functions of this kind are called variadic, and you can write them yourself. Three dots in front of the last type, <code>nums ...int</code>, and then as many as you like can come. Inside it is simply a list.</p>
 {gorun('variadic', """
 package main
 
@@ -124,10 +148,19 @@ func main() {
       22: 'sum() with no arguments gets an empty slice and returns 0.',
       24: 'bills... spreads the slice into the variadic parameter.',
       25: 'A function literal stored in a variable.'})}
+<h3>None is also a number</h3>
+<p><code>sum()</code> with nothing gives 0. The list is empty, the loop runs zero times, the total stays at its starting value. Good programs do the right thing with nothing at all without anybody having thought about it specially. If you write something of your own, then always try out the empty case.</p>
+<p><code>sum(bills...)</code> with the dots behind it is the opposite direction. You already have a list and pour it into the function. 120 plus 80 plus 300 is 500. Without the dots Go says that it wanted individual numbers and got a list. So dots in front collect, dots behind pour out.</p>
+<h3>Handing over a function</h3>
+<p>Now comes something that seems odd at first. In the last lines a function is put into a variable. <code>double := func(n int) int {{ return n * 2 }}</code>. It has no name of its own. It lies in the jar just as a number would.</p>
+<p>And then it is handed to <code>apply</code>. This function says, &ldquo;Give me a list and tell me what I am to do with each one.&rdquo; It does not know what comes. Today it is doubling, tomorrow perhaps adding tax. 120, 80, 300 becomes 240, 160, 600.</p>
+<p>It is like the difference between a washing machine that can only do one programme and one into which you put a card with the instructions. The machine takes care of the filling, turning and emptying, and what is special comes from outside. In the standard library you will meet this constantly. If you want to sort something, you give along a function that says which of two things comes first.</p>
 ''', kw=['variadic', '...', 'function values', 'higher order function', 'function literal', 'anonymous function'])
 
 K.lesson('closures', 'Closures and recursion', f'''
-{talk('A closure is a function that remembers the variables around where it was made. Think of a ticket counter that hands each visitor the next number. The counter keeps its own number between visitors, and nobody else can touch it. Recursion is a function calling itself on a smaller problem until it reaches a case it can answer directly, called the base case. Each call gets its own frame on the call stack, which you can watch grow and shrink below.')}
+<h3>The ticket roll at the cheese counter</h3>
+<p>At the cheese counter there is a roll with numbers. You pull, 41. The next person, 42. The roll knows what comes next. Nobody has to tell it, and nobody can turn it back. At the fish counter hangs another one, and it has its own number.</p>
+<p>A closure is a function with a memory. It carries around with it something from the place where it was made.</p>
 {gorun('closures', """
 package main
 
@@ -160,12 +193,28 @@ func main() {
       14: 'Base case: stops the recursion.',
       17: 'Recursive case: a smaller problem each time.',
       22: 'Each counter has its own n, so other starts again at 1.'})}
+<h3>Looking at the roll</h3>
+<p><code>counter()</code> makes a variable <code>n</code> with 0 and gives back a function that increases this n by one. Normally n would be gone when counter is finished. But the function that has been returned still needs it. So Go keeps it.</p>
+<p><code>next()</code> three times: 1, 2, 3. Then a second roll is made, <code>other</code>, and it begins at 1 again. Each has its own n. And nobody from outside can get at n. There is no <code>next.n</code>. This is a very small and very tight way of protecting something.</p>
+<p>You will meet closures at every turn in Go, mostly without noticing. If you write a web server, you hand it functions that know the database, although nobody passes it to them each time.</p>
+<h3>The function that calls itself</h3>
+<p>You are standing in a queue and want to know which place you are in. You could lean out and count. Or you ask the person in front of you, &ldquo;Which place are you in?&rdquo; They do not know it either and ask the person in front of them. At some point the question reaches the first person. They say, &ldquo;One.&rdquo; The answer comes back, each adds one, and you know it.</p>
+<p>This is called recursion. A function solves a problem by asking itself about a somewhat smaller one. <code>fact(4)</code> asks fact(3), this asks fact(2), this asks fact(1). fact(1) knows the answer: 1. Then it goes back: 2 × 1 is 2, 3 × 2 is 6, 4 × 6 is 24.</p>
+<p>The first person in the queue is the most important one. This is called the base case. If they were missing, the question would go on forwards for ever, the pile of notes would grow and grow, and the program would stop. With each recursion ask yourself two things. When does it stop? And does it really get smaller each time?</p>
 {deep('how deep can recursion go', '<p>Each goroutine starts with a small stack (a few kilobytes) that the runtime grows when needed, up to a limit of 1 GB on 64 bit systems by default. Very deep recursion ends in a fatal stack overflow error. For huge inputs, a loop is safer.</p>')}
+<h3>Loop or recursion</h3>
+<p>For the factorial a loop would have been just as good. Recursion is at its best where the thing itself has things of the same kind inside it. A folder with folders in it. A comment with answers that have answers. A family tree. If the thing is a simple row, then take a loop.</p>
 ''', kw=['closure', 'captured variable', 'recursion', 'base case', 'call stack', 'factorial'])
 
 K.lesson('defer', 'defer, panic and recover', f'''
-{talk('defer tells Go to run a call later, just before the function returns. It is used for clean up: close the file, unlock the lock, stop the timer, the same way you switch off the lights when you leave a room, however you leave. If you defer several calls, they run in reverse order, last in, first out. A panic is a serious run time error that stops normal running. While it travels up the stack, deferred calls still run, and a deferred function can call recover to stop the panic and carry on.')}
+<h3>Switching the light off on the way out</h3>
+<p>You go into the cellar and switch on the light. While you are looking for the preserving jars, the telephone rings, you run upstairs, and the light stays on until Sunday. If, when switching it on, you could say, &ldquo;And when I leave here, however that happens, it goes off&rdquo;, then this would not happen.</p>
+<p>This is <code>defer</code>. You say it at the moment at which you begin something, and it happens when you leave the function. By the normal way, by an early return, or because something has crashed.</p>
 {viz('godefer')}
+<h3>Why the last one goes first</h3>
+<p>In the animation three things are put aside: close the file, unlock, write into the log. They are carried out in the reverse order. First the log, then unlock, then close the file.</p>
+<p>This has a reason. Think of getting dressed. First socks, then shoes. When undressing it has to be the other way round. If you opened a file first and then took something out of it, then you have to put this something back before you close the file. The last thing in is the first thing out. If somebody asks you in an interview, then the word for it is LIFO.</p>
+<p>Tick the box for panic, and you see that the three still run. This is the whole point of it. If something breaks, then the light is still switched off.</p>
 {gorun('defers', """
 package main
 
@@ -196,6 +245,14 @@ func main() {
       11: 'Dividing by zero panics with a runtime error.',
       19: 'The argument x is worked out now, so this prints 1, not 99.',
       22: 'The panic was turned into an ordinary error.'})}
+<h3>The line that everybody gets wrong</h3>
+<p>Look for the output &ldquo;1: x was 1&rdquo;. When this line was put aside, x was 1. After that x was set to 99. At the end it nevertheless prints 1.</p>
+<p>What is handed over is fixed at the moment of the defer. Only the call itself is put off. It is as if you wrote a slip, &ldquo;Buy bread, 2 of them&rdquo;, and changed your mind later. On the slip it still says 2. If you want the later value, then you put a small function around it that only looks when it runs.</p>
+<p>And then read the order at the bottom. &ldquo;main body ends, x is 99&rdquo; comes first, then 1, then 2, then 3. The names in the program say it: what was put aside first runs last.</p>
+<h3>Panic and recover</h3>
+<p><code>safeDivide(1, 0)</code> really does divide by zero. The program would stop with a panic. This is the emergency brake of Go. It is pulled when something happens that must never happen: reading behind the end of a list, dividing by zero.</p>
+<p>But in the function a small one has been put aside that calls <code>recover</code>. While everything is collapsing it is still run, catches the panic, and turns it into an ordinary error. &ldquo;recovered: runtime error: integer divide by zero&rdquo;. The program lives on.</p>
+<p>This is powerful, and for this reason one should hardly use it. A web server does it at the outermost edge, so that one broken request does not tear down all the others. In the middle of your code, on the other hand, a normal error is right. Nobody pulls the emergency brake because they want to get off at the next station.</p>
 {table(['Rule', 'What it means'], [
     ['Last in, first out', 'The newest defer runs first'],
     ['Arguments now, call later', 'defer f(x) copies x at the defer line'],
@@ -205,11 +262,23 @@ func main() {
 ''', kw=['defer', 'panic', 'recover', 'LIFO', 'cleanup', 'runtime error'])
 
 K.lesson('levels', 'From beginner to expert', f'''
+<h3>Where you stand</h3>
 {ladder('<p>Write functions with parameters and results, and call them.</p>',
         '<p>Return (value, error), use variadic parameters, pass functions as values, write closures.</p>',
         '<p>defer for clean up, recover at boundaries such as an HTTP handler, know that arguments of defer are evaluated early.</p>',
         '<p>Escape analysis decides if a captured variable lives on the heap, inlining of small functions, and the cost of defer (almost free since Go 1.14 open coded defers).</p>')}
 {grow('Write and call functions.', 'Handle errors and closures.', 'Reason about stacks, defer and panics.')}
+<h3>A second example: the props of the Teatro Colibrí</h3>
+<p>In the small Teatro Colibrí in Oaxaca Rosa is responsible for everything behind the stage. She has a box with index cards. On each card there is one thing that has to be done, &ldquo;Set up the table&rdquo;, &ldquo;Fog&rdquo;, &ldquo;Thunder&rdquo;. On the sheet for the evening there are only the names. &ldquo;Scene 3: fog, thunder.&rdquo; In the past everything was written out in full on the sheet, eleven pages, and when the table got a fourth leg, she had to change it in five places.</p>
+<p>On some cards something comes back. If somebody calls &ldquo;Fog&rdquo;, they get either fog or a slip from the technician: &ldquo;No more fluid.&rdquo; Rosa has got everybody used to looking at the slip before the curtain goes up. A young actor once did not look. He stood there and said, &ldquo;I cannot see my own hand in this fog&rdquo;, and everybody could see his hand very clearly.</p>
+<p>The card &ldquo;Lights&rdquo; does not have a fixed number of lamps on it. &ldquo;As many as you tell me,&rdquo; it says. On one evening it is two, on another nine. On Tuesday, at a reading, it was none at all, and nobody had to change anything.</p>
+<p>For the scene changes she has a card that is a bit special. &ldquo;Go through all the chairs and do with each of them what is on the second card.&rdquo; The second card is given along each time. Once it says &ldquo;turn round&rdquo;, another time &ldquo;cover with a cloth&rdquo;.</p>
+<p>At the entrance stands a roll with numbers for the coats. In summer she put a second one there, for umbrellas. A new helper believed that they went on together and handed out 58 after 57 from the other roll. There were two people with a 58 on one evening, a coat and an umbrella. It ended in friendship.</p>
+<p>The most important rule is written in red over the stage door. &ldquo;Whoever switches something on says straight away who switches it off.&rdquo; If the curtain opens, then on the same slip it says that it will be closed. If the fire door is unlocked, then it says that it will be locked again. After the performance the slips are worked through from the top to the bottom, and the newest lies on top. First the candles that were lit last. Right at the end the main switch.</p>
+<p>One evening in the second act the electricity fails. The audience goes home, everybody runs about. Rosa takes the pile and works through it slip by slip, in the dark with a torch, just as after any other evening. Candles, trapdoor, gas, fire door. &ldquo;But we are not finished!&rdquo; says the director. &ldquo;We are leaving,&rdquo; says Rosa. &ldquo;So it is the same.&rdquo;</p>
+<p>Only once did she pull the red handle beside the stage that stops everything. A lamp was burning. Since then somebody has asked her why she did not pull it when an actor forgot his lines. She thought it was a joke.</p>
+<h3>A wrong belief</h3>
+<p>&ldquo;defer is slow, one should do it by hand.&rdquo; This was true once. Since Go 1.14 it costs nearly nothing in most cases, about as much as an ordinary call. But the hand forgets. Somebody adds an early return in the middle a year later, and the file stays open. It does not show straight away. It shows after three weeks, when the server says that there are too many open files. Write the closing in the line directly below the opening. Then one sees at a glance that it is there.</p>
 {task('minmax', 'e', 'Smallest and largest', '<p>Write <code>minMax(nums ...int) (int, int)</code> that returns the smallest and largest number. Print <code>2 9</code> for 4, 9, 2, 7.</p>', """
 package main
 
@@ -249,6 +318,8 @@ func main() {
 ''', kw=['beginner', 'expert', 'min max'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<p>Take something that you do every evening, cooking for instance, and look for what you begin and end. Cooker on, cooker off. Fridge open, fridge closed. In which order do you end things? Is it the reverse?</p>
+<p>Then say without running it what this prints: three times <code>defer fmt.Print(i)</code> in a loop with i from 0 to 2. It is 210. The value of i was fixed each time when the slip was written, and the newest slip lies on top.</p>
 {recap([
     '<b>Functions</b>: func name(params) results { body }. Arguments are copied.',
     '<b>Many results</b>: return (value, error) and check err != nil. Named results start at zero.',
