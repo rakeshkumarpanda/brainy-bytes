@@ -206,6 +206,9 @@ K.lesson('venv', 'Virtual environments, pip and uv', f'''
 {note('On many Linux systems and with Homebrew, pip install outside a venv now fails with "externally-managed-environment" (PEP 668). That protects the system Python. The fix is a venv, not --break-system-packages.', 'warn')}
 <h3>What is really in the trolley</h3>
 <p>Look inside the folder <code>.venv</code> once. It is nothing mysterious: a reference to Python and a folder <code>site-packages</code> in which the fetched packages lie as ordinary files. You can open and read them. And you can delete the entire folder and build it anew at any time. That is precisely why it never belongs in Git. What belongs there is the shopping list, not the shopping.</p>
+<h3>The three questions when an import does not work</h3>
+<p>&ldquo;ModuleNotFoundError&rdquo;, although you installed the package just now. This happens to everybody, and it is nearly always one of three things.</p>
+<ul><li>Wrong trolley. You installed in one environment and are starting in another. Ask with <code>python -c "import sys; print(sys.executable)"</code> which Python is speaking. If the path does not lead into your <code>.venv</code>, that is it.</li><li>Wrong name. In the shop it is called differently from in the program. <code>pip install beautifulsoup4</code>, but <code>import bs4</code>.</li><li>Wrong pip. If you write <code>python -m pip install ...</code> in place of <code>pip install ...</code>, the package always goes to the Python that you are using at that moment. Make this a habit, and two thirds of these cases will never occur.</li></ul>
 ''', kw=['virtual environment', 'venv', 'activate', 'pip', 'uv', 'uv venv', 'uv pip', 'conda', 'externally managed', 'PEP 668', 'site-packages'])
 
 K.lesson('pyproject', 'pyproject.toml: one file that describes the project', f'''
@@ -221,6 +224,9 @@ K.lesson('pyproject', 'pyproject.toml: one file that describes the project', f''
 <h3>Why the code lives one floor down</h3>
 <p>The code lies in <code>src/tipcalc/</code> and not directly in the main folder. That looks like an unnecessary floor. The reason is a trap. If the folder were lying next to your tests, Python would find it without anything having been installed. All tests are green, you send the parcel out, and at the other end a file is missing. With <code>src</code> the tests can only find the program if the parcel has really been installed. So they test what the customer gets.</p>
 {note('The <b>src layout</b> (code inside src/tipcalc/) stops tests from importing the folder by accident instead of the installed package, so a missing file in the wheel is caught before users see it.', 'tip')}
+<h3>Which entries you really need</h3>
+<p>The file can become long, and in the instructions there are twenty possible headings. To begin with five lines are enough: name, version, a sentence of description, the Python version and the dependencies. Everything else can be added when somebody asks for it.</p>
+<p>If you want to publish it, two more things are needed. A file README.md, because it appears as the shop window on the page. And a licence. Without a licence others are strictly speaking not allowed to use your code, even if it is publicly visible. &ldquo;MIT&rdquo; is a short and generous one that many people take. Which one is right for you is a decision about what others may do with your work.</p>
 ''', kw=['pyproject.toml', 'PEP 621', 'project table', 'build-system', 'build backend', 'hatchling', 'setuptools', 'uv_build', 'console scripts', 'entry points', 'extras', 'src layout', 'tomllib', 'importlib.metadata'])
 
 K.lesson('versions', 'Version numbers and dependency rules', f'''
@@ -261,6 +267,9 @@ K.lesson('lock', 'Resolving and locking: the same install everywhere', f'''
     'On every other machine, install from the lock file. Nothing is chosen again, so everyone gets the same bytes.'])}
 <h3>Why it worked yesterday</h3>
 <p>&ldquo;I haven&rsquo;t changed anything, and it no longer works.&rdquo; Without a lock file this sentence is quite possible. In the night a package has published a new version, and since the recipe only says &ldquo;from 13 onwards&rdquo;, the server got a different one this morning from the one it got yesterday. With a lock file this does not happen. New versions only come in when you decide so, and then you can test first. The lock file belongs in Git.</p>
+<h3>Raising versions without fear</h3>
+<p>Whoever never updates will after three years be standing in front of a mountain. Everything is old, much has holes, and because everything has changed at once, nothing works any more. Whoever updates constantly without testing is repairing something every week.</p>
+<p>The middle way: once a month, on a quiet morning. Make a new branch in Git. Let the tool raise everything. Run the tests. If they are green, take it over. If something is red, you know that it is because of one of these few packages, and can look at them one by one. With the lock file you can go back to yesterday&rsquo;s state at any time. Security updates are the exception. They do not wait for the end of the month.</p>
 ''', kw=['resolver', 'dependency tree', 'lock file', 'uv.lock', 'pylock.toml', 'PEP 751', 'hashes', 'reproducible builds', 'requirements.txt', 'dependency groups', 'PEP 735', 'graphlib', 'topological sort'])
 
 K.lesson('build', 'Building and publishing a wheel', f'''
