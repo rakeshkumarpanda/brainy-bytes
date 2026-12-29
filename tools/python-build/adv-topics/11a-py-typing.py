@@ -379,7 +379,7 @@ K.lesson('checker', 'Running a type checker: mypy finds four bugs', f'''
 {show('orders.py', ORDERS, {31: 'A typo: "shiped" is not one of the three Literal values.', 32: 'Address has no "phone" key, so this would raise KeyError at run time.', 44: 'find may return None, and None has no .status. This is the most common bug a checker finds.', 45: 'pin must be a str, but 411001 is an int.'})}
 <p>Look for a moment before you read on. There are four mistakes in this file, and all four look harmless.</p>
 {term(['$ pip install mypy', '$ mypy orders.py', 'orders.py:31: error: Incompatible types in assignment (expression has type "Literal[\'shiped\']", variable has type "Literal[\'placed\', \'shipped\', \'delivered\']")  [assignment]', 'orders.py:32: error: TypedDict "Address" has no key "phone"  [typeddict-item]', 'orders.py:44: error: Item "None" of "Order | None" has no attribute "status"  [union-attr]', 'orders.py:45: error: Incompatible types (expression has type "int", TypedDict item "pin" has type "str")  [typeddict-item]', 'Found 4 errors in 1 file (checked 1 source file)'], 'mypy 2.4.1 on orders.py (a real run)')}
-<ul><li>A typing mistake: &ldquo;shiped&rdquo; instead of &ldquo;shipped&rdquo;. For Python a text like any other. The checker knows that only three texts are permitted.</li><li>The address is asked for a key &ldquo;phone&rdquo; that it does not have.</li><li><code>find</code> may come back with nothing, and nobody checked.</li><li>The fourth is also a contradiction between a label and its use, and here too the line is named.</li></ul>
+<ul><li>A typing mistake: &ldquo;shiped&rdquo; instead of &ldquo;shipped&rdquo;. For Python a text like any other. The checker knows that only three texts are permitted.</li><li>The address is asked for a key &ldquo;phone&rdquo; that it does not have.</li><li><code>find</code> may come back with nothing, and nobody checked.</li><li>In the last line the postal code is given as the number 411001, and the address demands a text.</li></ul>
 {note('All four bugs would only show up at run time, one at a time, and maybe only for some customers. The checker found them in under a second without running anything.', 'tip')}
 <p>Think about when you would have noticed these mistakes without a checker. The first perhaps after weeks, when somebody asks why so few parcels are marked as sent. The third on the day on which a customer types in a wrong number.</p>
 {table(['Setting', 'What it does'], [
@@ -390,6 +390,9 @@ K.lesson('checker', 'Running a type checker: mypy finds four bugs', f'''
     ['[tool.mypy] in pyproject.toml', 'Settings for the whole project, such as strict = true']])}
 <h3>Switching it on without drowning</h3>
 <p>If you let a strict checker loose on an old program, it reports 1,400 mistakes, and you close the window again. Begin differently. Take one single file, the most important one. Put labels on its functions and check only this one file. Then the next. Most checkers only look closely at functions that have labels anyway, so the rest does not disturb you. After a few months the most important third is covered, and that is where most of the benefit lies.</p>
+<h3>Reading a message from the checker</h3>
+<p>At first the messages look forbidding. They are always built in the same way: file, line, what is wrong, and in square brackets a short name for the kind of mistake. Take this one: &ldquo;Argument 1 to greet has incompatible type int, expected str&rdquo;. Read it from the back. A text was expected. A whole number was given. It is about the first argument of greet.</p>
+<p>If you do not understand why the checker believes something, ask it. Write <code>reveal_type(x)</code> in the line before, and it will tell you what it takes x to be at this point. Nearly always you then see at once where your thinking and its thinking parted company. Afterwards delete the line again.</p>
 ''', kw=['mypy', 'pyright', 'strict mode', 'reveal_type', 'type: ignore', 'union-attr', 'CI', 'pyproject.toml', 'ty', 'Pyrefly'])
 
 K.lesson('generics', 'Generics: one function or class for many types', f'''
@@ -417,6 +420,9 @@ K.lesson('generics', 'Generics: one function or class for many types', f'''
     'If you could pass your list[Dog], your dog list would now hold a non dog, and code that expects every item to bark would crash.',
     'So list is <b>invariant</b>: list[Dog] and list[Animal] do not mix. Sequence is read only, so it is <b>covariant</b>: a Sequence[Dog] is a Sequence[Animal].'])}
 <p>Picture a kennel with the sign &ldquo;Dogs only&rdquo;. Somebody arrives with a permit for &ldquo;any place for animals&rdquo; and puts a cat into your kennel. According to his permit he is in the right. Afterwards there is a cat in the dog kennel, and at the next <code>bark()</code> something goes wrong. That is why the checker does not hand over the list of dogs as a list of animals. If the function only wants to look and not to put anything in, one writes <code>Sequence[Animal]</code>, and then it is allowed.</p>
+<h3>When you really need generics</h3>
+<p>Not as often as one thinks. If a function takes a list and gives back its length, <code>list[int]</code> or simply <code>list</code> is enough, because nothing of what was in it comes out. Generics are needed when what goes in and what comes out belong together. The first element of a list. A dictionary that remembers results. A stack, a queue, a box with one thing in it.</p>
+<p>A test question: does the same unknown kind appear at least twice in the first line of the function? Once going in and once coming out, or in two inputs that have to match? If yes, take <code>T</code>. If it appears only once, you do not need it.</p>
 ''', kw=['generics', 'TypeVar', 'PEP 695', 'type parameter', 'bound', 'constraints', 'type alias', 'variance', 'invariant', 'covariant', 'contravariant', 'Sequence'])
 
 K.lesson('protocol', 'Protocols: duck typing that a checker understands', f'''
@@ -466,6 +472,10 @@ K.lesson('narrow', 'Narrowing: None, isinstance, TypeIs and assert_never', f'''
 <h3>None, the billion-dollar mistake</h3>
 <p>The person who invented the empty reference in the 1960s later called it his billion-dollar mistake. So many programs have crashed since then because somebody expected a thing and got nothing. In Python it reads: <code>'NoneType' object has no attribute ...</code>. You have certainly already seen it.</p>
 <p>With <code>Order | None</code> on the label this mistake becomes almost impossible. The checker does not let you through until you have dealt with the case of nothing. That alone is reason enough for many teams to use labels.</p>
+<h3>The three ways of ruling something out</h3>
+<p>The checker understands more clues than one would expect. You do not have to learn anything new for it, because you use these lines anyway.</p>
+<ul><li><code>if x is None: return</code>, and the None is gone.</li><li><code>if isinstance(x, str):</code>, and within the branch it is a text.</li><li><code>if order.status == "placed":</code>, and of three possible texts there is one left.</li></ul>
+<p>What it does not understand are clues in your head. &ldquo;This can never be None, because above I have already...&rdquo; It does not see that. Then you may help with an <code>assert x is not None</code>. That is honest, because it is really checked at run time. Less good is <code># type: ignore</code>. That puts a piece of tape over the warning lamp. Sometimes it is needed, but write next to it why.</p>
 ''', kw=['narrowing', 'Optional', 'None check', 'isinstance', 'TypeIs', 'TypeGuard', 'PEP 742', 'assert_never', 'exhaustiveness', 'match'])
 
 K.lesson('callables', 'Functions as values: Callable, ParamSpec, overload, Self and override', f'''
