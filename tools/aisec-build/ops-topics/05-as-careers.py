@@ -51,38 +51,63 @@ for name, evidence, data in projects:
 ''')
 
 K.lesson('what', 'Careers in AI security and responsible AI', f'''
-{talk('As AI spreads, organisations need people who can make it safe, secure, fair and lawful. The work sits where several fields meet: cybersecurity, machine learning, law and policy, and ethics. Nobody starts knowing all of them. Most people come from one side, such as security, data science, audit, law or product, and learn the others. That means there are many ways in, and your past experience counts. Laws such as the EU AI Act, standards such as ISO/IEC 42001 and frameworks such as the NIST AI RMF have created roles that did not exist a few years ago.')}
+<h3>A new profession is being made</h3>
+<p>A hundred and forty years ago there were no electricians. There was electricity, there were fires, and there were people who began to understand how to lay cables so that nobody died. They came from everywhere: locksmiths, mechanics, physicists. Out of this a profession came into being, with training and rules.</p>
+<p>With the safety of AI we are at about this point. The technology is there, the first fires have occurred, and companies are looking for people. Most of these jobs did not exist five years ago. This means that hardly anybody has twenty years of experience with it. Nor will you be asked for them.</p>
 {wwh('Careers here include building secure AI systems, testing them, governing them, auditing them and shaping policy for them.',
      'Demand is growing because AI is in more products and new laws require risk management, testing, documentation and oversight.',
      'Pick a starting role that uses your strengths, fill gaps with focused study and projects, earn a recognised credential if it helps, and show your work.')}
+<h3>Where people come from</h3>
+<p>The work lies where four fields meet: security, machine learning, law, and dealing with people. Nobody can do all four at the beginning. Whoever comes from one of them already has a quarter of it.</p>
+<p>A network administrator knows how attackers think. A data analyst knows what a biased sample is. An auditor can ask questions until the truth comes out. A nurse or a teacher knows what happens to people if a system is wrong about them. All of these are good beginnings. So do not ask, &ldquo;Am I far enough?&rdquo; Ask, &ldquo;What do I bring with me, and which piece is missing?&rdquo;</p>
 {note('Every project in your portfolio should be defensive and use your own systems, a sandbox or public data. Never test other people’s AI services without written permission.', 'warn')}
 ''', kw=['careers', 'AI security jobs', 'responsible AI jobs', 'AI governance jobs', 'career paths'])
 
 K.lesson('roles', 'The main roles', f'''
-{talk('An AI security engineer designs and builds defences: guardrails, least privilege for agents, secure pipelines and monitoring. An AI red teamer runs authorised tests to find failures, then helps fix them. An ML engineer with a security focus hardens training and serving, the supply chain and model files. An AI governance and risk analyst runs the inventory, impact assessments, risk registers and law mapping. A responsible AI scientist measures and reduces bias and works on explainability and evaluation. An AI auditor checks that all of this really works. Leaders, such as a head of AI governance, set policy and report to the board.')}
+<h3>Six people in one building</h3>
+<p>Let us walk through a company and look at who is doing what.</p>
+<p>On the first floor sits the AI security engineer. She builds. Today she is reducing the rights of an agent so that it can read but no longer delete. Yesterday she built in a limit for costs.</p>
+<p>Next door is the red teamer. He is trying to trick the agent, with permission, in the test environment. This afternoon he will write down what he found, and that is a larger part of his work than people think.</p>
+<p>On the second floor an engineer looks after the models themselves: where are the files from, are they signed, does the training run in a protected environment?</p>
+<p>The analyst for governance has a table on her screen with 60 AI systems. For one of them she is preparing the impact assessment. Before lunch she explained to a head of department what &ldquo;high risk&rdquo; means, without using a single article number.</p>
+<p>The scientist for responsible AI is calculating why a model understands older voices less well. And once a quarter an auditor comes who does not belong to any of these teams and asks everybody, &ldquo;Show me.&rdquo;</p>
 {viz('ascareers')}
+<p>Select a role in the animation. Four bars show how much of each field it needs. The security engineer: security 5, machine learning 4, law 2, communication 3. Then change to the analyst and watch how the bars turn round. Look also at the last bar, communication. It is not at zero in any of the roles. The best finding is useless if nobody understands it.</p>
 {run('match')}
+<p>The program compares what somebody can already do with what each role needs, and adds up only what is missing. In this example the red teamer and the analyst are closest, with a gap of 2 each. Put in your own numbers. Be honest, and do not make yourself smaller than you are. A gap of 3 is not a no. It is a plan for about half a year.</p>
 {table(['Role', 'Main chapters in this subject', 'Typical background'], [
     ['AI security engineer', 'LLM and agent security, Securing ML models, Secure lifecycle', 'Security engineering, backend'],
     ['AI red teamer', 'Red teaming, Prompt level threats, Evaluation', 'Penetration testing, ML research'],
     ['AI governance and risk analyst', 'Governance section, Impact assessments', 'Risk, compliance, law, audit'],
     ['Responsible AI scientist', 'Fairness, Explainability, Evaluation', 'Data science, statistics'],
     ['AI auditor', 'ISO 42001, Model risk management, EU AI Act', 'IT audit, quality']])}
+<h3>In a small company</h3>
+<p>There one person is all six. That sounds like too much, and it is an excellent school. You make the list on Monday, build a filter on Tuesday and explain it to the boss on Wednesday. After two years you know which part you enjoy most.</p>
 ''', kw=['AI security engineer', 'AI red teamer', 'ML security engineer', 'AI governance analyst', 'responsible AI scientist', 'AI auditor'])
 
 K.lesson('certs', 'Credentials and learning', f'''
-{talk('Credentials are not required, but they help show focused knowledge, especially for governance and audit roles. The IAPP launched the AI Governance Professional (AIGP) certification in 2024, covering AI governance, laws and risk management. ISACA launched Advanced in AI Audit (AAIA) in May 2025 for experienced auditors, and Advanced in AI Security Management (AAISM) in 2025 for security managers. Accredited training bodies offer ISO/IEC 42001 lead implementer and lead auditor courses. For engineering roles, a strong portfolio and solid security and ML basics usually count for more than a certificate. Check each credential’s current requirements on its official site, as they change.')}
+<h3>The paper and the ability</h3>
+<p>A driving licence proves that you know the rules. Whether you drive well can only be seen on the road. With certificates it is the same. They open doors, above all in large companies and with jobs that have to do with law and auditing. In technical jobs people will ask, &ldquo;What have you built?&rdquo;</p>
 {table(['Credential', 'From', 'Best for'], [
     ['AIGP', 'IAPP (2024)', 'AI governance, policy and compliance roles'],
     ['AAIA', 'ISACA (May 2025)', 'Experienced IT auditors moving into AI audit'],
     ['AAISM', 'ISACA (2025)', 'Security managers leading AI security programs'],
     ['ISO/IEC 42001 Lead Implementer or Lead Auditor', 'Accredited training bodies', 'Building or auditing AI management systems']])}
+<p>How do you decide? Read ten job advertisements that you would like to have, in your city. Make a tally of which certificate is named. If one appears in six of ten, it is worth it. If it appears in one, put the money into a course or spend the time on a project. This costs an evening and saves you from doing something just because an advertisement recommended it.</p>
+<p>Requirements and prices change. Always look at the official page of the organisation before you book.</p>
+<h3>Twelve weeks</h3>
 {run('plan')}
+<p>The program divides the subject into twelve weeks. Two for the foundations, two for language models and agents, one for the models themselves, two for responsible AI, two for law and governance, one for testing and operation, and the last two for a project and practice interviews. With seven or eight hours a week this is realistic beside a job.</p>
+<p>Two pieces of advice about it. Build something every week, however small it may be. And do not wait with the project until week 11. Begin in week 3 with a tiny assistant, and add something to it from every chapter. In the end you have a finished piece of work and not a pile of notes.</p>
 ''', kw=['AIGP', 'IAPP', 'AAIA', 'AAISM', 'ISACA', 'ISO 42001 lead auditor', 'study plan'])
 
 K.lesson('portfolio', 'Building a portfolio', f'''
-{talk('Show, do not just tell. Build small, defensive projects and publish them with clear write ups. A guarded retrieval demo with a threat model, an injection test suite and logs shows engineering skill. A fairness audit notebook on a public dataset shows measurement and judgement. A model card and AI BOM generator that blocks releases with missing sections shows you understand governance as code. An EU AI Act triage tool with sources shows legal reasoning. Explain your choices and limits honestly, because that is exactly what employers look for in this field.')}
+<h3>Show me</h3>
+<p>A carpenter who applies for a job brings a chair along. One can sit on it, turn it round, look at the joints. This says more than any letter.</p>
+<p>Your chair is a small project that somebody can look at. It need not be large. It must be finished, and it must show how you think.</p>
 {run('portfolio')}
+<p>The program shows four ideas. An assistant with its own protection: it shows that you can do threat models, tests and records. A fairness check with public data: it shows that you can calculate and explain. A tool that checks model cards: it shows that you think of processes. And a helper that sorts AI uses according to the European law: it shows that you can read a law and turn it into steps.</p>
+<p>Choose the one that fits the role you want. One good one is better than four half finished ones.</p>
 {steps('Turning a project into evidence', [
     'State the problem and the risk you address.',
     'Show the threat model or assessment that guided you.',
@@ -90,10 +115,23 @@ K.lesson('portfolio', 'Building a portfolio', f'''
     'Report results with numbers and their uncertainty.',
     'List limits and what you would do next.',
     'Keep everything defensive, legal and reproducible.'])}
+<h3>What makes the difference</h3>
+<p>Many people show what works. Show also what did not work. &ldquo;I tried a filter with keywords first. It let 30 per cent of my own test cases through. This is why I limited the rights of the agent. This is what is still open.&rdquo; Whoever reads this knows: this person measures, thinks and is honest. These are exactly the three qualities that people look for in this profession.</p>
+<p>Put a page at the beginning that a head of department understands: what problem, what did you do, what came out of it. The code comes afterwards. And use only your own systems, public data and invented names. A portfolio with a gap that you found in someone else&rsquo;s system without permission does not end in a job. It can end in court.</p>
+<h3>The interview</h3>
+<p>You will probably get a question of this kind: &ldquo;We want to introduce an assistant that reads our contracts. What do you think of?&rdquo; They do not want to hear a tool. They want to see how you proceed. What is it allowed to do? Which data does it see? Who could smuggle something in? What happens if it is wrong, and who is affected? How do we test it, who watches, how do we switch it off?</p>
+<p>You will recognise that these are the sections of this subject, in this order. If you do not know something, say, &ldquo;I don&rsquo;t know that. I would find it out like this.&rdquo; In a field that changes every month this is a strong answer.</p>
 ''', kw=['portfolio', 'projects', 'write ups', 'evidence', 'GitHub'])
 
 K.lesson('revise', 'Revision: the whole subject on one page', f'''
-{talk('Here is the subject in one breath. AI adds new attack surfaces and new kinds of harm, so you threat model it end to end. For LLM apps and agents, treat all outside text as untrusted, keep secrets out of prompts, filter and ground outputs, give agents least privilege and approvals, and cap usage. For ML models, test robustness, guard data against poisoning, protect privacy, stop extraction and verify the supply chain. For responsible AI, measure fairness, explain decisions, document honestly, mark synthetic content and keep humans really in charge. For governance, keep an inventory, tier and validate, use the NIST AI RMF and ISO/IEC 42001, meet the EU AI Act and local laws, and assess impacts. For operations, red team with permission, evaluate with confidence, monitor, respond to incidents and build security into the whole lifecycle.')}
+<h3>The whole subject as one story</h3>
+<p>A hospital wants an assistant that answers patients&rsquo; questions. Let us walk through everything once more with it.</p>
+<p>First you ask what is new about it (foundations). It is not only a computer that can be attacked. It can also be talked round, and it can do harm without anybody attacking it. You draw a picture of the parts and ask at every arrow what could go wrong there.</p>
+<p>Then the language model. A letter from a patient could contain hidden instructions, so everything from outside counts as untrusted. No secrets in the instructions. Every answer is supported by the hospital&rsquo;s documents and checked before it goes out. If it is allowed to book appointments, then only that, and a human being confirms the important ones. And there is a limit, so that nobody can run up a bill of thousands overnight.</p>
+<p>The model behind it that assesses urgency has other enemies. Somebody could disguise inputs or poison the training data. Somebody could find out who was in the data. The files could have been exchanged on the way. For each of these you know a remedy.</p>
+<p>Then come the people. Does it work equally well for all of them? Can one explain to a patient why they were put at the back of the queue? Is it written down what it is not intended for? Do people know that they are talking to a machine? And does the nurse have time and permission to say no?</p>
+<p>Then order. It is on the list, with a level and an owner. The risks have been measured and dealt with. You know which law applies from when. An impact assessment has been written, with the patients&rsquo; association at the table.</p>
+<p>And in the end the everyday work. A friendly team attacks it. The numbers have ranges and do not only shine. Somebody watches whether something is changing. Everybody knows where the switch is. And every mistake makes the next version better.</p>
 {recap([
     '<b>Foundations</b>: AI specific threats, principles, threat modelling with STRIDE and ATLAS.',
     '<b>LLM and agents</b>: injection, jailbreaks, leaks, output handling, agent privilege, cost abuse.',
@@ -102,11 +140,13 @@ K.lesson('revise', 'Revision: the whole subject on one page', f'''
     '<b>Governance</b>: MRM, NIST AI RMF, ISO/IEC 42001, EU AI Act, global laws, impact assessments.',
     '<b>Operations</b>: red teaming, evaluation, monitoring and incidents, secure lifecycle, careers.'],
     'Use the cheatsheet and interview questions pages to revise.')}
+<h3>Three sentences to take with you</h3>
+<p>If in five years you have forgotten every abbreviation, these three will still carry you. Do not trust anything that comes from outside, not even if it is polite. Give every system only as much power as it really needs. And always ask who will be hurt if it is wrong, and how they can tell you.</p>
 {see('ai-security', 'as-intro', 'What AI security and responsible AI are', 'Go back to the start and see how much more you can now explain.')}
 ''', kw=['revision', 'summary of subject', 'cheatsheet', 'interview preparation'])
 
 K.lesson('levels', 'From beginner to expert', f'''
-{talk('A beginner explores the field and picks a starting role. A student studies the core chapters and builds a first project. A professional works in a role, earns credentials if useful and leads projects. An expert leads programs, mentors others, and shapes standards and policy.')}
+<h3>Where you stand</h3>
 {ladder(
     '<p>Learn what AI security and responsible AI people do.</p>',
     '<p>Study the core chapters, build one defensive project.</p>',
@@ -114,9 +154,12 @@ K.lesson('levels', 'From beginner to expert', f'''
     '<p>Lead programs, mentor, shape standards and policy.</p>')}
 {grow('Explore the field.', 'Build and get hired.', 'Lead and shape it.')}
 {deep('keep learning', '<p>This field changes monthly. Follow official sources such as NIST, the EU AI Office, OWASP, MITRE ATLAS and national cyber agencies, read incident databases, and revisit your notes every quarter. Dates in this subject were checked in December 2026.</p>')}
+<h3>A wrong belief</h3>
+<p>&ldquo;I have to be a brilliant mathematician for this.&rdquo; Some of the roles need mathematics. All of them need somebody who asks stubbornly, writes clearly, and does not stop when it becomes uncomfortable. Most of the great failures in this subject would not have been prevented by a better formula. They would have been prevented by one person who had said, &ldquo;Wait. Whom does this concern?&rdquo;</p>
 ''', kw=['beginner', 'expert', 'continuous learning'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<p>Write down three things today: which role you like, what you already bring with you for it, and the first small thing that you will build. Put a date beside the third. Then begin.</p>
 {recap([
     '<b>Field</b>: security, ML, law and ethics meet. Many ways in.',
     '<b>Roles</b>: AI security engineer, red teamer, ML security, governance and risk analyst, responsible AI scientist, auditor.',
