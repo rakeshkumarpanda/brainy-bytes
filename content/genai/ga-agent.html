@@ -17,6 +17,8 @@
 
 
 
+
+
 <!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
 <link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
@@ -68,6 +70,9 @@
 <h3>The memory of the loop</h3>
 <p>After each step everything goes onto one pile: what was thought, what was requested, what came back. The next thought sees the whole pile. This is why it can say, &ldquo;The first locksmith did not answer, so now the second one.&rdquo;</p>
 <p>It is also the reason why agents get expensive and at some point muddled. After forty steps the pile is high, and most of it is no longer important. The chapter after next deals with this.</p>
+<h3>The thought is not decoration</h3>
+<p>Could one not leave out the &ldquo;thinking&rdquo; and act straight away? People have tried this. Without the thought the agent tends to do the first thing that comes to mind, and after an error it does the same thing again. With one short sentence, &ldquo;The search found nothing, perhaps the place is spelt differently&rdquo;, the next step turns out differently.</p>
+<p>The newer models do this by themselves, before every slip of paper, and you do not have to ask for it. But look at these thoughts when you search for a fault. They tell you where it took the wrong turning. Often it had a good reason, and the reason stood in the description of a tool that you had written yourself, late on a Friday.</p>
 <nav class="cv-lnav"></nav></article><article class="cv-lesson" id="build" data-l="build" hidden><div class="cv-lno">Lesson 3 of 7</div><h2>Building your first agent with the Claude API</h2>
 <h3>Your first helper in thirty lines</h3>
 <p>For their first bicycle children get one with stabilisers. It has two wheels, a chain and a brake, just like the large one. This program is such a bicycle. It has everything that a real agent has.</p>
@@ -86,6 +91,9 @@
 <div class="note note-tip"><b>Remember</b><div>Agents resend the whole conversation on every step, so cost grows faster than the number of steps. Use prompt caching for the fixed system prompt and tools, keep tool results short, and set step and cost limits.</div></div>
 <h3>Where the actual work lies</h3>
 <p>After the first evening you will be thrilled. It works! After the first week less so. The loop was the simple part. The work lies in the labels, in the question of what a tool may do, in when it should stop, and in testing with fifty tasks instead of one. Expect that the thirty lines make up a tenth of your effort.</p>
+<h3>The first test evening</h3>
+<p>Do not begin with the difficult task. Take five tasks. One without any tool: &ldquo;What is 7 times 8?&rdquo; One with one tool. One with two in a row. One that cannot be solved, since the information does not exist. And one in which a tool fails.</p>
+<p>Let each of them run three times. That is 15 runs, and with a medium model they cost less than a coffee. Write down: right or wrong, and how many steps. If one and the same task needs 3 steps once and 9 the next time, then something is unclear in the labels. This is a better sign than the result itself.</p>
 <nav class="cv-lnav"></nav></article><article class="cv-lesson" id="reflect" data-l="reflect" hidden><div class="cv-lno">Lesson 4 of 7</div><h2>Planning, reflection and stopping</h2>
 <h3>The note on the building site door</h3>
 <p>A foreman has a sheet hanging on the door of the building trailer. &ldquo;1. Take down the old wall. 2. Lay cables. 3. New wall. 4. Plaster.&rdquo; After point 1 it turns out that there is a water pipe in the wall. He crosses out 2 and writes above it, &ldquo;First move the pipe.&rdquo; The sheet is not the truth. It is there so that at three in the afternoon, after eleven telephone calls, he still knows what they were actually doing.</p>
@@ -284,6 +292,8 @@ if __name__ == '__main__':
 <script src="../../assets/gawidgets.js"></script>
 <script src="../../assets/voiceteach.js"></script>
 <script src="../../assets/cv.js"></script>
+
+
 
 
 

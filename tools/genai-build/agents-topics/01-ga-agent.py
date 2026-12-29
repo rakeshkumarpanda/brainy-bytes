@@ -142,6 +142,9 @@ K.lesson('react', 'The loop inside: think, act, observe', f'''
 <h3>The memory of the loop</h3>
 <p>After each step everything goes onto one pile: what was thought, what was requested, what came back. The next thought sees the whole pile. This is why it can say, &ldquo;The first locksmith did not answer, so now the second one.&rdquo;</p>
 <p>It is also the reason why agents get expensive and at some point muddled. After forty steps the pile is high, and most of it is no longer important. The chapter after next deals with this.</p>
+<h3>The thought is not decoration</h3>
+<p>Could one not leave out the &ldquo;thinking&rdquo; and act straight away? People have tried this. Without the thought the agent tends to do the first thing that comes to mind, and after an error it does the same thing again. With one short sentence, &ldquo;The search found nothing, perhaps the place is spelt differently&rdquo;, the next step turns out differently.</p>
+<p>The newer models do this by themselves, before every slip of paper, and you do not have to ask for it. But look at these thoughts when you search for a fault. They tell you where it took the wrong turning. Often it had a good reason, and the reason stood in the description of a tool that you had written yourself, late on a Friday.</p>
 ''', kw=['ReAct', 'reasoning and acting', 'thought', 'action', 'observation', 'tool loop', 'self correction', 'Yao 2022'])
 
 K.lesson('build', 'Building your first agent with the Claude API', f'''
@@ -162,6 +165,9 @@ K.lesson('build', 'Building your first agent with the Claude API', f'''
 {note('Agents resend the whole conversation on every step, so cost grows faster than the number of steps. Use prompt caching for the fixed system prompt and tools, keep tool results short, and set step and cost limits.', 'tip')}
 <h3>Where the actual work lies</h3>
 <p>After the first evening you will be thrilled. It works! After the first week less so. The loop was the simple part. The work lies in the labels, in the question of what a tool may do, in when it should stop, and in testing with fifty tasks instead of one. Expect that the thirty lines make up a tenth of your effort.</p>
+<h3>The first test evening</h3>
+<p>Do not begin with the difficult task. Take five tasks. One without any tool: &ldquo;What is 7 times 8?&rdquo; One with one tool. One with two in a row. One that cannot be solved, since the information does not exist. And one in which a tool fails.</p>
+<p>Let each of them run three times. That is 15 runs, and with a medium model they cost less than a coffee. Write down: right or wrong, and how many steps. If one and the same task needs 3 steps once and 9 the next time, then something is unclear in the labels. This is a better sign than the result itself.</p>
 ''', kw=['build an agent', 'Claude API', 'tool loop', 'step limit', 'cost', 'prompt caching'])
 
 K.lesson('reflect', 'Planning, reflection and stopping', f'''
