@@ -198,22 +198,38 @@ print("plain shop means for those rows:", [round(float(means[s]), 3) for s in df
 ''', long=True)
 
 K.lesson('encode', 'Encoding categories as numbers', f'''
-{src('Zheng and Casari, Feature Engineering for Machine Learning, Kuhn and Johnson, Feature Engineering and Selection chapters 5, 6 and 10 to 12, the scikit-learn 1.8 user guide sections 6.1 to 6.3 and 1.13, and Guyon and Elisseeff, JMLR 2003.')}
-{viz('mlonehot')}
+<h3>Explaining a colour over the telephone</h3>
+<p>A woman orders curtains over the telephone, and the shop has a form on which only numbers can be entered. &ldquo;Which colour?&rdquo; She says green. The assistant thinks for a moment and types in: red is 1, green is 2, blue is 3. So 2.</p>
+<p>This works as long as only people read the form. Then somebody evaluates it and calculates: the average curtain has the colour 2.3. Two red ones and one blue one make green on average. And blue is three times as much as red. All of this is nonsense, but no computer in the world will complain about it. It was given numbers, and with numbers one can calculate.</p>
+<p>This is the difficulty at which this chapter begins. Models only understand numbers. The world consists for a large part of things that are not numbers. Whoever translates them must see to it that they do not say anything by accident that was never meant.</p>
+<p>An input column is called a feature. And turning the world into good features is the part of the work where experience counts most.</p>
 {wwh('A <b>feature</b> is one input column the model learns from. <b>Encoding</b> turns text categories (city, colour, plan) into numbers. <b>One hot encoding</b> makes one 0 or 1 column per category. <b>Ordinal encoding</b> gives each category one number.',
      'Models do maths, and maths needs numbers. But the way you turn text into numbers matters: if Delhi = 0, Mumbai = 1 and Pune = 2, a linear model thinks Pune is "twice Mumbai", which is nonsense. One hot avoids any fake order.',
      'Use one hot for categories with no order and only a few values. Use ordinal, with the order given by you, for categories with a real order (small, medium, large). In scikit-learn set handle_unknown="ignore" so a city never seen in training becomes all zeros instead of crashing.')}
+{viz('mlonehot')}
+<p>The best solution for the curtains is a small row of boxes to tick. Red yes or no, green yes or no, blue yes or no. Exactly one gets a tick. This is called one hot. In the animation you see a table with cities being turned into such boxes, column by column. Nothing is larger here than anything else. Every city is equally far away from every other.</p>
+<p>Then switch over to ordinal and type in <code>small, large, medium, small</code>. Here numbers are quite right, because small, medium and large really do have an order. Only you have to state it yourself. The computer would otherwise sort by the alphabet, and then large comes first.</p>
 {run('encode_categories')}
+<p>Have a look at the line with Chennai. The encoder has seen Delhi, Mumbai and Pune. Now a city comes that it does not know. It does not crash. It ticks nothing, three zeros. That means &ldquo;none of those that I know&rdquo;, and that is an honest answer. If you forget <code>handle_unknown="ignore"</code>, the program will stop one fine day at three in the morning, on the first customer from Chennai.</p>
 {note('pd.get_dummies is handy for a quick look, but use OneHotEncoder in real projects. It remembers the categories it saw during training, so the test data always gets exactly the same columns in the same order.', 'tip')}
+{src('Zheng and Casari, Feature Engineering for Machine Learning, Kuhn and Johnson, Feature Engineering and Selection chapters 5, 6 and 10 to 12, the scikit-learn 1.8 user guide sections 6.1 to 6.3 and 1.13, and Guyon and Elisseeff, JMLR 2003.')}
 ''', kw=['feature', 'encoding', 'one hot encoding', 'OneHotEncoder', 'ordinal encoding', 'OrdinalEncoder', 'get_dummies', 'handle_unknown', 'dummy variable trap'])
 
 K.lesson('scale', 'Scaling numbers', f'''
-{viz('mlscale')}
+<h3>The jury with two kinds of points</h3>
+<p>A cake competition is judged by two people. One gives points from 1 to 10. The other thinks in larger terms and gives from 1 to 1,000. At the end everything is added together.</p>
+<p>Who decides who wins? Only the second one. The first can be as strict or as kind as she likes, her few points disappear in the noise. Nobody wanted it like that. It is only because of the units.</p>
+<p>Precisely this happens in a table with age in years and income in euros. The one column goes to 80, the other to 80,000. For every method that measures distances, the age simply does not exist.</p>
 {wwh('<b>Feature scaling</b> changes the range of numeric features so they are comparable. <b>Standardisation</b> gives mean 0 and standard deviation 1, <b>min max scaling</b> squeezes values into 0 to 1, <b>robust scaling</b> uses the median and IQR, and a <b>log transform</b> pulls in long right tails.',
      'Models that use distances (KNN, k means, SVM) or gradient descent (linear and logistic regression, neural networks) treat a feature measured in thousands as far more important than one measured in units. In the program below, scaling raises KNN accuracy on the wine data from 0.691 to 0.949.',
      'Fit the scaler on the training data (it learns the mean and std, or the min and max), then use the same numbers to transform the test data. Put it in a Pipeline so cross validation does this correctly.')}
+<p>Scaling gives everybody in the jury the same weight. Then the model can find out for itself who deserves more.</p>
+{viz('mlscale')}
+<p>Look at what the single 400 does in the animation. Choose min max, and five of the six values are squashed together in a corner. Between 30 and 50 you can hardly see a difference any more. Then choose robust. The normal values are spread out nicely, and the 400 is allowed to stand a long way out. Finally take the 400 out and put in 55. Suddenly it hardly matters which one you choose.</p>
 {run('scalers_compared')}
+<p>The same story in numbers. The first line gives the five normal incomes minus 0.52 to minus 0.37. They were very different people, and now they are practically twins. The third line has minus 1 to 0.6 for them. And the logarithm, right at the bottom, does it in another way again. It turns &ldquo;ten times as much&rdquo; into the same step everywhere. For money this fits very well, because the step from 1,000 to 2,000 feels the same as the one from 10,000 to 20,000.</p>
 {run('scaling_matters')}
+<p>Here is what it is worth. 178 wines are to be sorted by grape variety, with a method that looks at neighbours. The smallest column goes up to 0.66, the largest up to 1,680. Without scaling: 69.1 per cent right. With it: 94.9. The same data, the same method, one additional line. There is hardly anything in this subject with which one gets so much for so little effort.</p>
 {table(['Scaler', 'Formula', 'Outliers', 'Use it for'], [
     ['StandardScaler', '(x &minus; mean) / std', 'Pull the mean and inflate the std', 'The default for linear models, SVM, PCA, neural networks'],
     ['MinMaxScaler', '(x &minus; min) / (max &minus; min)', 'One outlier squeezes every other value', 'Pixel values, inputs that must be in 0 to 1'],
@@ -224,10 +240,16 @@ K.lesson('scale', 'Scaling numbers', f'''
 ''', kw=['feature scaling', 'standardisation', 'StandardScaler', 'MinMaxScaler', 'RobustScaler', 'normalisation', 'log transform', 'KNN scaling'])
 
 K.lesson('create', 'Creating new features', f'''
+<h3>What the grandmother saw in the date</h3>
+<p>A bakery has a table with the sales of every day, and in it a date. 2024-03-29. For a model that is a number like any other, one more than yesterday.</p>
+<p>The grandmother looks at it and says: &ldquo;Good Friday. Nobody comes in on that day, but the day before we&rsquo;ll be run off our feet.&rdquo; There was a whole world in the date. One only had to unpack it.</p>
+<p>This unpacking is called feature engineering. You do not add any new data. You turn something that is hidden in it into a column of its own, so that the model does not have to guess it.</p>
 {wwh('<b>Feature engineering</b> means building new columns from the ones you have: parts of a date, ratios, groups (bins), log values, and combinations of features.',
      'A model only sees the columns you give it. "Price per square metre" or "is it a weekend" may be what really drives the target, but a simple model cannot invent it. Good features often help more than a fancier model.',
      'Use domain knowledge. Split dates into month, weekday and weekend flags. Divide related numbers (price by size). Group ages into bins with pd.cut. Take logs of skewed amounts. Then check whether each new feature improves the cross validated score.')}
 {run('new_features')}
+<p>Four sales turn into six new columns. From the date come month, weekday and weekend. The size and the price become the price per square metre, and something becomes visible. The most expensive flat in absolute terms, 9.9 million, costs 66,000 per square metre. The second one with only 7.1 million costs 109,231. It is by far the more expensive one. In the original table nobody would have seen this.</p>
+<p>One must be careful with this price per square metre, however. If the price is what the model is meant to predict, then this column must not go in. It contains the answer.</p>
 {table(['Kind', 'Example', 'pandas or sklearn'], [
     ['Date parts', 'month, weekday, is_weekend, hour', '.dt.month, .dt.dayofweek'],
     ['Ratios', 'price per m<sup>2</sup>, debt to income', 'a / b'],
@@ -236,39 +258,62 @@ K.lesson('create', 'Creating new features', f'''
     ['Aggregates', 'average spend per customer', 'groupby().transform("mean")'],
     ['Cyclical', 'hour 23 is close to hour 0', 'sin and cos of 2&pi; &times; hour / 24']])}
 {note('Only build features from information you would have at prediction time. "Number of support calls in the month after cancelling" predicts cancelling perfectly, and is useless (and leaky) for a real prediction.', 'warn')}
+<p>A good way of finding such columns is a conversation. Ask somebody who knows the thing: &ldquo;What do you look at first?&rdquo; A second-hand car dealer does not look at the mileage and not at the age. He looks at the mileage per year. A doctor does not look at weight but at weight in relation to height. Every such sentence is a column.</p>
 ''', kw=['feature engineering', 'date features', 'ratio features', 'binning', 'pd.cut', 'log transform', 'aggregates', 'cyclical encoding', 'domain knowledge'])
 
 K.lesson('poly', 'Polynomial and interaction features', f'''
+<h3>The tomato and the watering can</h3>
+<p>Too little water and the tomato dries up. Too much and it rots. In between it is happy. If you draw this, it is a hill and not a straight line.</p>
+<p>A linear model can only do straight lines. It would say either &ldquo;the more water the better&rdquo; or &ldquo;the less the better&rdquo;. Both are wrong.</p>
+<p>Now comes a nice trick. One leaves the model as it is and gives it one additional column: the water squared. The model still only adds up. But from x and x squared together one can make a curve. The line is straight, only the paper has been bent.</p>
 {wwh('<b>Polynomial features</b> add powers of a feature (x<sup>2</sup>, x<sup>3</sup>). <b>Interaction features</b> multiply two features (a &times; b). PolynomialFeatures in scikit-learn makes all of them for you.',
      'A linear model can only draw straight lines. If the target follows a curve, a straight line fits badly. Adding x<sup>2</sup> lets the same simple linear model fit a curve, while it stays easy to train and explain.',
      'Create the new columns, then fit an ordinary linear model on them. The model is still linear in its weights, which is why the usual training works, but it is curved in the original x.')}
 {run('polynomial_features')}
+<p>With the straight line the result is 0.085, that is practically nothing. The model has understood 8 per cent. Then the column <code>x^2</code> is added, and it is 0.973. And look at the weights that it has found: minus 0.96 and 2.02. The truth was minus 1 and 2.</p>
+<p>The last line shows the second half of the idea. From <code>a</code> and <code>b</code> one also gets <code>a b</code>, both multiplied. This is there for things that only work together. Sun alone does not make the tomato grow, water alone does not either. A model that only adds up would never get that.</p>
 {note('The number of columns grows fast. With d features and degree p there are C(d + p, p) &minus; 1 columns: 10 features at degree 3 gives 285 columns. Use regularisation (Supervised 1.2) to stop the extra columns from overfitting.', 'warn')}
 ''', kw=['polynomial features', 'interaction features', 'PolynomialFeatures', 'nonlinear features', 'R2'])
 
 K.lesson('text', 'Features from text', f'''
+<h3>What a letter is about</h3>
+<p>Without reading it, one can often tell what a letter is about if one only counts the words. &ldquo;Invoice&rdquo;, &ldquo;reminder&rdquo;, &ldquo;deadline&rdquo; three times, that is no love letter.</p>
+<p>This is precisely how the simplest kind of text features works. Make a list of all the words that occur. Count how often each one is in the text. The order is lost, as if one had cut up the letter and put it in a bag. That is why it is called bag of words.</p>
 {wwh('<b>Bag of words</b> turns each text into counts of the words it contains. <b>TF-IDF</b> (term frequency times inverse document frequency) gives a higher weight to words that are common in this text but rare in the others.',
      'Reviews, emails and tickets are text, and a model needs numbers. Bag of words with a linear model is still a strong, fast baseline for spam filtering and sentiment.',
      'Build a vocabulary of all words, then make one column per word. CountVectorizer stores counts. TfidfVectorizer multiplies each count by log(N / df), where df is how many texts contain the word, so words found everywhere (like "the") count for less.')}
 {run('text_features')}
+<p>Three reviews, six different words. Review 1 has a 2 for &ldquo;great&rdquo;. The third line says that review 3 has &ldquo;battery&rdquo;, &ldquo;great&rdquo; and &ldquo;life&rdquo;. From this alone a model can already learn that &ldquo;bad&rdquo; occurs in the unhappy ones.</p>
+<p>But there is a problem with frequent words. In almost every text there is an &ldquo;and&rdquo;. It does not tell you anything. TF-IDF makes up for this: a word is important if it is frequent here and rare elsewhere. In review 1 &ldquo;camera&rdquo; occurs once and &ldquo;great&rdquo; twice, yet &ldquo;great&rdquo; only gets 0.73 to 0.48 and not double. It is also found in another review and so says less about this one.</p>
 {fx('TF-IDF (scikit-learn smooth version)', 'tfidf(t, d) = tf(t, d) &times; (ln((1 + N) / (1 + df(t))) + 1), then each row is scaled to length 1', 'N is the number of texts, df(t) the number of texts containing t.', key=True)}
 {link('nlp', 'Text is a whole subject', 'The Natural Language Processing subject covers tokenising, n grams, TF-IDF, word embeddings and transformers in depth.', 'Open NLP')}
 ''', kw=['bag of words', 'CountVectorizer', 'TF-IDF', 'TfidfVectorizer', 'vocabulary', 'text features'])
 
 K.lesson('select', 'Feature selection: keep what helps', f'''
+<h3>Packing for a weekend</h3>
+<p>Whoever packs for a weekend and takes everything that might be useful ends up with a suitcase on which the zip bursts. And at the hotel they cannot find their toothbrush. Whoever packs with a little thought takes half of it and has everything.</p>
+<p>With columns it is similar. Every superfluous one costs time, makes the thing harder to understand, and gives the model one more chance of finding a pattern that is pure chance.</p>
+<p>There are three ways of choosing. You look at each item on its own: &ldquo;Do I need this?&rdquo; That is a filter. You pack, try it out, take something out, try again. That is a wrapper. Or you have a bag that charges for every gram, and so everything unimportant stays at home by itself. That is embedded.</p>
 {wwh('<b>Feature selection</b> keeps the most useful features and drops the rest. There are three families: <b>filter</b> methods score each feature on its own, <b>wrapper</b> methods try subsets with a model (RFE), and <b>embedded</b> methods select while training (L1 regularisation, tree importance).',
      'Fewer features mean faster training, simpler explanations, less overfitting when data is small, and fewer columns to collect and clean in production. Useless or noisy features can hurt distance based models a lot.',
      'Filter: compute a score such as the F test or mutual information and keep the top k. Wrapper: RFE trains a model, removes the weakest feature, and repeats. Embedded: an L1 penalty pushes the weights of weak features to exactly 0. Always choose k with cross validation, inside a Pipeline.')}
 {run('select_features')}
+<p>The three ways do not agree. The filter and the wrapper have only two of five in common, the &ldquo;worst radius&rdquo; and the &ldquo;worst concave points&rdquo;. That is not a mistake. In this table many columns measure almost the same thing, radius, perimeter and area. Which one of three twins one takes along hardly matters.</p>
+<p>And then an honest result: all 30 columns together are the best, 98.1 per cent. With 5 it is 94.9. So this time leaving things out has cost something. In return you now have a model that a doctor can calculate on a slip of paper. What is more important depends on who has to work with it.</p>
 {note('In this program the full 30 features give the best accuracy (0.981). Selection does not always raise the score. Here its value is a much simpler model: 5 features keep 0.949. Different methods also choose different features when features are correlated, as the radius, perimeter and area columns are.', 'tip')}
 {note('Selecting features on the whole dataset and then cross validating is leakage: the test folds helped choose the features, so the score is too optimistic. Put the selector inside the Pipeline, as the k loop in the program does.', 'warn')}
 ''', kw=['feature selection', 'filter method', 'wrapper method', 'embedded method', 'SelectKBest', 'f_classif', 'mutual information', 'RFE', 'L1 regularisation', 'feature importance'])
 
 K.lesson('pipeline', 'One pipeline for every column', f'''
+<h3>The kitchen with two stations</h3>
+<p>In a restaurant kitchen vegetables and meat do not go to the same table. Vegetables are washed and cut, meat is trimmed and salted. At the end it all comes together on one plate.</p>
+<p>A table has these two kinds of columns too. Numbers want to be filled and scaled. Words want to be turned into little boxes. The ColumnTransformer is the head chef who sends every column to the right station and arranges everything on the plate at the end.</p>
 {wwh('A <b>ColumnTransformer</b> applies different preparation to different columns (fill and scale the numbers, one hot encode the categories) and joins the results. Put it in a <b>Pipeline</b> with the model.',
      'Real tables mix numbers and text. Preparing them by hand in separate steps is easy to get wrong and easy to leak. One pipeline object does every step in the right order, fits only on training folds during cross validation, and can be saved and used in production as one piece.',
      'List the numeric columns and the categorical columns. Give each list its own small pipeline. Pass the ColumnTransformer and the model to Pipeline. Then call fit, predict and cross_val_score on the raw DataFrame.')}
 {run('column_transformer')}
+<p>Four columns go in, seven come out, and the last line says exactly what they are called. <code>num__income</code> has been filled and scaled. <code>cat__city_Pune</code> is a little box. 98 per cent.</p>
+<p>The important thing is something one does not see. During the cross validation the whole kitchen is started anew in each round, and each time it only looks at the training part. The median for the holes, the mean for the scaling, all this never knows anything about the test rows. If you do the same steps by hand beforehand, you will almost certainly forget this once. With the pipeline you cannot forget it.</p>
 {steps('The standard tabular pipeline', [
     'Numbers: SimpleImputer(strategy="median") then StandardScaler().',
     'Categories: SimpleImputer(strategy="most_frequent") if needed, then OneHotEncoder(handle_unknown="ignore").',
@@ -278,7 +323,12 @@ K.lesson('pipeline', 'One pipeline for every column', f'''
 ''', kw=['ColumnTransformer', 'Pipeline', 'mixed data types', 'get_feature_names_out', 'preprocessing pipeline'])
 
 K.lesson('versus', 'Encodings compared, including target encoding', f'''
+<h3>Fifty shops and no room for fifty columns</h3>
+<p>With three cities three little boxes are fine. With 50 shops it is 50 columns. With 40,000 postcodes it is over. The table is then as wide as a motorway and nearly everywhere there is a 0.</p>
+<p>So one needs a different idea. How would one describe a shop to somebody in a single number? Perhaps like this: &ldquo;Seven out of ten people who come in there buy something.&rdquo; This is target encoding. The name of the shop is replaced by what usually happens there.</p>
 {run('target_encoding')}
+<p>One column instead of 50. But look at the first three rows. The encoder says 0.724, and the simple average of this shop is 0.737. They do not quite agree, and this is deliberate.</p>
+<p>Imagine a shop with only a single visitor, who bought something. The average is 100 per cent. If this number is now in the row of exactly this visitor, then the answer is in the question. The model would only need to copy it. That is why each row is described only by the others, and shops with few visitors are pulled a little towards the general average.</p>
 {versus('Ways to encode a category column', ['', 'One hot', 'Ordinal', 'Target encoding', 'Hashing', 'Learned embedding'], [
     ['Columns made', 'k', '1', '1 (per class)', 'A fixed number you choose', 'A small fixed number'],
     ['Many categories (1,000+)', 'Too wide', 'Fine but fake order', 'Good', 'Good', 'Good'],
@@ -290,6 +340,7 @@ K.lesson('versus', 'Encodings compared, including target encoding', f'''
 ''', kw=['target encoding', 'TargetEncoder', 'cross fitting', 'high cardinality', 'feature hashing', 'embedding', 'encoding comparison'])
 
 K.lesson('maths', 'The maths, all in one place', f'''
+<h3>Everything on one card</h3>
 {fxs(fx('Standardisation', 'z = (x &minus; &mu;) / &sigma;', 'Mean 0, standard deviation 1.', key=True),
      fx('Min max', 'x′ = (x &minus; min) / (max &minus; min)', 'Range 0 to 1.', key=True),
      fx('Robust', 'x′ = (x &minus; median) / IQR', 'Ignores outliers when choosing the scale.', key=True),
@@ -302,15 +353,28 @@ K.lesson('maths', 'The maths, all in one place', f'''
     'Min max: (40 &minus; 30) / (400 &minus; 30) = 10 / 370 = 0.03.',
     eq('Robust: median 42.5, IQR 48.75 &minus; 36.25 = 12.5, so (40 &minus; 42.5) / 12.5 = &minus;0.2'),
     'Only robust scaling keeps 40 at a sensible distance from its neighbours.'])}
+<p>Do this calculation once yourself with the 45 instead of the 40. You will notice that min max puts the two only 0.014 apart, and robust 0.4. It was the same 5 euros of difference. Only the ruler is different.</p>
 {deep('The curse of dimensionality', '<p>As the number of features d grows, the volume of the space grows like (side length)<sup>d</sup>, so a fixed amount of data covers it ever more thinly. In high dimensions the distance to the nearest neighbour and to the farthest point become almost equal, which hurts KNN and clustering. The amount of data needed to keep the same density grows exponentially with d. Feature selection, dimensionality reduction (Unsupervised 2.1) and regularisation are the main defences.</p>')}
+<p>The box describes something for which our imagination was not made. In a room with very many dimensions everybody is about the same distance away from everybody else. The question &ldquo;who is my nearest neighbour&rdquo; then becomes almost meaningless. That is why more columns do not automatically mean more knowledge.</p>
+<h3>A second example: the ferry café of Visby</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>Outside the harbour of Visby Ebba and her brother Nils run a small café. Every evening they have to decide how many cardamom buns they will bake for the next day. Nils has built a model. In it are the date, the temperature and the number of buns sold yesterday. It is wrong by 34 buns on average. Ebba guesses, and is wrong by 21.</p>
+<p>&ldquo;What do you look at?&rdquo; asks Nils. Ebba has to think about it, since she has never put it into words. First, whether a ferry arrives before ten in the morning. Then, whether it is a school day. Then the wind. &ldquo;The wind?&rdquo; &ldquo;If it&rsquo;s strong, they&rsquo;re all seasick. Nobody eats anything before noon.&rdquo;</p>
+<p>Nils had the wind speed in his table the whole time, and he had taken it out as it seemed to have no influence. On its own it really has none. On days without an early ferry nobody cares about the wind. Only wind times early ferry says something. He builds this column, and one for school days, and one with the number of passengers on the first ferry.</p>
+<p>Then a small fright. Suddenly the model is only wrong by 3 buns, that is too good. He looks and finds that he used &ldquo;takings before noon&rdquo; as well. But this number does not exist yet in the evening when they are baking. He throws it out. Now it is 16.</p>
+<p>That is better than Ebba, and it is made of Ebba. The model is still the same simple one as at the beginning. Only the columns are different. In autumn a new ferry company comes along with different times, and the café is wrong for a week. Ebba notices it on the first day, the model on the eighth.</p>
+<h3>A wrong belief: modern models find all this by themselves</h3>
+<p>With pictures and texts this is true to a large extent. A deep network finds out for itself what an edge or a word is. But for this it needs millions of examples. With a table of five thousand rows no model in the world will discover that wind only counts if a ferry is coming. It would have to find it among thousands of possible combinations. You know it and can tell it in one line. Knowledge that one already has should not have to be learned expensively once more.</p>
 ''', kw=['standardisation formula', 'min max formula', 'robust scaling', 'polynomial column count', 'mutual information', 'curse of dimensionality'])
 
 K.lesson('levels', 'From beginner to expert', f'''
+<h3>From translating to listening</h3>
 {ladder(
     '<p>Models need numbers on similar scales. Turn categories into 0 or 1 columns, scale numbers, and add helpful new columns like "price per square metre".</p>',
     '<p>Use OneHotEncoder and OrdinalEncoder correctly, choose between standard, min max and robust scaling, build date, ratio, bin and log features, add polynomial terms, and use CountVectorizer and TF-IDF for text.</p>',
     '<p>Select features with filter, wrapper and embedded methods inside a Pipeline, use target encoding with cross fitting for high cardinality, build a ColumnTransformer for mixed data, and avoid leaky features.</p>',
     '<p>Learn representations instead of hand crafting them (embeddings, autoencoders), use feature stores for consistent training and serving features, and study stability of selection under correlated features (stability selection, Meinshausen and B&uuml;hlmann, 2010).</p>')}
+<p>At first you learn how to turn words into numbers without lying. Then how to make columns comparable. Then you build your own, and notice that the good ones come from conversations. And finally you understand which ones you must not build, because they contain the answer or do not exist yet at the moment when they are needed.</p>
 {grow('One hot encode a category and standardise a number column.',
       'Engineer date, ratio and text features and select the best ones with cross validation.',
       'Design a leak free ColumnTransformer pipeline and pick encodings for high cardinality data.')}
@@ -364,6 +428,8 @@ K.lesson('leetcode', 'LeetCode practice', leet('<p>Building features in pandas m
          kw=['LeetCode', 'pandas', 'groupby', 'rank', 'nunique', 'boolean mask', 'computed column'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<h3>What you should take with you</h3>
+<p>Little boxes for things without an order, numbers for things with one. Everybody in the jury gets the same weight. The best columns are in the heads of the people who know the thing. Ask of every column whether it would already exist at the moment of the prediction. And let a pipeline do it, because it never forgets.</p>
 {recap([
     '<b>One hot</b> for unordered categories (handle_unknown="ignore"), <b>ordinal</b> only for a real order, <b>target encoding</b> with cross fitting for many categories.',
     '<b>Scale</b> for distance and gradient based models: standard (default), min max (0 to 1), robust (outliers), log (skewed). Trees do not need it.',
@@ -374,6 +440,7 @@ K.lesson('recap', 'Chapter summary', f'''
     '<b>Selection</b>: filter (scores), wrapper (RFE), embedded (L1, trees). Choose k by cross validation.',
     '<b>ColumnTransformer</b> prepares numbers and categories differently in one pipeline.'],
     'The Supervised section starts with linear regression, the first real model, and uses every preparation step from Foundations.')}
+<p>Something for today: take your last shopping receipt. It has a date, a time, articles and prices. Think of six columns that could be made out of it, for example &ldquo;shopped hungry, yes or no&rdquo;, judged by the time and the chocolate. Then choose the one with which one could best guess whether it was your receipt or somebody else&rsquo;s.</p>
 {files('Three tasks: one hot encode a list, standardise a list, and min max scale a list.')}
 ''', kw=['summary', 'recap'])
 
