@@ -271,6 +271,9 @@ K.lesson('grouping', 'groupby: runs of equal keys', f'''
     ['Best for', 'Run length encoding and data that is already sorted', 'General grouping', 'Counting only']],
     'groupby is perfect for runs and for data that already comes sorted (from a database ORDER BY). Otherwise a dict is simpler.')}
 <p>If you only want sums per name, you do not need <code>groupby</code>. A dictionary is simpler and needs no sorting. <code>groupby</code> shines when the order is important: how many days of rain in a row, how long was the machine running each time, where does a chapter begin in a text.</p>
+<h3>Sorting first, and why it is not done for you</h3>
+<p>You might ask yourself why <code>groupby</code> does not simply sort by itself. For that it would have to read everything first. With a file of ten gigabytes this would fill the memory, and the whole advantage would be gone. So it only looks at the neighbour, holds one group in its hand, and lets you decide.</p>
+<p>And sometimes not sorting is exactly what you want. If you have a list with one entry per minute, &ldquo;machine running&rdquo; or &ldquo;machine standing still&rdquo;, then <code>groupby</code> without sorting gives you the individual phases: running for 40 minutes, standing still for 3, running for 95. After sorting there would only be two piles left, and you would no longer know when the machine had stood still.</p>
 ''', kw=['groupby', 'run length', 'sort first', 'defaultdict', 'Counter'])
 
 K.lesson('combos', 'Combinations and permutations', f'''
@@ -325,6 +328,10 @@ K.lesson('operators', 'operator: itemgetter, attrgetter, methodcaller', f'''
     'both are fine. itemgetter and attrgetter are a little faster and say clearly "sort by these fields".')}
 <h3>Sorting by several things</h3>
 <p>Sorting by several columns has a small knot when one direction is up and the other is down. &ldquo;Highest score first, and with the same score by name.&rdquo; With a number the trick is a minus sign: <code>key=lambda r: (-r.score, r.name)</code>. With texts there is no minus sign. There you make use of the fact that Python&rsquo;s sorting is stable: things that count as equal stay in the order they had before. So sort first by the less important column and then, in a second step, by the important one. With <code>itemgetter</code> this is two short lines, and both can be read.</p>
+<h3>Remembering what one has already worked out</h3>
+<p>One tool from this neighbourhood deserves a special mention, <code>functools.cache</code>. It is a slip of paper stuck to a function. When somebody asks for the same thing for a second time, the answer is on the slip, and nobody calculates.</p>
+<p>Two conditions have to be fulfilled. The same question must always have the same answer. For the current temperature this is not true, and a slip from this morning would be a lie. And the questions have to be suitable as keys, so no lists. If the slips are not to become more and more, take <code>lru_cache(maxsize=1000)</code>. The ones that have not been used for the longest time are then thrown away.</p>
+<p>It is one of the few places in Python where one single line can make a program a thousand times faster.</p>
 ''', kw=['itemgetter', 'attrgetter', 'methodcaller', 'operator.add', 'operator.mul', 'sort key'])
 
 K.lesson('recipes', 'Recipes built from the tools', f'''
