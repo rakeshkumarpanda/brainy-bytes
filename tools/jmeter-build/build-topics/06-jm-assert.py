@@ -59,8 +59,20 @@ CHECKS = J.plan('Assertions in action', [
         J.http('Health', '/health', kids=[J.assert_text('error', mode=16 + 4, name='Body does NOT contain error'), J.assert_size(300, op=4, name='Smaller than 300 bytes')])])])
 
 K.lesson('why', 'Why every request needs a check', f'''
-{talk('JMeter only knows what the server tells it. If the server answers 200 OK, JMeter counts a success, even when the page says Sorry, something went wrong, or shows a login form because the session expired, or returns an empty list. Under load, systems often fail in exactly these quiet ways. An assertion is a check you attach to a sampler. It reads the response and marks the sample as failed when the check does not hold. Try the animation: a fast 200 response with an error message passes the status check but fails the text check.')}
+<h3>The parcel with the brick inside</h3>
+<p>You order a camera. The parcel comes on time, on the right day, in an undamaged box. The delivery company writes &ldquo;delivered&rdquo; in its system. You open it, and there is a brick inside.</p>
+<p>For the company everything went well. For you nothing did. The company only looks at the outside of the box. If you want to know what is inside, somebody has to open it.</p>
+<p>JMeter is this delivery company. The server says &ldquo;200, everything all right&rdquo;, and JMeter puts a green shield next to it. What is in the answer, it does not look at. It may be an error message in a friendly font. It may be the sign-in page, because the pass has expired. It may be a list without a single entry.</p>
+<p>An assertion is the person who opens the parcel and looks. It hangs below a request, reads the answer, and says &ldquo;right&rdquo; or &ldquo;wrong&rdquo;.</p>
+<h3>Why this happens precisely under load</h3>
+<p>When a system is overloaded, it does not always fall over with a loud bang. Often it was built to remain polite. The page is shown, but where the recommendations should be, there is nothing. The search says, &ldquo;No results,&rdquo; because the search server did not answer in time. The payment page says, &ldquo;Please try again later.&rdquo; All of this comes with the number 200.</p>
+<p>A test without assertions therefore gets better and better results the worse the server is doing. An error page is short and quick. The average time goes down. In the report there is a wonderful curve, and at the bottom, &ldquo;Errors: 0%&rdquo;.</p>
 {viz('jmassert')}
+<h3>Being the examiner yourself</h3>
+<p>In the animation you make up an answer from the server and look at how four examiners judge it. With the values at the beginning all four are satisfied: the number is 200, the text &ldquo;Blue Pen&rdquo; is there, 180 ms is under 500, and the price is 20.</p>
+<p>Take the second suggestion. Now the answer takes 900 ms. Three are satisfied, one is not. And one is enough: the sample is marked as failed.</p>
+<p>The third suggestion is the brick. The body is &ldquo;Service unavailable&rdquo;, but the number is 200. The first examiner, who only looks at the outside, says &ldquo;pass&rdquo;. The one with the text and the one with the price say no. If you only had the first, you would never have found out.</p>
+<p>Now make up a case of your own. Which answer would get past all four and would still be wrong? For example: the pen is there, it costs 20, but the name of a different customer is on the page. No examiner finds what nobody asked about.</p>
 {table(['Silent failure', 'Assertion that catches it'], [
     ['Error page with status 200', 'Response Assertion: text contains a word that only the real page has'],
     ['Logged out, redirected to the login page', 'Response Assertion on the title or a welcome text'],
@@ -70,7 +82,8 @@ K.lesson('why', 'Why every request needs a check', f'''
 ''', kw=['assertion', 'silent failure', 'status 200 error', 'check response'])
 
 K.lesson('response', 'The Response Assertion, field by field', f'''
-{talk('The Response Assertion is the one you will use most. First choose what to test: the text of the response, the status code, the message, the headers, the URL, or even the request you sent. Then choose how to match. Substring is plain text and the easiest. Contains and Matches use regular expressions, where Matches must match the whole text. Equals must be identical. Not turns the check around, so you can say the body must not contain error. Or passes when any one pattern matches. Ignore Status tells JMeter to forget the status code and judge only by this assertion, which is how you test that a missing page correctly answers 404.')}
+<h3>The form for the inspector</h3>
+<p>An inspector goes through a kitchen with a form. On it there is: where do I look (refrigerator, floor, hands)? What am I looking for (temperature, dirt)? And how strictly (exactly 4 degrees, or less than 7)? The Response Assertion asks for the same three things.</p>
 {shot('gui-assertion.png', 'A Response Assertion under the Home page sampler.')}
 {cfg('Response Assertion fields', [
     ('Apply to', 'Main sample and sub-samples', 'Or main sample only, sub-samples only, or a JMeter variable'),
@@ -79,11 +92,27 @@ K.lesson('response', 'The Response Assertion, field by field', f'''
     ('Pattern Matching Rules', 'Substring', 'Contains, Matches, Equals, Substring, plus Not and Or'),
     ('Patterns to Test', 'Brainy Shop', 'One per row. All must pass unless Or is ticked'),
     ('Custom failure message', '(empty)', 'Your own text in the report when it fails')])}
+<h3>Where, how, what</h3>
+<p>&ldquo;Field to Test&rdquo; is the where. Usually it is the text of the answer. But it can also be the number, the headers, or the address at which one ended up. This last one is useful: if you want to know whether somebody was sent to the sign-in page, check that the address does not contain /login.</p>
+<p>&ldquo;Pattern Matching Rules&rdquo; is the how. There are four, and beginners take the wrong one again and again.</p>
+<p>Substring: this text occurs somewhere. It is plain text, without any secret meaning. Take this one unless you have a reason not to.</p>
+<p>Contains: the same, but the text is a pattern, a regular expression. A dot then means &ldquo;any character&rdquo;, a bracket has a meaning, a question mark too. If you look for &ldquo;Price: 20 (incl. VAT)?&rdquo; with this, you will not find it, although it is there.</p>
+<p>Matches: the pattern has to describe the whole answer from the first to the last character. With a whole page this is hardly ever what you want.</p>
+<p>Equals: letter for letter the same.</p>
 {run('rules')}
+<h3>Going through the output</h3>
+<p>The answer is a small piece of JSON with &ldquo;Blue Pen&rdquo; in it. Substring &ldquo;Blue Pen&rdquo;: true. Contains &ldquo;Blue P.n&rdquo;: true as well, since the dot stands for the e. Matches &ldquo;.*Pen.*&rdquo;: true, because of the .* at both ends, which stand for &ldquo;anything&rdquo;. Without them it would be false. Equals &ldquo;Blue Pen&rdquo;: false, since the answer consists of more than that. And &ldquo;Not Substring error&rdquo;: true, since the word error does not occur.</p>
+<p>If your assertion fails although you can see the text with your own eyes, then compare it with this list. It is nearly always a &ldquo;Matches&rdquo; or &ldquo;Equals&rdquo; where &ldquo;Substring&rdquo; should have been.</p>
+<h3>What makes a good text to look for</h3>
+<p>A text that only occurs if everything has gone well. &ldquo;Brainy Shop&rdquo; stands in the heading of every page, even on the error page, since it uses the same heading. &ldquo;Hello, Asha&rdquo; only occurs for somebody who is signed in. &ldquo;Order number&rdquo; only occurs after a purchase. So look first at the page that comes when something goes wrong, and then choose a text that is not on it.</p>
+<p>And avoid what changes: prices, dates, the name of the special offer. Otherwise your test turns red on Monday because the marketing department has changed a word.</p>
+<h3>The tick with the strange name</h3>
+<p>&ldquo;Ignore Status&rdquo; is needed if you want an error. Sounds odd, but it is quite normal. You want to check that a page that does not exist really answers with 404 and not with a white page. JMeter sees the 404 and paints it red at once. With this tick you say, &ldquo;Do not judge by the number. I will judge myself.&rdquo; Then you check that the number is 404, and the shield is green.</p>
 ''', kw=['Response Assertion', 'field to test', 'Substring', 'Contains', 'Matches', 'Equals', 'Not', 'Or', 'Ignore Status', 'custom failure message'])
 
 K.lesson('others', 'JSON, Duration, Size and script assertions', f'''
-{talk('For APIs, the JSON Assertion reads one value with a JSON path, like dollar dot price, and compares it with what you expect. The Duration Assertion fails a sample that took longer than a limit, which turns a service level target into a pass or fail. The Size Assertion checks the response size in bytes. When nothing else fits, a JSR223 Assertion runs a small Groovy script. The script can read the response through prev and fails the sample by calling AssertionResult dot setFailure true with a message.')}
+<h3>The specialists</h3>
+<p>In a hospital there is the family doctor who looks at everything, and there are specialists. If it is about the heart, one goes to the one for hearts. The Response Assertion is the family doctor. For some questions there is somebody better.</p>
 {table(['Assertion', 'Checks', 'Example'], [
     ['JSON Assertion', 'A value at a JSON path', '<code>$.price</code> equals 899'],
     ['JSON JMESPath Assertion', 'A value with JMESPath syntax', '<code>items[0].id</code>'],
@@ -92,11 +121,20 @@ K.lesson('others', 'JSON, Duration, Size and script assertions', f'''
     ['XPath2 Assertion', 'An XPath in XML or HTML', '<code>//title</code>'],
     ['HTML Assertion', 'HTML syntax with JTidy', 'Error threshold'],
     ['JSR223 Assertion', 'Anything you can code in Groovy', 'Count of products is 6']])}
+<h3>Four that you will need</h3>
+<p>The JSON Assertion. An interface answers with a structure, and you want to know whether the price is 899. With a text search for &ldquo;899&rdquo; you would also find the article number 48995. The JSON Assertion goes directly to the field: $.price. The dollar sign means &ldquo;the whole answer&rdquo;, the dot &ldquo;in it&rdquo;, price is the name of the field. So: &ldquo;in the answer, the field price&rdquo;.</p>
+<p>The Duration Assertion. &ldquo;Not longer than 250 ms.&rdquo; With this a slow answer becomes a wrong one. Use it carefully. If you hang it on everything with the average as the limit, half of your requests will be red, and nobody will look at the real errors any more. Take the limit at which a person would really give up, for example two seconds. For the finer view there are the percentiles in the report.</p>
+<p>The Size Assertion. &ldquo;At least 5,000 bytes.&rdquo; An error page is nearly always much smaller than the real one. This is a quick and cheap check for large pages about which you know nothing else.</p>
+<p>And the JSR223 Assertion, for everything that has no element of its own.</p>
 {show_six}
+<h3>Reading the small script</h3>
+<p>This is Groovy, a script language. You do not have to be able to write it yet. A chapter of its own comes later. But read it: it takes the answer, turns it into a list, and counts. If there are not six, it says &ldquo;failed&rdquo; and writes a sentence about how many there were.</p>
+<p>This is the question that no other element could have answered: not whether something is in it, but how much. An empty product list is a perfectly valid answer. It has the number 200 and correct JSON. Only somebody who counts notices that the shop is empty.</p>
 ''', kw=['JSON Assertion', 'JMESPath', 'Duration Assertion', 'Size Assertion', 'XPath2', 'JSR223 Assertion', 'AssertionResult'])
 
 K.lesson('real', 'A real run with passing and failing checks', f'''
-{talk('Here is a real run against Brainy Shop with seven kinds of checks, run twice. Some were made to fail on purpose so you can read real failure messages. Product 2 is a Notebook, so the check for Blue Pen fails with a clear message. The slow page waits 300 milliseconds plus the work of the shop, about 360 milliseconds in this run, so the 250 millisecond duration check fails. The missing product answers 404, and because Ignore Status is ticked and the assertion expects 404, it passes. Read the failure list under the table: this is exactly what you look at after a real test.')}
+<h3>A day of the inspector</h3>
+<p>Now all of them together. Seven requests, seven examiners, two rounds. And two of the checks were set wrongly on purpose, since you should see once what a real complaint looks like.</p>
 {jplan('checks', 'Seven kinds of assertions, run twice', CHECKS, notes=[
     ('Home page', 'Text check and status code 200.'),
     ('Product list', 'JSR223 Assertion: the JSON list must have 6 items.'),
@@ -105,30 +143,69 @@ K.lesson('real', 'A real run with passing and failing checks', f'''
     ('Missing product', 'Expects 404 with Ignore Status ticked. Passes.'),
     ('Slow page', 'Duration Assertion 250 ms on a page that waits 300 ms. Fails on purpose.'),
     ('Health', 'Not Substring error, and a Size Assertion under 300 bytes. The size counts headers too: the 15 byte body arrives as about 180 bytes.')], expect_fail=True)}
+<h3>Reading the results</h3>
+<p>14 samples, 4 errors, 28.57%. This is 4 ÷ 14.</p>
+<p>Look for the red ones. &ldquo;Product 2&rdquo;: 100%. &ldquo;Slow page&rdquo;: 100%. All the others 0.</p>
+<p>Now go to the list below the table. &ldquo;Value in json path &rsquo;$.name&rsquo; expected to be &rsquo;Blue Pen&rsquo;, but found &rsquo;Notebook&rsquo;&rdquo;. This is a good message. It says what was looked for, where, and what was found in its place. You can see immediately that not the server is wrong but the expectation. Product 2 is a notebook, and always was.</p>
+<p>&ldquo;The operation lasted too long: It took 363 milliseconds, but should not have lasted longer than 250 milliseconds.&rdquo; This one says that the server was slow. Here you would have to talk to somebody.</p>
+<p>Two kinds of red with completely different consequences. A percentage would not have told you this. So never stop at the number of the errors. Read the sentences.</p>
+<h3>The green one that is really a 404</h3>
+<p>&ldquo;Missing product&rdquo;: 0% errors, 63 ms. Behind this there is a 404. The page really does not exist, and the plan expected precisely that. This is a test of good manners: a server should say &ldquo;does not exist&rdquo; clearly, and not invent anything.</p>
+<h3>The size with the surprise</h3>
+<p>In the notes on the plan it says about Health: the content is 15 bytes long, but the check sees about 180. The headers are counted as well. Whoever enters &ldquo;less than 100&rdquo; there gets an error and searches for a long time. If you check sizes, then first look at what the real answer has in View Results Tree.</p>
 {run('err')}
+<h3>The error rate</h3>
+<p>The program divides five samples of which three have failed. 60%. And below it, sorted by name: the slow page twice, product 2 once. Always make this second step. 60% sounds as if everything was collapsing. &ldquo;Two times the slow page&rdquo; is a task for one single person.</p>
 ''', kw=['real run', 'failure message', 'error percent', 'Ignore Status 404', 'expected failures'])
 
 K.lesson('cost', 'Scope, order and cost', f'''
-{talk('Assertions follow the same scope rules as other elements: one under a sampler checks only that sampler, one under a thread group checks every sampler in it. They run after the post-processors, so an extractor has already run when the assertion checks. Each assertion costs a little CPU on the load machine. Simple text and code checks are cheap. Regular expressions on big pages, XPath on large HTML and the HTML Assertion are expensive. Under heavy load, keep checks small and fast, and read failures from the results file, not from View Results Tree.')}
+<h3>The customs officers at the airport</h3>
+<p>If every traveller has to open every suitcase, no smuggler gets through, and no aeroplane leaves on time. If nobody looks, it is quick, and anything can come in. Airports solve this with something in between: everybody goes through the scanner, which takes two seconds, and a few suitcases are opened.</p>
+<p>Each check costs computing time on your own computer, and this is the computer that is supposed to be keeping the stopwatch. With ten users you do not notice it. With 2,000 requests per second it counts.</p>
 {table(['Cheaper', 'More expensive'], [
     ['Substring and Equals', 'Regular expressions on large bodies'],
     ['Response code', 'XPath2 on big HTML, HTML Assertion'],
     ['JSON Assertion on one value', 'Parsing whole documents in scripts'],
     ['Groovy (compiled and cached)', 'BeanShell or JavaScript']])}
+<h3>What is cheap and what is expensive</h3>
+<p>Looking for a short text in a page is cheap. The computer runs over it once.</p>
+<p>A complicated pattern on a page of 500 KB can be expensive, above all if it begins with .* and does not find anything, since then it tries out every possibility.</p>
+<p>XPath and the HTML check first have to build up the whole page as a tree. This can take longer than the request itself.</p>
+<p>So the rule is: one small, meaningful check on each important request. Not five on every one.</p>
+<h3>The scope once more</h3>
+<p>You know the signs on the wall. An assertion below a request applies to this one. On the thread group it applies to all of them. This can be used on purpose. A single &ldquo;Not Substring: Service unavailable&rdquo; on the thread group watches over all the pages at once.</p>
+<p>And the order: the assertion comes after the extractors. This means that a value which was just fetched out of the page can already be checked. &ldquo;The variable token must not be NOT_FOUND.&rdquo;</p>
 {gotcha('A Duration Assertion under a Transaction Controller does not check the transaction itself. Put it where the sample you want to time is in its scope, and remember that a failed child already fails the transaction.')}
+<p>This box is about a surprise. A Duration Assertion below a Transaction Controller applies to the requests in it, each on its own, but not to the sum. If you want to know whether the whole payment took less than three seconds, then you look at the row of the transaction in the report.</p>
 ''', kw=['assertion scope', 'execution order', 'post-processors', 'assertion cost', 'performance of assertions'])
 
 K.lesson('levels', 'From beginner to expert', f'''
-{talk('A beginner checks the status code. A student adds a text check to every page and a JSON check to every API call. A professional uses Duration Assertions for service levels and custom failure messages. An expert keeps checks cheap at high load and reads the failure list first after every run.')}
+<h3>Where you stand</h3>
 {ladder(
     '<p>One Response Assertion per request.</p>',
     '<p>Text, code, JSON and Ignore Status used correctly. Understand Contains against Matches.</p>',
     '<p>Duration and Size Assertions for targets, custom messages, JSR223 for complex rules.</p>',
     '<p>Cheap checks at scale, failure messages grouped and reported automatically in CI.</p>')}
 {grow('Add a text check to every request.', 'Check an API with a JSON Assertion.', 'Turn your response time target into Duration Assertions.')}
+<h3>A second example: Mrs Achterberg checks the care home kitchen</h3>
+<p>Mrs Achterberg&rsquo;s mother lives in a care home. The home has a contract with a kitchen that delivers 90 lunches a day. In the contract it says, &ldquo;Delivery by 12:15.&rdquo; For a year there is a tick in the list every day. The management is satisfied.</p>
+<p>Her mother is getting thinner. Mrs Achterberg asks whether she may be there when lunch is delivered. The driver comes at 12:09, puts down the boxes, gets his signature. She lifts a lid. Soup. It is lukewarm. In the second box there is a portion with nuts, and on the lid is the name of a man who is allergic to nuts. In the third there is nothing at all, only the cutlery.</p>
+<p>&ldquo;But it was delivered,&rdquo; says the head of the home, and shows the list.</p>
+<p>They draw up a new list together. It must not take too long, since there are 90 boxes and lunch is supposed to be eaten while it is hot. So they think about what is quick and says a lot.</p>
+<p>For every box: does the name on the lid match the name on the door? This takes one second. Weight in the hand: is there something in it? This is the Size Assertion, and it finds empty boxes at once.</p>
+<p>For those with an allergy, eleven people: open it and look. This is the JSON Assertion. It goes to one certain field and compares it.</p>
+<p>For one box out of ten: put a thermometer in. At least 65 degrees. More would be too much, the food would get cold because of the measuring. This is the consideration about the costs.</p>
+<p>And one question for the whole delivery: is there a slip on it saying, &ldquo;Substitute kitchen today&rdquo;? They had once had a day on which everything was punctual and correct, and all 90 got plain rice, since the real kitchen had a burst pipe. The company had attached a very friendly slip. Nobody had read it. This is &ldquo;Not Substring: Service unavailable&rdquo;.</p>
+<p>In the first week the list turns red on four days. The kitchen is offended. &ldquo;It was never as bad as it is now!&rdquo; It had always been like this. It had only never been written down.</p>
+<p>After three weeks the head of the home notices something. On one line it says nearly every day, &ldquo;Name does not match: room 14.&rdquo; It is not the kitchen. In room 14 somebody else has been living since the summer, and nobody had changed the list. The expectation was wrong and not the parcel. She corrects it.</p>
+<p>Mrs Achterberg&rsquo;s mother has put on two kilos by Christmas.</p>
+<h3>A wrong belief</h3>
+<p>&ldquo;The test is green, so everything works.&rdquo; A green test says: whatever was checked was all right. If nothing was checked, it says nothing. Before you believe a green result, ask the other way round: &ldquo;What would have to go wrong for this to turn red?&rdquo; If you cannot think of an answer, then you have a delivery company and not an inspector. A good exercise is to break something on purpose, and to look at whether the test notices.</p>
 ''', kw=['beginner', 'expert'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<p>Take the plan from the chapter on the first test and break the shop in three ways, one after another: change the text in the assertion, call an address that does not exist, stop the shop. Before each run write down which message will come. Then compare word for word.</p>
+<p>After that choose a page that you use every day, and write down three things: a text that is only there if everything has gone well, a text that must never be there, and a time at which you would close the page. These are three assertions.</p>
 {recap([
     '<b>Without assertions</b> a 200 error page counts as a success.',
     '<b>Response Assertion</b>: field, rule (Substring, Contains, Matches, Equals, Not, Or), Ignore Status.',
