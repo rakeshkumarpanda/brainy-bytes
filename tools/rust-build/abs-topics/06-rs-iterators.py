@@ -205,6 +205,9 @@ K.lesson('three', 'iter, iter_mut and into_iter', f'''
 <h3>The loop chooses by the little sign</h3>
 <p>You will rarely write these three words in loops, because there is a short form for them, and it is in the third column. <code>for n in &amp;names</code> looks, <code>for n in &amp;mut names</code> changes, <code>for n in names</code> takes away. In chapter 1.1 of the last section you stumbled over the third one. Now you know that it is not an accident but one of three things that you can choose from.</p>
 <p>With chains you do write them out. Remember with <code>iter()</code> that you then hold addresses in your hand and not the things themselves. That is where the <code>&amp;</code> and the little stars in the closures come from: <code>|&amp;x|</code> unpacks the address right at the front, <code>|x| *x</code> follows it later.</p>
+<h3>Working on a list that you are just changing</h3>
+<p>In some languages you can take things out of a list while you are walking through it. Then one is skipped, or the program crashes, or both, depending on the day. In Rust this does not get past the compiler. The loop has the list on loan until the end, and in the meantime nobody can add or take out anything.</p>
+<p>If you want to throw out some, there is a function that does it properly: <code>list.retain(|x| x.is_open())</code>. It keeps those for which the answer is yes. If you want to add something that arises while going through, collect it in a second list and append it afterwards with <code>extend</code>.</p>
 ''', kw=['iter', 'iter_mut', 'into_iter', 'for loop'])
 
 K.lesson('lazy', 'Adapters are lazy', f'''
@@ -224,6 +227,10 @@ K.lesson('lazy', 'Adapters are lazy', f'''
 <h3>The proof in the output</h3>
 <p>The filter reports each time it looks at something. There are four lines and not eight. With the first kind of kitchen it would be eight, and in between there would be a list with four numbers that nobody needs.</p>
 <p>Let us calculate this with larger numbers. You are looking for the first 10 entries with an error in a log with 5 million lines. If on average every hundredth line is one, then about 1,000 lines are looked at. The rest, 4,999,000, stays untouched. If you had collected all the errors first and then taken ten, you would have read 5 million lines and kept 50,000 of them.</p>
+<h3>When something can go wrong on the way</h3>
+<p>Often <code>map</code> contains something that can fail, such as turning a text into a number. Then you do not get numbers but boxes with numbers or errors. There are three ways of dealing with this, and each fits a different situation.</p>
+<p>If one bad one spoils everything, collect into <code>Result&lt;Vec&lt;i32&gt;, _&gt;</code>. You get either the whole list or the first error, and the chain stops there. If the bad ones simply do not count, take <code>filter_map(|t| t.parse().ok())</code>. It throws them away in silence. If you want to have both, <code>partition</code> makes two heaps, and you can tell the user which lines did not fit.</p>
+<p>The second is the most convenient and the most dangerous. If in a list with 5,000 amounts 300 are missing because there is a comma in them, the sum is wrong, and nobody finds out. At least count how many you have thrown away.</p>
 ''', kw=['lazy', 'adapter', 'map', 'filter', 'take', 'collect', 'must_use'])
 
 K.lesson('capture', 'Closures that capture their environment', f'''
@@ -258,6 +265,9 @@ K.lesson('toolkit', 'The adapter toolkit', f'''
 <h3>How to find the right one</h3>
 <p>Do not learn the table by heart. Say in one sentence what you want, and look for the verb. &ldquo;Only those that ...&rdquo; is <code>filter</code>. &ldquo;From each one make ...&rdquo; is <code>map</code>. &ldquo;Is there one that ...&rdquo; is <code>any</code>. &ldquo;How many&rdquo; is <code>count</code>. &ldquo;Together&rdquo; is <code>sum</code> or <code>fold</code>. &ldquo;In twos&rdquo; is <code>chunks</code> or <code>windows</code>, depending on whether they overlap.</p>
 <p>If you type a dot behind an iterator in the editor, all of them appear with one line of explanation. After three weeks you will know the fifteen that you need.</p>
+<h3>Counting how often each thing occurs</h3>
+<p>There is a small task that turns up in nearly every program: how many of each kind. With what you know now it is a line in a loop: <code>*counts.entry(word).or_insert(0) += 1</code>, as in the chapter on collections. As a chain it is a <code>fold</code> whose carried value is a map. It works, but the loop is easier to read, and it is not slower.</p>
+<p>This is a good place to notice that a chain is not better by itself. The question is always which of the two somebody will understand in half a year without having to stop.</p>
 ''', kw=['zip', 'enumerate', 'chain', 'rev', 'flat_map', 'fold', 'any', 'all', 'find', 'position', 'partition', 'windows', 'chunks'])
 
 K.lesson('custom', 'Your own iterator', f'''
