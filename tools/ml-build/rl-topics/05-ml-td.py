@@ -133,6 +133,7 @@ K.lesson('idea', 'Learning without a model: Monte Carlo prediction', f'''
 K.lesson('td', 'Temporal difference learning: TD(0)', f'''
 <h3>The driver who learns at every junction</h3>
 <p>You are driving home and think: &ldquo;30 minutes.&rdquo; After five minutes you turn onto the main road, and it is jammed. Now you think: &ldquo;From here another 35.&rdquo; Do you have to wait until you get home to learn that the first estimate was too optimistic? Of course not. You know it now. At the beginning you had said 30. Five are over, 35 are still to come, that makes 40. So you were 10 out, and next time, when you set off in weather like this, you will say something more like 35.</p>
+<p>There is a word for this which appears in every book: bootstrapping. It comes from the story of somebody who pulled themselves out of the swamp by their own bootstraps. That sounds like cheating, and at first many people do not trust it. But here a rope hangs down from outside, the reward that one really receives at every step. Without it everybody would only be repeating their own opinion.</p>
 <p>The trick: you corrected one guess by means of another guess. You do not know yet how long it will really take. But your guess at the main road is better than the one at the front door, since you are closer and know more.</p>
 <p>This is temporal difference learning, TD for short. At every step one compares: what did I think before? And what do I think now, one step later, with the reward I have just received? The difference between these is the surprise, and one corrects the old opinion by a piece of it.</p>
 {src('Sutton, Learning to Predict by the Methods of Temporal Differences (1988), and Sutton and Barto (2018) sections 6.1 to 6.3.')}
@@ -161,6 +162,7 @@ K.lesson('compare', 'Monte Carlo against TD: bias, variance and batch learning',
      'Knowing why TD usually wins, and when it does not, helps choose between them. TD exploits the Markov property. If the state is not truly Markov, MC can be safer.',
      'Compare them on the same episodes with several step sizes, as below, and look at the error curves over time. For batch data, replay the whole set many times with small steps until the values settle.')}
 {run('mc_vs_td')}
+<p>How do you find the right step size in practice? Try three or four, each ten times smaller than the last, and draw the curves on top of each other. If the line is jagged and gets stuck, the step is too large. If it falls smoothly but hardly at all, it is too small. And if you have the choice, begin large and make it smaller as you go along. This gives you the speed of the one and the calm of the other.</p>
 <p>A hundred experiments, averaged. After 100 evenings TD with a small step is at 0.035 and Monte Carlo at 0.094, no matter which of the two steps. Almost three times as good. And with the large step TD is the fastest at the beginning, 0.095 after only ten evenings, but then it remains stuck at 0.07. The pattern is always the same: large steps learn quickly and tremble afterwards.</p>
 {note('Averaged over 100 runs, TD with &alpha; = 0.05 reaches an error of 0.035 after 100 episodes, against 0.094 for MC with either step size. TD with a large &alpha; of 0.15 is fastest early (0.095 after 10 episodes) but then stalls near 0.07, because each step jumps too far. Step size matters as much as the method.', 'exam')}
 <h3>One evening and an argument</h3>
@@ -190,6 +192,7 @@ K.lesson('nstep', 'Between the two: n step TD and TD(&lambda;)', f'''
     'For every state x: V(x) &larr; V(x) + &alpha;&delta;e(x).',
     'Decay every trace: e(x) &larr; &gamma;&lambda;e(x).',
     'Move to s&prime;. At the end of an episode reset all traces to 0.'])}
+<p>Think of a football goal. Who gets the applause? The one who shot, of course. But the pass before it was important too, and the one before that a little as well. The throw-in two minutes earlier hardly at all. With λ close to 0 only the shooter is praised. With λ close to 1 the whole team gets its share. Values around 0.9 are common.</p>
 <p>You can see why this is clever. In the simple version the news of the treasure only creeps back by one place per evening. With footprints it reaches everybody who was there on the same evening. The ones just now a lot, those from long ago a little.</p>
 ''', kw=['n step TD', 'TD lambda', 'eligibility traces', 'lambda return', 'credit assignment'])
 
