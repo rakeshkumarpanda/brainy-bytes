@@ -152,15 +152,18 @@ print(bool(cp.allclose(c, a + b)))
 '''
 
 K.lesson('routes', 'Five ways to reach the GPU from Python', f'''
-<p>The course writes CUDA C++ because it shows threads, shared memory and streams directly. The same ideas are available from Python, at different levels.</p>
+<h3>How do you want to travel</h3>
+<p>You want to visit your sister in another town. You can take the train. You get in, read, and get out, and you have no say in where the train goes. You can take a taxi and say where to turn off. You can hire a car. Or you can cycle and choose every single path yourself. The sister and the town are the same. The only difference is how much you want to do yourself and how much you want to decide.</p>
+<p>So far we have been cycling. In CUDA C++ you say what every single worker does, and that is why we learned with it. You see everything. But most people who use graphics cards today write in Python, and they reach the same destination by train or by taxi.</p>
 {table(['Library', 'You write', 'Good for'], [
     ['CuPy', 'NumPy style arrays on the GPU, plus element wise and raw CUDA kernels', 'speeding up NumPy code with almost no change'],
     ['Numba', 'kernels in Python with @cuda.jit, cuda.grid, shared arrays, atomics', 'learning CUDA from Python, custom kernels'],
     ['PyCUDA', 'CUDA C source strings, driver level control', 'full control from Python'],
     ['Triton', 'block level kernels, the compiler handles threads and tiling', 'fast custom deep learning kernels (used by PyTorch)'],
     ['PyTorch', 'tensors, torch.cuda streams, pinned memory', 'deep learning, and most real GPU work in Python']])}
-<p>All of them compile <b>just in time</b>: the kernel is built at run time for the GPU that is actually present.</p>
-<p><b>NVIDIA\'s own Python stack (as of December 2026).</b> NVIDIA now groups its Python packages under the name CUDA Python. The pieces you are most likely to meet:</p>
+<p>From top to bottom, the comfortable ones and the laborious ones are mixed. Let&rsquo;s put them in order.</p>
+<ul><li>The train is PyTorch and CuPy. You write calculations with whole arrays, and for each one there is a finished kernel somewhere.</li><li>The taxi is Triton. You say what is to happen to a small block of numbers, and the compiler works out the workers.</li><li>The bicycle is Numba and PyCUDA. You say again what each individual worker does, only in Python or with CUDA text inside your Python.</li></ul>
+<p>They have one thing in common. The kernel is only translated when your program is running, for exactly the card that is in the computer. That is why the first call often takes a second and the second one hardly any time at all. If you ever measure something and the first run is a hundred times slower than the others, you haven&rsquo;t discovered a mistake. You have measured the translating.</p>
 {table(['Package', 'What it is for'], [
     ['cuda.bindings', 'low level Python bindings to the CUDA C APIs (driver, runtime, NVRTC), what the old cuda-python package gave'],
     ['cuda.core', 'a more Pythonic way to pick devices, make streams, compile and launch kernels'],
@@ -168,14 +171,18 @@ K.lesson('routes', 'Five ways to reach the GPU from Python', f'''
     ['cuda.compute', 'the CCCL parallel algorithms (sort, scan, reduce) called from Python, the Python face of Thrust and CUB'],
     ['cuda.tile (cuTile Python)', 'a tile based kernel language: you load and store whole tiles, like Triton'],
     ['nvmath-python', 'NVIDIA\'s math libraries (such as cuBLAS and cuFFT) from Python']])}
-<p>The import line for Numba does not change: <code>from numba import cuda</code> still works, and the code in this chapter runs the same. <b>cuTile</b> is the newest route. Its documentation asks for a GPU of compute capability 8.x to 12.x, driver r580 or later, and either the CUDA Toolkit 13.1 or later or the <code>cuda-tile[tileiras]</code> extra. A kernel loads tiles, adds them and stores the result.</p>
+<p>The second table is about NVIDIA&rsquo;s own packages. The names are fairly new and still being moved around. You don&rsquo;t need to learn them by heart. Remember only that there is a floor for the direct access to the card, one for ready-made algorithms and one for writing kernels in tiles.</p>
 {local('cuTile Python vector add (after the cuTile quickstart)', CUTILE, 'python', 'pip install cuda-tile cupy-cuda13x, then run on a supported GPU. Compare it with the Triton add of lesson 4: ct.bid is tl.program_id, and a tile replaces the block of offsets.')}
+<p>Something about the word &ldquo;just in time&rdquo; as well. When you start a program in C++, everything has been translated long beforehand, on somebody&rsquo;s computer, for the cards that this person had thought of. In Python it happens on yours. So a kernel from last year can be translated today for a card that didn&rsquo;t exist last year. The price is the wait at the first call, and that your computer needs a compiler for it. Most libraries remember the result, so that you only pay the price once.</p>
 {note('These packages move fast. Check the CUDA Python and cuTile docs for the current names and versions before you install.', 'tip')}
 {scene('an automatic or a manual car', '<p>An automatic car is easy to drive and fine for most trips. A manual gives you more control when you need it, on a steep hill or a race track. CuPy and PyTorch are the automatic: they choose kernels for you. Numba, Triton and raw CUDA are the manual gears: more work, more control. Most people drive the automatic and switch only when they must.</p>')}
+<h3>Which one first</h3>
+<p>If you are only just beginning, take CuPy or PyTorch and look at whether that is already fast enough. It is in most cases. If a certain step is slow and there is nothing ready-made for it, try Triton. And to understand what is happening there, write it once with Numba. That is why the largest lesson in this chapter is about Numba. Not because you will use it most often, but because you can see everything in it that you have learned.</p>
 ''', kw=['Python', 'CuPy', 'Numba', 'PyCUDA', 'Triton', 'PyTorch', 'JIT', 'cuda-python', 'cuda.core', 'numba-cuda', 'cuTile', 'cuda.compute', 'nvmath-python'])
 
 K.lesson('numba', 'Numba: CUDA kernels written in Python', f'''
-<p>Every CUDA C idea has a Numba twin.</p>
+<h3>The same dance, a different language</h3>
+<p>If you know a waltz, you can dance it in Vienna and in Buenos Aires. The person calling out the steps speaks a different language, but one, two, three remains one, two, three.</p>
 {table(['CUDA C', 'Numba'], [
     ['__global__ void add(...)', '@cuda.jit above a Python function'],
     ['blockIdx.x * blockDim.x + threadIdx.x', 'cuda.grid(1)'],
@@ -186,33 +193,56 @@ K.lesson('numba', 'Numba: CUDA kernels written in Python', f'''
     ['__shared__ float s[256]', 'cuda.shared.array(256, dtype=float32)'],
     ['__syncthreads()', 'cuda.syncthreads()'],
     ['atomicAdd(&out[0], v)', 'cuda.atomic.add(out, 0, v)']])}
+<p>Go down the table row by row and cover up the right-hand side. You will be able to guess what each one could be called. <code>cuda.grid(1)</code> does the entire calculation with block number times block size plus worker number for you. The launch has square brackets instead of the three angle brackets, first the blocks, then the workers. Everything else sounds as you would expect.</p>
 {viz('launch1d')}
+<p>Use the animation once more to see which worker gets which number. With 20 numbers and blocks of 8 there are three blocks, and in the last one four workers have nothing to do. It is the same animation as in chapter 2.3, and that is deliberate. Nothing has changed about it.</p>
 {code('gridmap')}
+<p>The small program writes out what <code>cuda.grid(1)</code> returns. Ten numbers, blocks of four. In the third block there are two dashes. Those are the two for whom there is nothing left. They have to be sent home with an <code>if</code>, in Python just as in C++.</p>
 {cu('numba_add.py', NUMBA_ADD, {4: 'Compile this function for the GPU the first time it is called.', 6: 'The global index, the same as blockIdx.x × blockDim.x + threadIdx.x.', 7: 'The same guard as in CUDA C, because the last block may stick out.', 13: 'Copy to the GPU: cudaMalloc plus cudaMemcpy.', 14: 'Allocate on the GPU only, no copy.', 16: 'Ceiling division gives enough blocks.', 17: 'The launch: square brackets play the role of the triple angle brackets.', 18: 'Copy back. This waits for the kernel to finish.'}, check=False, lang='python', out='[0. 3. 6. 9.]')}
-<p>Shared memory, barriers and atomics work the same way. This block sum is the reduction of chapter 5.1 in Python.</p>
+<p>Read it slowly once. In line 4 there is a line with an at sign above an ordinary function. It says: translate this for the card. In line 6 the worker asks for their number. In line 7 is the guard. In line 13 a list is taken over to the card, in line 14 only an empty place is reserved there. That is an important difference. If you also use <code>to_device</code> for the result, you are carrying a list full of zeros over the road that nobody needs. In line 16 it is calculated how many blocks are needed. In line 17 it starts. In line 18 the result is brought back.</p>
+<p>These are the six steps from chapter 2.2. In C++ they needed forty lines, here twenty.</p>
+<p>Three things work differently from ordinary Python in such a kernel, and it is good to know them beforehand. You can&rsquo;t use everything. No lists that grow, no dictionaries, no opening of files. The worker has a number, a few variables and arrays. A kernel gives nothing back with <code>return</code>. It writes its result into an array that you have given it. And when an array is indexed too far along, there is no error message as you are used to. As in C++, it writes somewhere. So the guard in line 7 is just as important here as there.</p>
+<h3>With a table in the room</h3>
 {cu('numba_sum.py', NUMBA_SUM, {8: 'A shared array, one per block, sized at compile time.', 11: 'Threads past the end load 0, the identity for addition.', 12: 'Everyone must finish loading before anyone reads a neighbour.', 14: 'The tree: halve the stride each round.', 17: 'The barrier is outside the if, so every thread reaches it.', 20: 'One atomic per block adds the block total to the result.'}, check=False, lang='python', out='1000.0')}
+<p>And this is the sum from chapter 5.1. In line 8 a table is set up in the room. In line 11 everybody puts their number on it, and those who don&rsquo;t have one put down a zero, because a zero doesn&rsquo;t change a sum. In line 12 all of them wait. Then in line 14 there is the tournament in which two always become one. In line 17 is the barrier, and it is outside the <code>if</code>, so that really everybody comes by. In line 20 one from each block takes the result outside.</p>
+<p>If you put the C++ version from chapter 5.1 beside it, you can lay your finger on one line after the other. No idea has been added and none has been lost.</p>
 {sh('Test without a GPU: Numba\'s CUDA simulator', '''
 NUMBA_ENABLE_CUDASIM=1 python numba_sum.py
 ''', out='1000.0')}
+<p>This little command is worth gold if you don&rsquo;t have a graphics card. Numba then plays the card on the CPU, with a real Python thread for each worker. That is terribly slow. But the mistakes are the same, and you can stop it and print something at any point. So you can learn all of this on a train, on an old laptop, without the internet.</p>
 {note('The simulator runs each GPU thread as a Python thread on the CPU. It is very slow but lets you test and debug kernels, including with print and pdb, on any laptop. The listings above were checked this way.', 'tip')}
 {nb('01-first-cuda-kernel.ipynb', 'Notebook: your first CUDA kernels', 'Vector add in CUDA C and in Numba, with every line explained.')}
 ''', kw=['Numba', '@cuda.jit', 'cuda.grid', 'to_device', 'copy_to_host', 'shared array', 'syncthreads', 'atomic', 'simulator'])
 
 K.lesson('cupy', 'CuPy: NumPy on the GPU', f'''
-<p>CuPy arrays live in GPU memory and support most of NumPy. Each operation launches a ready made kernel. When you need something special, write it as an element wise expression or as raw CUDA C.</p>
+<h3>Change one line and leave the rest</h3>
+<p>Many people have programs that calculate with NumPy. Somebody has written them, they are correct, and nobody wants to touch them. CuPy is made just for this. The functions have the same names as with NumPy. Often it is enough to write <code>import cupy</code> instead of <code>import numpy</code>.</p>
 {cu('cupy_demo.py', CUPY, {3: 'Created directly in GPU memory.', 4: 'Each operator launches an element wise kernel (two here: multiply, then add).', 5: 'The sum runs on the GPU. float() copies the single number back to the CPU.', 7: 'An element wise kernel from a one line C expression: inputs, output, body, name.', 12: 'Raw CUDA C, compiled at run time. The same kernel you would write in a .cu file.', 18: 'Launch with a grid tuple, a block tuple and the arguments.', 19: 'Copy the result back as a NumPy array.'}, check=False, lang='python')}
+<p>In line 3 an array is created, but straight away on the card. In line 4 two things are calculated with it, and for each a kernel is started. You don&rsquo;t see either of them. In line 5 a sum is formed, and the word <code>float</code> around it fetches the one single number back to the CPU.</p>
+<p>Then it becomes more interesting. In line 7 there is a small calculation of its own as text, and CuPy makes a single kernel of it. In line 12 there is even a complete CUDA kernel in the middle of the Python. In line 18 it is started. So you can begin by train and get on your bicycle for the last kilometre.</p>
 {note('Every separate operation reads and writes the whole array. 2 * x + 1 is two passes over memory. cp.fuse or an ElementwiseKernel does it in one pass, which matters because element wise work is memory bound.', 'tip')}
+<h3>Two mistakes that everybody makes once</h3>
+<p>The first is in the note. <code>2 * x + 1</code> looks like one calculation. But there are two. First the whole array is fetched, multiplied and stored, then the whole array is fetched again. The calculating is nothing, the carrying everything. With <code>ElementwiseKernel</code> or <code>cp.fuse</code> it is one journey. With an array of 100 million numbers that is 1.6 gigabytes on the road instead of 0.8.</p>
+<p>The second is the small word <code>float</code>, or <code>print</code>, or an <code>if</code> with a number from the card in it. Each time the CPU has to wait until the card has finished, and then fetch one single number over the road. Once is fine. In a loop with 10,000 rounds the card stands still after every round. If your CuPy program isn&rsquo;t faster than NumPy, look for this first. And if your arrays only have a few thousand entries, don&rsquo;t be surprised either. For so little it isn&rsquo;t worth starting the engine.</p>
 ''', kw=['CuPy', 'ElementwiseKernel', 'RawKernel', 'asnumpy', 'kernel fusion', 'memory bound'])
 
 K.lesson('triton', 'Triton: think in blocks', f'''
-<p>In CUDA you write what one thread does. In <b>Triton</b> you write what one <b>program</b> does to a whole block of elements. The compiler maps the block to threads, vector loads and shared memory. PyTorch uses Triton to generate many of its fused kernels.</p>
+<h3>Talking to the table instead of the person</h3>
+<p>A teacher can tell every child individually: &ldquo;You take card 1. You take card 2.&rdquo; Or she says to a table: &ldquo;You take the cards from 9 to 16 and add one to each.&rdquo; How the eight at the table divide this up between them is their business.</p>
+<p>In CUDA you speak to the individual worker. In Triton you speak to the table. A program has a number, and with it belong, let&rsquo;s say, 1,024 elements at once. You write as if these 1,024 were a single number.</p>
 {viz('triton')}
+<p>With 22 elements and tables of 8 there are three programs. At the last table two places are empty. In CUDA two workers were sent home for this with an <code>if</code>. Here there is a mask, a row of yes and no, and whoever has no doesn&rsquo;t load and doesn&rsquo;t store anything.</p>
 {cu('triton_add.py', TRITON, {5: 'Compile this as a Triton kernel. BLOCK is fixed at compile time.', 7: 'Which program this is, like blockIdx.x.', 8: 'BLOCK indices at once, as a vector.', 9: 'The guard, for the whole block in one line.', 10: 'A masked load: lanes past the end are not read.', 12: 'A masked store.', 17: 'Number of programs: the ceiling of n ÷ 1024.'}, check=False, lang='python')}
+<p>In line 7 the program asks for its number. In line 8 it gets all of its places at once, as a row. In line 9 the mask is made in a single line. In line 10 1,024 numbers are loaded, in line 12 stored. There is no worker, no shared table and no barrier anywhere to be seen. The compiler decides on these.</p>
+<p>Take the numbers from the listing. An array with a million entries and tables of 1,024. There are 977 programs, because 976 aren&rsquo;t quite enough. The last one only has 576 places to fill, and the mask switches off the other 448. In CUDA you would have needed 3,907 blocks of 256 for the same thing and would have thought about which worker belongs where. Here you have thought about one table, and the compiler has thought about the 977 others.</p>
+<p>What do you gain from it? A kernel that has two hundred lines in C++ sometimes has thirty in Triton. And what do you give up? You no longer say how it is done. If the compiler has a bad day, you can&rsquo;t simply intervene. For the great majority of cases this is a good bargain, and that is why PyTorch itself writes its kernels in Triton. You will see how in chapter 11.4.</p>
 ''', kw=['Triton', 'program_id', 'tl.arange', 'mask', 'tl.load', 'tl.store', 'block level'])
 
 K.lesson('torch', 'PyTorch: streams, pinned memory and tensor cores', f'''
-<p>The ideas of chapter 7.2 and 9.1 appear in PyTorch with friendlier names.</p>
+<h3>You have been using all of this already</h3>
+<p>If you have ever trained a network in PyTorch, you have used nearly everything in this course without noticing it. The things simply have other names.</p>
 {cu('torch_overlap.py', TORCH, {3: 'pin_memory puts the tensor in page locked host memory so the copy can run asynchronously.', 4: 'A CUDA stream: an in order queue on the GPU.', 5: 'Work inside this block goes into stream s.', 6: 'non_blocking=True returns at once, like cudaMemcpyAsync.', 7: 'An FP16 matmul runs on tensor cores, with FP32 accumulation inside.', 8: 'Wait for the GPU before using the result on the CPU.'}, check=False, lang='python')}
+<p>In line 3 a table of numbers is put into the room from chapter 3.1 that stays exactly as it is. Only from there can something be fetched in the background. In line 4 there is a queue. In line 5 it says: everything that follows goes into this one. In line 6 <code>non_blocking=True</code> is the letter from chapter 7.2, post it and go on. In line 7 two tables are multiplied with 16 bits, and that happens on the tensor cores, with the sum in 32. In line 8 somebody waits for the reply.</p>
 {table(['CUDA idea', 'PyTorch'], [
     ['cudaMallocHost', 'tensor.pin_memory()'],
     ['cudaMemcpyAsync', 'tensor.to("cuda", non_blocking=True)'],
@@ -220,15 +250,32 @@ K.lesson('torch', 'PyTorch: streams, pinned memory and tensor cores', f'''
     ['cudaDeviceSynchronize', 'torch.cuda.synchronize()'],
     ['TF32 tensor cores', 'torch.backends.cuda.matmul.allow_tf32 = True'],
     ['custom kernel', 'torch.compile (generates Triton) or a C++ extension']])}
+<p>This is the dictionary for it. Learn the first two rows by heart, because together they are the most frequent improvement that you can make in somebody else&rsquo;s training program. If the card is only busy half the time, it is usually waiting for the next batch of pictures. With pinned memory and <code>non_blocking</code> the next batch travels while this one is still being calculated.</p>
+<p>How do you find out whether this applies to you? Start your training and in a second window call <code>nvidia-smi</code> again and again. If it says 95 percent or more under the use of the card, everything is fine, and pinned memory won&rsquo;t change much. If the number jumps back and forth between 100 and 0, the card is working, waiting, working, waiting. Then it is nearly always the supply that is lacking. In this case you first look at how the pictures are loaded, and only then at the network.</p>
 {viz('hostflow')}
+<p>And here once more are the six steps with which everything began. Play it once with the box &ldquo;forget the copy back&rdquo; ticked. The card has calculated correctly, and on the CPU there are nothing but zeros. In PyTorch it is no different. Only there it is called <code>.cpu()</code>.</p>
 ''', kw=['PyTorch', 'pin_memory', 'non_blocking', 'torch.cuda.Stream', 'synchronize', 'allow_tf32', 'torch.compile'])
 
 K.lesson('levels', 'From intuition to research', f'''
+<h3>Train, taxi, bicycle</h3>
 {ladder(
     '<p>CuPy is like swapping a hand saw for a power saw with the same handle: NumPy code, GPU speed. Numba lets you build your own tool. Triton gives you a workshop that sets up the tools for you.</p>',
     '<p>Numba: @cuda.jit, cuda.grid(1), to_device, add[blocks, threads], copy_to_host, shared.array, syncthreads, atomic.add. Triton: program_id, arange, mask, load, store.</p>',
     '<p>Profile Python GPU code with nsys and ncu like any program. Watch for hidden copies between host and device, and for many tiny kernels: fuse them.</p>',
     '<p>torch.compile turns Python models into fused Triton kernels. JAX and XLA do the same from traced programs. Mojo and CUDA Python bring lower level control into Python syntax.</p>')}
+<h3>A second example: the potato field on Gozo</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>On Gozo, the small island next to Malta, Karmni has a field behind her house. It has to be dug over before the rain comes. Her grandson Grezzju has come for a week and has ambitions.</p>
+<p>On the first day he takes the spade. He decides himself where each clod of earth goes. In the evening he has done two rows, and his hands hurt. But he now knows where the stones are, where the ground is wet, and that near the wall there is a pipe.</p>
+<p>On the second day Karmni borrows a small motor hoe from her neighbour. You walk behind it and say left or right. How the tines turn is the machine&rsquo;s business. By noon half the field is done. At the wall Grezzju stops. &ldquo;It doesn&rsquo;t know about the pipe,&rdquo; he says. He takes the spade for the last metre.</p>
+<p>On the third day the contractor comes with the tractor for the neighbour&rsquo;s large field. &ldquo;Shall I do yours too?&rdquo; he asks. &ldquo;It&rsquo;ll take me ten minutes.&rdquo; Karmni laughs. &ldquo;Why didn&rsquo;t you say so on Monday?&rdquo; Grezzju is a little offended. But when the tractor turns at the wall, he runs over and shouts. The driver stops just before the pipe.</p>
+<p>&ldquo;So was the spade for nothing?&rdquo; asks Karmni in the evening. Grezzju thinks about it. &ldquo;Without the spade I wouldn&rsquo;t have known where to shout.&rdquo;</p>
+<p>A few days later the tractor is back again, for a flower bed of two by two metres, since Karmni finds it so practical. It takes a quarter of an hour to get it through the gate. Grezzju has already finished with the spade by then.</p>
+<h3>A wrong belief: Python is slow, so GPU code in Python is slow</h3>
+<p>Python itself really is slow. If you add up a million numbers in a loop, you can go and make tea. But here Python doesn&rsquo;t do the calculating. It only gives the orders. The kernel that comes out of Numba or Triton is machine code for the card, just like the one from C++, and usually about as fast. It becomes slow only when you give too many small orders. Ten thousand kernels of 3 microseconds each, and between them Python that needs 20 for each order. So give large orders and few of them, and it doesn&rsquo;t matter in which language you call them out.</p>
+<h3>What you should take with you</h3>
+<p>There are several ways from Python to the card, and they differ in how much you decide yourself. CuPy and PyTorch take finished kernels, Triton speaks to whole blocks, Numba to individual workers. The ideas are the same everywhere, only the words are different. Watch out for hidden trips over the road and for many tiny kernels. Begin with the most comfortable way, and only get off where it doesn&rsquo;t take you far enough.</p>
+<p>Something for today: take a small program of yours with NumPy and mark three things in it. Where are large arrays calculated? Where does a single number come back? Where is there a loop? The first belongs on the card. The other two are the places where you will have to be careful.</p>
 ''', kw=['ladder', 'torch.compile', 'JAX', 'XLA', 'fusion'])
 
 K.quiz('e', 'In Numba, cuda.grid(1) equals', ['threadIdx.x', 'blockIdx.x', 'blockIdx.x × blockDim.x + threadIdx.x', 'gridDim.x'], 2, 'Global index.', 'One line instead of three.')
