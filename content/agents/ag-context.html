@@ -53,6 +53,14 @@
 <p>Now &ldquo;clear&rdquo;. As soon as 100,000 is passed, the oldest results are taken away and a note is left behind: &ldquo;There was a result here.&rdquo; The last three remain. You see the bar rise and fall, rise and fall. At the end it is at about 57,000, after four rounds of tidying up.</p>
 <p>With &ldquo;compact&rdquo; the entire conversation so far is turned into a short summary. With &ldquo;sub-agents&rdquo; the reading does not happen on this desk at all. Others read, and bring back only a sheet of paper.</p>
 <p>Play with the controls. Make the results very small, 2,000 each. Then none of it is needed. The best trick of all is often the simplest one: a tool that gives back less.</p>
+<h3>Working out what a full desk costs</h3>
+<p>A full desk is not only confusing, it is also paid for in each round. Do the sum with a small agent that calls a tool ten times. Its instructions and labels are 4,000 tokens, and each result is 5,000.</p>
+<p>In the first call it reads 4,000. In the second 9,000, in the third 14,000, and so on up to 49,000 in the tenth. Altogether:</p>
+<p>10 × 4,000 + 5,000 × (0 + 1 + 2 + ... + 9) = 40,000 + 5,000 × 45 = 265,000 tokens</p>
+<p>Now somebody improves the tool. It no longer gives back the complete page but only the 1,000 tokens that matter:</p>
+<p>40,000 + 1,000 × 45 = 85,000 tokens</p>
+<p>One third. Nobody summarised anything, nobody cleared anything away, and there was no loss either. The desk was simply never filled.</p>
+<p>So go through your tools before you think about techniques. Print out the largest result that each of them can give, and read it as if you were the model. Usually you find half a page of technical details which nobody ever asked about. Mrs Silva at the counter does not hand you the complete register either when you ask for one date.</p>
 <nav class="cv-lnav"></nav></article><article class="cv-lesson" id="prompt" data-l="prompt" hidden><div class="cv-lno">Lesson 2 of 7</div><h2>Prompts and tools at the right altitude</h2>
 <h3>How do you instruct somebody who is minding the house?</h3>
 <p>You go away for a week, and a friend is minding your flat. You could leave her a note with 94 points. &ldquo;If it rains and the wind is from the west and it is after 6 in the evening, close the left-hand kitchen window.&rdquo; She would not finish reading it. And on the third day something happens that is not in it, the washing machine leaks, and she stands there with her 94 points.</p>
