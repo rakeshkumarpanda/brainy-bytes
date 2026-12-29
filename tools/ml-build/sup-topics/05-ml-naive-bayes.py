@@ -144,44 +144,76 @@ print("message with only meeting:", np.round(model.predict_proba([[0, 0, 1, 0]])
 ''')
 
 K.lesson('idea', 'Bayes rule as a classifier', f'''
-{src('Manning, Raghavan and Schutze, Introduction to Information Retrieval chapter 13, Jurafsky and Martin, Speech and Language Processing chapter 4, Murphy, Machine Learning: A Probabilistic Perspective chapter 3.5, Ng and Jordan (2002), and the scikit-learn 1.8 user guide section 1.9.')}
+<h3>Who is at the door</h3>
+<p>It rings at the door. Before you have opened it, you already have a suspicion. It is Tuesday, 11 in the morning. At this time it is usually the postwoman. That is where you begin.</p>
+<p>Then you hear something heavy being put down. Fits the postwoman. Then a dog barks. Hmm, she has no dog. Then you hear a child laughing. By now it is quite certainly your sister.</p>
+<p>You had a starting belief, and then clue after clue came in. Each pushed the belief a little in one direction or the other. You did not think about whether the dog and the child have anything to do with each other. You simply added one after the other.</p>
+<p>This is exactly how the naive Bayes method works. It asks with every clue: &ldquo;How well does this fit with possibility A, and how well with B?&rdquo; It multiplies all of this up. Whoever has the larger number at the end wins.</p>
+<p>And why &ldquo;naive&rdquo;? Because it pretends that the clues know nothing of each other. In reality the dog and the child belong together, they come from the same household. If the dog is there, the child is no longer a big surprise. The method knows this and does not care. The astonishing thing is how far one gets with it.</p>
 {viz('mlnbspam')}
+<p>The animation is a tiny spam filter, with four advertising messages and four friendly ones. You can change all of them. First it counts the words. Then it takes your new message apart and multiplies word by word, once for spam and once for the good ones. Set the smoothing to 0 and see what happens with &ldquo;free&rdquo;. The friendly side collapses to nothing, just because of this one word. We will get to that in a moment.</p>
 {wwh('<b>Naive Bayes</b> classifies with Bayes rule: P(class | features) &prop; P(class) &times; P(features | class). It makes one big simplification, the "naive" assumption: given the class, every feature is independent, so P(features | class) is just the product of one probability per feature.',
      'It trains in a single pass of counting, needs very little data, handles thousands of features (like every word in a dictionary) with ease, and gives a probability. It was the first successful spam filter and is still a strong baseline for text.',
      'Training: count how often each class appears (the prior) and how often each feature value appears within each class (the likelihoods). Prediction: for each class, multiply the prior by the likelihood of every feature of the new example, and pick the class with the largest product. Dividing by the sum turns the scores into probabilities.')}
 {run('spam_by_hand')}
+<p>Read the output like the clues at the door. The start is fifty-fifty, four of one kind and four of the other. &ldquo;free&rdquo; fits three times as well with spam, 0.0938 to 0.0312. &ldquo;money&rdquo; one and a half times, &ldquo;now&rdquo; one and a half times. Three times one and a half times one and a half, that makes 6.75. So the odds are 6.75 to 1, and this is 87.1 per cent.</p>
+<p>The word &ldquo;money&rdquo; also appears in a friendly message, &ldquo;lunch money for friday&rdquo;. That is why it is only a weak clue. The method has understood that without anyone explaining it.</p>
 {fxs(fx('Naive Bayes rule', 'P(c | x<sub>1</sub>, ..., x<sub>d</sub>) &prop; P(c) &Pi;<sub>j</sub> P(x<sub>j</sub> | c)', 'Prior times one likelihood per feature.', key=True),
      fx('Prediction', 'ŷ = argmax<sub>c</sub> [log P(c) + &Sigma;<sub>j</sub> log P(x<sub>j</sub> | c)]', 'Logs turn the product into a sum.', key=True))}
 {scene('a doctor with a checklist', '<p>A doctor knows flu is common in winter (the prior). Fever makes flu more likely, a cough makes it more likely again, a rash makes it less likely. The doctor combines each clue one by one, as if each told its own story. That is naive Bayes: often a little overconfident, but quick and usually pointing the right way.</p>')}
+{src('Manning, Raghavan and Schutze, Introduction to Information Retrieval chapter 13, Jurafsky and Martin, Speech and Language Processing chapter 4, Murphy, Machine Learning: A Probabilistic Perspective chapter 3.5, Ng and Jordan (2002), and the scikit-learn 1.8 user guide section 1.9.')}
 ''', kw=['naive Bayes', 'Bayes rule', 'conditional independence', 'prior', 'likelihood', 'posterior', 'generative classifier'])
 
 K.lesson('text', 'Text classification with multinomial naive Bayes', f'''
+<h3>Sorting letters without reading them</h3>
+<p>In a town hall 300 letters arrive every day. Somebody has to decide: building authority, registry office, dog tax. An experienced employee does this at a glance. She does not read, she skims. &ldquo;Extension&rdquo;, &ldquo;neighbour&rdquo;, &ldquo;wall&rdquo;, building authority, next one.</p>
 {wwh('<b>MultinomialNB</b> works on word counts. P(word | class) is the share of that class’s words that are this word. With CountVectorizer in front, it becomes a complete text classifier in two lines.',
      'Email filtering, support ticket routing, sentiment and language detection all start from word counts. Naive Bayes trains in seconds on millions of documents and needs no feature scaling.',
      'CountVectorizer turns each text into word counts. MultinomialNB learns P(word | class) with smoothing α and the class priors. predict_proba then gives the class probabilities for new texts.')}
 {run('multinomial_text')}
+<p>Two lines, and the text classifier is finished. One takes the words apart, the other counts and multiplies. &ldquo;free money now&rdquo; gets 88 per cent spam, &ldquo;lunch meeting&rdquo; 89 per cent good.</p>
+<p>The third is the most interesting one, &ldquo;claim free lunch&rdquo;. Two suspicious words and one friendly one. The result is 69 per cent spam. The model hesitates, and it is right to do so.</p>
+<p>This little method was the reason why e-mail remained usable at all in the early years of this century. Millions of people clicked on &ldquo;this is spam&rdquo;, and with every click a few word counts were increased by one. Training took no time. That is still its greatest strength today. If a new example comes in, one adds one to a few counters, and it is done.</p>
 {note('The hand made filter gave 0.871 for "free money now" and scikit-learn gives 0.882. The difference is the vocabulary: CountVectorizer ignores one letter words like "a" by default, so it has 17 words instead of 18, which changes the smoothing slightly. Always check what the tokeniser keeps.', 'tip')}
 ''', kw=['MultinomialNB', 'text classification', 'CountVectorizer', 'word counts', 'spam filter', 'tokeniser'])
 
 K.lesson('smooth', 'Smoothing and log probabilities', f'''
+<h3>The word that has never occurred</h3>
+<p>A young policeman has 20 years of files. In them there is not one case in which a burglar wore a yellow hat. Now a witness reports a burglar with a yellow hat. He concludes: &ldquo;Impossible. This has never happened. So it was not a burglar.&rdquo;</p>
+<p>That is nonsense, of course. &ldquo;I have never seen it&rdquo; is not the same as &ldquo;it does not exist&rdquo;. But naive multiplication makes precisely this mistake. If one of the factors is 0, the whole product is 0, no matter what all the other clues say.</p>
 {wwh('<b>Laplace smoothing</b> adds a small count &alpha; (usually 1) to every word in every class. <b>Log probabilities</b> add logs instead of multiplying tiny numbers.',
      'Without smoothing, a word that never appeared in ham during training gets P(word | ham) = 0, and one such word makes the whole ham score 0, no matter how hammy the rest of the message is. Without logs, multiplying hundreds of small probabilities underflows to exactly 0.0 on a computer, as the program shows.',
      'Smoothed P(w | c) = (count(w, c) + &alpha;) / (total words in c + &alpha;V), where V is the vocabulary size. Compare classes by log P(c) + &Sigma; log P(w | c). scikit-learn does both for you.')}
+<p>The remedy is touchingly simple. One pretends that one has seen every word once more than one really has. Then nothing is ever exactly 0. A never seen word now has a small chance instead of none at all. This is smoothing, and it goes back to Laplace, who thought about whether the sun would rise tomorrow.</p>
 {run('log_probabilities')}
+<p>The second problem is one of the computer. An e-mail with 400 words means 400 multiplications by small numbers. The true result has 800 zeros after the point. The computer cannot write that down. It says <code>0.0</code>, and with spam it says 0.0 too, and then nobody has won.</p>
+<p>So one adds up the logarithms. Minus 1,842.07 is quite an ordinary number. And whoever had the larger product also has the larger sum. You know this trick from the chapter on probability. It is in practically every program in this field.</p>
 {fx('Laplace (add alpha) smoothing', 'P(w | c) = (n<sub>w,c</sub> + &alpha;) / (n<sub>c</sub> + &alpha;V)', 'Every word gets a small chance, so no probability is ever 0.', key=True)}
 ''', kw=['Laplace smoothing', 'additive smoothing', 'alpha', 'zero probability', 'log probabilities', 'underflow'])
 
 K.lesson('gauss', 'Gaussian naive Bayes for numbers', f'''
+<h3>Two flocks of birds</h3>
+<p>On a lake there are two kinds of ducks. One weighs about 300 grams, the other about a kilo. The small ones are all very similar. The large ones vary a lot. A ringer catches a duck with 520 grams. Which kind is it?</p>
+<p>It is nearer to 300 than to 1,000. And yet it is probably one of the large ones. A small one with 520 grams would be a sensation, since they never deviate by so much. With the large ones there are always a few slender ones.</p>
+<p>So the distance to the middle is not enough. One needs to know how much a group is usually spread out. This is what the bell from the probability chapter does. Each class gets its own, with its own middle and its own width.</p>
 {viz('mlgnb')}
+<p>Move the control for the new value slowly from left to right in the animation. The left bell is narrow and tall, the right one wide and low. At 2.4 something remarkable happens. The value is nearer to the left group, and nevertheless the right one can win. That is the duck with 520 grams.</p>
 {wwh('<b>GaussianNB</b> handles numeric features by fitting a normal (bell) curve per feature and per class. P(x<sub>j</sub> | c) is the height of that curve at the feature value.',
      'Measurements such as length, weight or blood pressure are numbers, not counts. Gaussian naive Bayes gives a fast probabilistic classifier for them with just a mean and a variance per feature and class.',
      'For each class and feature, compute the mean &mu; and variance &sigma;<sup>2</sup> from the training data. For a new example, multiply the prior by the normal density of every feature value, and normalise.')}
 {run('gaussian_iris')}
+<p>Training here means: calculate one mean and one variance for each class and each feature. Nothing more. With the irises this gives 95.3 per cent, practically the same as much more complicated methods.</p>
+<p>Look at the last line. A petal of 4.8 centimetres. The means are 4.26 and 5.55. 83 per cent for the middle kind, 17 for the large one, 0 for the small one. For the small one, with a mean of 1.46 and a tiny spread, this flower is as impossible as an elephant in the duck pond.</p>
 {fx('Gaussian likelihood', 'p(x<sub>j</sub> | c) = (1 / &radic;(2&pi;&sigma;<sub>jc</sub><sup>2</sup>)) exp(&minus;(x<sub>j</sub> &minus; &mu;<sub>jc</sub>)<sup>2</sup> / (2&sigma;<sub>jc</sub><sup>2</sup>))', 'One mean and one variance per feature and class.', key=True)}
 ''', kw=['GaussianNB', 'Gaussian naive Bayes', 'normal distribution', 'class mean', 'class variance', 'numeric features'])
 
 K.lesson('kinds', 'Which naive Bayes to use', f'''
+<h3>Three siblings with the same way of thinking</h3>
+<p>The calculation is always the same: multiply the clues. What is different is what a clue is.</p>
+<p>If one counts how often a word occurs, one takes the multinomial sibling. If it is only about whether something is there, the Bernoulli one. With measured values the Gaussian one.</p>
 {run('bernoulli_words')}
+<p>There is one fine difference that is worth knowing. For Bernoulli the absence of a word is a clue too. &ldquo;In this message there is no &rsquo;meeting&rsquo;, and with friendly ones it often is there.&rdquo; The multinomial one does not notice anything of the kind. It only looks at what is there.</p>
+<p>You know this from everyday life. The dog that did not bark in the night. Whoever thinks of that is thinking like Bernoulli.</p>
 {table(['Model', 'Features', 'P(x<sub>j</sub> | c)', 'Typical use'], [
     ['MultinomialNB', 'Counts (how many times)', 'Share of counts', 'Text with word counts or TF-IDF'],
     ['BernoulliNB', '0 or 1 (present or not)', 'Chance the feature is present, and absent words count too', 'Short texts, binary flags'],
@@ -192,15 +224,23 @@ K.lesson('kinds', 'Which naive Bayes to use', f'''
 ''', kw=['BernoulliNB', 'MultinomialNB', 'GaussianNB', 'CategoricalNB', 'ComplementNB', 'choosing naive Bayes'])
 
 K.lesson('limits', 'Strengths and weaknesses', f'''
+<h3>The gossip at the well</h3>
+<p>In a village one woman tells three neighbours that the baker is closing down. The three tell it on. In the evening you hear it from four people. &ldquo;Four independent people say so, then it must be true!&rdquo; No. It was one source, and you have counted it four times.</p>
+<p>That is the price of being naive. &ldquo;Free&rdquo;, &ldquo;free!!!&rdquo; and &ldquo;FREE&rdquo; are practically the same clue. The method treats them as three independent witnesses, and becomes three times as certain.</p>
 {wwh('Naive Bayes is fast and data efficient, but its probabilities are usually <b>overconfident</b>, and it cannot learn interactions between features.',
      'Correlated features are counted as if they were separate evidence. "free", "FREE" and "free!!!" all say the same thing, but naive Bayes multiplies them in three times, pushing probabilities towards 0 or 1.',
      'Use naive Bayes for its ranking and speed, not for exact probabilities. If you need trustworthy probabilities, calibrate it (Supervised 4.3). With enough data, a discriminative model like logistic regression usually wins on accuracy.')}
 {run('overconfident')}
+<p>Two sobering lines. For 96.5 per cent of all cases the method says that it is more than 99 per cent sure. And 11 times out of 171 it was very sure and wrong. If somebody claims to be 99 per cent sure and is wrong in more than 6 per cent of the cases, one should not believe their percentages.</p>
+<p>The important thing is: the order is usually right all the same. Whatever gets the larger number is usually the right one. So you can rely on the answer to &ldquo;which one&rdquo;, and not on the answer to &ldquo;how sure&rdquo;.</p>
 {run('nb_vs_logistic')}
+<p>The second program compares it with logistic regression, with more and more data. With 30 rows the two are nearly level, 91.6 and 92.3. After that logistic regression goes on learning, up to 95.9, and naive Bayes stays at about 92. It has nothing more to learn. Its picture of the world is too simple for any more examples to help it.</p>
+<p>An honest table. In textbooks one often reads that naive Bayes is better with little data. Here, with ten rows, it is even worse. Whether it is true depends on the data. So try it out.</p>
 {note('On this numeric dataset logistic regression is better at every training size. Naive Bayes stays close at 30 rows and needs no iterations at all. Ng and Jordan (2002) showed that naive Bayes reaches its best error with fewer examples, while logistic regression reaches a lower best error with more examples, so naive Bayes shines when data is tiny and its assumptions roughly hold, as with text.', 'tip')}
 ''', kw=['overconfidence', 'correlated features', 'calibration', 'generative vs discriminative', 'Ng and Jordan', 'data efficiency'])
 
 K.lesson('versus', 'Naive Bayes compared', f'''
+<h3>Three ways of seeing the world</h3>
 {versus('Three classifiers side by side', ['', 'Naive Bayes', 'Logistic regression', 'KNN'], [
     ['Type', 'Generative (models P(x | y))', 'Discriminative (models P(y | x))', 'Instance based'],
     ['Training', 'One pass of counting', 'Iterative optimisation', 'None'],
@@ -209,9 +249,12 @@ K.lesson('versus', 'Naive Bayes compared', f'''
     ['Feature interactions', 'No', 'Only if you add them', 'Yes'],
     ['Probabilities', 'Overconfident', 'Well calibrated', 'Rough (share of votes)']],
     'naive Bayes is the fastest strong baseline for text, and logistic regression is usually better when data is plentiful.')}
+<p>There is a nice way of keeping them apart. Naive Bayes learns what a typical one looks like, a typical spam message, a typical friendly one. It could even make one up. Logistic regression only learns where the border is. And the neighbours learn nothing at all, they look it up.</p>
+<p>If you have to have a text classifier by this evening, take naive Bayes. It is written in five minutes, trained in one second, and it gives you a number that everything that you build later has to beat. If the large language model is only 2 per cent better than it, then you should think about the electricity bill.</p>
 ''', kw=['naive Bayes vs logistic regression', 'naive Bayes vs KNN', 'generative', 'discriminative'])
 
 K.lesson('maths', 'The maths, all in one place', f'''
+<h3>Everything on one card</h3>
 {fxs(fx('Bayes rule', 'P(c | x) = P(x | c) P(c) / P(x)', 'P(x) is the same for every class, so it can be ignored when comparing.', key=True),
      fx('Naive assumption', 'P(x<sub>1</sub>, ..., x<sub>d</sub> | c) = &Pi;<sub>j</sub> P(x<sub>j</sub> | c)', 'Features independent given the class.', key=True),
      fx('Multinomial likelihood', 'P(w | c) = (n<sub>w,c</sub> + &alpha;) / (n<sub>c</sub> + &alpha;V)', 'Smoothed word share.', key=True),
@@ -223,15 +266,27 @@ K.lesson('maths', 'The maths, all in one place', f'''
     'P(money | spam) = 3/32 = 0.0938, P(money | ham) = 2/32 = 0.0625. Same numbers for "now".',
     eq('spam: 0.5 &times; 0.0938<sup>3</sup> = 4.12 &times; 10<sup>&minus;4</sup>, ham: 0.5 &times; 0.0312 &times; 0.0625<sup>2</sup> = 6.1 &times; 10<sup>&minus;5</sup>'),
     'P(spam | message) = 4.12 / (4.12 + 0.61) = 0.871, as the program prints.'])}
+<p>Do it once with a word of your own. Take &ldquo;lunch&rdquo; and work out the two chances. In spam it never occurs, so 0 plus 1 through 32. In the good ones twice, so 3 through 32. A single word, and the odds are already three to one for the friendly side.</p>
 {deep('Naive Bayes is a linear classifier', '<p>For multinomial or Bernoulli naive Bayes with two classes, the log odds log P(spam | x) &minus; log P(ham | x) = log(P(spam)/P(ham)) + &Sigma;<sub>j</sub> x<sub>j</sub> log(P(w<sub>j</sub> | spam)/P(w<sub>j</sub> | ham)), which is linear in the counts x<sub>j</sub>. So naive Bayes and logistic regression draw the same kind of boundary. Naive Bayes sets the weights by counting (generative), logistic regression by maximising the conditional likelihood (discriminative). Gaussian naive Bayes with a shared variance per feature is also linear, and with separate variances its boundary is quadratic.</p>')}
+<h3>A second example: the lost property phone of Košice</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>In a tram company near Košice Zuzana sits at the telephone, and people report things they have lost. Everything is written down in one sentence. In the evening each message has to go into one of three trays: &ldquo;clothes&rdquo;, &ldquo;electrical&rdquo;, &ldquo;documents&rdquo;. There are 200 a day.</p>
+<p>She builds a naive Bayes from 900 old, already sorted sentences. On the first evening 91 per cent are right. She looks at the wrong ones. &ldquo;Black case with charger&rdquo;, that went to clothes. Why? &ldquo;Black&rdquo; is a very strong clue for clothes, because nearly every coat is black. And &ldquo;case&rdquo; occurs with documents.</p>
+<p>Then an even stranger one. &ldquo;Lost my jacket jacket jacket, blue, please!!!&rdquo; That one was right. But with a certainty of 99.9999 per cent. &ldquo;It&rsquo;s the same word three times,&rdquo; says Zuzana. &ldquo;It thinks it has three witnesses.&rdquo; She changes it so that every word only counts once per message. Now the percentages are still too high, but not completely ridiculous any more.</p>
+<p>In January there is a new problem. A colleague from the depot sends in a list with 400 pairs of gloves, all of them &ldquo;clothes&rdquo;. After this the program puts nearly everything into the clothes tray. It is not the words. It is the start. Before that a third of all the messages were clothes, and now it is two thirds, because of the list. Zuzana takes the starting values from the real telephone calls of the last month and not from what somebody happened to send. Then it works again.</p>
+<p>In the spring her boss wants to replace the whole thing with something modern. They try it out on a thousand messages. The modern one gets 94 per cent, Zuzana&rsquo;s 92. It costs 40 euros a month and needs the internet. Hers runs on the old computer under the desk. They leave it as it is, and spend the 40 euros on a better headset.</p>
+<h3>A wrong belief: a method with a wrong assumption is useless</h3>
+<p>The assumption that all the clues are independent of one another is always wrong. Everybody knows this, even its inventors did. And yet the method often delivers the right answer. It is enough if the errors lean in the same direction for both sides, or if they are too small to change the order. A map is also wrong. The streets are not yellow, and the town is not flat. One still gets there with it. The question is never whether a model is true. The question is whether it is good enough for what you want to do with it.</p>
 ''', kw=['Bayes formula', 'naive assumption', 'multinomial likelihood', 'Bernoulli likelihood', 'log score', 'linear classifier'])
 
 K.lesson('levels', 'From beginner to expert', f'''
+<h3>From counting to doubting</h3>
 {ladder(
     '<p>Naive Bayes counts how often each clue appears with each answer during training, then multiplies the clues for a new example to see which answer is most likely.</p>',
     '<p>Build text classifiers with CountVectorizer and MultinomialNB, use GaussianNB for numbers and BernoulliNB for binary features, and explain smoothing and log probabilities.</p>',
     '<p>Explain why its probabilities are overconfident, show that it is a linear classifier for text, and compare it with logistic regression using the generative vs discriminative view.</p>',
     '<p>Study the Ng and Jordan learning rate results, Bayesian networks that relax the independence assumption, semi supervised naive Bayes with EM (Nigam and others, 2000), and why naive Bayes classifies well even when its independence assumption is badly wrong (Domingos and Pazzani, 1997).</p>')}
+<p>At first you count words and multiply. Then you know why one always adds one, and why one works with logarithms. Later you recognise when two clues are really only one. And finally you look at a certainty of 99.99 per cent and ask with a smile: &ldquo;And how many of your witnesses were at the same well?&rdquo;</p>
 {grow('Classify a message by multiplying word probabilities.',
       'Pick the right naive Bayes model and build a smoothed text pipeline.',
       'Analyse its bias, calibration and linear form against discriminative models.')}
@@ -314,6 +369,8 @@ K.lesson('leetcode', 'LeetCode practice', leet('<p>Training naive Bayes is count
          kw=['LeetCode', 'hash map', 'counting', 'word frequency', 'tokenising'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<h3>What you should take with you</h3>
+<p>Start with what is usual, then clue by clue. Pretend that they know nothing of each other. Never let a zero in. Calculate with logarithms. Believe the order, but not the percentages. And begin with it whenever it is about text, since you have it finished in five minutes.</p>
 {recap([
     '<b>Naive Bayes</b>: P(c | x) &prop; P(c) &Pi; P(x<sub>j</sub> | c), assuming features are independent given the class.',
     'Training is counting: class priors and per class feature likelihoods. Prediction picks the largest log score.',
@@ -323,6 +380,7 @@ K.lesson('recap', 'Chapter summary', f'''
     'Fast, good with little data and many features, but overconfident and blind to feature interactions.',
     'For text it is a linear classifier, the generative cousin of logistic regression.'],
     'Supervised 2.4 is the support vector machine, which looks for the widest possible gap between classes.')}
+<p>Something for today: the next time your telephone rings, guess before you look who it is. Start with who usually calls at this time. Then add clues: the weekday, whether somebody has a birthday, whether you were waiting for something. Notice which clue changed your opinion the most. That is the word with the highest factor.</p>
 {files('Three tasks: a smoothed word probability, a naive Bayes score with logs, and a Gaussian likelihood.')}
 ''', kw=['summary', 'recap'])
 
