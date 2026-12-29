@@ -317,6 +317,10 @@ K.lesson('get', 'Your first GET request', f'''
 <h3>Always bring a clock</h3>
 {note('Always pass <b>timeout=</b>. requests has no timeout by default, so a server that never answers keeps your program waiting for ever. A number such as timeout=5 is used for connecting and again for each wait while reading.', 'warn')}
 <p>This is the most important box in the chapter, and most people only learn it through damage. Without <code>timeout</code> there is no limit. If the other side picks up and then says nothing, your program waits. Not a minute, but until somebody switches it off. A nightly script that has been hanging in one line since Tuesday is a classic. Get into the habit of writing <code>timeout=5</code> along with it every time, as you put on the seat belt, even for a short journey.</p>
+<h3>Reading documentation without fear</h3>
+<p>The documentation of a service often looks like the manual for an aeroplane. Look for four things and ignore the rest at first.</p>
+<ul><li>The base address, for example <code>https://api.example.com/v1</code>.</li><li>How one shows who one is: a header, a parameter, nothing at all.</li><li>One example of a request with its answer. If there is a line with <code>curl</code>, try exactly this first. If it does not work, the fault is not in your Python.</li><li>The limits: how many calls per minute, how many per day, what it costs.</li></ul>
+<p>Then make the smallest call you can think of. No loop, no class, no function. One line, one answer, and have a look at it. Most people go wrong because they build the whole house first and only then find out that the key does not fit the lock.</p>
 ''', kw=['requests.get', 'params', 'timeout', 'status_code', 'ok', 'headers', 'text', 'content', 'json()', 'url'])
 
 K.lesson('send', 'Sending data: POST, PUT, PATCH and DELETE', f'''
@@ -359,6 +363,10 @@ K.lesson('errors', 'When a call fails', f'''
     'Catch the exact exceptions first and RequestException last, because except blocks are checked from top to bottom.',
     'Log the URL, the status and the error message from the body, so you can find the problem later.',
     'Retry only errors that may go away (timeouts, 429, 502, 503, 504), and only for requests that are safe to repeat.'])}
+<h3>What you should tell the user</h3>
+<p>Your function has caught an error. What now? There are three possibilities, and it depends on who is waiting.</p>
+<p>If a person is sitting in front of it, tell them in one sentence what they can do. &ldquo;The weather service is not answering at the moment. Please try again in a few minutes.&rdquo; If a script is running at night, write it in the log and carry on with the next thing, provided that the next one does not depend on it. If everything depends on it, stop, and stop loudly.</p>
+<p>What helps nobody is an <code>except: pass</code>. Then the program finishes, everybody believes that all is well, and on Friday somebody notices that since Monday nothing has arrived.</p>
 ''', kw=['raise_for_status', 'HTTPError', 'ConnectionError', 'Timeout', 'ReadTimeout', 'JSONDecodeError', 'RequestException', 'error handling'])
 
 K.lesson('session', 'Sessions, cookies and authentication', f'''
@@ -398,6 +406,11 @@ K.lesson('json', 'Working with JSON answers', f'''
 {note('Use data["key"] when the key must be there (a missing key is a bug you want to see), and data.get("key", default) when it is optional. The next chapter shows pydantic, which checks the whole shape of an answer at once.', 'tip')}
 <h3>Getting to know an unknown service</h3>
 <p>If you want to use a new service, do not write a program at once. Open the documentation and look for four things: the address, how one logs in, an example answer, and how many calls are allowed. Then make one call in the interactive window and print it prettily with <code>json.dumps(data, indent=2)</code>. Store this answer in a file. While you are building your program, you can read from the file and do not need to bother the service a hundred times.</p>
+<h3>Dates, money and numbers in an answer</h3>
+<p>Three things in JSON answers deserve a second look.</p>
+<p>Dates come as text. <code>"2026-11-07T09:30:00+05:30"</code> is good, because the offset is included. If it only says <code>"07.11.2026 09:30"</code>, find out which city it refers to before you calculate with it.</p>
+<p>Money sometimes comes as <code>1999</code>. Is that 1,999 euros or 19.99? Many services give the amount in cents, precisely so that there are no rounding errors. It is in the documentation, and whoever does not read it sends out invoices a hundred times too high.</p>
+<p>Long numbers, such as customer numbers, should be text. If they come as a number, then leading zeros are lost, and some programs on the way round off after sixteen digits.</p>
 ''', kw=['JSON', 'json.loads', 'json.dumps', 'indent', 'ensure_ascii', 'dict.get', 'nested data', 'datetime.fromisoformat', 'null'])
 
 K.lesson('maths', 'The maths: round trips, timeouts and limits', f'''
