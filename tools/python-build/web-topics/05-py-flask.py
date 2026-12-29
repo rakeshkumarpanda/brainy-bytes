@@ -303,11 +303,15 @@ server.shutdown()
 ''')
 
 K.lesson('idea', 'What Flask is', f'''
+<h3>The concierge</h3>
+<p>In a large old hotel a concierge sits at the entrance. He does not cook, he does not clean and he does not carry any suitcases. But he knows for every wish whom to send for. &ldquo;A taxi, please.&rdquo; He rings up the driver. &ldquo;Something to eat.&rdquo; The kitchen. &ldquo;Could you wake me at six?&rdquo; He writes it down. And if somebody wants something that does not exist, he says so politely.</p>
+<p>A web program needs such a concierge. Requests come in, each with an address, and somebody has to decide which function is responsible. This is called routing. In addition the request has to be unpacked, the answer packed again, and somebody has to deal with errors. You could write all this yourself, as you did in the chapter on HTTP. Flask does it for you, and it is so small that you can see through it in an afternoon.</p>
 {src('Flask 3.1 documentation (quickstart, API, testing, deploying), Jinja 3.1 template designer documentation and PEP 3333 (WSGI).')}
 {wwh('<b>Flask</b> is a small web framework for Python. You write normal functions and tell Flask which URL each one answers with <b>@app.route</b>. Flask gives every function the <b>request</b> (the URL, the form, the JSON, the cookies) and turns what it returns into an HTTP <b>response</b>. It comes with Jinja templates for HTML pages and a test client.',
      'With only http.server you would parse paths, read bodies, set headers, escape HTML and keep sessions yourself, for every page. That is slow to write and easy to get wrong, for example by letting users inject scripts.',
      'Flask does the repeated work and stays small: routing, request and response objects, templates with automatic escaping, signed session cookies and error handlers. Everything else (database, login, forms) you add with plain Python or extensions, only when you need it. That is why it is called a <b>micro</b>framework.')}
 {viz('pyflask')}
+<p>Pick a request and accompany it. First the page with a template: the request comes in, Flask looks for the right function, the function fetches its data, the template fills in the blanks, and the answer goes out. Then take the login form and see where it differs.</p>
 {versus('Python web frameworks', ['', 'http.server', 'Flask', 'Django', 'FastAPI'], [
     ['Size', 'Standard library, very basic', 'Small core, add what you need', 'Batteries included: ORM, admin, auth, forms', 'Small core focused on APIs'],
     ['Routing', 'Write if statements on self.path', '@app.route("/books/&lt;int:id&gt;")', 'urls.py with path("books/&lt;int:id&gt;/", view)', '@app.get("/books/&#123;id&#125;")'],
@@ -315,10 +319,16 @@ K.lesson('idea', 'What Flask is', f'''
     ['Interface', 'Its own', 'WSGI (sync), async views possible', 'WSGI and ASGI', 'ASGI (async)'],
     ['Good for', 'Learning, tiny tools', 'Small and medium sites, APIs, prototypes', 'Big sites with users, admin and a database', 'Fast JSON APIs with automatic docs']],
     'Learn Flask first: you see every moving part. Django (step 4) then shows what a full framework adds, and FastAPI (step 5) what type hints add for APIs.')}
+<h3>What &ldquo;micro&rdquo; means</h3>
+<p>Flask calls itself a micro framework. That does not mean that it is only good for small things. It means that it makes few decisions for you. No database is prescribed, no way of logging in, no particular folders. This is pleasant if you want to learn, because nothing happens behind your back. And later, with something large, it means that you have to decide yourself. Django does it the other way round, and you will get to know it in two chapters.</p>
 ''', kw=['Flask', 'web framework', 'microframework', 'WSGI', 'route', 'view function', 'request', 'response', 'Jinja', 'Django', 'FastAPI'])
 
 K.lesson('routes', 'Routes and URLs', f'''
+<h3>Signposts</h3>
 {run('routes')}
+<p><code>@app.route("/")</code> is a decorator, and you know those already. Here it does something very simple. It writes a line in a list: "If somebody asks for <code>/</code>, call <code>home</code>." At the end of the output you can see this list.</p>
+<p>Now go through the calls.</p>
+<ul><li><code>/hello/Ann</code> fits <code>/hello/&lt;name&gt;</code>. The angle brackets are a gap, and whatever stands there lands in the parameter <code>name</code>.</li><li><code>/hello/&lt;i&gt;Ann</code> contains signs that a browser would take for formatting. <code>escape</code> turns them into harmless characters. More about this in a moment.</li><li><code>/add/2/40</code> gives 42. <code>&lt;int:a&gt;</code> only lets numbers through and turns them into real numbers.</li><li><code>/add/2/x</code> gives 404. There is no such address, because x is not a number. The function was not even called.</li><li>DELETE on <code>/books</code> gives 405. The address exists, but this verb is not permitted here.</li></ul>
 {table(['Converter', 'Matches', 'Gives the view'], [
     ['&lt;name&gt; or &lt;string:name&gt;', 'Any text without a slash', 'str'],
     ['&lt;int:id&gt;', 'Whole numbers such as 42', 'int'],
@@ -327,10 +337,16 @@ K.lesson('routes', 'Routes and URLs', f'''
     ['&lt;uuid:key&gt;', 'A UUID', 'uuid.UUID']])}
 {note('Build links with <code>url_for("hello", name="Bob")</code> and never by hand. If you rename a URL later, every link still works, and url_for escapes special characters for you. Extra arguments become the query string, as with page=3 above.', 'tip')}
 {note('A route answers only GET (and HEAD, OPTIONS) unless you pass methods=. A wrong method gives <b>405 Method Not Allowed</b>, a URL that matches no rule gives <b>404 Not Found</b>.', 'exam')}
+<h3>Trying things out without a server</h3>
+<p>Did you notice <code>app.test_client()</code>? No server was started here and no browser opened. The test client hands the request directly to the concierge. This is quick and works everywhere, and it is how you will test your programs later. For the first attempts it is often even more pleasant than clicking around, because you can see everything one below the other.</p>
 ''', kw=['route', '@app.route', 'converter', 'int converter', 'url_for', 'methods', 'url_map', 'endpoint', '404', '405', 'escape'])
 
 K.lesson('request', 'The request and the response', f'''
+<h3>Unpacking the envelope</h3>
+<p>The visitor brings something along. Perhaps it stands in the address, perhaps in a form, perhaps as JSON. Flask puts it on a table for you, and this table is called <code>request</code>.</p>
 {run('request_response')}
+<ul><li><code>request.args</code> is what stands behind the question mark. With <code>type=int</code> and a default value, <code>page=abc</code> becomes a 1 and not a crash.</li><li><code>request.form</code> are the fields of a form.</li><li><code>request.get_json(silent=True)</code> is the JSON body, or None if it is not one.</li></ul>
+<p>Notice something about all three: there is a plan for the case that something is missing. What comes from outside can be missing, wrong or complete nonsense. Never write <code>request.args["q"]</code> if you are not prepared for it not being there.</p>
 {table(['On request', 'Holds', 'Example'], [
     ['request.args', 'The query string, like a dict', 'request.args.get("page", 1, type=int)'],
     ['request.form', 'Fields of an HTML form', 'request.form["user"]'],
@@ -338,6 +354,9 @@ K.lesson('request', 'The request and the response', f'''
     ['request.files', 'Uploaded files', 'request.files["photo"].save(path)'],
     ['request.headers, cookies', 'Headers and cookies', 'request.headers["User-Agent"]'],
     ['request.method, path, url', 'The method and the address', '"POST", "/login"']])}
+<h3>What may be returned</h3>
+<p>The other direction is just as convenient. Return a text, and it becomes a page. Return a dictionary, and it becomes JSON. Return a pair, and the second part is the stamp: <code>{{"error": "send JSON"}}, 400</code>.</p>
+<p><code>redirect</code> says &ldquo;go over there please&rdquo;. <code>abort(403)</code> stops in the middle of the function. And with <code>@app.errorhandler(404)</code> you decide what somebody sees who has lost their way. A good 404 page is like a friendly person at the wrong door: &ldquo;There is nobody of that name here, but try the house next door.&rdquo;</p>
 {table(['A view returns', 'Flask sends'], [
     ['A str', '200 with Content-Type text/html'],
     ['A dict or a list', '200 with JSON (keys sorted by default)'],
@@ -349,7 +368,12 @@ K.lesson('request', 'The request and the response', f'''
 ''', kw=['request.args', 'request.form', 'get_json', 'request.files', 'headers', 'make_response', 'jsonify', 'redirect', 'abort', 'errorhandler', 'status code'])
 
 K.lesson('templates', 'Templates with Jinja', f'''
+<h3>The certificate with the blank lines</h3>
+<p>A sports club prints certificates. &ldquo;______ has reached ______ place in ______.&rdquo; Nobody writes a new certificate for each child. One has a printed sheet and fills in the blanks.</p>
+<p>If you stick together HTML with f-strings in Python, you are writing each certificate by hand. After three pages you will no longer know your way around. A template is the printed sheet. In Flask the filling-in is done by a language called Jinja.</p>
 {run('templates')}
+<ul><li><code>{{{{ user }}}}</code> is a blank. What is in <code>user</code> goes here.</li><li><code>{{% for book in books %}}</code> repeats a piece for each book.</li><li><code>{{% if ... %}}</code> shows something only sometimes. &ldquo;Emma&rdquo; from 1815 gets the addition &ldquo;classic&rdquo;.</li><li><code>|upper</code> is a filter. It changes the value on the way to the paper.</li><li><code>{{% else %}}</code> with a loop is a pleasant detail: it appears when the list was empty. &ldquo;No books yet&rdquo; is much friendlier than an empty page.</li></ul>
+<p>And <code>{{% extends "base.html" %}}</code> is the letterhead. The frame of all the pages stands in one file, with gaps for the title and the contents. Each page only fills the gaps.</p>
 {table(['Jinja', 'Does', 'Example'], [
     ['&#123;&#123; value &#125;&#125;', 'Prints a value, HTML escaped', '&#123;&#123; user &#125;&#125;'],
     ['&#123;% for ... %&#125; ... &#123;% endfor %&#125;', 'A loop, with loop.index and an else part for empty lists', 'for book in books'],
@@ -357,24 +381,40 @@ K.lesson('templates', 'Templates with Jinja', f'''
     ['value|filter', 'Changes a value', 'upper, length, default("none"), round(2)'],
     ['&#123;% extends %&#125; and &#123;% block %&#125;', 'One base page, other pages fill its blocks', 'extends "base.html"'],
     ['&#123;% include %&#125;, macros', 'Reuse a part of a page', 'include "nav.html"']])}
+<h3>The guest who writes something else in the field</h3>
+<p>What happens if somebody writes something into the field for the name that is not a name but a piece of a web page? If it were put into the page like this, every other visitor&rsquo;s browser would treat it as part of the page and carry it out. This gap is called cross-site scripting.</p>
+<p>Look at the line with <code>&lt;b&gt;Ann</code>. On the page it says <code>&amp;lt;b&amp;gt;Ann</code>. The browser now shows the signs and does not obey them. Jinja does this for every blank by itself. You do not have to do anything. You only have to refrain from switching it off.</p>
 {note('Jinja <b>escapes</b> every value by default in .html templates, so a name such as &lt;script&gt; is shown as text and never runs. This stops cross site scripting (XSS). Only mark text as safe with |safe when you made it yourself.', 'warn')}
 {scene('a shop with 40 pages', '<p>All 40 pages of a shop share the same header, menu and footer. With template inheritance there is one base.html with a block for the content, and each page only fills that block. Changing the menu means editing one file, not 40.</p>')}
 ''', kw=['Jinja', 'template', 'render_template', 'extends', 'block', 'for loop', 'filters', 'autoescape', 'XSS', 'template inheritance'])
 
 K.lesson('forms', 'Forms, sessions and flash messages', f'''
+<h3>The stamp on the back of the hand</h3>
+<p>At the entrance of the disco you get a stamp on the back of your hand. The doorman does not remember your face. He looks at the stamp.</p>
 {run('forms_session')}
+<p><code>session["user"] = name</code> is this stamp. Flask puts it in a cookie and signs it. With each further request it comes back by itself, and Flask checks the signature.</p>
+<p>Go through the steps. The first visit says &ldquo;Please log in&rdquo;. A wrong password: a message and the form once more. The right one: 302, &ldquo;go to the start page&rdquo;. And there it now says &ldquo;Logged in as ann&rdquo;.</p>
 {steps('How the login works', [
     'GET /login shows the form. The browser sends it back as POST /login with the fields in the body.',
     'The view reads request.form, checks the password and stores the user name in <b>session</b>.',
     'Flask puts the session into a cookie, signed with app.secret_key. The user can read it but cannot change it, because the signature would not match.',
     'The view answers with a <b>redirect</b> (Post, Redirect, Get), so pressing refresh does not send the form again.',
     '<b>flash()</b> stores a short message that the next page shows once.'])}
+<h3>Why there is a redirect after the form</h3>
+<p>Have you ever pressed &ldquo;Reload&rdquo; and been asked whether you want to send the form again? That is because the page was the direct answer to a POST. Whoever says yes orders twice. The trick is old and simple: after every successful POST a redirect. The browser fetches the new page with a GET, and reloading does no harm any more. The pattern is called Post, Redirect, Get.</p>
+<h3>What the stamp does not hide</h3>
 {note('The session cookie is signed, NOT encrypted: the example decodes it and reads the user name. Never put secrets in it, keep secret_key secret and long, and read it from an environment variable.', 'warn')}
+<p>In the output you see it in black and white: the cookie can be read by anybody, <code>{{"user":"ann"}}</code>. The signature only prevents somebody from writing &ldquo;admin&rdquo; there. It is like a sealed glass jar. Nobody can put anything in, but everybody can see what is inside.</p>
 {note('Real forms also need protection against cross site request forgery (CSRF), so another website cannot post forms as your user. The extension Flask-WTF adds a hidden token to every form and checks it.', 'exam')}
+<p>And one more thing about this example: the password stands there in plain text, so that the program remains short. In a real program it never does. One stores a hash, and the chapter on API security shows how that is done.</p>
 ''', kw=['form', 'POST', 'session', 'secret_key', 'signed cookie', 'flash', 'redirect', 'Post Redirect Get', 'CSRF', 'Flask-WTF'])
 
 K.lesson('api', 'A JSON API in Flask', f'''
+<h3>A counter for programs</h3>
+<p>People want pages. Programs want JSON. The same concierge can serve both.</p>
 {run('json_api')}
+<p>Here everything from the chapter on HTTP comes together. A list, one single thing, creating, deleting. The stamps are right: 201 with <code>Location</code> after creating, 404 if it does not exist, 422 if the data is wrong, 204 if there is nothing to say. The second DELETE on the same book gives 404, because it is already gone.</p>
+<p>The function <code>bad_book</code> stands at the goods entrance and checks. &ldquo;year must be a whole number&rdquo;, because &ldquo;1922&rdquo; was sent as a text. Such sentences are gold for the person on the other side.</p>
 {table(['Request', 'View', 'Success', 'Errors'], [
     ['GET /api/books', 'list_books', '200 and a JSON list', ''],
     ['GET /api/books/7', 'get_book', '200 and the book', '404 with a JSON error'],
@@ -382,10 +422,14 @@ K.lesson('api', 'A JSON API in Flask', f'''
     ['DELETE /api/books/1', 'delete_book', '204 with an empty body', '404']])}
 {note('@app.get, @app.post, @app.put, @app.patch and @app.delete are short forms of @app.route with one method. They make an API easier to read.', 'tip')}
 {note('A global dict like BOOKS is fine for learning, but it is lost when the server restarts, and each Gunicorn worker process has its own copy. Real apps keep data in a database, as the next chapter shows.', 'warn')}
+<p>The second box describes something that later costs people a whole weekend. In real operation several copies of your program run side by side. Each has its own dictionary. You create a book, load the page again and it is gone, load it a third time and it is there again. It depends on which copy you happened to get. Data that has to last belongs in a database.</p>
 ''', kw=['JSON API', 'REST', '@app.get', '@app.post', 'status codes', '201', '204', '404', '422', 'validation', 'Location header'])
 
 K.lesson('running', 'Running a Flask app for real', f'''
+<h3>From the rehearsal room to the stage</h3>
 {local('real_server', 'It starts a real web server on your computer and calls it with requests. Install both with <code>pip install flask requests</code>.')}
+<p>When you type <code>flask run --debug</code>, a small server starts on your computer. It restarts itself as soon as you save something, and in the event of an error it shows a page on which you can look around inside the program. It is a rehearsal room.</p>
+<p>This page is wonderful for you and dangerous for everybody else, because one can carry out code on it. The debug mode therefore never belongs on a public server. In addition the small server is not built for many visitors. On the stage a grown-up one takes over, Gunicorn for example, which starts several copies of your program and restarts one that has crashed.</p>
 {steps('From one file to a running site', [
     'Make a virtual environment and install Flask: <code>python3 -m venv .venv</code>, activate it, then <code>pip install flask</code>.',
     'Save the app as app.py and start the development server with <code>flask --app app run --debug</code>. Open http://127.0.0.1:5000 in a browser.',
@@ -395,6 +439,8 @@ K.lesson('running', 'Running a Flask app for real', f'''
 ''', kw=['flask run', 'debug mode', 'virtual environment', 'Werkzeug', 'Gunicorn', 'nginx', 'WSGI server', 'production', 'environment variables'])
 
 K.lesson('maths', 'The maths: workers, time and limits', f'''
+<h3>How many cashiers does the shop need</h3>
+<p>120 customers come per second. Each one is served for 0.2 seconds. How many are standing at a till at the same moment? 120 times 0.2, that is 24. So you need 24 tills. This simple multiplication is called Little&rsquo;s law, and it holds for tills, for motorways and for web servers.</p>
 {fxs(fx('Requests in progress (Little&#39;s law)', 'L = &lambda; &times; W', '120 requests/s, 0.2 s each: 24 requests at the same moment, so at least 24 workers or threads.', key=True),
      fx('Gunicorn starting point', 'workers = 2 &times; CPU cores + 1', '4 cores: 9 worker processes.'),
      fx('Throughput of sync workers', 'requests/s &le; workers / time per request', '9 workers, 50 ms each: 9 / 0.05 = 180 requests/s.', key=True),
@@ -407,9 +453,11 @@ K.lesson('maths', 'The maths: workers, time and limits', f'''
     'Little&#39;s law: 300 &times; 0.05 = 15 requests are in progress at once, so you need at least 15 workers or threads.',
     'CPU limit: each request needs 10 ms of Python, so one process can do at most 100 per second. You need at least 3 processes, for example 4 workers with 4 threads each.',
     eq('workers &times; threads &ge; &lambda; &times; W, and processes &ge; &lambda; &times; CPU time')])}
+<p>It also shows where the screw is. If you halve the time per customer, you need half as many tills. In most web programs the greatest part of the time is waiting for the database, and an index saves more than a new server.</p>
 ''', kw=['Little law', 'workers', 'Gunicorn', 'throughput', 'GIL', 'cookie size', 'error rate', 'capacity planning'])
 
 K.lesson('levels', 'From beginner to expert', f'''
+<h3>From one file to a real site</h3>
 {ladder(
     '<p>Write routes that return text, read the query string, and render a template with a loop.</p>',
     '<p>Handle forms and sessions with redirects and flash messages, build a JSON API with the right status codes, and test it with the test client.</p>',
@@ -417,6 +465,18 @@ K.lesson('levels', 'From beginner to expert', f'''
     '<p>Understand WSGI, the application and request contexts, signed cookies and CSRF, and size a deployment with Little&#39;s law.</p>')}
 {grow('Make pages and simple APIs.', 'Handle forms, sessions and errors.', 'Deploy and scale safely.')}
 {deep('What WSGI is', '<p>WSGI (PEP 3333) is the agreement between Python web servers and frameworks. The server calls app(environ, start_response): environ is a dict with the request, and start_response receives the status and headers. A Flask app is such a callable. That is why the same Flask app runs on Werkzeug, Gunicorn, uWSGI or Waitress without changes. ASGI is the async version that FastAPI and Django channels use.</p>')}
+<h3>A second example: the borrowing cupboard of Ghent</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>In a street in Ghent the neighbours share a cupboard with tools. A drill, a tile cutter, two ladders. There is an exercise book for it, and it is always lying in the wrong place. Noor writes a small page with Flask, forty lines, in one evening.</p>
+<p>On the first weekend old Mr Claes stands before her door. The page says that the drill is free. It is not. His son had borrowed it and pressed &ldquo;reload&rdquo; on the page afterwards, and with that he had returned it and borrowed it once more and returned it again. After the POST Noor had sent the page directly. She builds in the redirect.</p>
+<p>Then somebody borrows a ladder with the name <code>&lt;marquee&gt;Tom&lt;/marquee&gt;</code>, and in the list the name wanders across the screen. The children are thrilled. Noor is not, because she had glued the line together with an f-string and understands that next time it might be something else than a wandering name. All the pages move into templates.</p>
+<p>In spring other streets want to join in. She rents a small server, takes over the command from her own computer and, with it, <code>--debug</code>. For two days any stranger could have carried out code there. A colleague notices it and rings her up. She turns it off, sets a new secret key and starts it with Gunicorn. With three copies running, however, the tools now appear and disappear. The dictionary. On this evening she learns SQLite.</p>
+<p>Today 60 households use it. The page still looks like an exercise book, with lines. Mr Claes had asked for this.</p>
+<h3>A wrong belief: the browser has already checked it</h3>
+<p>&ldquo;The field is marked as a number, so a number comes.&rdquo; It does, as long as somebody uses your page. But a request can be put together by hand, as you did yourself in the chapter on sockets. The checking in the browser is a courtesy for honest people who have made a typing error. The checking on the server is the lock on the door. You need the second one always. The first one is a bonus.</p>
+<h3>What you should take with you</h3>
+<ul><li>Flask is the concierge: address in, function called, answer out.</li><li><code>&lt;int:id&gt;</code> checks and converts at the same time.</li><li>Everything from outside may be missing or wrong. Have a plan for it.</li><li>HTML belongs in templates. Jinja makes values harmless by itself.</li><li>After a successful POST always a redirect.</li><li>The session cookie is signed and can be read by everyone.</li><li>What has to last goes into a database, not into a dictionary.</li><li>Debug mode only on your own computer.</li></ul>
+<p>Something for today: write a page with one form in which one can enter a name and a wish, and a second one that shows all the wishes. Then enter <code>&lt;b&gt;loud&lt;/b&gt;</code> as a wish and see whether it stays quiet.</p>
 ''', kw=['beginner', 'expert', 'WSGI', 'PEP 3333', 'ASGI', 'application context', 'request context'])
 
 lc(434, 'Number of Segments in a String', 'number-of-segments-in-a-string', 'e', 'str.split() with no argument', 'Like counting the words a user typed into a search box. split() with no argument skips any amount of spaces, so empty parts never appear.', r'''
@@ -539,6 +599,7 @@ def calculate(s):
 K.lesson('leetcode', 'LeetCode practice', leet('<p>A web framework is mostly text work: splitting paths into parts, matching prefixes, cleaning input with a stack, finding template parts and evaluating small expressions. These problems practise exactly that.</p>'), kw=['LeetCode', 'strings', 'stack', 'trie', 'parsing', 'expression', 'template expansion'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<h3>The chapter in short</h3>
 {recap([
     'Flask maps URLs to view functions with @app.route. Converters such as &lt;int:id&gt; check and convert parts of the path. url_for builds links.',
     'request gives args, form, get_json(), files, headers and cookies. A view returns a str, a dict or list (JSON), a (body, status) pair, redirect() or abort().',
