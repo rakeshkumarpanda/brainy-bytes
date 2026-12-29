@@ -109,10 +109,15 @@ fn main() {
 ''')
 
 K.lesson('scalar', 'Every value has a type', f'''
-{talk('Rust is a statically typed language. That means the compiler knows the type of every value before the program runs. A type tells the computer how much memory to use and what you can do with a value. Rust has four simple scalar types: integers, floating point numbers, booleans and characters. It also has compound types that group values: tuples and arrays.')}
+<h3>The drawer with the compartments</h3>
+<p>In a kitchen drawer there is an insert with compartments. Forks go here, knives there, and the small one at the front is for teaspoons. A soup ladle does not fit in there, and nobody tries to eat soup with a fork. The compartment says two things at the same time: how much space there is, and what you can do with the thing inside.</p>
+<p>In a program each value lies in such a compartment, and the kind of compartment is called a type. A type fixes how many bytes the value takes up and which actions are possible. You can add two numbers together. You cannot add a number to a yes.</p>
 {wwh('A type says what kind of value something is: a whole number, a decimal, true or false, a letter, or a group of values.',
      'Knowing every type at compile time lets the compiler catch mistakes early and pick the exact amount of memory.',
      'You write the type after a colon, like <code>let age: u8 = 12;</code>, or let the compiler infer it.')}
+<h3>Known before the meal</h3>
+<p>In some languages the program only looks into the compartment when it needs something. If there is a knife in there instead of a fork, it finds out in the middle of the meal. In Rust the whole drawer is checked before the first guest arrives. This is called statically typed: the type of each value is fixed when the program is built.</p>
+<p>You have already seen that you rarely have to write it down. The compiler works it out by itself. But it is always there, and it never changes for as long as the value lives.</p>
 {table(['Group', 'Types', 'Example'], [
     ['Signed integers', '<code>i8 i16 i32 i64 i128 isize</code>', '<code>-7</code>'],
     ['Unsigned integers', '<code>u8 u16 u32 u64 u128 usize</code>', '<code>255</code>'],
@@ -122,11 +127,21 @@ K.lesson('scalar', 'Every value has a type', f'''
     ['Tuple', '<code>(i32, f64, &amp;str)</code>', '<code>(1, 2.5, "hi")</code>'],
     ['Array', '<code>[i32; 5]</code>', '<code>[1, 2, 3, 4, 5]</code>'],
 ])}
+<h3>Reading the table</h3>
+<p>The first four groups are single things: whole numbers with a sign, whole numbers without one, numbers with a decimal point, yes or no, and single characters. These are called scalar types. The last two put several things together, and you will get to them at the end of this chapter.</p>
+<p>The names look like abbreviations from a catalogue, but they follow a simple pattern. A letter says what it is: <code>i</code> for a whole number with a sign (integer), <code>u</code> for one without (unsigned), <code>f</code> for a floating point. The number after it says how many bits there are, that is, how many places for zeros and ones. If you know this, you can read all fourteen names without learning them by heart.</p>
 ''', kw=['types', 'scalar', 'static typing', 'compound'])
 
 K.lesson('ints', 'Integers', f'''
-{talk('An integer is a whole number. The letter i means signed, which can be negative, and u means unsigned, only zero or positive. The number is how many bits it uses. A u8 uses 8 bits and holds 0 to 255. An i8 holds minus 128 to 127. When you do not say, Rust uses i32. isize and usize are as wide as a memory address, 64 bits on most computers today, and usize is the type for lengths and indexes. You can write underscores in numbers to make them readable, like 1 underscore 000.')}
+<h3>The odometer with three wheels</h3>
+<p>Old bicycles sometimes have a small counter on the front wheel, with little number wheels. With three wheels it can show from 000 to 999. That is a thousand different states. If you need more, you need more wheels.</p>
+<p>In a computer the wheels only have two positions, 0 and 1. With 8 of them there are 2 to the power of 8 states, that is 256. If you begin at 0, the highest number is therefore 255 and not 256, because the zero also needs a place. This is <code>u8</code>.</p>
+<p><code>i8</code> has the same 256 states but divides them up differently: half for negative numbers, half for zero and the positive ones. This gives minus 128 to plus 127. The positive side has one less because the zero sits on that side.</p>
 {run('ints')}
+<h3>Going through the numbers</h3>
+<p>The age is a <code>u8</code>, since nobody will be 256 years old. The temperature is an <code>i32</code>, because it can be below zero. For the population of India <code>u64</code> was taken here, and in the source text it is written as <code>1_428_627_663</code>. The underscores are there only for your eyes. The compiler throws them away, and in the output they are gone.</p>
+<p>The second line shows the largest number that fits in an <code>i128</code>. It has 39 digits. There is no everyday thing for which you need this many, but for encryption it is quite usual.</p>
+<p>The last line shows four ways of writing a number. <code>0xff</code> is counting with 16 digits and gives 255. <code>0o77</code> is counting with 8 digits: 7 times 8 plus 7 is 63. <code>0b1111_0000</code> is the wheels directly, and 128 plus 64 plus 32 plus 16 is 240. And <code>b'A'</code> is the number under which the letter A is stored, 65.</p>
 {table(['Type', 'Bits', 'Smallest', 'Largest', 'Typical use'], [
     ['<code>u8</code>', '8', '0', '255', 'Bytes, colour channels, ages'],
     ['<code>i32</code>', '32', '-2,147,483,648', '2,147,483,647', 'The default whole number'],
@@ -135,21 +150,46 @@ K.lesson('ints', 'Integers', f'''
     ['<code>u128</code>', '128', '0', 'about 3.4 &times; 10<sup>38</sup>', 'Very big IDs, cryptography'],
     ['<code>usize</code>', '64 on a 64 bit computer', '0', 'about 1.8 &times; 10<sup>19</sup>', 'Lengths and indexes'],
 ])}
+<h3>Which one should you take</h3>
+<p>If you are not sure, take <code>i32</code>. The compiler does this too if you say nothing. It reaches up to a bit more than two billion, and the computer handles it at full speed.</p>
+<p>There are two exceptions you will meet right away. For lengths and positions in a list Rust always wants <code>usize</code>. This is as wide as an address in the memory, 64 bits on nearly all computers of today, since a list can never be longer than the memory. And for things that will grow, such as money in the smallest coin or points in time, take <code>i64</code>.</p>
+<p>How much does the choice matter for the space? Take a table with 10 million ages. As <code>u8</code> they need 10 million bytes, about 10 megabytes. As <code>i64</code> they need eight times that, 80 megabytes. For a single age this is completely irrelevant. For the table it decides whether everything fits in the fast part of the memory.</p>
 {note('Pick the smallest type that is always big enough. A u8 for a person’s age is fine. A u8 for the number of people in a city is not.', 'tip')}
 ''', kw=['integer', 'i32', 'u8', 'usize', 'isize', 'literal', 'hex', 'binary'])
 
 K.lesson('overflow', 'When a number does not fit: overflow', f'''
-{talk('What happens if a u8 holding 250 gets 10 added? 260 does not fit. In a debug build, Rust stops the program with a panic that says attempt to add with overflow. In a release build it does not check, for speed, and the value wraps around to 4, like a car odometer rolling over. Because silent wrapping can hide bugs, Rust gives you methods that say exactly what you want: checked add gives None when it does not fit, wrapping add wraps on purpose, and saturating add stops at the largest value.')}
+<h3>When the counter goes round</h3>
+<p>The bicycle counter shows 999, and you ride on for another kilometre. All three wheels turn, and it shows 000. The counter is not broken. It has only run out of wheels. But whoever buys the bicycle now believes that it is new.</p>
+<p>This is precisely what happens with whole numbers in a computer. It is called overflow, like a bucket that runs over. In a <code>u8</code> there is 250, and 10 are to be added. 260 would be right. It does not fit.</p>
 {run('boom')}
+<h3>Stopping is the friendly answer</h3>
+<p>The first call works: 200 plus 50 is 250. In the second the program stops with &ldquo;attempt to add with overflow&rdquo;, and the message also says in which line, line 2.</p>
+<p>This is the behaviour of the draft version that you get with <code>cargo run</code>. In the clean copy with <code>--release</code> this check is left out for speed. The number then goes round like the bicycle counter: 260 minus 256 is 4. No message, nothing. That is why such mistakes should show themselves while you are testing, and that is what the draft version is for.</p>
 {run('overflow')}
 {viz('rsint')}
+<h3>Four ways of saying what you want</h3>
+<p>Often you know quite well what is supposed to happen when it no longer fits. Then you say it.</p>
+<p><code>checked_add</code> asks: does it fit. If yes, you get <code>Some</code> with the result, otherwise <code>None</code>. In the last line of the output you see <code>Some(255)</code>, because 250 plus 5 just about fits. Take this one if an overflow is a mistake that you want to react to, for example with money.</p>
+<p><code>wrapping_add</code> deliberately goes round, and 4 comes out. You need this for counters that are supposed to begin again, and for calculating checksums.</p>
+<p><code>saturating_add</code> stops at the end and gives 255. This is what the volume control does: if you turn further than loud, it stays loud. It does not jump to quiet.</p>
+<p><code>overflowing_add</code> gives you both, the 4 and a <code>true</code> that says that it went round.</p>
+<p>In the animation you can choose the type, both numbers and the operation yourself. Try 3 minus 5 with <code>u32</code>. The result would be minus 2, and a type without a sign cannot hold that. Many people stumble over this one, as subtracting does not look dangerous.</p>
 {scene('Ariane 5 and the number that did not fit', '<p>On 4 June 1996 the first Ariane 5 rocket broke up 37 seconds after launch. Software converted a 64 bit floating point value about horizontal speed into a 16 bit signed integer. The value was too big, the conversion failed, and the guidance system shut down. A clear rule about what happens when a number does not fit, plus a test, would have saved the rocket. In Rust you choose: <code>checked</code>, <code>wrapping</code>, <code>saturating</code> or <code>try_from</code>.</p>')}
+<h3>What Ariane 5 has to do with your program</h3>
+<p>It was not a programming beginner who made that mistake. The piece of software came from the previous rocket, where the number had always been small enough. The new rocket flew a different course, and the number got larger. The assumption had been right for years, and it was written down nowhere.</p>
+<p>This is the usual way in which overflows come about. When it is being written, everybody knows that the number will never get that big. So a good question for every <code>u8</code> and every <code>as</code> in your code is: who says so, and will it still be true in five years.</p>
 {note('Overflow is not undefined behaviour in Rust, unlike signed overflow in C. Debug builds panic and release builds wrap, both well defined. You can turn the checks on in release with overflow-checks = true in Cargo.toml.', 'exam')}
 ''', kw=['overflow', 'checked_add', 'wrapping_add', 'saturating_add', 'panic', 'Ariane 5'])
 
 K.lesson('floats', 'Floating point numbers and maths', f'''
-{talk('Numbers with a decimal point are floating point numbers. Rust has f32 and f64, and f64 is the default because it is more precise and just as fast on modern computers. Floating point cannot store most decimals exactly, so 0.1 plus 0.2 is not exactly 0.3. Compare floats with a small tolerance instead of double equals. Dividing two integers drops the remainder, so 7 divided by 2 is 3. The percent sign gives the remainder.')}
+<h3>A third of a litre</h3>
+<p>You have a measuring jug with marks at every tenth of a litre and are supposed to measure out a third of a litre. You can come close. 0.3 is a bit too little, 0.33 would be better if there were finer marks, but however fine the marks are, a third never falls exactly on one of them.</p>
+<p>Computers have this trouble with numbers where we would not expect it. Their marks are halves, quarters, eighths, sixteenths and so on. A half fits exactly. A tenth never does. So for 0.1 the computer takes the nearest mark, and this is a tiny bit off.</p>
 {run('floats')}
+<h3>The famous line</h3>
+<p>0.1 plus 0.2 gives 0.30000000000000004. Both numbers were a tiny bit off, and in adding them the errors came together. The deviation sits in the seventeenth place. For the weight of a parcel this is completely irrelevant. For the question &ldquo;is this equal to 0.3&rdquo; it is not, and this is why the third line says <code>false</code>.</p>
+<p>The fourth line shows what to do about it. Do not ask whether two such numbers are equal. Ask whether they are close enough together: subtract one from the other, take away the sign with <code>abs()</code>, and see whether the difference is smaller than a billionth.</p>
+<p>Below this you see the difference between whole and decimal. <code>7 / 2</code> is 3, since with whole numbers the remainder falls under the table. <code>7.0 / 2.0</code> is 3.5. The decimal point decides, and not whether the result would come out nicely.</p>
 {table(['Expression', 'Result', 'Why'], [
     ['<code>7 / 2</code>', '3', 'Integer division drops the fraction'],
     ['<code>7.0 / 2.0</code>', '3.5', 'Float division'],
@@ -158,38 +198,82 @@ K.lesson('floats', 'Floating point numbers and maths', f'''
     ['<code>1.0 / 0.0</code>', 'inf', 'Floats have infinity. Integer division by zero panics'],
     ['<code>0.1 + 0.2 == 0.3</code>', 'false', 'Binary floats cannot store 0.1 exactly'],
 ])}
+<h3>Numbers that are not numbers</h3>
+<p>In the fifth row you see <code>inf</code>, infinite. If you divide 1.0 by 0.0, the program does not stop. With whole numbers it would, as there is no value for infinity there.</p>
+<p>And there is one more that is not in the table: <code>NaN</code>, &ldquo;not a number&rdquo;. You get it for 0.0 divided by 0.0, or for the square root of a negative number. NaN has a strange property. It is not equal to anything, not even to itself. If something in your calculation becomes NaN, everything that comes after it becomes NaN too. If you see it in a result, look for the first place where it turned up.</p>
 {note('Never store money as f64. Use whole paise or cents in an i64, or a decimal crate such as rust_decimal.', 'warn')}
+<h3>Why money is counted in whole coins</h3>
+<p>Let us calculate what goes wrong. A cash desk adds up 0.10 ten times. You expect 1.0. With floating point numbers 0.9999999999999999 comes out. If the program now asks whether the customer has paid enough, the answer is no.</p>
+<p>If you count in the smallest coin instead, then it is ten times 10, and that is exactly 100, always. You only put in the decimal point when you show it on the screen.</p>
 ''', kw=['f64', 'f32', 'float', 'division', 'remainder', 'precision'])
 
 K.lesson('chars', 'bool and char', f'''
-{talk('A bool is either true or false and uses one byte. A char is one Unicode character, written in single quotes. In Rust a char is 4 bytes, so it can hold any letter from any language, symbols and even emoji like the crab. Double quotes make text, a string, which is a different type you meet soon.')}
+<h3>Yes, no, and a single letter</h3>
+<p>A light switch has two positions. The type for this is <code>bool</code>, named after the mathematician George Boole, and it can be <code>true</code> or <code>false</code>. It would only need one bit, but it takes up a whole byte, because a computer cannot give an address to anything smaller. It is like posting a single stamp in an envelope: the envelope is the smallest thing that the post carries.</p>
+<p>A <code>char</code> is a single character. It stands in single quotation marks, <code>'z'</code>. Whatever people write somewhere in the world fits in there: a Greek letter, a Chinese character, a heart, a crab.</p>
 {run('chars')}
+<h3>Why a letter needs four bytes</h3>
+<p>In the first decades of computers one byte was enough for a letter, because people only thought of English. 256 possibilities, and everything had a place. Then the rest of the world joined in. Today there is a list called Unicode with over 150,000 characters, and each one has a number in it. The crab has 129,408, as the output says. This does not fit in one byte, nor in two, since those only reach up to 65,535. So Rust takes four for each <code>char</code>, and there is room for all of them.</p>
+<p>The line with <code>'A' + 2 = C</code> shows that letters are really numbers. A is 65, two more is 67, and that is C. And <code>'7'.is_ascii_digit()</code> is a question to the character: are you a digit. Note that <code>'7'</code> is not the number 7. It is the drawn sign, with the number 55 in the list.</p>
 {note("'a' with single quotes is a char. \"a\" with double quotes is a string slice of type &amp;str. Mixing them up gives error E0308 mismatched types.", 'warn')}
 ''', kw=['bool', 'char', 'Unicode', 'emoji', '4 bytes'])
 
 K.lesson('compound', 'Tuples and arrays', f'''
-{talk('A tuple groups a fixed number of values that can have different types, like a name, an age and marks. You can unpack it with let, or read one part with dot zero, dot one and so on. An array holds a fixed number of values of the same type, like the five weekdays. Its length is part of its type. Arrays live on the stack and Rust checks every index. The empty tuple, written as two round brackets, is called unit. Functions that return nothing return unit.')}
+<h3>The parcel and the egg box</h3>
+<p>There are two ways of putting several things together. In a parcel to your grandmother there are socks, a letter and a photograph. Three different things, and what matters is which is which. An egg box has places for ten eggs. Everything the same, and what matters is only which place.</p>
+<p>The parcel is a tuple in Rust. The egg box is an array.</p>
 {run('compound')}
+<h3>Taking it apart</h3>
+<p><code>("Asha", 14, 91.5)</code> is a tuple made of a text, a whole number and a decimal number. In the next line it is unpacked into three names. If you need only one part, you write <code>student.0</code> for the first. Counting begins at zero, as nearly everywhere in programming.</p>
+<p>In the array <code>days</code> there are five texts, and <code>days[2]</code> is the third, &ldquo;Wed&rdquo;. <code>[0; 4]</code> is a short form for &ldquo;four times zero&rdquo;, and this is practical if you need a thousand of them.</p>
+<p>The length is a part of the type of an array. <code>[i32; 5]</code> and <code>[i32; 6]</code> are two different types, as different as an egg box for five and one for six. That sounds strict, but this way the compiler knows precisely how much space it needs. If you want a list that grows, you will take <code>Vec</code>, and it comes in the next section.</p>
+<p>The last line shows <code>()</code>, the empty tuple. It is a parcel with nothing in it. It is called unit and is always there when a function has nothing to give back.</p>
+<h3>What happens when you reach too far</h3>
+<p><code>days[7]</code> does not exist. In this case the compiler already sees it, because both the length and the position are written down there, and it refuses to build the program. If the position is only worked out later, the program stops at that point with a clear message, as you saw in chapter 1.1. It never reads what lies next to it.</p>
 {mem('An array <code>[i32; 5]</code> is 5 numbers side by side, 20 bytes, usually on the stack. A tuple stores its parts side by side too, possibly with padding between them. For a list that grows or shrinks, use <code>Vec</code> from Ownership and data 2.3.')}
 ''', kw=['tuple', 'array', 'unit', 'index', 'destructuring'])
 
 K.lesson('cast', 'Converting between types', f'''
-{talk('Rust never changes a type behind your back. Adding an i32 to an i64 is an error until you convert one of them. The keyword as does quick conversions, but it can lose information: 300 as u8 keeps only the low 8 bits and gives 44. The safer way is try from, which returns a Result: Ok if the value fits, Err if it does not. From and into are for conversions that can never fail, like u8 into u32.')}
+<h3>Pouring from one jug into another</h3>
+<p>Pouring a small glass of water into a large jug always works. The other way round you should look first. If you pour without looking, the kitchen is under water, and in the glass there is some of it, only nobody knows how much was lost.</p>
+<p>In a program you often have to turn one kind of number into another. Rust never does this by itself. If you want to add an <code>i32</code> to an <code>i64</code>, the compiler stops and asks you to pour one of them over first. This is annoying at the beginning, but each time you see where something could get lost.</p>
 {run('cast')}
+<h3>Going through the surprises</h3>
+<p><code>300 as u8</code> gives 44. The lowest 8 wheels are kept and the rest is thrown away, and that is 300 minus 256. The <code>as</code> is the pouring without looking.</p>
+<p><code>9.99 as i32</code> gives 9. It is cut off and not rounded. If you want to round, write <code>9.99_f64.round() as i32</code>.</p>
+<p><code>-1 as u8</code> gives 255. In minus 1 all wheels stand at one, and if you read this pattern without a sign, it is 255.</p>
+<p><code>1e10 as u8</code> gives 255 as well, but for a different reason. When coming from a floating point number, <code>as</code> stops at the edge instead of going round. The same little word, two different behaviours. That is one more reason to use it sparingly.</p>
+<p>Then come the two lines with <code>try_from</code>. This is the look into the glass before pouring. For 300 there is an <code>Err</code> with the reason <code>PosOverflow</code>, too large on the positive side. For 200 there is the 200.</p>
 {table(['Way', 'Example', 'Can lose data?'], [
     ['<code>as</code>', '<code>300_i32 as u8</code> is 44', 'Yes, silently'],
     ['<code>From</code> / <code>into()</code>', '<code>u32::from(7_u8)</code>', 'No, only for safe widenings'],
     ['<code>TryFrom</code> / <code>try_into()</code>', '<code>u8::try_from(300)</code> is Err', 'No, it reports the problem'],
     ['<code>parse</code>', '<code>"42".parse::&lt;u8&gt;()</code>', 'No, Err if the text is not a valid number'],
 ])}
+<h3>Which way for which case</h3>
+<p>From small to large, for instance from <code>u8</code> to <code>u32</code>, take <code>from</code> or <code>into</code>. It always works, and because of that the compiler only allows it where nothing can be lost.</p>
+<p>From large to small take <code>try_from</code>, and decide what happens if it does not fit.</p>
+<p>From text take <code>parse</code>.</p>
+<p>And <code>as</code> is left for those cases where you know what you are doing, for example a length as a floating point number for working out an average. If you find <code>as</code> in other people&rsquo;s code, it is a good place to look twice.</p>
+<h3>A second example: the apple harvest in Lana</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>Magdalena runs a small packing station for apples near Lana in South Tyrol. A sorting machine counts the apples of each crate and sends the number to a small program that somebody wrote years ago. There the number was put in a <code>u8</code>. In a crate there were always about 180 apples, and so there was plenty of room.</p>
+<p>This year a small kind of apple comes for the first time, and 290 fit in a crate. The program was built with <code>--release</code>. The display shows 34. 290 minus 256 is 34, and the machine believes that the crate is nearly empty and sends it back to be filled up.</p>
+<p>Magdalena stands in front of a full crate that keeps going round in circles.</p>
+<p>The repair is one word long: <code>u16</code> instead of <code>u8</code>, up to 65,535. But then she talks about it with her nephew, who looks after the program, and they go through all the numbers together. The weight per crate in grams, up to 20,000, a <code>u16</code> is enough. The total weight of a day in grams is up to 40 million, there it takes a <code>u32</code>. The total for the season is 60 times that, 2.4 billion, and that still fits in a <code>u32</code>, but only by a hair, as it ends at 4.29 billion. So they take <code>u64</code> and never have to think about it again.</p>
+<p>And wherever the number comes from outside, <code>try_from</code> now stands in place of <code>as</code>. If it ever does not fit again, the display shows &ldquo;count not possible&rdquo; and not a wrong number that looks right.</p>
 {ladder(
     '<p>Each value has a kind: whole number, decimal, true or false, letter, or a group. Rust always knows which.</p>',
     '<p>Integers come in fixed widths. Overflow panics in debug and wraps in release. Use checked, wrapping or saturating methods to say what you mean, and try_from for conversions that might fail.</p>',
     '<p>f32 and f64 follow IEEE 754. NaN is not equal to itself, so floats implement PartialEq but not Eq, and PartialOrd but not Ord. That is why you cannot call sort on a Vec of f64 directly, you use sort_by with total_cmp.</p>',
     '<p>usize matches the pointer width of the target. On a 64 bit target it is 8 bytes, on wasm32 it is 4. Code that casts usize to u32 must think about such targets, which is why clippy warns about cast_possible_truncation.</p>')}
+<h3>A wrong belief: with 64 bits I am always on the safe side</h3>
+<p>One could simply take <code>i64</code> and <code>f64</code> everywhere. For most small programs this is even a reasonable rule. But it only moves the edge further away, it does not remove it. Seconds multiplied by a billion, for a time in nanoseconds, fill an <code>i64</code> after 292 years. That is far away. Two large numbers multiplied together are there at once: 4 billion times 4 billion no longer fits.</p>
+<p>And with floating point numbers more bits do not help against the measuring jug problem. 0.1 is never exact, no matter how fine the marks are.</p>
 ''', kw=['as', 'try_from', 'From', 'into', 'cast', 'conversion'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<p>Something for today: look for five numbers in your surroundings, such as the number of floors in a building, the temperature outside, the price of a coffee, your telephone number and the distance to the moon in metres. Decide on a type for each. With the telephone number there is a trap: you never calculate with it, and it can begin with a zero. So it is not a number at all but a text.</p>
 {recap([
     '<b>Integers</b>: i8 to i128 (signed), u8 to u128 (unsigned), isize and usize. Default i32.',
     '<b>Overflow</b> panics in debug, wraps in release. Say what you mean with checked, wrapping or saturating.',
