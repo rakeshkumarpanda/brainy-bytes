@@ -119,59 +119,99 @@ print("best cross validated accuracy:", round(grid.best_score_, 3))
 ''')
 
 K.lesson('idea', 'Ask the neighbours', f'''
-{src('James, Witten, Hastie and Tibshirani, An Introduction to Statistical Learning chapters 2.2.3 and 4.7.6, Hastie, Tibshirani and Friedman, The Elements of Statistical Learning chapter 13.3, Cover and Hart (1967), Beyer and others (1999), and the scikit-learn 1.8 user guide section 1.6.')}
+<h3>The mushroom in the basket</h3>
+<p>Somebody comes back from the forest with a basket and holds up a mushroom that he does not know. His grandmother has been collecting for sixty years. She turns it round and says: &ldquo;Show me the others.&rdquo; Then she lays it next to those that she does know. This one looks very similar, and this one too, and that one almost. &ldquo;All three are chanterelles. So this one is a chanterelle as well.&rdquo;</p>
+<p>She has not named a rule. She has not said anything about gills or the shape of the stem. She has only compared, and trusted that things that look alike are alike.</p>
+<p>This is the oldest method in the world, and in machine learning it is called k nearest neighbours, KNN for short. For a new case one looks for the <code>k</code> most similar old ones and asks them. If it is about a kind, they vote. If it is about a number, one takes the average.</p>
+<p>(With real mushrooms please do not do this at home. A poisonous one can look like an edible one, and one wrong vote is enough. We will come back to this weakness.)</p>
 {viz('mlknn')}
+<p>In the animation a new point lies in the middle between A and B. Go through step by step. From the new point the distances to all the others are measured, all of them, without exception. Then they are sorted. Then the nearest three are allowed to vote. Change <code>k</code> to 1 and see whether the answer flips. Then to 9, where nearly everybody has a say. Then drag the point somewhere else by typing in different numbers.</p>
 {wwh('<b>k nearest neighbours</b> (KNN) predicts the class of a new example by finding the k training examples closest to it and taking a majority vote. For numbers, it averages their values instead.',
      'It needs no training and makes no assumption about the shape of the boundary, so it can follow any pattern if there is enough data. It is easy to explain ("these 5 similar customers all left") and it is the idea behind recommendation ("people similar to you liked...") and similarity search.',
      'Store all the training examples. For a new point, compute its distance to every stored example, sort, keep the k smallest, and vote. The two choices that matter are k and the distance measure, and the features must be scaled so that no feature dominates the distance.')}
 {run('knn_by_hand')}
+<p>Eight people with their height, their weight and the size of their T-shirt. Somebody new is 161 centimetres tall and weighs 61 kilograms. The three nearest are at distances of 2.0, 2.24 and 2.83, and all three wear M. So M.</p>
+<p>But look at the fourth in the list, 3.16, an L. It is only slightly further away. If two of the three had been an L, the answer would have been different. The method has no idea how close it was. It only counts hands.</p>
+<p>And notice what is missing from this program. There is no training. No learning, no weights, no loss. The &ldquo;model&rdquo; is the list of eight people itself. This is why it is also called a lazy method. It does all of its work only when somebody asks.</p>
 {scene('choosing a restaurant in a new town', '<p>You do not know the town, so you ask the five people standing closest to you which restaurant is good. If four say "the dosa place", you go there. You did not build any theory of food, you just trusted the nearest opinions. KNN works exactly like that.</p>')}
+{src('James, Witten, Hastie and Tibshirani, An Introduction to Statistical Learning chapters 2.2.3 and 4.7.6, Hastie, Tibshirani and Friedman, The Elements of Statistical Learning chapter 13.3, Cover and Hart (1967), Beyer and others (1999), and the scikit-learn 1.8 user guide section 1.6.')}
 ''', kw=['k nearest neighbours', 'KNN', 'majority vote', 'lazy learning', 'instance based learning', 'distance'])
 
 K.lesson('k', 'Choosing k', f'''
+<h3>How many people do you ask</h3>
+<p>You are in an unfamiliar town and want to know which way it is to the station. If you ask one person, you get a clear answer. But perhaps it is a tourist too. If you ask seven, one wrong answer does not matter, the others outvote it. If you ask the whole town, you will hear what people on the other side of the river think about your question, and that has nothing more to do with you.</p>
+<p>So <code>k</code> is the question of how many people you ask. It is the only real screw that this method has.</p>
 {viz('mlkregions')}
+<p>The second animation colours the whole area according to who would win there. With <code>k = 1</code> it looks like a map after a hundred years of border disputes. Small islands everywhere, every single odd point has its own little kingdom. With larger <code>k</code> the borders become smooth. With a very large one they become too simple. Watch the two numbers while it does so. The one for the training is at 100 per cent right at the start, and it is a lie.</p>
 {wwh('<b>k</b> is the number of neighbours that vote. Small k follows the training data closely, large k smooths it.',
      'k = 1 always gets 100% on the training data, because every point is its own nearest neighbour, but it copies every noisy point (overfitting). A very large k ignores local patterns and predicts the majority class everywhere (underfitting).',
      'Try a range of k values with cross validation and pick the best. For two classes use an odd k to avoid ties. A rule of thumb starting point is k &asymp; &radic;n, but always check with cross validation.')}
 {run('choose_k')}
+<p>Why a lie? With <code>k = 1</code> you ask each point: &ldquo;Who is your nearest neighbour?&rdquo; And the answer is: &ldquo;I am.&rdquo; So it is always right. This says nothing. In the honest test it is 86 per cent. With seven it is 91.3, that is the best value here. With 101 of the 300 points it goes down to 82.</p>
+<p>For two classes one likes to take an odd number, 3, 5 or 7. Then there is no draw. That is not a deep law, it only saves an argument.</p>
 {note('In the program, k = 1 scores 1.0 on training data but only 0.86 in cross validation. The best is around k = 7 (0.913), and k = 101 underfits (0.82). Training accuracy is useless for choosing k.', 'exam')}
 ''', kw=['choosing k', 'k = 1', 'overfitting', 'underfitting', 'bias variance', 'odd k', 'cross validation'])
 
 K.lesson('distance', 'Distance measures and scaling', f'''
+<h3>What does near mean</h3>
+<p>A flat is 300 metres from the school. As the crow flies. There is a railway line in between, and the next bridge is two kilometres away. Is the school near?</p>
+<p>Everything in this method depends on what one means by near. There is no learning that could later put a bad measure right. The measure is the model.</p>
 {wwh('KNN needs a <b>distance</b>. <b>Euclidean</b> is the straight line, <b>Manhattan</b> adds the differences along each axis (city blocks), <b>Minkowski</b> with power p covers both, and <b>cosine</b> compares directions and ignores length.',
      'The distance decides who counts as a neighbour. Euclidean suits measurements in comparable units, Manhattan is less sensitive to one big difference, and cosine suits text and other count vectors where length means "longer document", not "different topic".',
      'Pick the metric that matches what "similar" means for your data. Always scale numeric features first (StandardScaler): income in thousands would swamp age in years. In scikit-learn, set metric and p in KNeighborsClassifier.')}
 {run('distance_metrics')}
+<p>The same two points, measured in several ways. 4.153 as the crow flies, 6.5 along the streets, 3.5 if one only counts the greatest single difference. And 0.9993 for the direction, so practically the same. All are correct. Which one is good depends on what you want to compare.</p>
+<p>The three lines with <code>p</code> show that crow and taxi are basically the same formula, in which only one number is different. The larger <code>p</code>, the more the largest single difference decides.</p>
 {fxs(fx('Minkowski distance', 'd(a, b) = (&Sigma; |a<sub>i</sub> &minus; b<sub>i</sub>|<sup>p</sup>)<sup>1/p</sup>', 'p = 1 Manhattan, p = 2 Euclidean, p &rarr; &infin; Chebyshev (largest difference).', key=True),
      fx('Cosine similarity', 'cos(a, b) = a&middot;b / (||a|| ||b||)', '1 means the same direction. Cosine distance = 1 &minus; cos.', key=True))}
+<p>And now something that you must not forget with this method. Imagine that you are comparing people by height in metres and income in euros. Two people with a difference of 30 centimetres, a giant and a small person, are &ldquo;0.3&rdquo; apart. Two people with 100 euros of difference in income are &ldquo;100&rdquo; apart. For the method the height simply does not exist.</p>
 {note('Foundations 3.2 showed scaling raise KNN accuracy on the wine data from 0.691 to 0.949. Scaling is not optional for KNN.', 'warn')}
 ''', kw=['Euclidean distance', 'Manhattan distance', 'Minkowski', 'Chebyshev', 'cosine similarity', 'feature scaling', 'metric'])
 
 K.lesson('regress', 'KNN for numbers and weighted votes', f'''
+<h3>What will the house cost</h3>
+<p>An estate agent has to value a house. She does not open a book of formulas. She looks at what was sold in the surrounding area last year. &ldquo;The one across the road, 310. Two doors down, 295. The one on the corner was 340, but it has a large garden.&rdquo; Then she takes the middle, and she trusts the one across the road more than the one on the corner.</p>
+<p>That is KNN for numbers. Average instead of vote. And the second half of her sentence is the refinement: whoever is nearer gets more weight.</p>
 {wwh('<b>KNeighborsRegressor</b> predicts a number as the average of the k nearest targets. With <b>weights="distance"</b>, closer neighbours count more (weight 1/d) in both classification and regression.',
      'Many targets are numbers (price, temperature). Distance weighting also helps when the k neighbours are at very different distances: the one right next to the new point should matter more than one far away.',
      'Find the k nearest, then average their targets, optionally weighted by 1/distance. The prediction curve is a smooth staircase that follows the data without any formula.')}
 {run('knn_regression')}
+<p>The data is a wavy line with a little noise. No straight line in the world could follow that. KNN does not mind, since it has no idea that there should be a line. At 1.6 it says 1.01, and the truth is 1.0.</p>
+<p>Equal votes for everybody reach 0.848, with weights by distance it is 0.893. This makes sense at the edges and in curves especially. If one only has neighbours on one side, the near ones ought to count more.</p>
 {fx('Weighted KNN prediction', 'ŷ = &Sigma; (1/d<sub>i</sub>) y<sub>i</sub> / &Sigma; (1/d<sub>i</sub>) over the k nearest', 'If some d<sub>i</sub> = 0, that point’s value is used directly.', key=True)}
+<p>One thing this method can never do: say something that lies outside what it has seen. If the most expensive house in the list cost 500, then it will never say 510. An average cannot be larger than the largest value. The straight line from the first chapter could do that. Sometimes this is an advantage and sometimes a disaster.</p>
 ''', kw=['KNN regression', 'KNeighborsRegressor', 'distance weighting', 'weights distance', 'local average'])
 
 K.lesson('curse', 'The curse of dimensionality', f'''
+<h3>A very large, very empty house</h3>
+<p>Imagine a corridor one hundred metres long with a hundred people in it. There is one about every metre. Everybody has a close neighbour.</p>
+<p>Now a sports field, a hundred by a hundred metres, the same hundred people. It is already rather empty. The next one is about five or ten metres away.</p>
+<p>Now a cube, a hundred metres high as well, and the hundred people float in it. One would have to shout to find anybody.</p>
+<p>With every new direction there is more room, and the same number of people are lost in it. A table with a hundred columns has a hundred directions. This is what is called the curse of dimensionality.</p>
 {wwh('In many dimensions, all points end up at almost the same distance from each other. The nearest neighbour is then hardly nearer than the farthest point, so "nearest" stops meaning "similar".',
      'KNN depends completely on distances. With hundreds of features, most of them noise, KNN gets slow and inaccurate.',
      'The program puts 500 random points in a cube and measures the nearest and farthest distance from a query point. In 2 dimensions the nearest is 30 times closer than the farthest. In 1,000 dimensions the ratio is 0.9: everything is about equally far. Fix it by selecting features or reducing dimensions (PCA, Unsupervised 2.1) before KNN.')}
 {run('curse_of_dimensions')}
+<p>Five hundred points each time. With two dimensions the nearest is 0.04 away and the farthest 1.06. That is a huge difference, &ldquo;near&rdquo; means something. With 1,000 dimensions the nearest is at 12.2 and the farthest at 13.53. Everybody is about equally far away from everybody. The question &ldquo;who is closest to me&rdquo; has an answer, but it does not mean anything any more.</p>
+<p>This is the reason why with pictures and texts one does not simply use KNN on the raw numbers. First a network turns the picture into a short description of a few hundred numbers in which similar things really do lie next to each other. Then one looks for neighbours.</p>
 {deep('How fast the data must grow', '<p>To keep a neighbourhood that holds a fraction r of uniform data in d dimensions, its side must be r<sup>1/d</sup> of the whole range. For r = 1% and d = 10 that is 0.63, so the "local" neighbourhood spans 63% of every feature’s range, which is not local at all. Keeping the same density needs data that grows exponentially in d. Beyer and others (1999) proved that for many distributions the ratio of farthest to nearest distance goes to 1 as d grows.</p>')}
 ''', kw=['curse of dimensionality', 'high dimensions', 'distance concentration', 'PCA before KNN', 'feature selection'])
 
 K.lesson('search', 'Similarity search and tuning', f'''
+<h3>More like this one</h3>
+<p>&ldquo;People who liked this also liked…&rdquo; Behind this sentence there is the same question as with the grandmother and the mushroom. Only nobody votes. One simply wants to see the neighbours.</p>
 {wwh('<b>NearestNeighbors</b> finds the k most similar items without predicting anything. It is the core of "more like this" features. Fast search structures (k-d tree, ball tree) and approximate methods (used in vector databases) avoid comparing against every item.',
      'Brute force KNN compares a query with all n items, which is too slow for millions of items or for answering many queries per second.',
      'k-d trees split the space into boxes so whole boxes can be skipped, and work well up to about 20 dimensions. For embeddings with hundreds of dimensions, approximate nearest neighbour indexes (HNSW, IVF) trade a tiny bit of accuracy for huge speed. For tuning, put the scaler and KNN in a Pipeline and search k, weights and p together with GridSearchCV.')}
 {run('similar_items')}
+<p>Five films, each with three numbers for action, romance and drama. The nearest to &ldquo;Fast Cars&rdquo; is &ldquo;Big Chase&rdquo; at 1.73. The next is &ldquo;Mixed Bag&rdquo; at 7.55. This second one is no longer really similar, it is only the least dissimilar. The method always gives you as many neighbours as you order, even when there are no more. That is why it is worth looking at the distance as well, and not only at the name.</p>
+<p>If one has a hundred million songs and has to compare each of them for every question, it takes too long. So one builds signposts. &ldquo;The ones in this corner cannot possibly be close, do not even look there.&rdquo; The more modern signposts now and then overlook the very nearest one, but they find a very near one in a thousandth of the time. This is exactly what a vector database does, and it sits behind many of the assistants that look things up in documents.</p>
 {run('knn_grid_search')}
+<p>The last program turns all the screws at the same time. How many neighbours, equal or weighted, crow or taxi. 24 combinations with five tests each. The winner is quite unspectacular, 7 neighbours, crow, equal votes. 96.7 per cent. And do not overlook the fact that the scaler is in the pipe. Without it one would be adjusting the tuning of a guitar that is lying in the case.</p>
 ''', kw=['NearestNeighbors', 'similarity search', 'k-d tree', 'ball tree', 'approximate nearest neighbour', 'HNSW', 'vector database', 'GridSearchCV'])
 
 K.lesson('versus', 'KNN compared', f'''
+<h3>The lazy one, the hard-working one and the one with the questions</h3>
 {versus('KNN against a trained model', ['', 'KNN', 'Logistic regression', 'Decision tree'], [
     ['Training time', 'None (just store)', 'Fast', 'Fast'],
     ['Prediction time', 'Slow: compare with all n examples', 'Very fast', 'Very fast'],
@@ -181,9 +221,12 @@ K.lesson('versus', 'KNN compared', f'''
     ['Many features', 'Suffers badly (curse of dimensionality)', 'Fine with a penalty', 'Fine'],
     ['Explanation', 'Shows similar examples', 'Weights and odds ratios', 'Rules']],
     'KNN is a great baseline and similarity tool for small, low dimensional, scaled data.')}
+<p>The most important difference is in the first two rows of the table. Other models work hard once and are then fast for ever. KNN does nothing at first, and then has to go through the entire archive for every question. With 500 rows nobody notices that. With 50 million it is a problem.</p>
+<p>In return it has something that no other has. If a new example comes along, you put it in the list, and that is it. It counts immediately. No new training. And you can always show why: &ldquo;Because of these three here.&rdquo; This is an explanation that anybody can check.</p>
 ''', kw=['KNN vs logistic regression', 'lazy vs eager learning', 'prediction cost', 'memory'])
 
 K.lesson('maths', 'The maths, all in one place', f'''
+<h3>Everything on one card</h3>
 {fxs(fx('KNN classification', 'ŷ = most common class among the k nearest N<sub>k</sub>(x)', 'Majority vote.', key=True),
      fx('KNN regression', 'ŷ = (1/k) &Sigma;<sub>i &isin; N<sub>k</sub>(x)</sub> y<sub>i</sub>', 'Local average.', key=True),
      fx('Euclidean distance', 'd = &radic;&Sigma;(a<sub>i</sub> &minus; b<sub>i</sub>)<sup>2</sup>', 'The default.', key=True),
@@ -194,15 +237,27 @@ K.lesson('maths', 'The maths, all in one place', f'''
     'k = 3: the three nearest are M, M, M.',
     eq('Votes M = 3, L = 0, so the prediction is M'),
     'k = 4 would add an L: votes M = 3, L = 1, still M. The distance 2.0 comes from (163, 61): &radic;((163 &minus; 161)<sup>2</sup> + 0) = &radic;4 = 2.'])}
+<p>In this example <code>k = 4</code> would have brought in the first L, and it would still have remained at M. Three to one. Only from <code>k = 8</code>, when all are allowed to vote, is it four to four, a draw. This also shows that with large <code>k</code> the place where you are standing no longer plays any role at all.</p>
 {deep('Why KNN works in the limit', '<p>As n grows and k grows but k/n shrinks, the k nearest neighbours of x crowd into a tiny ball around x, and their labels become a sample from P(y | x). A majority vote over a growing sample estimates the most likely class, so KNN approaches the Bayes optimal classifier (Stone, 1977). The catch is the rate: in d dimensions the error shrinks like n<sup>&minus;2/(d + 2)</sup> for smooth problems, which is painfully slow when d is large.</p>')}
+<h3>A second example: the weather station of Haarlem</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>In a neighbourhood near Haarlem there is a repair café, and there Joost gets hold of an old weather station for the roof. It has a fault. It measures temperature, air pressure and wind, but the rain sensor is broken. The children of the neighbourhood want to know every morning: will it rain before school is over?</p>
+<p>Joost has a logbook from the previous owner, 700 days, with a tick on the rainy ones. He does not build a model. He writes a tiny program: look for the five most similar days, and say how many of them were wet.</p>
+<p>In the first week it is hardly better than guessing. His neighbour Fenna, who teaches maths, looks at the numbers. Pressure is around 1,013 and temperature around 12. A difference of 10 in pressure is a quite ordinary change of weather. A difference of 10 in temperature is the difference between spring and summer. &ldquo;You are weighing the two as if they were the same thing.&rdquo; They scale. After that it is right on seven out of ten days.</p>
+<p>In November it gets worse again. Fenna finds the reason. In the logbook there are 500 dry days and 200 wet ones, and most of the wet ones are from summer thunderstorms. For a grey November morning there are simply no similar days. The five &ldquo;nearest&rdquo; neighbours are a long way off, but the program does not say so. It says &ldquo;4 of 5 dry&rdquo;, as cheerfully as ever.</p>
+<p>So Joost adds one line. If even the nearest day is further away than a certain distance, then the display shows: &ldquo;I don&rsquo;t know a day like this.&rdquo; The children like this display best of all. On such days somebody goes up to the roof at noon and writes down what it is like. In the following year the program knows November.</p>
+<h3>A wrong belief: no training means no work</h3>
+<p>It sounds wonderful, a method without training. But the work has not disappeared. It has moved. It is in the choice of the columns, in the scaling, in the distance, and in cleaning. A single wrongly labelled example has no effect at all on a straight line with ten thousand points. Here it sits in its place for ever and gives everybody who comes past the wrong answer. Whoever is lazy in learning has to be careful in collecting.</p>
 ''', kw=['KNN formula', 'Cover Hart', 'Bayes error', 'consistency', 'convergence rate', 'complexity'])
 
 K.lesson('levels', 'From beginner to expert', f'''
+<h3>From the vote to the map</h3>
 {ladder(
     '<p>To label something new, find the most similar examples you already know and copy their most common label.</p>',
     '<p>Scale features, choose k with cross validation, pick Euclidean, Manhattan or cosine distance, use distance weights, and run KNN for both classes and numbers.</p>',
     '<p>Explain the bias and variance effect of k, the curse of dimensionality, the cost of prediction, and when to use k-d trees, ball trees or approximate search.</p>',
     '<p>Know the Cover and Hart bound, consistency of KNN, metric learning (learning the distance itself, for example large margin nearest neighbour), and approximate nearest neighbour indexes such as HNSW behind vector databases.</p>')}
+<p>On the first step you count votes. On the second you know why the columns have to be scaled and why a small <code>k</code> lies to itself. Then you understand the empty house with its thousand dimensions. And at the top you see that a great many modern systems, from music suggestions to the search in documents, are basically still doing what the grandmother did with the mushroom. Only their basket is larger, and somebody has thought very hard about what &ldquo;similar&rdquo; is supposed to mean.</p>
 {grow('Predict a class by asking the nearest examples.',
       'Tune k, the metric and weights in a scaled pipeline.',
       'Reason about high dimensions, search structures and the theory of nearest neighbour rules.')}
@@ -296,6 +351,8 @@ K.lesson('leetcode', 'LeetCode practice', leet('<p>KNN is "measure distances, so
          kw=['LeetCode', 'k closest', 'heap', 'Manhattan distance', 'binary search', 'minimum spanning tree'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<h3>What you should take with you</h3>
+<p>Look for the most similar ones and ask them. Always scale beforehand. A small <code>k</code> is nervous, a large one is indifferent, and only an honest test tells you which is right. In many dimensions near means nothing any more. And always look at how far away the neighbours are, because the method will never say by itself that it does not know anybody like that.</p>
 {recap([
     '<b>KNN</b> stores the training data and predicts by a majority vote (classes) or an average (numbers) of the k nearest examples.',
     'Small k overfits (k = 1 is 100% on training data), large k underfits. Choose k by cross validation, odd for two classes.',
@@ -304,6 +361,7 @@ K.lesson('recap', 'Chapter summary', f'''
     'The <b>curse of dimensionality</b>: in many dimensions all distances look alike. Reduce features first.',
     'No training cost but slow predictions, O(n d) per query. k-d trees and approximate search speed it up.'],
     'Supervised 2.3 is naive Bayes, a classifier built straight from Bayes rule and counting.')}
+<p>Something for today: think of a decision that you made recently by comparing. A holiday, a jacket, a doctor. Which three &ldquo;neighbours&rdquo; did you have in mind? According to which two features were they similar to the new case? And was there a third feature that you forgot and that would have changed the choice of neighbours?</p>
 {files('Three tasks: Euclidean distance, a KNN vote, and KNN regression.')}
 ''', kw=['summary', 'recap'])
 
