@@ -71,6 +71,14 @@
 <p>And avoid what changes: prices, dates, the name of the special offer. Otherwise your test turns red on Monday because the marketing department has changed a word.</p>
 <h3>The tick with the strange name</h3>
 <p>&ldquo;Ignore Status&rdquo; is needed if you want an error. Sounds odd, but it is quite normal. You want to check that a page that does not exist really answers with 404 and not with a white page. JMeter sees the 404 and paints it red at once. With this tick you say, &ldquo;Do not judge by the number. I will judge myself.&rdquo; Then you check that the number is 404, and the shield is green.</p>
+<h3>Building one step by step</h3>
+<p>Let us build the check for a sign-in, from the very beginning, since the same five steps fit everywhere.</p>
+<p>First: do it once in the browser and look at the page that comes. It says &ldquo;Hello, Asha&rdquo; at the top.</p>
+<p>Second: do it wrong once on purpose, with a wrong password. Look at this page as well. It says &ldquo;Name or password is not right&rdquo;, and at the top there is no greeting. So &ldquo;Hello&rdquo; is a good text to look for. The word &ldquo;Asha&rdquo; would be good as well, but in the test each user will have a different name.</p>
+<p>Third: right-click on the request, Add, Assertions, Response Assertion. Field to Test: Text Response. Rule: Substring. In the list, press Add and type Hello.</p>
+<p>Fourth: let it run once with the right password. Green.</p>
+<p>Fifth, and this is the step that hardly anybody does: let it run once with the wrong password. It has to turn red. If it stays green, then your check does not check anything, and you would have trusted it for the next two years.</p>
+<p>An alarm at home is tested in the same way. One does not only look at whether the small lamp is on. One opens the window and listens.</p>
 <nav class="cv-lnav"></nav></article><article class="cv-lesson" id="others" data-l="others" hidden><div class="cv-lno">Lesson 3 of 7</div><h2>JSON, Duration, Size and script assertions</h2>
 <h3>The specialists</h3>
 <p>In a hospital there is the family doctor who looks at everything, and there are specialists. If it is about the heart, one goes to the one for hearts. The Response Assertion is the family doctor. For some questions there is somebody better.</p>
@@ -108,6 +116,12 @@ Tidying up ...    @ &lt;time&gt;
 <div class="cv-code" data-k="err"></div><div class="py-dlrow"><a class="py-dl" href="./files/jm-assert/err.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 err.py</code>.</span></div>
 <h3>The error rate</h3>
 <p>The program divides five samples of which three have failed. 60%. And below it, sorted by name: the slow page twice, product 2 once. Always make this second step. 60% sounds as if everything was collapsing. &ldquo;Two times the slow page&rdquo; is a task for one single person.</p>
+<h3>What you do with such a list on Monday morning</h3>
+<p>Suppose that this was a real test, and you have to say something about it at nine. Do not begin with the percentage. Sort the errors into three piles.</p>
+<p>First pile: my own test is wrong. Product 2 belongs here. You correct the expectation, and nobody needs to know about it.</p>
+<p>Second pile: the system does something wrong. A 500, a wrong price, an empty list. This goes to the developers, with the name of the request, the time and the message.</p>
+<p>Third pile: the system is right but slow. The slow page belongs here. This is not an error in the usual sense. It is a question to the people who set the target: is 363 ms too long for this page or not?</p>
+<p>If you go into the meeting with three piles, it takes ten minutes. If you go in with &ldquo;28.57% errors&rdquo;, it takes an hour, and at the end nobody knows who has to do something.</p>
 <nav class="cv-lnav"></nav></article><article class="cv-lesson" id="cost" data-l="cost" hidden><div class="cv-lno">Lesson 5 of 7</div><h2>Scope, order and cost</h2>
 <h3>The customs officers at the airport</h3>
 <p>If every traveller has to open every suitcase, no smuggler gets through, and no aeroplane leaves on time. If nobody looks, it is quick, and anything can come in. Airports solve this with something in between: everybody goes through the scanner, which takes two seconds, and a few suitcases are opened.</p>
