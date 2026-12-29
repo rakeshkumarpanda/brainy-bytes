@@ -57,34 +57,55 @@ fn main() {
 ''')
 
 K.lesson('tools', 'The three tools: rustup, rustc and cargo', f'''
-{talk('Installing Rust gives you three tools. rustup is the installer and version manager. It downloads Rust and keeps it up to date. rustc is the compiler that turns your code into a program. cargo is the build tool and package manager you will use every day. It makes projects, downloads libraries called crates, compiles with rustc, runs your program and runs your tests. Most Rust developers almost never call rustc directly. They type cargo run.')}
+<h3>The new bakery on the corner</h3>
+<p>Somebody opens a small bakery. Three things are needed before the first loaf is sold. A supplier who brings the oven, connects it, and swaps it for a newer one after a few years. The oven itself, which turns dough into bread and does nothing else. And a baker, who reads the recipe, orders the flour, heats the oven, takes the bread out in time and puts it on the counter.</p>
+<p>If you buy a roll there in the morning, you speak only to the baker. You know that there is an oven at the back, but you never touch it. And you have never met the supplier.</p>
+<p>This is precisely how the three programs are divided that come with Rust.</p>
 {table(['Tool', 'What it does', 'Commands you will use'], [
     ['rustup', 'Installs and updates Rust, switches between stable, beta and nightly', '<code>rustup update</code>, <code>rustup show</code>, <code>rustup doc</code>'],
     ['rustc', 'The compiler: .rs files in, a program out', '<code>rustc main.rs</code>, <code>rustc --version</code>'],
     ['cargo', 'Project tool: create, build, run, test, add crates, publish', '<code>cargo new</code>, <code>cargo run</code>, <code>cargo test</code>, <code>cargo add</code>'],
 ])}
-<p>Think of a kitchen. rustup is the shop that sells and replaces your oven. rustc is the oven. cargo is the cook who reads the recipe (Cargo.toml), fetches ingredients (crates), uses the oven and serves the dish.</p>
+<h3>Who does what</h3>
+<p><code>rustup</code> is the supplier. It fetches Rust onto your computer, and every few weeks it brings the new version if you ask for it. It can also have several ovens standing side by side, for example an older one for an old project.</p>
+<p><code>rustc</code> is the oven. In goes a file ending in <code>.rs</code>, out comes a program. The name stands for Rust compiler, and a compiler is a translator from text that people can read into commands that the processor understands.</p>
+<p><code>cargo</code> is the baker. It reads a file with the name <code>Cargo.toml</code>, in which the recipe is written, fetches missing ingredients from the internet, calls <code>rustc</code> in the right order and starts the finished program. The ingredients are called crates in Rust, that is, finished packages by other people.</p>
+<p>In daily life you will type <code>cargo</code> a hundred times a day, <code>rustup</code> once every six weeks and <code>rustc</code> almost never. If a guide tells you to call <code>rustc</code> by hand, it is nearly always about understanding something.</p>
+<h3>Why there are three and not one</h3>
+<p>One could have packed everything into one program. The separation has a simple advantage: each part can be changed without the others. When a new version of Rust comes out, <code>rustup</code> exchanges <code>rustc</code> and <code>cargo</code>, and your projects do not notice anything. And because every project in the world is built with the same <code>cargo</code>, you can download any stranger&rsquo;s project, type <code>cargo run</code>, and it works. In C and C++ each project has its own way of being built, and finding it out can cost a whole afternoon.</p>
 ''', kw=['rustup', 'rustc', 'cargo', 'toolchain'])
 
 K.lesson('install', 'Install Rust on your computer', f'''
-{talk('The official way to install Rust on every system is rustup. On macOS and Linux you paste one command into the terminal. On Windows you download rustup-init.exe and run it. Rust also needs a linker, a helper that joins compiled pieces into one program. On Windows that comes with the Visual Studio C plus plus build tools, and the installer can set them up for you. On Linux and macOS a C compiler package gives you one. When the install finishes, open a new terminal and type rustc dash dash version to check.')}
+<h3>Moving into a flat</h3>
+<p>If you move into a new flat, the electricity has to be connected before the lamps are any use. With Rust the electricity is a linker. This is a small helper program that joins separately translated pieces into one single file. Rust does not bring its own on most systems but uses the one that is already there for C.</p>
+<p>This is the only reason why on Windows you need the &ldquo;C++ build tools&rdquo; for a language that is not C++. It is also the most frequent reason why an installation does not work on the first attempt. The message then is &ldquo;linker not found&rdquo;, and now you know what is missing: the electricity.</p>
 {ossteps('Install Rust with rustup',
     '<ol><li>Open the Terminal app.</li><li>Install the Apple command line tools, which include a linker: ' + term(['xcode-select --install']) + '</li><li>Run the official installer and press Enter to accept the default install:' + term(["curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh"]) + '</li><li>Close the terminal and open a new one (or run the line the installer prints, such as <code>. "$HOME/.cargo/env"</code>) so the new commands are on your PATH.</li></ol>',
     '<ol><li>Install the C++ build tools first. The simplest way: install <b>Visual Studio 2022 Community</b> and tick the workload <b>Desktop development with C++</b>. If you only want the minimum, the components <b>MSVC v143 build tools</b> and the <b>Windows 11 SDK</b> are enough.</li><li>Download <code>rustup-init.exe</code> from <b>rustup.rs</b> (the short link win.rustup.rs gives the 64 bit x64 version, there is also an ARM64 version).</li><li>Run it. If the build tools are missing it offers to install Visual Studio Community for you. Choose the default install (option 1).</li><li>Open a <b>new</b> PowerShell or Command Prompt window. Rust lives in <code>%USERPROFILE%\\.cargo\\bin</code>.</li></ol>',
     '<ol><li>Install a C compiler and linker. On Ubuntu or Debian: ' + term(['sudo apt update', 'sudo apt install build-essential curl']) + ' On Fedora: <code>sudo dnf install gcc</code>.</li><li>Run the official installer and accept the default:' + term(["curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh"]) + '</li><li>Open a new terminal, or run <code>. "$HOME/.cargo/env"</code>. On Debian 13 and Ubuntu 24.04 or newer, <code>sudo apt install rustup</code> then <code>rustup default stable</code> also works.</li></ol>',
     '<ol><li>Open Settings, Advanced, Developers and turn on the <b>Linux development environment</b>.</li><li>In the Linux terminal run <code>sudo apt install build-essential curl</code>.</li><li>Then run the same installer as Linux: <code>curl --proto \'=https\' --tlsv1.2 -sSf https://sh.rustup.rs | sh</code>.</li></ol>')}
+<h3>What the long line does</h3>
+<p>On macOS and Linux you copy a line that begins with <code>curl</code>. You should not run something from the internet that you do not understand, so let us take it apart.</p>
+<p><code>curl</code> fetches a file from an address. <code>--proto '=https'</code> means: use only encrypted connections, no others. <code>--tlsv1.2</code> asks for at least this version of the encryption. The letters <code>-sSf</code> mean: be quiet, but tell me about errors, and give up if the server reports one. After that comes the address, <code>sh.rustup.rs</code>. The vertical line <code>|</code> hands what was fetched to the next program, and <code>sh</code> runs it.</p>
+<p>So in plain words: fetch the installation program safely from the official place and start it. It asks you one question, and pressing Enter is the right answer.</p>
 {setup('check that it worked', [
-    ('Any system', 'Open a new terminal and type <code>rustc --version</code> and <code>cargo --version</code>. You should see version 1.100 or newer.'),
+    ('Any system', 'Open a new terminal and type <code>rustc --version</code> and <code>cargo --version</code>. You should see version 1.101 or newer.'),
     ('If the command is not found', 'The PATH was not updated yet. Close every terminal and open a new one, log out and back in, or add the <code>.cargo/bin</code> folder of your home folder to PATH.'),
     ('Update later', 'Run <code>rustup update</code>. A new stable version comes every six weeks.'),
     ('Remove Rust', 'Run <code>rustup self uninstall</code>. It removes rustup, rustc, cargo and the downloaded crates.'),
 ])}
-{term(['$ rustc --version', 'rustc 1.100.1 (20ddd0171 2026-11-25)', '$ cargo --version', 'cargo 1.100.1 (3acc79c0c 2026-11-05)', '$ rustup --version', 'rustup 1.29.3 (edbc831ce 2026-11-02)'], 'Real output, December 2026')}
+{term(['$ rustc --version', 'rustc 1.101.0 (4fe83d837 2026-12-22)', '$ cargo --version', 'cargo 1.101.0 (6b5fa4792 2026-12-16)', '$ rustup --version', 'rustup 1.29.3 (edbc831ce 2026-11-02)'], 'Real output, December 2026')}
+<h3>The three lines to check</h3>
+<p>If you see something like this in your window, everything is in place. The first number is the version. The letters in brackets are the exact state of the source code it was built from, and the date belongs to that state. Your own numbers will be higher if you read this later. That does not matter, since code from this subject also works with newer versions.</p>
+<p>If the computer says &ldquo;command not found&rdquo; instead, do not install again. In nine out of ten cases the window is only older than the installation. The terminal reads the list of places where programs may be when it is opened. A window that was already open does not know the new place yet. Close it, open a new one, try again.</p>
 {note('Never copy an install command from a random website. Only use rustup.rs or rust-lang.org. The curl line uses https only and fails on any security problem.', 'warn')}
 ''', kw=['install', 'rustup', 'Windows', 'macOS', 'Linux', 'MSVC', 'build-essential', 'PATH'])
 
 K.lesson('editor', 'An editor that understands Rust', f'''
-{talk('You can write Rust in any text editor, but an editor with rust analyzer makes learning much easier. rust analyzer is the official language server. It shows errors as you type, explains types when you hover, completes names and can run a single test with one click. Visual Studio Code with the rust analyzer extension is the most popular free choice. JetBrains RustRover is a full IDE that is free for non commercial use. Zed, Neovim, Helix and Emacs also work with rust analyzer.')}
+<h3>The proofreader next to you</h3>
+<p>Imagine two ways of writing a letter in a foreign language. With the first you write three pages, send them away, and a week later get them back full of red marks. With the second somebody sits next to you, and as soon as you write a wrong ending, they tap on the word.</p>
+<p>The compiler is the first way. It is thorough, but it only looks when you hand something in. An editor with <code>rust-analyzer</code> is the second way. While you are typing it underlines what does not fit, shows you the type of each value when you put the mouse on it, and offers names after two letters.</p>
+<p>For Rust this matters more than for other languages. A large part of learning consists of small questions of the kind &ldquo;what is this thing here exactly&rdquo;, and with the mouse you get the answer in a second instead of after a search.</p>
 {table(['Editor', 'How to set it up', 'Good for'], [
     ['Visual Studio Code', 'Install the extension named rust-analyzer (by The Rust Programming Language). Optional: CodeLLDB for debugging', 'Most learners, free'],
     ['RustRover (JetBrains)', 'Install, open a Cargo project, it detects the toolchain', 'People who like a full IDE'],
@@ -92,15 +113,31 @@ K.lesson('editor', 'An editor that understands Rust', f'''
     ['Neovim or Helix', 'Point the language server at rust-analyzer', 'Keyboard lovers'],
     ['No install at all', 'play.rust-lang.org, the Rust Playground in your browser', 'Trying small programs (the Edit and run button on this site uses it)'],
 ])}
+<h3>Which one to take</h3>
+<p>If you have no preference, take Visual Studio Code with the extension <code>rust-analyzer</code>. It costs nothing, runs on every system, and nearly all guides show it.</p>
+<p>If you already work with another JetBrains program, then RustRover will feel like home. And if you do not want to install anything yet, use the last row. The playground is a web page with a field for code and a button. For the first three chapters it is completely sufficient, and the button &ldquo;Edit and run&rdquo; under the programs here uses it as well.</p>
 {note('Install the extension named exactly rust-analyzer. The old extension called just Rust is deprecated.', 'warn')}
+<h3>The two things worth setting up on the first day</h3>
+<p>Turn on formatting when saving. Then each time you save, the code is put into the usual layout, and you never have to think about spaces again.</p>
+<p>And look for the small gray words that <code>rust-analyzer</code> shows in your code behind the names, for example <code>: i32</code>. They are not in your file. They only show you what the compiler has worked out by itself. Beginners sometimes believe that they typed them by accident.</p>
 ''', kw=['VS Code', 'rust-analyzer', 'RustRover', 'Zed', 'Playground'])
 
 K.lesson('cargo', 'Your first Cargo project', f'''
-{talk('Let us make a real project. cargo new hello underscore rust makes a folder with a file named Cargo dot toml, a src folder with main dot rs inside, and a git repository. cargo run compiles and runs it. The first line says Compiling, the second says Finished and shows the profile, and the third shows the program file it runs. Then your program prints Hello world.')}
+<h3>A recipe and a shopping list</h3>
+<p>A well kept kitchen has a card for each dish. At the top is the name, below it the version, &ldquo;with less sugar, as of March&rdquo;, and then the ingredients. If you give somebody this card, they can cook the same dish in another town.</p>
+<p>In Rust this card is called <code>Cargo.toml</code>. TOML is only the name of the way it is written: headings in square brackets and lines of the form name equals value. A project without this card is a pile of files. With it anyone can build it.</p>
 {term(['$ cargo new hello_rust', '    Creating binary (application) `hello_rust` package', '$ cd hello_rust', '$ cargo run', '   Compiling hello_rust v0.1.0 (/home/you/hello_rust)', '    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.10s', '     Running `target/debug/hello_rust`', 'Hello, world!'], 'A real run with cargo 1.100.1')}
+<h3>Four lines from nothing to a program</h3>
+<p>Read what happens here slowly, since you will do it for every program from now on.</p>
+<p><code>cargo new hello_rust</code> creates a folder with that name. There is already a small program in it that prints &ldquo;Hello, world!&rdquo;, so you can see right away whether everything works.</p>
+<p><code>cd hello_rust</code> goes into the folder. Forgetting this is the most common slip on the first day. Then cargo says that it could not find <code>Cargo.toml</code>.</p>
+<p><code>cargo run</code> does everything else. &ldquo;Compiling&rdquo; means that it is being translated. &ldquo;Finished&rdquo; says that it worked, how long it took and in which form: <code>dev</code> stands for development, built quickly and not made fast. &ldquo;Running&rdquo; shows which file is being started. And only the last line comes from your program.</p>
 {show('Cargo.toml', '[package]\nname = "hello_rust"\nversion = "0.1.0"\nedition = "2024"\n\n[dependencies]', {1: 'This file is the recipe of the package.', 2: 'The package name. The program file gets this name.', 3: 'Your version, in semantic versioning: major.minor.patch.', 4: 'The Rust edition. 2024 is the newest, stable since Rust 1.85 in February 2025.', 6: 'Crates you depend on go here. cargo add fills it in for you.'}, 'toml')}
 {run('hello')}
 {viz('rsbuild')}
+<h3>Following the stations</h3>
+<p>In the animation you can enter a name for the project and choose a command. Play <code>cargo run</code> first. Cargo reads the recipe, fetches what is missing, calls <code>rustc</code>, has the pieces joined together, and starts the result.</p>
+<p>Now set the command to <code>cargo check</code>. The path is shorter: after the checking it is over, and no program is made. This is why <code>check</code> is so much quicker. Then tick the box &ldquo;Crates already downloaded and compiled once&rdquo; and play it again. The station with the downloads is skipped. This is the reason why the first build of a project with many packages takes a minute and the second one second.</p>
 {table(['File or folder', 'What it is'], [
     ['<code>Cargo.toml</code>', 'The package settings and dependencies (you edit it)'],
     ['<code>Cargo.lock</code>', 'Exact versions of every crate used, written by Cargo. Commit it for programs'],
@@ -108,10 +145,17 @@ K.lesson('cargo', 'Your first Cargo project', f'''
     ['<code>src/lib.rs</code>', 'A library crate instead, made by <code>cargo new --lib</code>'],
     ['<code>target/</code>', 'Everything Cargo builds. Never commit it (it is in .gitignore)'],
 ])}
+<h3>Two files that look alike</h3>
+<p><code>Cargo.toml</code> and <code>Cargo.lock</code> get mixed up often. In the first you write what you would like: &ldquo;flour, any from version 1&rdquo;. In the second Cargo writes what it really took: &ldquo;flour, version 1.0.228, with this fingerprint&rdquo;. You change the first by hand, never the second.</p>
+<p>The second file has a purpose that only shows up later. If a colleague builds your program half a year from now, Cargo takes exactly the versions from the list, even if there are newer ones by then. So everyone has the same program. That is why the file belongs in the version control as well.</p>
+<p>The folder <code>target</code>, on the other hand, holds everything that was built. It can grow to several gigabytes. You may delete it at any time, since Cargo makes it again.</p>
 ''', kw=['cargo new', 'cargo run', 'Cargo.toml', 'Cargo.lock', 'edition 2024', 'target'])
 
 K.lesson('commands', 'Cargo commands you use every day', f'''
-{talk('A handful of cargo commands cover most of daily work. cargo check is the quickest way to see errors because it skips making the program. cargo build makes a debug program in target slash debug. cargo build dash dash release makes an optimised program in target slash release that can run many times faster. cargo run builds and runs. cargo test runs the tests. cargo fmt formats your code the standard way, and cargo clippy gives hundreds of helpful hints.')}
+<h3>The rough draft and the clean copy</h3>
+<p>When you write an application, you make notes first. Handwriting does not matter then. You only want to see whether the thoughts are right. When everything fits, you write it out neatly once, and this takes longer.</p>
+<p>Cargo knows both. <code>cargo build</code> makes the draft: quickly built, with many extra notes for finding mistakes, and slow when it runs. <code>cargo build --release</code> makes the clean copy. The compiler then takes a lot of time for thinking about how each piece can be done faster.</p>
+<p>And before the draft there is <code>cargo check</code>. This is like reading over your own sentence without writing it down. The compiler only says whether everything is right.</p>
 {table(['Command', 'What it does', 'When'], [
     ['<code>cargo check</code>', 'Type and borrow check only, no program', 'While writing code, it is the fastest'],
     ['<code>cargo build</code>', 'Debug build in target/debug', 'To make a program to try'],
@@ -125,13 +169,24 @@ K.lesson('commands', 'Cargo commands you use every day', f'''
     ['<code>cargo doc --open</code>', 'Build and open documentation for your code and its crates', 'When learning a crate'],
 ])}
 {term(['$ cargo build --release', '   Compiling hello_rust v0.1.0 (/home/you/hello_rust)', '    Finished `release` profile [optimized] target(s) in 0.05s', '$ cargo check', '    Checking hello_rust v0.1.0 (/home/you/hello_rust)', '    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.02s'], 'Real output')}
+<h3>A usual hour</h3>
+<p>This is what an hour of work looks like in practice. You write five lines and type <code>cargo check</code>. It finds a mistake. You repair it, check again, and now it is quiet. You type <code>cargo run</code> and look at whether the program does what you wanted. After three or four rounds you type <code>cargo fmt</code>, which makes the layout tidy, and <code>cargo clippy</code>, which gives you tips like an experienced colleague looking over your shoulder. At the very end <code>cargo test</code>, and then you save the state.</p>
+<p>Let us estimate what <code>check</code> saves. Say a build takes 8 seconds in a medium project and a check takes 2. If you look 60 times in a day, that is 480 seconds against 120, so six minutes less waiting. The minutes are not the point. After 2 seconds your thoughts are still on the code. After 8 seconds you have reached for your telephone.</p>
 {run('env')}
+<h3>What the small program tells you</h3>
+<p>These four values are fixed at the moment of building. <code>linux</code> and <code>x86_64</code> are the system and the kind of processor. &ldquo;debug build: true&rdquo; says that this is the draft version. If you build with <code>--release</code>, <code>false</code> stands there. And 8 bytes for the pointer size means that this is a 64 bit computer, because 8 times 8 is 64. On your computer other things may stand in the first two lines, for example <code>macos</code> and <code>aarch64</code>.</p>
 {note('Always measure speed with a release build. A debug build keeps extra checks and skips optimisation, so it can be 10 to 100 times slower for heavy maths.', 'warn')}
 ''', kw=['cargo check', 'cargo build', 'release', 'cargo test', 'cargo fmt', 'cargo clippy', 'cargo add'])
 
 K.lesson('game', 'A first real program: a guessing game', f'''
-{talk('The official Rust book starts with a guessing game, so let us write one. The program reads a line of text from the keyboard with read line, turns it into a number with parse, and compares it with the secret number. parse can fail, for example if you type hello, so it returns a Result that is either Ok with the number or Err. We use match to handle both. The loop keeps going until the guess is right, then break ends it. The sample input here is 50, hello, 25 and 37.')}
+<h3>Guess what I am thinking of</h3>
+<p>Children play this in the car. One thinks of a number between 1 and 100, the others guess, and the answer is only ever &ldquo;too big&rdquo; or &ldquo;too small&rdquo;. After a few rounds somebody notices the trick: always go for the middle. With 100 numbers seven guesses are always enough that way, because 2 multiplied by itself seven times is 128, and that is more than 100.</p>
+<p>The game is a good first program, because everything that a real program needs is in it. It asks something. It has to deal with nonsense. It makes a decision. It repeats itself, and it knows when it is finished.</p>
 {run('guess')}
+<h3>Going through the round that was played</h3>
+<p>For the recording four answers were typed in: 50, hello, 25 and 37. The secret number is 37.</p>
+<p>At 50 the program says &ldquo;too big&rdquo;. At <code>hello</code> it says &ldquo;please type a number&rdquo;. And now look at the end: &ldquo;You needed 3 tries&rdquo;, although four lines were typed. The word was not counted. The reason stands in the code. <code>tries += 1</code> comes after the check, and with nonsense the program jumps back to the beginning at <code>continue</code> before it gets there.</p>
+<p>At 25 it says &ldquo;too small&rdquo;, at 37 it is right, and <code>break</code> ends the loop.</p>
 {steps('What each part does', [
     '<code>use std::io;</code> brings the input and output module into scope.',
     '<code>let mut line = String::new();</code> makes an empty, changeable String to hold what you type.',
@@ -140,12 +195,19 @@ K.lesson('game', 'A first real program: a guessing game', f'''
     '<code>match</code> handles both results: Ok gives the number, Err prints a hint and <code>continue</code> asks again.',
     '<code>break</code> leaves the loop when the guess is right.',
 ])}
+<h3>The three hard places</h3>
+<p><code>String::new()</code> makes an empty text that can grow. The word <code>mut</code> in front of <code>line</code> says that it may be changed. Without it Rust would not allow anything to be written into it.</p>
+<p><code>&amp;mut line</code> is the lending that you know from the library in chapter 1.1. The function <code>read_line</code> gets the text for a moment, writes into it and gives it back. It does not become its owner.</p>
+<p><code>parse()</code> tries to make a number out of text. This can go wrong, and so it does not give back a number but a parcel with two possible labels: <code>Ok</code> with the number inside, or <code>Err</code> with the reason. <code>match</code> looks at the label. You cannot simply forget the case with the word &ldquo;hello&rdquo;, as the program would not be built then.</p>
+<p>And why <code>trim()</code>? When you type 50 and press Enter, the Enter key is also in the text, as an invisible character at the end. <code>trim</code> cuts it off. If you leave it out, then every one of your numbers is nonsense to the program, and you will search for a while.</p>
 {lab('make it random', '<p>In your own project run <code>cargo add rand</code>, then replace the secret line with <code>let secret = rand::random_range(1..=100);</code> (rand 0.9 or newer). Run <code>cargo run</code> and play a few rounds.</p>')}
 {compiler('If you forget <code>mut</code> on <code>line</code>, rustc says error[E0596]: cannot borrow line as mutable, and suggests adding mut. Read the help line at the bottom of each error first.')}
 ''', kw=['guessing game', 'read_line', 'parse', 'match', 'loop', 'stdin'])
 
 K.lesson('channels', 'Toolchains, editions and the Playground', f'''
-{talk('Rust ships on three channels. Stable is what you should use, and it gets a new version every six weeks. Beta is the next stable, being tested. Nightly is built every night and has experimental features. rustup lets you install any of them side by side. Editions are different. An edition, such as 2018, 2021 or 2024, is a set of small language changes you opt into in Cargo dot toml. Crates of different editions work together, so the ecosystem never splits.')}
+<h3>The test kitchen of a restaurant</h3>
+<p>A restaurant has a menu that you can rely on. Next to it there is a small card, &ldquo;from next month&rdquo;, with dishes that are nearly finished. And in the back somebody is trying something out every evening, and sometimes it cannot be eaten.</p>
+<p>These are the three channels of Rust. Stable is the menu. Beta is what becomes the menu in six weeks. Nightly is made fresh each night from the latest state. If you do not know which one you need, then you need stable. Nightly is for people who want to try out something that has not been decided yet, and it can change or disappear.</p>
 {table(['Idea', 'What it means', 'Command or setting'], [
     ['stable', 'The released version, new every 6 weeks', '<code>rustup default stable</code>'],
     ['beta', 'Next release, for testing', '<code>rustup toolchain install beta</code>'],
@@ -154,14 +216,30 @@ K.lesson('channels', 'Toolchains, editions and the Playground', f'''
     ['Edition', 'Opt in language changes: 2015, 2018, 2021, 2024', '<code>edition = "2024"</code> in Cargo.toml'],
     ['Docs offline', 'The book and standard library docs on your computer', '<code>rustup doc --book</code>'],
 ])}
+<h3>Editions, or how a language can change its mind</h3>
+<p>Now and then people notice that something in a language was not chosen well. If you change it, old programs break. If you leave it, everyone has to live with it for ever. Python went through this around 2008: the step from version 2 to version 3 occupied people for more than ten years.</p>
+<p>Rust has found a way that is friendlier. Each project writes in <code>Cargo.toml</code> which edition it speaks, for example <code>edition = "2024"</code>. The compiler knows all of them. An old project says 2018 and continues to be understood as it was meant in 2018. A new one says 2024 and gets the new rules. And both can be used together in one program.</p>
+<p>Think of spelling reforms. A book from the time before is still on the shelf, and everyone can read it. Only new books are printed with the new rules. Nobody had to print the old ones again.</p>
+<h3>A second example: the fabric printers in Jaipur</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>Farida runs a small printing workshop for fabrics in Jaipur with six employees. For the stock of fabrics somebody in the family has written a little program in Rust, and now it is to run on three computers.</p>
+<p>On the first computer everything works. On the second a message says &ldquo;linker not found&rdquo;. Farida is told on the telephone that the C++ tools are missing on this Windows computer, installs them, and it runs. On the third one an older version of Rust has been lying around for two years. Here <code>rustup update</code> is enough.</p>
+<p>A week later the program behaves differently on one computer. It turns out that there somebody had deleted the file <code>Cargo.lock</code> because it looked superfluous. Cargo then looked for the newest version of every package, and one of them rounds differently. With the original file back in the folder, all three calculate the same again.</p>
+<p>And the last thing: on the slowest computer the evaluation of the year takes 40 seconds. Somebody had only ever started it with <code>cargo run</code>. With <code>cargo run --release</code> it takes 2. The program was the same. It had only been the rough draft.</p>
+<p>Four small stories, four ideas from this chapter: the linker, the updating, the list with the exact versions, and the clean copy.</p>
+<h3>Where you stand</h3>
 {ladder(
     '<p>rustup installs Rust, cargo builds and runs your project, and rustc is the compiler underneath.</p>',
     '<p>Cargo reads Cargo.toml, resolves dependencies into Cargo.lock, and calls rustc once per crate. Debug and release are two profiles with different optimisation levels.</p>',
     '<p>rustc works in stages: parsing to an AST, macro expansion, HIR, type checking, MIR with the borrow checker, then LLVM IR and machine code. cargo check stops after the MIR checks, which is why it is fast.</p>',
     '<p>Incremental compilation and the query system let rustc reuse earlier work. Projects such as the Cranelift backend (rustc_codegen_cranelift) and the parallel front end aim to cut compile times further.</p>')}
+<h3>A wrong belief: I have to update every six weeks</h3>
+<p>A new version comes every six weeks, but nobody forces you to take it. Your program from last year still works. Many companies update every three or four months, and that is perfectly reasonable.</p>
+<p>The opposite is worth avoiding: never updating. After two years there are 17 versions between you and the present, some new packages can no longer be used, and guides show commands that you do not have. A look at <code>rustup update</code> every couple of months is a good habit. It takes about a minute.</p>
 ''', kw=['stable', 'beta', 'nightly', 'edition', 'rust-toolchain.toml', 'rustup doc'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<p>Something for today: create a project with <code>cargo new</code>, change the text in it to a greeting for somebody you know, and let it run. Then delete one bracket on purpose and read the message. After that put it back. With this you have already seen the complete cycle that you will go through ten thousand times.</p>
 {recap([
     '<b>Install</b> with rustup: the curl command on macOS and Linux, rustup-init.exe on Windows (with the Visual Studio C++ build tools).',
     '<b>Check</b> with <code>rustc --version</code> and <code>cargo --version</code>. Update with <code>rustup update</code>.',
