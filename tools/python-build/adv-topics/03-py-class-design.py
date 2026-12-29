@@ -302,15 +302,22 @@ for field_name, bad in [("price", 0), ("stock", -5)]:
 ''')
 
 K.lesson('idea', 'Designing classes well', f'''
+<h3>Who is responsible for what</h3>
+<p>In a bakery there are three kinds of tasks. &ldquo;Slice this loaf&rdquo; concerns a single loaf. &ldquo;Bake a new loaf from this recipe slip&rdquo; concerns the bakery as a whole, because the loaf does not exist yet. And &ldquo;how many grams are in a pound&rdquo; is a question that somebody in the bakery can answer, although it has to do with neither a particular loaf nor the bakery.</p>
+<p>With classes it is the same. Most methods work on one object. Some work on the class. And some only live there because it is a sensible place to look for them. In this chapter you will learn to tell the difference, and after that a whole range of tools that make a class pleasant to use.</p>
 {src('Python 3.14 documentation of classmethod, staticmethod, property, functools.cached_property, abc and dataclasses, the data model sections on __slots__ and descriptors, the Descriptor HowTo Guide, and PCPP-32-101 block 1.')}
 {wwh('Python gives you tools to say exactly what each part of a class is: methods that work on an object, on the class, or on neither, attributes that check their values (<b>properties</b>), classes that only describe a shape (<b>abstract classes</b>), and classes that are mostly data (<b>dataclasses</b>).',
      'A class written with only plain methods and attributes lets callers store bad values, repeats boilerplate like __init__ and __repr__, and gives no clear contract for child classes. These tools fix each of those problems with one decorator.',
      '@classmethod passes the class, @staticmethod passes nothing, @property turns attribute access into method calls, @abstractmethod blocks objects until children fill the gaps, and @dataclass writes __init__, __repr__ and __eq__ from type annotated fields.')}
 {viz('pymethods')}
+<p>Pick the methods first and go through step by step. Watch what is handed over as the first thing: once the object, once the class, once nothing. Then pick the property with the setter.</p>
 {run('kinds')}
+<p><code>asha.age(today)</code> needs Asha, because without her there is no year of birth. <code>Person.from_text("Ravi, 2010")</code> makes a new person out of a line of text. There is no person beforehand, so the class itself is handed over. <code>Person.is_adult(16)</code> only compares a number with 18.</p>
+<p>The best detail is in <code>Student.from_text(...)</code>. Out of it comes a Student and not a Person, although the method was written in Person. The reason is the small word <code>cls</code>. It means &ldquo;the class through which I was called&rdquo;, and this time that was Student.</p>
 ''', kw=['class design', 'classmethod', 'staticmethod', 'property', 'abstract class', 'dataclass'])
 
 K.lesson('kinds', 'Instance, class and static methods', f'''
+<h3>Three first parameters</h3>
 {versus('Three kinds of method', ['', 'instance method', '@classmethod', '@staticmethod'], [
     ['First argument', 'self (the object)', 'cls (the class)', 'none'],
     ['Can read or change', 'The object and its class', 'The class only', 'Only its arguments'],
@@ -318,12 +325,27 @@ K.lesson('kinds', 'Instance, class and static methods', f'''
     ['Typical use', 'Almost everything', 'Alternative constructors like from_text, dict.fromkeys, datetime.now', 'A helper that belongs to the topic, like is_adult'],
     ['With inheritance', 'self is the child object', 'cls is the child class', 'Nothing changes']],
     'use a class method when you need the class (above all to build objects), a static method for a helper that needs neither, and an instance method otherwise.')}
+<h3>A door of your own for every kind of delivery</h3>
+<p>A shop has a front door for customers and a ramp at the back for lorries. Behind both is the same shop. In classes the front door is <code>__init__</code>: name and year of birth. But data often arrive in a different packaging, as a line from a file, as an entry from a database, as an answer from the internet.</p>
+<p>One could now fill <code>__init__</code> with questions: is it a text, then cut it up, is it a dictionary, then fetch the fields. After the third kind nobody understands it any more. It is tidier to build a ramp for each kind of delivery, a class method with a speaking name: <code>from_text</code>, <code>from_json</code>, <code>from_row</code>. Each one unpacks its delivery and then goes through the ordinary front door with the finished values.</p>
+<p>You already know examples from the standard library. <code>datetime.fromisoformat("2026-11-07")</code> and <code>dict.fromkeys(["a", "b"])</code> are such ramps.</p>
 {note('Student.from_text returned a Student because the method calls cls(...), not Person(...). That is why alternative constructors should be class methods.', 'exam')}
+<p>With static methods ask yourself whether they have to be in the class at all. A plain function beside the class does the same. The class is the right place if somebody who is looking for this function would look there first.</p>
 ''', kw=['instance method', 'class method', 'static method', 'alternative constructor', 'cls', 'from_text'])
 
 K.lesson('property', 'Properties: attributes with rules', f'''
+<h3>The thermostat on the wall</h3>
+<p>On the wall there is a thermostat. You turn it to 22, and that is all you have to do. Behind the cover something is checked: is 22 allowed, does the boiler have to switch on. If you turned it to 400 degrees, it would refuse. You do not have to fill in a form for this. It feels like a simple knob.</p>
+<p>A property is such a knob. From outside it looks like a field. Behind it a method is running.</p>
 {run('property')}
+<p><code>t.celsius = 100</code> looks like an ordinary assignment, and yet the test for absolute zero runs. <code>t.fahrenheit</code> looks like a stored value and is calculated anew each time. Therefore it can never contradict the Celsius value. If both were stored, somebody would sooner or later change one and forget the other.</p>
+<p>The last line shows a knob that one can only read. For Fahrenheit there is no setter, and so the assignment is refused.</p>
+<p>Note where the real value is kept: <code>self._celsius</code> with an underscore. If the setter wrote <code>self.celsius = value</code>, it would press its own knob, and that one would press its own knob again. The program would go round in circles until Python stops it.</p>
+<h3>Why one does not simply write get and set</h3>
+<p>In other languages people learn to hide every field from the beginning and to write <code>get_celsius()</code> and <code>set_celsius()</code>, for the case that a check is needed some day. In Python you start with a plain field. If one day a check is needed, you make a property out of it, and not a single line of the programs that use the class has to be changed, because <code>t.celsius</code> continues to look the same. So you may begin simply without paying for it later.</p>
+<h3>A knob with a memory</h3>
 {run('cached')}
+<p>Some values are expensive to work out. <code>cached_property</code> calculates at the first question and puts the answer on the object. The second time the sentence &ldquo;adding up 100 numbers&rdquo; does not appear. Only after <code>del</code> is it worked out again. But take care: if the numbers change, the property does not notice. The old total stays there.</p>
 {versus('Three ways to give access to data', ['', 'a public attribute', 'get_x() and set_x() methods', '@property'], [
     ['Caller writes', 't.celsius = 5', 't.set_celsius(5)', 't.celsius = 5'],
     ['Checks values', 'No', 'Yes', 'Yes'],
@@ -334,14 +356,26 @@ K.lesson('property', 'Properties: attributes with rules', f'''
 ''', kw=['property', 'getter', 'setter', 'read only', 'computed attribute', 'cached_property', 'encapsulation'])
 
 K.lesson('abc', 'Abstract base classes', f'''
+<h3>The advertisement with the list of requirements</h3>
+<p>&ldquo;We are looking for a lorry driver. Conditions: driving licence class C, clean record.&rdquo; Whoever does not have both does not get the job. It is settled on the first day and not on the motorway.</p>
+<p>An abstract class is such an advertisement. It says what each child must be able to do and does not do it itself.</p>
 {run('abstract')}
+<p><code>Upi</code> has a name and can pay, so it gets the job. <code>Card</code> has forgotten <code>pay</code>, and Python refuses to make an object from it. The message even says which condition is missing.</p>
+<p><code>receipt</code> is an ordinary method in the advertisement, and all children may use it. It calls <code>self.name</code> and <code>self.pay</code>, although neither exists in this class. It can rely on them, because without them nobody gets in.</p>
+<p>The last line has a different, looser kind of requirement. <code>Sized</code> asks only one thing: do you have a <code>__len__</code>? The box has one, and so it counts as belonging without having said a word about it.</p>
 {note('An abstract base class is a contract: "every Payment can pay and has a name". Python refuses to create an object until every abstract method is filled in, so a forgotten method fails at once instead of in front of a customer. collections.abc gives ready made contracts like Sized, Iterable, Sequence and Mapping.', 'tip')}
 {deep('Virtual subclasses', '<p>Payment.register(SomeClass) makes isinstance(SomeClass(), Payment) True without inheritance and without any checks. collections.abc uses __subclasshook__ instead, which is why Box counts as Sized just because it has __len__.</p>')}
 ''', kw=['abc', 'ABC', 'abstractmethod', 'abstract property', 'contract', 'collections.abc', 'register', 'virtual subclass'])
 
 K.lesson('dataclass', 'Dataclasses: classes for data', f'''
+<h3>The form that prints itself</h3>
+<p>Many classes only hold data. A name, a price, a quantity. For such a class you would have to write an <code>__init__</code> with three assignments, a <code>__repr__</code> and an <code>__eq__</code>. All three always look the same. That is work for a machine.</p>
 {run('dataclass')}
+<p>Three lines with a name and a type, <code>@dataclass</code> above it, and Python writes the rest. The output shows the result: a readable print, a sensible comparison, a conversion into a dictionary, and with <code>replace</code> a copy in which one thing is different.</p>
+<p>Look at <code>Cart</code>. For the list it does not say <code>items: list = []</code>. If you try that, <code>@dataclass</code> refuses with an error message, because this would be the shared toothbrush again. <code>field(default_factory=list)</code> says instead: for each new cart, call <code>list()</code> and take a fresh one.</p>
 {run('dcmore')}
+<p>In the second program there are three extras. <code>frozen=True</code> makes the form tamper-proof: once filled in, it cannot be changed, and for this reason it may also be used as a key in a dictionary. <code>order=True</code> makes the versions sortable, by the first field, and if there is a tie, by the second. <code>__post_init__</code> runs after the filling in and can check and calculate, here the area.</p>
+<p><code>kw_only=True</code> forces everybody to say the names when calling. With <code>Settings(port=9000)</code> nobody can mix up host and port.</p>
 {table(['Option', 'What it adds'], [
     ['@dataclass', '__init__, __repr__ and __eq__ from the annotated fields'],
     ['field(default_factory=list)', 'A new default object for every instance (a plain [] default is refused)'],
@@ -358,16 +392,31 @@ K.lesson('dataclass', 'Dataclasses: classes for data', f'''
     ['Type hints and defaults', 'No', 'Defaults only', 'No', 'Yes'],
     ['Best for', 'Small fixed groups', 'Light records', 'JSON style data', 'Most records in an app']],
     'reach for @dataclass first when a class is mostly data.')}
+<h3>When which one</h3>
+<p>If the thing has no rules and is only used in five lines, a tuple or a dictionary will do. As soon as it wanders through several functions, a dataclass is worth the three lines. You get a name for the thing, protection from typing mistakes and a readable print. And if there is more to come, checks for example or calculations, you can simply write methods into it. A dataclass is a completely ordinary class.</p>
 ''', kw=['dataclass', 'field', 'default_factory', 'frozen', 'order', '__post_init__', 'asdict', 'replace', 'kw_only', 'namedtuple'])
 
 K.lesson('slots', '__slots__ and descriptors', f'''
+<h3>The suitcase with fixed compartments</h3>
+<p>An ordinary object has an open bag, its <code>__dict__</code>. You can throw in anything you like at any time. This is convenient, and the bag takes up some room. A case for a camera on the other hand has cut-out compartments: one for the camera, one for the lens. Nothing rattles, it is smaller, and a sandwich does not fit in.</p>
+<p><code>__slots__</code> makes such a case out of a class.</p>
 {run('slots')}
+<p>With ten thousand objects each one needs 87 instead of 128 bytes. With ten objects that does not matter. With ten million it is about 400 megabytes. And the attempt to add a <code>z</code> is refused. This is a nice side effect, because a typing mistake such as <code>s.xx = 3</code> is noticed at once.</p>
 {note('__slots__ removes the per object __dict__, so objects are smaller and adding a misspelt attribute fails at once. In Python 3.14 a normal object already keeps its attributes compactly until you touch __dict__, so the saving is smaller than older guides say: about a third in this run. Use slots for classes with very many objects.', 'tip')}
+<h3>A rule that can be stuck on</h3>
+<p>Imagine a sticker &ldquo;Must be positive&rdquo;. You stick it on the price. You stick it on the stock. The rule is printed on the sticker once, and you may use as many stickers as you need.</p>
 {run('descriptor')}
+<p>That is a descriptor: an object that sits in the class and answers every time somebody reads or writes the field. With properties you would have to write the same check once for the price and once for the stock. Here it is there once, in <code>Positive</code>.</p>
+<p><code>__set_name__</code> is the moment in which the sticker is stuck on. Python tells it: &ldquo;You are now on the field called price.&rdquo; That is why the messages at the end can say precisely which value was wrong.</p>
 {note('A <b>descriptor</b> is an object with __get__, __set__ or __delete__, stored as a class attribute. property, classmethod, staticmethod and every normal method are descriptors. Write your own when the same rule (like "must be positive") applies to many attributes in many classes.', 'exam')}
+<p>This also clears up something from earlier. Property, class method, static method: they are all such stickers. Even the fact that <code>rex.bark()</code> hands over the dog by itself is the work of a descriptor. It is one single mechanism, and Python uses it everywhere.</p>
+<h3>A wrong belief: every class needs all of this</h3>
+<p>After this chapter one feels like putting on everything at once: abstract parent, properties, slots, descriptors. Then the class for a shopping list has 90 lines, and nobody dares to touch it. Begin with the simplest thing that works. A dataclass, in most cases. Add a tool when a particular pain appears: a value that must not be wrong, a method that children keep forgetting, a memory that is getting full. Each of these tools is an answer. Without the question it is only a burden.</p>
 ''', kw=['__slots__', 'memory', 'descriptor', '__get__', '__set__', '__set_name__', 'tracemalloc'])
 
 K.lesson('maths', 'The maths: conversions, ordering and memory', f'''
+<h3>Three calculations that hide in the examples</h3>
+<p>Water boils at 100 degrees Celsius and at 212 degrees Fahrenheit. It freezes at 0 and at 32. So 100 steps on one side correspond to 180 on the other, and that is where the 9 fifths come from. The 32 is the different starting point.</p>
 {fxs(fx('Celsius to Fahrenheit (a computed property)', 'F = C &times; 9 / 5 + 32', '25 &deg;C is 25 &times; 1.8 + 32 = 77 &deg;F.', key=True),
      fx('The other way', 'C = (F &minus; 32) &times; 5 / 9', '212 &deg;F is 180 &times; 5 / 9 = 100 &deg;C.'),
      fx('Absolute zero', 'C &ge; &minus;273.15, so F &ge; &minus;459.67', 'The setter rejects anything colder.'),
@@ -378,9 +427,11 @@ K.lesson('maths', 'The maths: conversions, ordering and memory', f'''
     'As tuples: (3, 14, 0), (3, 9, 7), (3, 10, 2).',
     'All start with 3, so compare the second numbers: 14, 9, 10.',
     eq('9 &lt; 10 &lt; 14, so the order is 3.9.7, 3.10.2, 3.14.0')])}
+<p>The sorting of the versions is the same calculation that you do when you put dates in order: first compare the years, only if they are equal the months, and only if these are equal the days. Whoever understands that understands how tuples, dataclasses with <code>order=True</code> and telephone books are sorted.</p>
 ''', kw=['Fahrenheit', 'Celsius', 'tuple ordering', 'lexicographic', 'memory estimate'])
 
 K.lesson('levels', 'From beginner to expert', f'''
+<h3>From the method to the framework</h3>
 {ladder(
     '<p>Use @classmethod for alternative constructors, @staticmethod for helpers, and @property for computed or checked attributes.</p>',
     '<p>Write setters and read only properties, abstract base classes with @abstractmethod, and dataclasses with defaults, default_factory, frozen and order.</p>',
@@ -389,6 +440,18 @@ K.lesson('levels', 'From beginner to expert', f'''
 {grow('Use class methods, static methods and properties.',
       'Design with abstract classes and dataclasses.',
       'Explain the descriptor protocol and the attribute lookup order.')}
+<h3>A second example: the ferry timetable on Naxos</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>On the Greek island of Naxos Eleni writes a program for the small boats that take visitors to the beaches. She has a class <code>Trip</code> with departure, destination, number of seats and seats sold.</p>
+<p>The class has an <code>__init__</code> with four assignments. After the third field that had to be added she swaps it for a dataclass. Fifteen lines become five, and when she prints a trip, she finally sees what is in it.</p>
+<p>The trips come from two sources. Her colleague Manolis sends her a table by email, and the harbour office sends a list from its own program. She builds two ramps, <code>Trip.from_csv_row</code> and <code>Trip.from_harbour</code>. When the harbour office changes its format in June, she changes one method.</p>
+<p>Then it happens that a boat has sold 31 of 30 seats. Somewhere somebody wrote <code>trip.sold = 31</code>. She searches for an hour to find out where. After that <code>sold</code> becomes a property whose setter checks: not less than zero and not more than there are seats. The next time it goes wrong there is an exception on the spot, with the exact line. She does not have to change anything in the seven programs that read <code>trip.sold</code>.</p>
+<p>For &ldquo;free seats&rdquo; she had at first stored a field of her own. Every evening it was wrong at some place, because somebody had sold a ticket and forgotten to subtract. Now it is a property without a setter: seats minus sold. It cannot be wrong any more, because it is not stored anywhere.</p>
+<p>Manolis reads the code and finds a function <code>minutes_to_text(75)</code> that returns &ldquo;1 h 15 min&rdquo;. It is a static method in Trip. &ldquo;Why is that in here?&rdquo; he asks. &ldquo;It has nothing to do with a trip.&rdquo; Eleni thinks about it and moves it to a file of its own, because the bus timetable needs it too.</p>
+<p>At no time did she sit down to &ldquo;design a good class&rdquo;. Each tool came when something hurt.</p>
+<h3>What you should take with you</h3>
+<ul><li>Does the method need the object? Ordinary method. Does it need the class? <code>@classmethod</code>. Neither? <code>@staticmethod</code>, or a plain function.</li><li>For other kinds of delivery build ramps: <code>from_text</code>, <code>from_json</code>.</li><li>Start with simple fields. Make a property out of it when a rule appears.</li><li>Values that can be calculated should not be stored.</li><li>For classes that hold data take <code>@dataclass</code>.</li><li>An abstract class makes sure that nothing is forgotten, and on the first day.</li><li><code>__slots__</code> and descriptors are for special cases. It is enough to know that they exist.</li></ul>
+<p>Something for today: take a dictionary from one of your programs, one with fixed keys, and make a dataclass out of it. Look at how <code>d["name"]</code> becomes <code>d.name</code>, and make a deliberate typing mistake in both. The difference is the reason for this chapter.</p>
 ''', kw=['beginner', 'expert', 'data descriptor', 'non data descriptor', 'lookup order'])
 
 lc(1146, 'Snapshot Array', 'snapshot-array', 'm', 'Per index history plus binary search', 'For each index keep a list of (snap id, value) changes. get looks for the last change at or before the snap id with bisect.', r'''
@@ -611,6 +674,7 @@ class ThroneInheritance:
 K.lesson('leetcode', 'LeetCode practice', leet('<p>Each problem is a small class design exercise: choose the attributes in __init__ so that every method stays simple and fast. Several of them pair a dict with a heap or with bisect, a pattern you will meet again in Advanced 4.2.</p>'), kw=['LeetCode', 'class design', 'bisect', 'heap', 'snapshot', 'text editor'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<h3>The chapter in short</h3>
 {recap([
     'Instance methods get self, @classmethod gets cls (use it for alternative constructors), @staticmethod gets nothing.',
     '@property turns reads and writes into method calls: computed values, checks in a setter, read only attributes. Store the real value under _name.',
