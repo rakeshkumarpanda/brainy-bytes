@@ -154,34 +154,56 @@ for eps in [0.01, 0.1, 0.3]:
 ''')
 
 K.lesson('idea', 'The widest street', f'''
-{src('Cortes and Vapnik (1995), Hastie, Tibshirani and Friedman, The Elements of Statistical Learning chapter 12, Bishop, Pattern Recognition and Machine Learning chapter 7, the Stanford CS229 SVM notes, Pegasos (2007), Platt (1998), and the scikit-learn 1.8 user guide section 1.4.')}
+<h3>The path between two flower beds</h3>
+<p>A gardener has tulips on the left and roses on the right and wants to lay a path in between. There is enough room, and a hundred paths would be possible. One runs just past the tulips. In summer you will step on them. One runs just past the roses. You will catch your sleeve on them. The best one runs right down the middle, as wide as possible, so that there is air on both sides.</p>
+<p>If he now moves a rose bush right at the back of the bed, this does not affect the path at all. Only the few plants right at the edge decide where it runs. They hold it, as tent pegs hold a tent.</p>
+<p>This is the support vector machine, SVM for short. It looks for the line between two groups that has the widest empty strip around it. The strip is called the margin. And the few points at its edge are the support vectors.</p>
+<p>Why as wide as possible? Because the next tulip is not going to grow exactly where the others are. If there is air, a few centimetres to the left do not do any harm. A line that only just passes is right today and wrong tomorrow.</p>
 {viz('mlsvm')}
+<p>First the animation shows that many lines would do. Then it looks for the widest strip. Afterwards replace the points with a set in which one more A is far away on the outside, <code>0 0 A</code>. The strip does not move a millimetre. Then move one B closer, <code>3 3 B</code>. Now everything changes. And finally put a B in the middle of the As, <code>1.5 1.5 B</code>. No straight line can do it any more, and we need a new idea.</p>
 {wwh('A <b>support vector machine</b> (SVM) is a classifier that draws the boundary with the <b>widest margin</b>: the widest empty street between the two classes. The training points on the edges of the street are the <b>support vectors</b>.',
      'When many lines separate the training data, logistic regression and the perceptron just pick one of them. The SVM picks the one that stays furthest from both classes, which tends to classify new points better. Only a few points decide the boundary, so the model is compact, and with kernels it can draw curved boundaries too.',
      'Write the boundary as w&middot;x + b = 0 and scale w so the street edges are w&middot;x + b = +1 and &minus;1. The width of the street is then 2 / |w|. Training finds the smallest |w| for which every point is on the correct side of its edge.')}
 {run('margin_by_hand')}
+<p>Six points, and three of them are support vectors. Their numbers are exactly minus 1, minus 1 and plus 1. They are standing right on the edge of the path. The other three are at 1.4, a bit further back. You could take them away, and nothing would change.</p>
+<p>The path is 3.536 wide. Check it: from the edge between (2, 1) and (1, 2) to the point (4, 4) you go diagonally from (1.5, 1.5) to (4, 4). That is 2.5 to the right and 2.5 up, together 3.536. Correct.</p>
 {note('Three of the six points have w&middot;x + b equal to exactly +1 or &minus;1: those are the support vectors. The other three are further away (&plusmn;1.4) and could move freely without changing the line.', 'tip')}
 {fxs(fx('Decision rule', 'ŷ = sign(w&middot;x + b)', 'Which side of the line the point is on.', key=True),
      fx('Margin width', 'width = 2 / |w|', 'A smaller |w| means a wider street.', key=True))}
 {scene('a road between two villages', '<p>Engineers must build a straight road between two villages and want it as wide as possible without knocking down any house. The houses closest to the road on each side fix where its edges go. Houses further back do not matter at all. Those closest houses are the support vectors.</p>')}
+{src('Cortes and Vapnik (1995), Hastie, Tibshirani and Friedman, The Elements of Statistical Learning chapter 12, Bishop, Pattern Recognition and Machine Learning chapter 7, the Stanford CS229 SVM notes, Pegasos (2007), Platt (1998), and the scikit-learn 1.8 user guide section 1.4.')}
 ''', kw=['support vector machine', 'SVM', 'maximum margin', 'margin width', 'support vectors', 'hyperplane', 'linear classifier'])
 
 K.lesson('soft', 'Soft margin, hinge loss and C', f'''
+<h3>The bush that is growing in the wrong place</h3>
+<p>In a real garden things are never that tidy. One rose is growing in the middle of the tulips, the wind brought the seed. If the gardener insists on a path that no plant touches, then there is none. Or he builds one that winds around this single bush in a ridiculous way.</p>
+<p>A sensible gardener says: &ldquo;This one bush may stand on the path. It annoys me, but it&rsquo;s not worth it to ruin the whole path for it.&rdquo;</p>
+<p>That is what is called a soft margin. Points may stand inside the strip or even on the wrong side. But each one costs something, and the further in, the more. This cost is called hinge loss.</p>
 {wwh('Real data overlaps, so no street is perfectly empty. The <b>soft margin</b> SVM lets some points sit inside the street or on the wrong side, and charges each one a <b>hinge loss</b>. The setting <b>C</b> says how much each violation costs.',
      'Without the soft margin, one mislabelled point could make the problem impossible or force a tiny street. C lets you trade a wide, simple street (small C) against getting more training points right (large C), the same bias and variance trade off as in regularisation.',
      'The hinge loss of a point is max(0, 1 &minus; y(w&middot;x + b)): zero when the point is on its side beyond the edge, growing linearly once it enters the street. Training minimises &frac12;|w|<sup>2</sup> + C &times; (sum of hinge losses).')}
 {run('hinge_loss')}
+<p>Go through the six lines. A point that is clearly on the right side costs 0. The point (2, 3) lies exactly on the middle line, score 0. It costs 1. The last one is a B in the middle of the As. Its score is minus 1, and it costs 2.</p>
+<p>Compare this with the forecaster who has to pay. In the log loss everybody always pays something, even those who are far out on the right side. Here not. Whoever is far enough away does not count at all any more. That is why only a few points remain at the end that decide everything.</p>
 {run('c_tradeoff')}
+<p>And how strict is one? The number <code>C</code> decides that. With a small <code>C</code> a point on the path costs little. The path becomes wide, 8.73, and 162 points are standing on it or at its edge. With a large <code>C</code> everything is expensive, the path becomes narrow, 3.43, and there are still 83. Here it hardly makes any difference to the test, from 74.2 to 76.7. The groups overlap so much that no straight line can do better.</p>
 {note('As C grows the street shrinks from 8.73 to 3.43 and the number of support vectors drops from 162 to 83, because fewer points are allowed inside the street. Test accuracy improves a little and then stops changing. Small C means strong regularisation. Note that C works the opposite way to the ridge penalty &lambda;: C is roughly 1 / &lambda;.', 'exam')}
 {fx('Soft margin objective', 'min<sub>w,b</sub> &frac12;|w|<sup>2</sup> + C &Sigma;<sub>i</sub> max(0, 1 &minus; y<sub>i</sub>(w&middot;x<sub>i</sub> + b))', 'Wide street plus a hinge penalty for every violation.', key=True)}
 ''', kw=['soft margin', 'hinge loss', 'C parameter', 'slack variables', 'regularisation', 'margin violation'])
 
 K.lesson('kernel', 'Kernels: curved boundaries', f'''
+<h3>Lift it up and look at it from the side</h3>
+<p>On a table there are red and white beans. The red ones are in the middle, the white ones around them in a ring. You are to separate them with one straight cut. Not possible.</p>
+<p>Now you hit the table top from below. The beans in the middle fly up high, the ones outside only a little. For a moment the red ones are at the top and the white ones at the bottom. At exactly this moment you slide a sheet of paper in between, quite flat and quite straight. Separated.</p>
+<p>That is the kernel trick. One does not bend the knife. One lifts the points into an additional direction in which a straight cut is enough. Looked at from above again, the cut is then a circle.</p>
 {viz('mlkernel')}
+<p>In the animation the A points are lying in the middle of a line and the B points on both sides. There is no point at which one could cut. Then every point is lifted, as high as its square. The middle ones stay at the bottom, the outer ones fly up. A horizontal line, and it is done. Then type in only positive numbers for B, and you see that sometimes the whole effort is not necessary.</p>
 {wwh('A <b>kernel</b> is a function K(x, z) that measures how similar two points are. Swapping the plain dot product for a kernel lets the SVM draw curved boundaries, as if it had added many new features, without ever building them.',
      'Many datasets, like a ring of one class around another, cannot be split by any straight line. Adding features such as x<sup>2</sup> makes them separable, but building thousands of such features by hand is slow. The kernel trick gets the same result at the cost of computing K for pairs of points.',
      'The SVM solution only uses the data through dot products x<sub>i</sub>&middot;x<sub>j</sub>. Replace each one with K(x<sub>i</sub>, x<sub>j</sub>). In scikit-learn, choose SVC(kernel="rbf"), "poly" or "linear".')}
 {run('kernel_trick')}
+<p>Two rings. Straight line: 55.7 per cent, as good as guessing. With the squares: 100 per cent. The last line does it by hand: one additional column, the distance from the centre squared, and even the straight method gets 100 per cent.</p>
+<p>So where is the trick, if one can also do it by hand? The trick is that the kernel does not actually build these new columns. For some kernels there would be infinitely many of them. It only calculates for two points how similar they would be up there. And the path needs nothing more than that. It is as if you wanted to know how far apart two mountain huts are without climbing up to them.</p>
 {note('The linear SVM is no better than guessing on the two rings (0.557). The degree 2 polynomial kernel scores 1.0 because (x&middot;z)<sup>2</sup> contains the features x<sub>1</sub><sup>2</sup> and x<sub>2</sub><sup>2</sup>, which is exactly what describes a circle. Adding x<sub>1</sub><sup>2</sup> + x<sub>2</sub><sup>2</sup> by hand and using a linear SVM also scores 1.0.', 'tip')}
 {table(['Kernel', 'K(x, z)', 'Boundary', 'Settings'], [
     ['Linear', 'x&middot;z', 'Straight line or flat plane', 'C'],
@@ -191,35 +213,51 @@ K.lesson('kernel', 'Kernels: curved boundaries', f'''
 ''', kw=['kernel trick', 'RBF kernel', 'polynomial kernel', 'feature map', 'nonlinear SVM', 'Gram matrix'])
 
 K.lesson('tune', 'Tuning C and gamma, and scaling', f'''
+<h3>A street lamp on every point</h3>
+<p>With the kernel that is used most, the one called RBF, you can imagine that there is a lamp on every support vector. Red lamps for one class, blue ones for the other. At every point of the plane you ask: is there more red light here or more blue?</p>
+<p><code>gamma</code> says how far a lamp shines. With a small gamma every lamp lights up the whole square, and everything flows into each other. With a large one each only lights up its own feet. Then around every red point there is a small red spot, and in between there is darkness.</p>
 {wwh('An RBF SVM has two knobs. <b>C</b> controls how hard it tries to get every training point right. <b>&gamma;</b> (gamma) controls how far the influence of one training point reaches: large &gamma; means a short reach and a wiggly boundary.',
      'With bad settings the same model ranges from badly underfitting to badly overfitting. SVMs also measure distances, so a feature in thousands drowns a feature in fractions unless you scale them first.',
      'Always put a StandardScaler in a pipeline before the SVM. Then search C and &gamma; on a log scale (0.001, 0.01, 0.1, 1, 10, 100) with cross validation, using GridSearchCV.')}
 {run('gamma_effect')}
+<p>With gamma 1 the test is at its best, 91.7 per cent. With 100 the training is at 98.3 and the test at 77.5. Every point has its own small spot of light, and the model has learned the places by heart. It is the same story as in the chapter on overfitting, only with lamps.</p>
 {note('Small &gamma; (0.01) gives a nearly straight boundary. &gamma; = 1 is best here (test 0.917). At &gamma; = 100 every point gets its own little bubble: training accuracy 0.983 but test only 0.775, classic overfitting, and the number of support vectors jumps to 170.', 'tip')}
 {run('scaling_matters')}
+<p>Since everything depends on distances here, the old rule applies. Scale first. 91.2 without and 97.4 with it. One line.</p>
 {run('grid_search')}
+<p>There are now two screws, <code>C</code> and <code>gamma</code>, and they pull at each other. So one tries out a grid, four times four combinations. Here <code>C = 100</code> with <code>gamma = 0.001</code> wins with 98.8 per cent in the cross validation. On the test data it is then 95.8. This is not a contradiction. The 98.8 is the best of sixteen, and the best of sixteen always has a little luck in it. That is why the test data stays in the cupboard until the end.</p>
 {note('Scaling alone lifts accuracy from 0.912 to 0.974. The grid search picks C = 100 with &gamma; = 0.001: a wide reach with a high penalty. Both knobs interact, so search them together, never one at a time.', 'exam')}
 ''', kw=['gamma', 'C', 'RBF SVM tuning', 'GridSearchCV', 'feature scaling', 'StandardScaler', 'overfitting'])
 
 K.lesson('train', 'How an SVM is trained', f'''
+<h3>Pushing the fence with your foot</h3>
+<p>How does one find the widest path? One could solve a complicated system of equations, and the great libraries do so. But there is also a way that a child can understand.</p>
+<p>Put a fence up anywhere. Then go from point to point. If the point is on the correct side with enough room, do nothing. If it is too close or on the wrong side, give the fence a little push in the right direction. After a few rounds hardly anything moves any more.</p>
 {wwh('The SVM objective is <b>convex</b>, so it has one best answer and no bad local minima. Libraries solve it either in the <b>dual</b> form (libsvm, used by SVC) or directly in the <b>primal</b> form with gradient style methods (liblinear, SGD, Pegasos).',
      'Knowing how training works explains the practical rules: SVC gets slow beyond tens of thousands of rows because the dual works with every pair of points, while LinearSVC and SGDClassifier scale to millions of rows but only draw straight boundaries.',
      'Pegasos, below, is stochastic subgradient descent on the soft margin objective: for each point inside the street, step w towards y x, and always shrink w a little. That is all a linear SVM needs.')}
 {run('pegasos')}
+<p>Twenty lines. After one round 97.5 per cent are already right. After thirty the hinge loss is at 0.086. The accuracy has not changed any more in this time. But the path has become better, the same mistakes with more air on both sides.</p>
+<p>Look at the two weights, 0.86 and 0.874. Practically the same. The two groups lie diagonally to each other, and so both directions count about the same.</p>
 {note('Twenty lines of NumPy reach 97.5% accuracy, and the mean hinge loss falls from 0.257 to 0.086 over 30 passes. The learned w = (0.86, 0.87) points from class &minus;1 towards class +1, as expected.', 'tip')}
 {deep('The dual problem and SMO', '<p>With Lagrange multipliers &alpha;<sub>i</sub> &ge; 0 the soft margin problem becomes: maximise &Sigma;&alpha;<sub>i</sub> &minus; &frac12;&Sigma;<sub>i,j</sub> &alpha;<sub>i</sub>&alpha;<sub>j</sub>y<sub>i</sub>y<sub>j</sub> x<sub>i</sub>&middot;x<sub>j</sub> subject to 0 &le; &alpha;<sub>i</sub> &le; C and &Sigma;&alpha;<sub>i</sub>y<sub>i</sub> = 0. Then w = &Sigma;&alpha;<sub>i</sub>y<sub>i</sub>x<sub>i</sub>. Only support vectors have &alpha;<sub>i</sub> &gt; 0, and the data appears only through dot products, which is why the kernel trick works. Platt’s SMO algorithm (1998) solves the dual by updating two &alpha; values at a time, each update in closed form. libsvm, behind scikit-learn’s SVC, uses an improved SMO, and its time grows between n<sup>2</sup> and n<sup>3</sup> in the number of rows.</p>')}
 ''', kw=['convex optimisation', 'dual problem', 'Lagrange multipliers', 'SMO', 'Pegasos', 'subgradient descent', 'LinearSVC', 'libsvm'])
 
 K.lesson('svr', 'Support vector regression', f'''
+<h3>A tube instead of a line</h3>
+<p>The delivery service says: &ldquo;We&rsquo;ll come at 2 o&rsquo;clock, give or take a quarter of an hour.&rdquo; If the van arrives at 2:10, nobody complains. If it comes at 2:40, somebody rings up. The small deviations are free. Only what goes beyond them costs something.</p>
+<p>If one applies this idea to the prediction of numbers, one gets support vector regression. Around the curve there is a tube with a certain width, epsilon. Whatever is inside is good enough and costs nothing.</p>
 {wwh('<b>Support vector regression</b> (SVR) predicts numbers. It fits a tube of half width &epsilon; (epsilon) around the curve and ignores every error smaller than &epsilon;. Only points on or outside the tube become support vectors.',
      'Ignoring small errors makes SVR robust to noise and gives a compact model. With an RBF kernel it fits smooth curves.',
      'The loss is max(0, |y &minus; f(x)| &minus; &epsilon;), the epsilon insensitive loss. A bigger &epsilon; means a wider tube, fewer support vectors and a rougher fit.')}
 {run('svr_tube')}
+<p>With a very narrow tube, 0.01, nearly everything is outside. 57 of the 60 points become support vectors, the model has practically remembered all of them. With 0.3 it is only 5. Five points describe the entire wave, and the mean error only rises from 0.077 to 0.12. That is a remarkable summary.</p>
 {note('With &epsilon; = 0.01 nearly every point (57 of 60) is a support vector. With &epsilon; = 0.3 only 5 are, and the mean error rises from 0.077 to 0.12. Pick &epsilon; close to the noise level you are willing to ignore.', 'tip')}
 {fx('Epsilon insensitive loss', 'L = max(0, |y &minus; f(x)| &minus; &epsilon;)', 'Errors inside the tube cost nothing.', key=True)}
 ''', kw=['SVR', 'support vector regression', 'epsilon tube', 'epsilon insensitive loss', 'regression with kernels'])
 
 K.lesson('versus', 'SVMs compared', f'''
+<h3>A champion in retirement</h3>
 {versus('Three linear and nonlinear classifiers side by side', ['', 'SVM', 'Logistic regression', 'KNN'], [
     ['Loss', 'Hinge (zero beyond the margin)', 'Log loss (never exactly zero)', 'None'],
     ['Which points matter', 'Only support vectors', 'All points, a little each', 'The k nearest at prediction time'],
@@ -228,10 +266,14 @@ K.lesson('versus', 'SVMs compared', f'''
     ['Large data (millions of rows)', 'Only the linear version', 'Yes', 'Slow at prediction'],
     ['Needs scaling', 'Yes', 'Yes with a penalty', 'Yes']],
     'an RBF SVM is a strong choice for small and medium tabular data. For very large data use a linear model or gradient boosting.')}
+<p>For about fifteen years, until roughly 2010, the SVM was the best that there was for many tasks. Handwritten postcodes, faces, texts, proteins. Then came the deep networks, and with tables the boosted trees. Today one meets it less often.</p>
+<p>But it has not gone. With a few hundred or a few thousand examples and many columns it is still very strong, for example in medicine, where every example is a human being. And its ideas live on everywhere. The margin, the kernel, the thought that a few examples are enough.</p>
+<p>Where one should not use it: with a million rows. For the version with the kernel the effort grows roughly with the square of the number of rows. Ten times as much data, a hundred times as long.</p>
 {note('SVC(probability=True) fits an extra logistic curve to the SVM scores with internal cross validation (Platt scaling). It is slower and its probabilities can disagree with predict. Use decision_function for ranking.', 'exam')}
 ''', kw=['SVM vs logistic regression', 'SVM vs KNN', 'hinge vs log loss', 'Platt scaling', 'decision_function'])
 
 K.lesson('maths', 'The maths, all in one place', f'''
+<h3>Everything on one card</h3>
 {fxs(fx('Hard margin primal', 'min &frac12;|w|<sup>2</sup> subject to y<sub>i</sub>(w&middot;x<sub>i</sub> + b) &ge; 1', 'Widest street with every point outside it.', key=True),
      fx('Soft margin primal', 'min &frac12;|w|<sup>2</sup> + C&Sigma;&xi;<sub>i</sub>, y<sub>i</sub>(w&middot;x<sub>i</sub> + b) &ge; 1 &minus; &xi;<sub>i</sub>, &xi;<sub>i</sub> &ge; 0', 'Slack &xi; is the hinge loss.', key=True),
      fx('Dual', 'max &Sigma;&alpha;<sub>i</sub> &minus; &frac12;&Sigma;&alpha;<sub>i</sub>&alpha;<sub>j</sub>y<sub>i</sub>y<sub>j</sub>K(x<sub>i</sub>, x<sub>j</sub>), 0 &le; &alpha;<sub>i</sub> &le; C, &Sigma;&alpha;<sub>i</sub>y<sub>i</sub> = 0', 'Only dot products appear.'),
@@ -243,15 +285,28 @@ K.lesson('maths', 'The maths, all in one place', f'''
     'Put it into the edge equation: w&middot;x<sub>&minus;</sub> + m |w| + b = 1, and w&middot;x<sub>&minus;</sub> + b = &minus;1.',
     eq('&minus;1 + m|w| = 1, so m = 2 / |w|'),
     'For the program’s data, w = (0.4, 0.4), |w| = 0.566, width = 3.536, as printed.'])}
+<p>Try it with the numbers from the first program. The weights are 0.4 and 0.4. The length of this arrow is the root of 0.32, that is 0.566. And 2 divided by 0.566 is 3.536. That fits. So whoever wants a wide path has to keep the weights small. This is exactly what the rubber band in the chapter on regularisation did. Here one sees why that is such a good idea. Small weights are wide paths.</p>
 {deep('Why the hinge loss is a good stand in', '<p>The loss we really care about is the 0 or 1 error, which is flat almost everywhere and impossible to optimise directly. The hinge loss max(0, 1 &minus; yf) is the tightest convex upper bound on it that also asks for a margin. Logistic regression uses log(1 + e<sup>&minus;yf</sup>), another convex bound that never reaches zero, which is why every point influences it. Both are consistent: with enough data and a rich enough model, minimising either gives the Bayes optimal classifier (Bartlett, Jordan and McAuliffe, 2006).</p>')}
+<h3>A second example: the egg sorting of Lugo</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>On a farm in the region of Lugo Antía sorts eggs. Every day about 3,000 roll over a small conveyor belt. A lamp shines through them, and two sensors measure: how much light comes through, and how long the shell rings after a small tap. She wants to recognise the ones with hairline cracks. They must not be sold as fresh eggs.</p>
+<p>Her cousin Brais collects 400 eggs, checks each with a magnifying glass, and draws a line in the picture. It works on the first day. All 400 are correct. On the second day it goes wrong. 30 good eggs are sorted out, and 4 cracked ones get through. He looks at his line. It runs right along the edge of the good ones, with not a hair&rsquo;s breadth in between. A slightly warmer morning, a slightly different lamp, and they are over the line.</p>
+<p>He uses an SVM. The line jumps to the middle of the gap. On the next day 3 good ones are sorted out, and no cracked one gets through.</p>
+<p>Then he prints out the list of support vectors. 11 of 400 eggs. He takes the 11 out of the box in which he has kept them all, and shows them to Antía. &ldquo;The whole machine depends on these here.&rdquo; She takes the magnifying glass. Two of the eleven have been labelled wrongly. They have cracks, and he had overlooked them. With an egg somewhere in the middle of the heap this would not have mattered. With these two it moved the line.</p>
+<p>This becomes a habit. Every month, when they collect new examples, they do not check all of them a second time. They check only the support vectors. That is ten minutes&rsquo; work and always the right ten minutes.</p>
+<p>In winter, when the hens lay smaller eggs, the good ones suddenly form a ring around the small ones, and the straight line fails. Brais switches to the RBF kernel. Antía asks what has changed. &ldquo;Before, it was a cut,&rdquo; he says. &ldquo;Now it&rsquo;s a cookie cutter.&rdquo;</p>
+<h3>A wrong belief: the more points a model uses, the better it is</h3>
+<p>One would think that a model that only listens to 11 of 400 examples is wasting the rest. It is the other way round. If the border can be described with 11 points, then it is a simple border, and simple borders last. The number of support vectors is even a warning sign. If nearly all the points are support vectors, the model has not understood anything and has only taken notes.</p>
 ''', kw=['primal', 'dual', 'slack variables', 'kernel prediction', 'RBF formula', 'margin derivation', 'hinge loss surrogate'])
 
 K.lesson('levels', 'From beginner to expert', f'''
+<h3>From the path to the space</h3>
 {ladder(
     '<p>An SVM draws the line that leaves the widest gap between two classes. The points closest to the line, the support vectors, decide where it goes.</p>',
     '<p>Use SVC in a pipeline with StandardScaler, tune C and gamma with GridSearchCV, choose between linear and RBF kernels, and use SVR for numbers.</p>',
     '<p>Derive the margin, write the primal and dual problems, explain the kernel trick and the hinge loss, and know when to use LinearSVC or SGDClassifier for big data.</p>',
     '<p>Study Mercer’s theorem and reproducing kernel Hilbert spaces, the representer theorem, VC dimension and margin based generalisation bounds, multiple kernel learning, and random Fourier features (Rahimi and Recht, 2007) that approximate the RBF kernel for large data.</p>')}
+<p>At first you see a wide path between two groups. Then you allow a few points to stand on it and learn what that is supposed to cost. After that you lift the points up and cut straight where everything seemed crooked. And in the end you understand that one can work in a space with infinitely many directions without ever setting foot in it. This is one of the most elegant ideas in the entire field.</p>
 {grow('Find the widest street and its support vectors.',
       'Train, scale and tune kernel SVMs for real data.',
       'Analyse the dual, kernels and generalisation bounds.')}
@@ -323,6 +378,8 @@ K.lesson('leetcode', 'LeetCode practice', leet('<p>SVMs are about gaps, distance
          kw=['LeetCode', 'geometry', 'maximum gap', 'cross product', 'squared distance'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<h3>What you should take with you</h3>
+<p>Look for the widest path and not just for any one. Only the points at the edge hold it. <code>C</code> says how much a violation costs, <code>gamma</code> how far a point shines. Scale beforehand, and tune both screws together. And if you want to check your data, start with the support vectors.</p>
 {recap([
     'An <b>SVM</b> picks the boundary with the <b>widest margin</b>. Width = 2 / |w|, so it minimises |w|.',
     'Only the <b>support vectors</b>, the points on or inside the margin, decide the boundary.',
@@ -332,6 +389,7 @@ K.lesson('recap', 'Chapter summary', f'''
     'SVC (libsvm) suits up to tens of thousands of rows. Use LinearSVC or SGDClassifier for more.',
     'SVR fits an &epsilon; tube and ignores small errors.'],
     'Supervised 3.1 starts the trees family: decision trees that ask yes or no questions about the features.')}
+<p>Something for today: think about two groups of things that you separate, for example &ldquo;emails I answer at once&rdquo; and &ldquo;emails that can wait&rdquo;. Which three or four are right on the border? Look at these closely. They tell you more about your rule than all the clear cases put together.</p>
 {files('Three tasks: a hinge loss, a margin width, and an RBF kernel value.')}
 ''', kw=['summary', 'recap'])
 
