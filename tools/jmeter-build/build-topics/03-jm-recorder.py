@@ -48,17 +48,30 @@ print("replay with the old value:", post_login(recorded))
 ''')
 
 K.lesson('why', 'Why record a script', f'''
-{talk('Writing every request by hand is slow when a page makes many calls. The HTTP S Test Script Recorder watches you click through the site in a real browser and writes the samplers for you. It works as a proxy. A proxy is a middle man: the browser sends every request to JMeter on port 8888, JMeter passes it to the site, sends the answer back to the browser, and saves a copy as an HTTP Request sampler. It is a starting point, not a finished test. A recording always needs cleaning, as you will see at the end of this chapter.')}
+<h3>The interpreter who takes notes</h3>
+<p>A minister who speaks only Spanish is negotiating with a guest who speaks only Norwegian. An interpreter is sitting between them. Each sentence goes through her. In the evening somebody asks, &ldquo;What was said exactly?&rdquo; The two only remember roughly. The interpreter has everything in her pad, word for word, in the right order.</p>
+<p>If you want to know what your browser and the server are saying to each other, you put somebody like this between them. In JMeter it is the HTTP(S) Test Script Recorder. In technical language somebody who sits in the middle is called a proxy.</p>
+<h3>What it is good for</h3>
+<p>You click on &ldquo;Sign in&rdquo;. One click. But behind it the browser perhaps sends seven requests, with 30 fields, three of which are hidden. You could look all of this up in the documentation. Or you do it once in a real browser and let somebody take notes.</p>
 {viz('jmproxy')}
+<h3>Watching the notes being taken</h3>
+<p>In the animation there are six requests. The browser asks for the start page. The interpreter passes it on, takes the answer back, and notes it down: sampler &ldquo;/-1&rdquo;. Then the browser asks for a style sheet. It is passed on as well. The page would look ugly without it. But it is not noted down, since the pattern says, &ldquo;Leave out style sheets and pictures.&rdquo;</p>
+<p>At the end: 4 samplers from 6 requests.</p>
+<p>Now use the second suggestion, which deletes the pattern. All six are noted down. With a real page there are 80. Then tick &ldquo;The site uses https&rdquo; and look at the first step. Something new comes with it: a certificate. You will find out why in the next lesson.</p>
 {table(['Way to create samplers', 'Best for'], [
     ['Type them by hand', 'APIs with few calls, when you know every request'],
     ['HTTP(S) Test Script Recorder', 'Web pages with many calls, forms and redirects'],
     ['Tools, Import from cURL', 'One request copied from the browser developer tools as cURL'],
     ['Write them in code (JMeter DSL)', 'Teams that keep tests in Java or Groovy code, see Pro 4']])}
+<h3>When it is worth it</h3>
+<p>With three calls to an interface whose names you know, typing is quicker. With a shop that has forms and hidden fields, recording is quicker. And one more thing: even if you want to write everything yourself, a recording is an excellent way of learning what is really being sent.</p>
+<p>But remember the sentence with which this chapter ends. The interpreter&rsquo;s pad is not a contract. It is a draft.</p>
 ''', kw=['recorder', 'proxy', 'record script', 'port 8888', 'import from cURL'])
 
 K.lesson('setup', 'Set up recording, step by step', f'''
-{talk('First create the plan from the Recording template. It already has User Defined Variables, HTTP Request Defaults, a Cookie Manager, a Thread Group with a Recording Controller, and the recorder itself. Fill in the host you want to record, here localhost. Then click the recorder and press Start. The first time, JMeter creates a root certificate called Apache JMeter Temporary Root C A in the bin folder and shows a message. That certificate is only needed for https sites. Next, tell the browser to use the proxy. Firefox is the easiest because it has its own proxy setting and its own certificate store, so the rest of your computer is not affected.')}
+<h3>Redirecting the post</h3>
+<p>You are going on a journey and want your neighbour to look through your letters. You have to do two things. The neighbour has to know that something is coming. And the post office has to know that everything should first go to her. If you forget the second one, she sits by an empty letter box and wonders.</p>
+<p>With recording it is the same. One half you set up in JMeter, the other half in the browser. If nothing appears in the recording, then it is nearly always the second half that is missing.</p>
 {steps('Prepare the recorder', [
     'Start Brainy Shop with <code>python3 shop.py</code>.',
     'In JMeter choose <b>File, Templates</b>, pick <b>Recording</b>, click Create. Type <code>localhost</code> as the host to record and <code>http</code> as the scheme.',
@@ -66,21 +79,41 @@ K.lesson('setup', 'Set up recording, step by step', f'''
     'Click <b>HTTP(S) Test Script Recorder</b>. Check Port is 8888. On Requests Filtering, click <b>Add suggested Excludes</b> to skip images, CSS and scripts.',
     'Press <b>Start</b>. Read the certificate message and press OK.'])}
 {shot('gui-recorder.png', 'The HTTP(S) Test Script Recorder from the Recording template, before Start.')}
+<h3>What the five steps do</h3>
+<p>In the second step you take a template. It contains everything already, and above all a Recording Controller. This is the pad in which the notes land.</p>
+<p>In the third you enter the port in the defaults. This is useful, since JMeter compares: if an address is the same as in the defaults, it leaves it out of the individual request. Then you later have 40 requests with empty fields, and change the server in one place.</p>
+<p>In the fourth you see the number 8888. This is the door at which the neighbour is waiting. &ldquo;Add suggested Excludes&rdquo; enters a long pattern for pictures and the like.</p>
 {shot('gui-recorder-cert.png', 'The message after the first Start: the root certificate is created in the bin folder and is valid for 7 days.')}
+<h3>The message about the certificate</h3>
+<p>When you start for the first time, a message appears, and most people click it away. Read it once, since it explains something important.</p>
+<p>With https the letters are sealed. The interpreter would hold a sealed envelope in her hand and could not read anything. So she does something daring. She opens the browser&rsquo;s envelope, reads, puts everything into a new one, and seals it with a seal of her own. To the browser she says, &ldquo;I am the bank.&rdquo;</p>
+<p>A good browser does not believe this. It says, &ldquo;I do not know your seal.&rdquo; This is precisely what it is there for, since a criminal would do the same thing. So you have to tell the browser yourself, &ldquo;This one seal, from my own JMeter, is all right.&rdquo;</p>
+<p>The file is called ApacheJMeterTemporaryRootCA.crt, and it is only valid for 7 days. The short time is a protection. And you should take it out of the browser again when you have finished. As long as it is in there, anybody who has the matching key from your bin folder could pretend to be any website at all to this browser. So never give this folder to somebody else, and never import the certificate on somebody else&rsquo;s computer.</p>
 {steps('Point Firefox at the recorder', [
     'Open Firefox Settings, scroll to <b>Network Settings</b>, click Settings.',
     'Choose <b>Manual proxy configuration</b>. HTTP Proxy <code>localhost</code>, Port <code>8888</code>. Tick <b>Also use this proxy for HTTPS</b>.',
     'Firefox never sends localhost through a proxy by default. For the practice shop only, open <code>about:config</code> and set <code>network.proxy.allow_hijacking_localhost</code> to true. Real sites do not need this.',
     'For https sites: Settings, Privacy and Security, Certificates, <b>View Certificates</b>, Authorities, <b>Import</b> the file <code>bin/ApacheJMeterTemporaryRootCA.crt</code> and tick Trust this CA to identify websites.',
     'Browse the journey slowly, like a real user: home page, login page, log in, account page.'])}
+<h3>Why Firefox</h3>
+<p>Chrome and Edge use the settings of the whole computer. If you redirect the post there, then everything goes through the neighbour: your e-mail program, the updates, the cloud. The recording is full of things that do not belong to it. Firefox has a letter box of its own. Only this browser is redirected, and everything else goes on as usual.</p>
+<p>Even better is a profile of its own in Firefox, only for recording. Then the certificate stays in there as well. When you have finished, you delete the profile, and all the traces are gone.</p>
+<p>The step with about:config is only needed for the practice shop. Firefox is so careful that it never sends &ldquo;localhost&rdquo; through a proxy. With a real test server you do not need this.</p>
 {note('The certificate is valid for 7 days (property proxy.cert.validity). When JMeter makes a new one, remove the old one from the browser and import the new one. Remove it for good when you finish, and never install it on a computer you do not control.', 'warn')}
 ''', kw=['Recording template', 'Templates', 'Start recorder', 'Firefox proxy', 'ApacheJMeterTemporaryRootCA', 'certificate', 'Add suggested Excludes'])
 
 K.lesson('result', 'What a real recording looks like', f'''
-{talk('While recording, JMeter shows a small floating window with a Stop button and the sampler naming settings, so you can name steps as you go. When you stop, look in the Recording Controller. The recording below was made with real requests to Brainy Shop through the recorder: the home page, the product list, the login page, the login form post and the account page. Each sampler is named after its path and a number. Server name and port are empty, because they match the HTTP Request Defaults. Each sampler has its own Header Manager with the headers the browser sent. Open the login post and look at the parameters: the csrf token was saved as a fixed value.')}
+<h3>Reading the pad</h3>
+<p>You have clicked for two minutes: start page, products, sign-in page, sign-in, account. Now look at what the interpreter has written.</p>
 {shot('gui-recorder-float.png', 'The floating recorder window: Stop, transaction name and naming scheme.')}
+<p>While you are clicking, this small window floats above everything. In it you can enter a name before each step, &ldquo;Search&rdquo;, &ldquo;Pay&rdquo;. Do this. It takes two seconds per step, and you save yourself an hour of guessing later on, when you have 40 entries that are all called /api/something.</p>
 {shot('gui-recorded-tree.png', 'The Recording Controller after a real recording of five requests.')}
+<p>Five entries, each with its path as a name and a number. The fields for server and port are empty. This is right, as you know.</p>
 {shot('gui-recorded-post.png', 'The recorded login POST: csrf, username and password saved as fixed values.')}
+<h3>The hidden field</h3>
+<p>This picture is the most important one in the chapter. It shows the sign-in as it was recorded. Three fields. username: asha. password: secret. You typed these two. And a third one: csrf, with a long meaningless row of characters. You have never seen this, and you did not type it.</p>
+<p>It was hidden in the sign-in page. The server put it in when it sent the page, like a cloakroom number. &ldquo;Whoever signs in has to give me back this number. Then I know that they really came from my own page and not from somewhere else.&rdquo; It is a protection against forged requests.</p>
+<p>The interpreter wrote the number down faithfully. In doing so, she made a mistake that is not her fault. You will see it in the next lesson.</p>
 {cfg('Recorder settings worth knowing', [
     ('Port', '8888', 'Where the browser sends its requests'),
     ('HTTPS Domains', '(empty)', 'Optional list of hosts to make certificates for'),
@@ -91,19 +124,40 @@ K.lesson('result', 'What a real recording looks like', f'''
     ('Create new transaction after request (ms)', '(empty)', 'Gap that starts a new group'),
     ('URL Patterns to Exclude', '.*[.](css|js|png)', 'Requests to skip')])}
 {run('filter')}
+<h3>The filter in the output</h3>
+<p>Four samplers are left, three were skipped. The pattern .*[.](css|js|png) reads as follows: &ldquo;anything, then a dot, then css or js or png&rdquo;. Whatever matches is not noted down.</p>
+<p>Leaving out pictures does not mean that they are not tested. In the previous chapter you learned that JMeter can fetch the embedded files by itself. So one request for the page is enough, and it brings the rest along. If you had recorded 60 pictures singly, you would have 60 rows in the report which nobody will read.</p>
+<h3>Reading the headers that came along</h3>
+<p>Below each recorded request there is a header manager with everything that the browser said about itself. Look at one of them once. There is the User-Agent with the exact version of Firefox. There is the language. There is a line &ldquo;Accept&rdquo;, which says what kind of content the browser understands. And perhaps &ldquo;Referer&rdquo;, the page from which you came.</p>
+<p>Most of this is the same everywhere, and later it goes into one shared element at the top. But it tells you something about your site. If you see a line there that begins with X- or that contains the name of your company, then somebody has built in something of their own. Ask what it means before you delete it. Often it is exactly the line without which the server answers with 401.</p>
 ''', kw=['Recording Controller', 'recorded samplers', 'Header Manager', 'grouping', 'naming scheme', 'exclude patterns'])
 
 rec = run_plan('recorded', REC)
 K.lesson('replay', 'Replay it: why recordings break', f'''
-{talk('Now the most important lesson about recording. The saved file was replayed in CLI mode against the same shop. Four requests passed, but the login post failed with 403 Forbidden. Why? The login page gives a new csrf token every time, and the server accepts each token only once. The recording saved the token from the recording session, which the server had already used. Any value that the server makes fresh for every visit, like csrf tokens, session ids, cart ids or order numbers, must be caught from a response and sent back. That is called correlation, and it is the next big skill in this subject. Notice also that the account page still passed with 200: after the failed login it redirected to the login page, which answered 200 OK. Only an assertion would have caught that.')}
-<div class="py-dlrow"><a class="py-dl" href="./files/jm-recorder/recorded.jmx" download>Download recorded.jmx</a><span>The real file saved by the recorder. Run it with <code>jmeter -n -t recorded.jmx -l results.jtl</code> while Brainy Shop is running.</span></div>
+<h3>Yesterday&rsquo;s cinema ticket</h3>
+<p>Yesterday you were at the cinema. You recorded everything with a camera: how you go in, show your ticket with the number 7731, sit down. Today you want to do exactly the same again. You take the same ticket, 7731, and hold it out. The attendant looks at it. &ldquo;That one has been used.&rdquo;</p>
+<p>You did everything right, precisely as yesterday. This is the mistake. The ticket was only valid once.</p>
 {_result_html(rec, False, True)}
+<h3>What the run really says</h3>
+<p>The file was started again, just as it had been recorded. Five steps. Four are green. Number four, the sign-in, is red: 403, Forbidden. The csrf number had been used already during the recording.</p>
+<p>Now look at step five, the account page. It is green! How can it be green if the sign-in failed? Look at the two sub-lines. /account-5-0: 21 ms, &ldquo;You are not signed in, go to the sign-in page.&rdquo; /account-5-1: 65 ms, the sign-in page. It came properly, with the number 200. JMeter says success.</p>
+<p>So this is what a beginner reads: &ldquo;Four out of five all right, one small error.&rdquo; The truth is: nobody got to where they wanted to go. If this were a test with 1,000 users, you would have tested the sign-in page 2,000 times and the account page not once.</p>
 {run('stale')}
+<p>The program shows it in two lines. While recording: 200. On replaying with the old value: 403.</p>
+<h3>Which values are cinema tickets</h3>
+<p>Everything that the server makes fresh for each visit. The csrf number. The session. The number of the basket. The number of an order. A pass that expires after an hour. A time stamp.</p>
+<p>How do you find them? There is a simple trick. Record the same journey twice, one directly after the other, and put the two files side by side. What is the same in both is fixed. What is different is a ticket. You need no knowledge of the system for this, only two eyes.</p>
+<p>What one does then is called correlation. You do not take the old ticket. You take the new one that the server gives you, and show it at the next door. This is a chapter of its own, since it is the skill that separates people who record from people who test.</p>
 {see('jmeter', 'jm-correlation', 'Correlation: fix the csrf token', 'Data 3: catch the token with an extractor and send it back.')}
+<h3>Going through one visit step by step</h3>
+<p>It is worth slowing down once and following the number on its way. You ask for the sign-in page. The server makes up a number, say 5f2a, writes it down on its side as &ldquo;given out, not yet used&rdquo;, and hides it in the page. You type name and password and press the button. The browser sends three things: name, password, 5f2a. The server looks at its list. &ldquo;5f2a, given out, not yet used, all right.&rdquo; It crosses it out and lets you in.</p>
+<p>Now the recording is replayed. JMeter asks for the sign-in page. The server makes up a new number, 88c1, and hides it in the page. JMeter does not look inside. It has its notes, and in them it says 5f2a. So it sends 5f2a. The server looks at its list: &ldquo;crossed out&rdquo;. 403.</p>
+<p>The right number had been in JMeter&rsquo;s hands one second earlier. It was in the answer to the previous request. Nobody told JMeter to look for it. This is all that has to be repaired, and in the chapter on correlation you need two elements for it: one that fetches the number out of the page, and a small change in the request that uses it.</p>
 ''', kw=['replay', 'csrf', '403 Forbidden', 'dynamic values', 'correlation', 'session id'])
 
 K.lesson('clean', 'Clean up a recording', f'''
-{talk('Treat a recording like a rough draft. Give every sampler a clear name like Login submit, because names become the rows of every report. Delete requests to other sites such as analytics, ads and fonts, because you must not load test servers you do not own. Remove most of the recorded Header Managers and keep one shared Header Manager at the top. Replace fixed values with variables: user names from a CSV file, tokens from extractors. Add assertions to every important page. Add think time between pages. Finally validate with one thread and View Results Tree.')}
+<h3>From the notes to the minutes</h3>
+<p>Nobody sends the interpreter&rsquo;s pad to the ministry. First it is tidied up. Coughs, the waiter&rsquo;s question about the coffee and the telephone call in between are crossed out. Headings are added. Out of eleven pages come two.</p>
 {steps('Clean-up checklist', [
     'Rename samplers and transaction controllers to business steps: Home, Search, Login page, Login submit, Account.',
     'Delete third party requests (analytics, ads, maps, fonts). Only test what you own or have permission for.',
@@ -111,27 +165,57 @@ K.lesson('clean', 'Clean up a recording', f'''
     'Replace recorded values: csrf and session tokens with extractors, user names with a CSV Data Set Config.',
     'Add a Response Assertion to each page and a timer for think time.',
     'Right click the Thread Group, <b>Validate</b>, and check View Results Tree.'])}
+<h3>Going through the six points</h3>
+<p>Names first. &ldquo;/api/v2/cart/items-17&rdquo; says nothing to anybody. &ldquo;Put into basket&rdquo; says something to everybody. The names will be in every report for years.</p>
+<p>Then throw out what does not belong to you. In a real recording there are always strangers: statistics, advertising, maps, fonts. Whoever leaves them in sends 500 users per second to a company that never agreed to it. This is not a small matter. It is the point at which a test becomes an attack.</p>
+<p>Then the headers. The recorder hangs a small header manager on each single request. With 40 requests there are 40, and all say nearly the same. Take one at the top, and delete the rest. But look carefully first: with a few there is something special, for example Content-Type for JSON. These stay.</p>
+<p>Then the values. Replace each cinema ticket with a new one, and each &ldquo;asha&rdquo; with a name from a list. Otherwise 500 virtual users will sign in as the same person.</p>
+<p>Then the checks. After each important page ask, &ldquo;Am I really there?&rdquo; With this the account page from the last lesson would have turned red.</p>
+<p>Then the pauses. The recorder does not normally record how long you were reading.</p>
 {gotcha('A recorded plan that passes once with one user proves little. Run it with two users at the same time: shared accounts, used tokens and cart ids show up as errors only then.')}
+<p>Take this last box seriously. With one user nearly everything works. With two at the same time, the first basket is suddenly empty because the second one has paid for it. So after &ldquo;one user, one round&rdquo; comes &ldquo;two users, two rounds&rdquo;. Only then the large numbers.</p>
+<h3>How long this takes</h3>
+<p>Count on recording for ten minutes and tidying up for two hours. If somebody says, &ldquo;We will just quickly record it,&rdquo; then tell them these two numbers.</p>
 ''', kw=['clean recording', 'rename samplers', 'third party', 'variables', 'validate'])
 
 K.lesson('curl', 'Import one request from cURL', f'''
-{talk('Sometimes you only need one or two API calls. Open the developer tools of your browser, go to the Network tab, right click a request and choose Copy as cURL. In JMeter open Tools, Import from cURL, paste it, and click Create Test Plan. JMeter makes an HTTP Request with the same method, URL, headers and body. You can paste several curl commands at once, or load them from a file.')}
+<h3>A single sentence from the conversation</h3>
+<p>Sometimes you do not need the whole pad. You only want to know, &ldquo;What exactly did he say about the price?&rdquo;</p>
+<p>The browser can already tell you. Open the developer tools with F12, go to Network, right-click on a request, Copy as cURL. In the clipboard you now have a complete sentence: address, headers, body, everything. In JMeter you choose Tools, Import from cURL, paste it, and have a finished request.</p>
 {term(["$ curl 'http://localhost:8080/api/login' -H 'Content-Type: application/json' --data-raw '{\"username\":\"asha\",\"password\":\"secret\"}'",
        '{"token": "...", "expiresIn": 3600, "user": "asha"}'], 'A curl command you can paste into Tools, Import from cURL')}
+<h3>Reading the command</h3>
+<p>curl is a small program with which one can send requests from the terminal. After it comes the address. -H is a header, here &ldquo;the enclosed sheet is JSON&rdquo;. --data-raw is the sheet itself. The method POST is not written there, but it follows from the fact that there is something enclosed.</p>
+<p>The answer comes back immediately: a pass, how long it is valid, and whose it is.</p>
+<p>This way is also good when a developer sends you a request in the chat. &ldquo;Look, with this it crashes.&rdquo; You paste it in and have it in your test within ten seconds.</p>
 {note('Copied curl commands often contain your own cookies and tokens. Remove them before you share the plan or commit it to Git.', 'warn')}
+<p>Take care with one thing. In such a copied command there are your own cookies and your own pass. Whoever has it can act in your name until it expires. So never post it in a public forum without first crossing out the secret parts.</p>
 ''', kw=['Import from cURL', 'Copy as cURL', 'developer tools', 'Network tab'])
 
 K.lesson('levels', 'From beginner to expert', f'''
-{talk('A beginner records and replays. A student sets up Firefox and the certificate and filters static files. A professional cleans every recording, correlates dynamic values and adds assertions. An expert records only to learn the traffic, then writes a short, clean plan by hand or in code.')}
+<h3>Where you stand</h3>
 {ladder(
     '<p>Record a journey with the Recording template.</p>',
     '<p>Proxy and certificate set up, excludes, naming, the floating window.</p>',
     '<p>Clean, correlate, parameterise and validate every recording.</p>',
     '<p>Use recordings and HAR files only to study traffic, then keep plans small and readable in Git.</p>')}
 {grow('Record the Brainy Shop login.', 'Replay it and find the 403.', 'Clean it up after the correlation chapter.')}
+<h3>A second example: learning grandmother&rsquo;s bread</h3>
+<p>Farah wants to bake bread as her grandmother does. Her grandmother has no recipe. &ldquo;I just do it,&rdquo; she says. So Farah puts herself next to her in the kitchen with a notebook and writes down everything. This is the recording.</p>
+<p>In the evening there are four pages. &ldquo;Takes flour from the blue tin. Telephone rings, talks to Aunt Salma for ten minutes. 3 handfuls. Water, lukewarm. Looks out of the window. The dough is left standing until the news. Oven at the third mark. Shoos the cat off the chair.&rdquo;</p>
+<p>The next day Farah does precisely what is written there. She takes flour from the blue tin. It has rice in it. Her grandmother had refilled it in the morning. The dough stands until the news. But today is Sunday, and the news comes an hour later. The bread is as flat as a plate.</p>
+<p>She did not make any mistake. She copied values that only applied on that day. &ldquo;The blue tin&rdquo; and &ldquo;until the news&rdquo; were yesterday&rsquo;s cinema tickets. What her grandmother really did was, &ldquo;Take the tin with the flour, look inside first,&rdquo; and, &ldquo;Until the dough is twice as large.&rdquo;</p>
+<p>So Farah goes a second time and takes notes again. Then she lays the two sheets side by side. &ldquo;3 handfuls&rdquo; is on both. &ldquo;Lukewarm water&rdquo; on both. &ldquo;Blue tin&rdquo; on one, &ldquo;glass jar&rdquo; on the other. &ldquo;Until the news&rdquo; on one, &ldquo;until I have done the ironing&rdquo; on the other. Wherever they differ, she asks, and gets the rule behind it.</p>
+<p>Then she tidies up. Aunt Salma and the cat are crossed out. Each step gets a name: &ldquo;Mix&rdquo;, &ldquo;Let rise&rdquo;, &ldquo;Shape&rdquo;, &ldquo;Bake&rdquo;. After &ldquo;Let rise&rdquo; she writes a check: &ldquo;Press with a finger. If the dent slowly comes back, it is ready.&rdquo; Without this check she would have put the flat dough into the oven again.</p>
+<p>In the end it is half a page. She gives it to her brother, who has never baked. He bakes two loaves at the same time, for a party. And there it goes wrong once more: there is only one bowl. Nobody had noticed that, since one loaf had always been enough. She adds a line.</p>
+<p>&ldquo;And you need so many days for this?&rdquo; asks her grandmother. &ldquo;I do it in an hour.&rdquo;</p>
+<h3>A wrong belief</h3>
+<p>&ldquo;We will record it, then we have the test.&rdquo; After recording you have the words of a conversation which took place once. A test is a conversation that can take place a thousand times, with different people, and that notices when it goes wrong. In between there are names, throwing out strangers, fresh tickets, a list of users, checks and pauses. If somebody tells you that their tool does this by itself, ask them to replay the recording with two users at the same time, tomorrow.</p>
 ''', kw=['beginner', 'expert'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<p>Record a visit to Brainy Shop: start page, products, sign-in, account. Do it twice, one after the other, and save both. Then open both files in a text editor, look for the word csrf, and compare. After that go through the six points for tidying up and tick them off. At the end count how many lines the file had before and how many it has afterwards.</p>
+<p>When you have finished, remove the certificate from Firefox, or delete the profile. Get used to this from the very first time.</p>
 {recap([
     '<b>Recorder</b> = a proxy on port 8888 that saves each browser request as a sampler.',
     '<b>Recording template</b> gives Defaults, Cookie Manager, Recording Controller and the recorder.',
