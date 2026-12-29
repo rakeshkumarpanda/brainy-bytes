@@ -312,11 +312,16 @@ print(type(app.config["PAGE_SIZE"]).__name__, app.config["SECRET_KEY"] == "dev")
 ''', long=True)
 
 K.lesson('idea', 'From one file to a real app', f'''
+<h3>From the garden shed to the house</h3>
+<p>A garden shed can be put together on a Saturday. Four walls, a roof, a door. Nobody draws a plan for it, and nobody asks where the water pipes are to run. If you later need more room, you nail something on at the side. And something more. After a few years it is a crooked building in which the light goes out when somebody switches on the kettle.</p>
+<p>A house begins differently. There are rooms with a purpose, a place for the pipes, an entrance with a lock, a smoke detector. This takes longer, and it is not done for the first day but for the tenth year.</p>
+<p>The Flask program from the last chapter was a shed, and a good one. One file, one evening. In this chapter it becomes a house. You will not learn a new Flask. You will learn how to arrange the same Flask in such a way that it can grow.</p>
 {src('Flask 3.1 tutorial (flaskr), Flask configuration, error handling, logging, testing and deployment documentation, and the Werkzeug 3.1 security helpers.')}
 {wwh('A <b>real Flask app</b> is the same Flask, organised so it can grow: an <b>application factory</b> that builds the app, <b>blueprints</b> that split it into parts, a <b>database</b>, <b>logins</b> with hashed passwords, <b>tests</b>, <b>configuration</b> from the environment and a way to <b>deploy</b> it.',
      'One app.py with global objects is fine for 50 lines. At 2,000 lines it gets hard to find things, tests change each other&#39;s data, secrets end up in git, and two people cannot work on it at the same time without conflicts.',
      'create_app() builds a fresh app each time, so tests and production get their own settings. Blueprints put each feature in its own file. The database connection lives on g for one request and is closed by teardown. Passwords are stored only as salted hashes. pytest fixtures give every test a clean app and database.')}
 {viz('pyflaskapp')}
+<p>Start with the factory and look at the order in which the parts are put in. First an empty app, then the settings, then room after room. Only at the end is there a finished house, and everything that needs it can have one built for itself.</p>
 {versus('Ways to organise a Python web app', ['', 'One app.py file', 'Factory and blueprints', 'Django project'], [
     ['Where code lives', 'Everything in one file', 'A package: __init__.py, auth.py, books.py, db.py', 'Apps with models.py, views.py, urls.py'],
     ['Tests', 'Share one global app', 'Each test builds its own app', 'A test runner with a test database'],
@@ -324,10 +329,19 @@ K.lesson('idea', 'From one file to a real app', f'''
     ['Database and login', 'By hand', 'sqlite3 by hand, or Flask-SQLAlchemy and Flask-Login', 'Built in: ORM, migrations, auth, admin'],
     ['Good for', 'Demos', 'Most Flask apps', 'Big apps that need everything']],
     'Use the factory and blueprints for anything you will keep. It costs a few lines and saves a lot when the app grows.')}
+<h3>When is it time for this</h3>
+<p>Not at the beginning. If you are trying something out or have three pages, one file is right. The signs that it has become too small are always the same. You search for a function for longer than a minute. Two people keep changing the same file. You do not dare to change anything because you do not know what depends on it. Then it is worth the afternoon.</p>
 ''', kw=['application factory', 'create_app', 'blueprint', 'project structure', 'database', 'login', 'testing', 'configuration', 'deployment'])
 
 K.lesson('layout', 'The application factory and blueprints', f'''
+<h3>The show house and the building plan</h3>
+<p><code>app = Flask(__name__)</code> at the top of the file is one house that stands there as soon as somebody imports the file. There is only this one, with these settings. If the tests want a house with a different database, they have to rebuild the only one while somebody is living in it.</p>
+<p>An application factory is the building plan. A function, <code>create_app()</code>, that builds a new house each time it is called.</p>
 {run('factory_blueprints')}
+<p>In the output there are two houses from the same plan. One is called &ldquo;Brainy Books&rdquo;, the other &ldquo;Test Shop&rdquo; and knows that it is a test house. They do not get in each other&rsquo;s way.</p>
+<h3>Rooms with a door of their own</h3>
+<p>The second piece is called blueprint. It is a room that is planned separately and then put into the house. All the pages for people in one, the programming interface in another, logging in in a third. Each has a file of its own. <code>url_prefix="/api"</code> says: everything in this room has an address that begins with <code>/api</code>. You write it once and not in front of twenty routes.</p>
+<p>Look at the list at the end of the output. The names now have a surname: <code>main.home</code>, <code>api.list_books</code>. This is so that two rooms can both have a function called <code>home</code>. If you write a link, you need the full name, <code>url_for("main.home")</code>.</p>
 {table(['File or folder', 'Holds'], [
     ['shop/__init__.py', 'create_app(): config, database setup, register_blueprint for each part'],
     ['shop/db.py', 'get_db(), close_db(), the init-db command'],
@@ -339,10 +353,18 @@ K.lesson('layout', 'The application factory and blueprints', f'''
     ['tests/conftest.py, tests/test_*.py', 'pytest fixtures and tests'],
     ['pyproject.toml', 'The package name and its dependencies']])}
 {note('Inside a blueprint, link with the blueprint name: url_for("api.status") or url_for(".status") for the same blueprint. Use <b>current_app</b> instead of a global app variable, because with a factory there is no global app.', 'exam')}
+<h3>Why there is no global app any more</h3>
+<p>If the house is only built when it is needed, there is nothing you could import at the top of a file. Beginners stumble over this. In a function that is dealing with a request <code>current_app</code> therefore means &ldquo;the house in which I am standing right now&rdquo;. You do not have to know which one. It is like the word &ldquo;here&rdquo;.</p>
 ''', kw=['create_app', 'application factory', 'Blueprint', 'register_blueprint', 'url_prefix', 'current_app', 'project layout', 'instance folder'])
 
 K.lesson('database', 'A database with sqlite3', f'''
+<h3>The library card for the day</h3>
+<p>At the archive you get a card at the entrance in the morning. With it you can fetch as many files as you like the whole day long. In the evening you hand it in. Nobody fetches a new card for each file, and nobody takes it home.</p>
+<p>It is the same with the connection to the database. Opening one costs a little. So one opens it when it is needed for the first time in a request, keeps it for the duration of this one request, and closes it at the end, no matter what has happened.</p>
 {run('database')}
+<p>The place where it is kept is called <code>g</code>. It is a shelf that exists for exactly one request and is cleared afterwards. In the output you can see it: &ldquo;opened a connection&rdquo;, &ldquo;closed the connection&rdquo;, as a pair, for each request. <code>teardown_appcontext</code> makes sure of the closing, even if an error has occurred in the meantime.</p>
+<h3>The book with the strange title</h3>
+<p>One of the books has a title that looks like part of an instruction to the database. Nothing happens. It is stored, letter by letter, and appears in the list as an ordinary, somewhat odd title. That is the work of the question mark in the <code>INSERT</code>. The value is put in a field and not in the sentence. You know this from the chapter on databases, and here you see how undramatic it is when it is done right.</p>
 {versus('Ways to use a database in Flask', ['', 'sqlite3 by hand', 'Flask-SQLAlchemy', 'Django ORM'], [
     ['You write', 'SQL text with ? placeholders', 'Python classes, queries as method calls', 'Python classes, queries as method calls'],
     ['Changing tables later', 'Write ALTER TABLE yourself', 'Flask-Migrate (Alembic) makes migration files', 'makemigrations and migrate are built in'],
@@ -355,10 +377,19 @@ K.lesson('database', 'A database with sqlite3', f'''
     'Always pass values as ? placeholders. The SQL injection attempt above is stored as harmless text.',
     'Call commit() after changes. teardown_appcontext closes the connection after every request, even after an error.',
     '@app.cli.command adds flask init-db, and app.test_cli_runner() runs it from a test.'])}
+<h3>Setting up the tables</h3>
+<p><code>flask init-db</code> is a command that the program itself brings along. It is typed once when the house is new. Do not do this automatically at every start. <code>DROP TABLE</code> stands in this script, and a program that empties its database each time it starts is a very short story.</p>
 ''', kw=['sqlite3', 'g', 'teardown_appcontext', 'get_db', 'sqlite3.Row', 'placeholders', 'SQL injection', 'commit', 'cli command', 'Flask-SQLAlchemy', 'migrations'])
 
 K.lesson('auth', 'Users, passwords and login_required', f'''
+<h3>The lock that keeps no copy of the key</h3>
+<p>You give a locker at the swimming pool a combination. The attendant does not know it. If you forget it, they can break the locker open and give you a new one, but they cannot tell you your combination. That is exactly right.</p>
+<p>A program that stores passwords must not know them either. It stores something from which one can check whether a password is right, but not read what it is. This is a hash.</p>
 {run('auth')}
+<p>Look at what is stored: <code>pbkdf2:sha256:1000000...</code>. The million is the number of rounds. The hash is calculated a million times in a row, on purpose. For you it takes a fraction of a second when you log in. For somebody who has stolen the table and wants to try out a billion passwords it takes a billion times that.</p>
+<p>And the last line: the same password gives two different hashes. A random value is mixed in each time, the salt. Without salt two people with the same password would have the same entry, and one could look up frequent passwords in a finished table.</p>
+<h3>Not saying which was wrong</h3>
+<p>&ldquo;Wrong name or password.&rdquo; Why not simply say which? Because otherwise somebody could type in names until it says &ldquo;wrong password&rdquo; and would then know who has an account with you. With some websites that alone is nobody&rsquo;s business.</p>
 {table(['Rule', 'Why'], [
     ['Store generate_password_hash(...), never the password', 'A stolen database must not reveal passwords'],
     ['Use a slow hash with a salt (scrypt or PBKDF2, Werkzeug picks scrypt by default)', 'Slow makes guessing expensive, the salt makes the same password give different hashes'],
@@ -366,12 +397,18 @@ K.lesson('auth', 'Users, passwords and login_required', f'''
     ['session.clear() before storing the user', 'No data from before the login survives (session fixation)'],
     ['Set SESSION_COOKIE_SECURE and SESSION_COOKIE_HTTPONLY in production', 'The cookie only travels over HTTPS and JavaScript cannot read it'],
     ['Limit login attempts, for example 5 a minute per user', 'Stops fast guessing']])}
+<h3>The bouncer as a decorator</h3>
+<p><code>login_required</code> is a wrapper, as in the chapter on decorators. It stands in front of the function and looks: is there somebody? If not, off to the login page. You write one line above each function that needs protection. Forget it once, and the door is open. This is why some people prefer to do it the other way round in larger programs: everything is locked by default, and the few open pages are marked.</p>
 {note('login_required is a normal decorator (Advanced step 2). functools.wraps keeps the view name, which Flask needs, because the endpoint name comes from the function name.', 'tip')}
 {note('For bigger apps, Flask-Login manages the logged in user and "remember me", and Flask-WTF adds CSRF tokens to forms. They do the same jobs as the code here, with more cases covered.', 'exam')}
 ''', kw=['authentication', 'password hashing', 'generate_password_hash', 'check_password_hash', 'salt', 'scrypt', 'PBKDF2', 'login_required', 'session', 'before_app_request', 'Flask-Login'])
 
 K.lesson('testing', 'Testing a Flask app', f'''
+<h3>The dress rehearsal without an audience</h3>
+<p>Clicking through all the pages after each change is tiring. The first time you do it thoroughly, the fifth time superficially, the tenth time not at all. A test does it the hundredth time just as thoroughly as the first.</p>
 {run('testing')}
+<p>This is where the factory pays off. Each test calls <code>create_app({{"TESTING": True}})</code> and gets a brand-new house with an empty list. What the previous test wrote on the wall is not there any more. That is why the first one can say &ldquo;starts empty&rdquo;, no matter in which order they run.</p>
+<p>The fourth one fails on purpose, so that you can see what that looks like. &ldquo;a list answers 200, not 201&rdquo;. A good failure tells you what was expected and why.</p>
 {note('With pytest the helper becomes a fixture in tests/conftest.py, and pytest passes it to every test that has a parameter called client: <pre>import pytest\nfrom notes import create_app\n\n@pytest.fixture\ndef client():\n    app = create_app(&#123;"TESTING": True&#125;)\n    return app.test_client()</pre> Then run <code>python3 -m pytest -q</code>. A real run of exactly this printed "2 passed in 0.18s".', 'tip')}
 {table(['Kind of test', 'Checks', 'Tool'], [
     ['Unit test', 'One function, such as bad_book(data)', 'pytest'],
@@ -379,10 +416,19 @@ K.lesson('testing', 'Testing a Flask app', f'''
     ['Command test', 'flask init-db and other commands', 'app.test_cli_runner()'],
     ['End to end test', 'A real browser clicking through pages', 'Playwright or Selenium (see those subjects)'],
     ['Coverage', 'Which lines the tests ran', 'coverage run -m pytest, then coverage report']])}
+<h3>Which tests are worth it first</h3>
+<p>Begin with the things that hurt the most. Can one get to the orders without logging in? Is an empty title rejected? What happens with a number that does not exist? Four or five such tests take half an hour and catch most of what one breaks by accident. The colour of a button does not need a test.</p>
 ''', kw=['pytest', 'fixture', 'conftest', 'test_client', 'test_cli_runner', 'TESTING', 'assert', 'coverage', 'unit test'])
 
 K.lesson('config', 'Configuration, errors and logging', f'''
+<h3>The same recipe in a different kitchen</h3>
+<p>A cake is baked at home at 180 degrees and in the bakery at 165, because the oven there is a different one. Nobody rewrites the recipe for this. One sets the oven.</p>
+<p>Your program runs in several kitchens. On your computer, in the tests, on the server. What is different there, the database, the secret key, the number of things per page, is not in the code but comes from outside.</p>
 {run('config_logging')}
+<p>The program has safe default values. Then it looks into the environment for variables that begin with <code>FLASK_</code>, and these win. The &ldquo;Dev Shop&rdquo; became the &ldquo;Env Shop&rdquo;. And <code>"25"</code> became a real number, which the last line shows.</p>
+<h3>When something breaks nevertheless</h3>
+<p>The address <code>/boom</code> divides by zero. Two people are interested in this, and they need different things. The visitor needs a friendly sentence: &ldquo;something went wrong, we are looking at it&rdquo;. You need the exact place, and that goes into the log. If the visitor saw the details, they would be able to do nothing with them, and somebody with bad intentions would be pleased.</p>
+<p>Pay attention to the exception in the exception. A 404 is technically an exception too, but not a crash. The program passes it through unchanged, otherwise every typing error in an address would be reported as an accident.</p>
 {table(['Source', 'Example', 'Use it for'], [
     ['Defaults in create_app', 'app.config.from_mapping(PAGE_SIZE=10)', 'Values that are safe everywhere'],
     ['Settings passed to create_app', 'create_app(&#123;"TESTING": True&#125;)', 'Tests'],
@@ -392,6 +438,7 @@ K.lesson('config', 'Configuration, errors and logging', f'''
 ''', kw=['config', 'from_mapping', 'from_prefixed_env', 'environment variables', 'SECRET_KEY', 'errorhandler', 'HTTPException', 'logging', 'app.logger', '500'])
 
 K.lesson('deploy', 'Deploying a Flask app', f'''
+<h3>Moving in</h3>
 {steps('From your computer to a public server', [
     'List the dependencies in pyproject.toml or requirements.txt (pip freeze &gt; requirements.txt).',
     'Never use flask run --debug in public. Run the app with a WSGI server: <code>gunicorn -w 4 -b 0.0.0.0:8000 "shop:create_app()"</code>.',
@@ -399,14 +446,19 @@ K.lesson('deploy', 'Deploying a Flask app', f'''
     'Set SECRET_KEY, the database URL and other secrets as environment variables on the server.',
     'Use PostgreSQL or MySQL instead of SQLite when many users write at the same time, and run migrations on each release.',
     'Add a health check URL such as /health that returns 200, so the platform can restart the app when it stops answering.'])}
+<p>The most important line is the one with Gunicorn. The small server on your computer is a camping stove. For a restaurant you need a kitchen. Gunicorn starts several copies of your program, distributes the visitors among them and starts a new one when one has broken down. In front of it usually stands another one, nginx, which takes care of encryption and hands out pictures.</p>
 {table(['Way to host', 'You manage', 'Example'], [
     ['A platform (PaaS)', 'Only the code and settings', 'Render, Railway, Fly.io, Google App Engine'],
     ['A container', 'A Dockerfile, the platform runs it', 'Docker image on Cloud Run, AWS ECS, Kubernetes'],
     ['Your own server', 'Everything: Linux, nginx, Gunicorn, updates', 'A virtual machine with systemd']])}
 {scene('a small team ships every day', '<p>A team keeps its Flask shop in git. Every push runs the pytest suite in CI (see the Git and CI/CD subject). When the tests pass on the main branch, CI builds a Docker image with Gunicorn inside and the platform swaps it in. SECRET_KEY and DATABASE_URL live in the platform settings, never in the repository.</p>')}
+<h3>A list for the evening before</h3>
+<p>Is debug switched off? Does the secret key come from outside, and is it long? Is the database being backed up, and have you ever tried to restore a backup? Is there a page <code>/health</code> at which one can ask whether everything is running? Who gets a message when it is not? It is the last question which is asked least often and missed most.</p>
 ''', kw=['deployment', 'Gunicorn', 'nginx', 'WSGI', 'environment variables', 'Docker', 'PaaS', 'PostgreSQL', 'health check', 'requirements.txt'])
 
 K.lesson('maths', 'The maths: hashing cost, commits and capacity', f'''
+<h3>Why slow is good for once</h3>
+<p>Everywhere else we want fast programs. With passwords we want slow ones. Suppose a graphics card manages ten billion simple hashes per second. All the passwords made of eight small letters are about 209 billion. That is done in 21 seconds.</p>
 {fxs(fx('Guesses per second against a slow hash', 'guesses/s = raw hashes per second / iterations', '10 million SHA-256 per second, 1,000,000 PBKDF2 iterations: 10 guesses per second.', key=True),
      fx('Number of passwords', 'N = (letters in the alphabet)<sup>length</sup>', '8 lower case letters: 26<sup>8</sup> &asymp; 2.09 &times; 10<sup>11</sup>.'),
      fx('Average time to guess', 'time &asymp; N / 2 / guesses per second', '2.09 &times; 10<sup>11</sup> / 2 / 10 per second &asymp; 331 years.', key=True),
@@ -419,9 +471,11 @@ K.lesson('maths', 'The maths: hashing cost, commits and capacity', f'''
     'With PBKDF2 and 1,000,000 iterations each guess costs a million hashes: 10,000 guesses a second.',
     'The same search now takes 2.09 &times; 10<sup>11</sup> / 10,000 &asymp; 2.1 &times; 10<sup>7</sup> s, about 242 days, and a salt stops one search from cracking every user at once.',
     eq('slow, salted hashes turn seconds into months')])}
+<p>Now one calculates each hash a million times over. The same work takes a million times as long, 21 million seconds, that is about eight months. And one more letter in the password multiplies this by 26. Both together are the reason why length is worth more than strange signs.</p>
 ''', kw=['password hashing cost', 'PBKDF2 iterations', 'brute force', 'transactions', 'birthday bound', 'salt', 'test speed'])
 
 K.lesson('levels', 'From beginner to expert', f'''
+<h3>From the shed to the well-kept house</h3>
 {ladder(
     '<p>Split an app into blueprints, use an application factory, and store data with sqlite3 and ? placeholders.</p>',
     '<p>Add register and login with hashed passwords and login_required, and write pytest tests with a fixture for the client.</p>',
@@ -429,6 +483,18 @@ K.lesson('levels', 'From beginner to expert', f'''
     '<p>Move to an ORM with migrations, add CSRF protection, rate limits and monitoring, and design the app for many workers and a shared database.</p>')}
 {grow('Structure the code.', 'Add users and tests.', 'Run it safely in production.')}
 {deep('Application context and request context', '<p>current_app and g work only inside an <b>application context</b>, and request and session only inside a <b>request context</b>. Flask pushes both for every request, and the test client does the same. In a script or a test without a request, use with app.app_context(): to get current_app and g.</p>')}
+<h3>A second example: the choir library of Tallinn</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>In Tallinn a choir has 900 folders of sheet music. Kaarel has written a small page with Flask, in which one can enter who has borrowed what. One file, 180 lines. It runs on an old computer in the rehearsal room.</p>
+<p>In the second year it has become 1,400 lines. Logging in, reservations, an interface for the app of another choir. One evening he changes a small thing in the reservations and with it breaks the logging in, because both use a variable called <code>current</code>. Sixty singers stand in front of the shelf and cannot get in.</p>
+<p>He takes a weekend. Three blueprints, <code>scores</code>, <code>auth</code> and <code>api</code>. A factory. He notices something unpleasant in the process: the passwords stand in the table as they were typed in. He had meant to change that &ldquo;later&rdquo;. He rebuilds it so that each password is hashed the next time somebody logs in, and after a month he deletes the ones that are left and asks those people to set a new one. He tells everybody honestly why.</p>
+<p>Then he writes seven tests. The first one checks that without logging in one does not get to the list of members. It fails. For two years everybody could have opened it, if they had known the address. He had forgotten the one line with the decorator.</p>
+<p>When he moves to a proper server, he forgets to set the secret key. The program starts with &ldquo;dev&rdquo; and nobody notices. In the end he builds in a line that refuses to start without a real key. &ldquo;Better not to start at all,&rdquo; he writes in the commit, &ldquo;than to start with the door open.&rdquo;</p>
+<h3>A wrong belief: this will only be used internally</h3>
+<p>Internally is what one calls it until somebody forwards the link. The canteen page of a company is today reachable via the wireless network for visitors. The page for the club is on the server because it was easier that way. Very many leaks begin with a page that was &ldquo;only internal&rdquo;. Hashing passwords, <code>login_required</code> and parameters with question marks do not cost more if one does them from the beginning. Afterwards they cost a weekend and an awkward email.</p>
+<h3>What you should take with you</h3>
+<ul><li>A function that builds the app. In this way there is a separate one for each test.</li><li>Blueprints are rooms. Each has a file and an address prefix.</li><li>One connection to the database per request, closed at the end.</li><li>Passwords only as a slow hash with salt. Never in plain text.</li><li>Do not say whether the name or the password was wrong.</li><li>Settings come from outside. Without a real key better not to start.</li><li>Friendly sentences for visitors, exact ones for the log.</li><li>Gunicorn instead of <code>flask run</code>, and never debug in public.</li></ul>
+<p>Something for today: take your wish list from the last chapter, pack it into <code>create_app()</code>, and write two tests. One in which everything goes well, and one in which somebody sends an empty wish.</p>
 ''', kw=['beginner', 'expert', 'application context', 'request context', 'ORM', 'CSRF', 'monitoring'])
 
 PLAY = '''
@@ -607,6 +673,7 @@ class AllOne:
 K.lesson('leetcode', 'LeetCode practice', leet('<p>Most Flask apps sit on a database, so these are SQL problems from the LeetCode database set, each solved with Python and an in-memory sqlite3 database: filters, NULL handling, self joins, grouping, rates and window functions. The last one is a counting structure for page views.</p>'), kw=['LeetCode', 'SQL', 'sqlite3', 'NULL', 'GROUP BY', 'self join', 'window functions', 'design'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<h3>The chapter in short</h3>
 {recap([
     'create_app() builds a fresh app with layered config. Blueprints split features into files, and current_app replaces a global app.',
     'get_db() keeps one sqlite3 connection on g per request, teardown_appcontext closes it, and values always go in as ? placeholders.',
