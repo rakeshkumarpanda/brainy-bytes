@@ -184,6 +184,10 @@ K.lesson('why', 'Why async: waiting without wasting', f'''
 ], 'async and await became stable in Rust 1.39 in November 2019.')}
 <h3>What it costs you</h3>
 <p>Async is not free of charge. The functions get an additional word, the error messages get longer, and you need a package that does the organising. A tool that reads three files and writes one does not need any of it. Begin without it, and take it when many things are waiting at the same time.</p>
+<h3>A calculation with a real server</h3>
+<p>Take a small shop with 300 requests per second in the evening. Each one asks the database twice, at 20 thousandths of a second each, and calculates for half a thousandth. So a request is under way for 40.5 thousandths of a second. At every moment 300 times 0.0405, thus about 12 requests, are open at the same time. For this you do not need async, 16 threads are enough.</p>
+<p>Now the shop adds a chat. 20,000 visitors keep a connection open, and most of them write nothing. Suddenly there are 20,000 things waiting at the same time. With threads this would be 20,000 trays. With async these are 20,000 small notes, perhaps 20 megabytes in all, and one or two cores.</p>
+<p>So it is not the number of requests per second that decides. It is the number of things that are open at the same time. The formula is simple: how many per second times how long each one takes.</p>
 ''', kw=['async', 'await', 'concurrency', 'non blocking', 'Discord', 'threads vs async'])
 
 K.lesson('future', 'Futures are lazy', f'''
@@ -222,6 +226,10 @@ K.lesson('tokio', 'Tokio: running async code', f'''
 {note('A common mistake is to await things one after another when they do not depend on each other. Two 300 ms and 200 ms calls take 500 ms that way, but only 300 ms with join.', 'warn')}
 <h3>The mistake that never causes a crash</h3>
 <p>Awaiting things one after the other is the most common mistake in async programs, and no message comes up for it. The page loads in 1.8 seconds instead of 0.4, and everyone believes that the database is slow. When you see several <code>.await</code> lines below each other, ask with each one: does it need the result of the line above. If not, they belong together.</p>
+<h3>Two styles of runtime</h3>
+<p>Tokio can run on one thread or on several. By default there are as many as you have cores, and the tasks move from one to the other when one of them has nothing to do. This is why <code>spawn</code> requires that everything in a task is <code>Send</code>: it might continue on a different thread after a pause.</p>
+<p>If you want to have only one, write <code>#[tokio::main(flavor = "current_thread")]</code>. This is enough for small tools, it uses less memory, and it starts faster. For a server you leave the default.</p>
+<p>And do not mix two runtimes. If a package was built for a different one, it looks for a timer that does not exist and crashes with &ldquo;there is no reactor running&rdquo;. This message nearly always means: this function was called outside of tokio.</p>
 ''', kw=['tokio', '#[tokio::main]', 'runtime', 'join!', 'sleep', 'cargo add tokio'])
 
 K.lesson('tasks', 'Tasks: spawn thousands', f'''
@@ -242,6 +250,9 @@ K.lesson('tasks', 'Tasks: spawn thousands', f'''
 <h3>Handing heavy work to the cooks</h3>
 <p><code>spawn_blocking</code> gives the work to a separate group of threads that is there for this. The sum of 1 to 1,000 is 500,500, and in the meantime the others go on.</p>
 <p>As a rule of thumb: if something runs for longer than about 100 millionths of a second without an <code>.await</code>, it does not belong in an ordinary task. This includes hashing passwords, making pictures smaller, large sorting jobs, and all the functions from <code>std</code> that read files.</p>
+<h3>When a task crashes</h3>
+<p>A task that panics does not tear the program down with it. As with threads, you only find out when you ask for the result: <code>h.await</code> gives an <code>Err</code>. If you have thrown away the slip, then nobody notices.</p>
+<p>If you start many tasks and want to look after all of them, take a <code>JoinSet</code>. You put the tasks in, and get back the finished ones one after the other, whichever is first, together with the errors. When you throw the set away, all the ones that are still running are cancelled. That is tidier than a list with slips, and it is what most people use today.</p>
 ''', kw=['tokio::spawn', 'task', 'JoinHandle', 'spawn_blocking', 'blocking', 'work stealing'])
 
 K.lesson('select', 'Timeouts, select and channels', f'''
@@ -267,6 +278,9 @@ K.lesson('select', 'Timeouts, select and channels', f'''
 ])}
 <h3>Locks in async</h3>
 <p>In the table there is a <code>Mutex</code> from tokio. You need it only if you hold the lock while you are waiting. In most cases it is better not to do that. Take the ordinary one from <code>std</code>, go in, change something, go out, and only wait afterwards. If you accidentally hold the ordinary one over an <code>.await</code>, the compiler nearly always says something when you want to <code>spawn</code> it, namely that the future is not <code>Send</code>. It looks like a strange message, and it has just prevented a standstill.</p>
+<h3>Closing time</h3>
+<p>When a server is to be restarted, there are still guests at the tables. You do not throw them out. You do not let any new ones in, and you wait until those who are eating are finished, but at the latest until midnight.</p>
+<p>In a program this is a <code>select!</code> with two branches: a new request comes, or somebody has pressed the switch. After that the loop ends, and one waits for the open tasks with a <code>timeout</code> of, say, 20 seconds. If you leave this out, every update tears a few people out in the middle of their order. With 10 updates a week and 12 open requests each time, that would be 120 annoyed customers a week.</p>
 <h3>A second example: the ferry radio at Puerto Montt</h3>
 <p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
 <p>Rayen works in the harbour office of Puerto Montt in the south of Chile. For 240 small ferries and fishing boats the position has to be fetched every minute. Each boat has a little box that answers over a mobile network. Sometimes in 300 thousandths of a second, sometimes in four seconds, and behind an island not at all.</p>
