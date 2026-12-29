@@ -99,6 +99,10 @@ K.lesson('why', 'Why RAG needs measuring', f'''
 <p>With RAG there are two places at which it can go wrong, and one must never mix them up. Was the right page found? And: was what is on it repeated correctly?</p>
 <p>If you only give one overall mark, you know that you have a four. You do not know why. If the finding has a one and the repeating a five, then you know what to do tomorrow. The other way round you know it too, and it is something completely different.</p>
 <p>This is why the chapter has two parts. First the finding, with numbers that one can calculate. Then the answering, for which one needs judgement.</p>
+<h3>How much a measurement costs</h3>
+<p>It sounds like a lot of work. Let us calculate honestly. 50 questions, for each one looking up the right page and writing down a short answer: about three minutes each. That is two and a half hours, once.</p>
+<p>After that each run costs a few cents and a minute. You can try out six settings before lunch. Without the questions you would have an opinion before lunch.</p>
+<p>The two and a half hours are the best invested ones of the whole project, and they are the ones that nearly everybody leaves out, since they do not look like programming. Take a colleague from the department along, order some food, and do it in one go.</p>
 ''', kw=['RAG evaluation', 'test set', 'retrieval metrics', 'generation metrics', 'regression'])
 
 K.lesson('retrieval', 'Retrieval metrics: precision, recall, MRR and nDCG', f'''
@@ -126,6 +130,9 @@ K.lesson('retrieval', 'Retrieval metrics: precision, recall, MRR and nDCG', f'''
 <p>Our order was 1, 2, 0, 1. The points are divided by a number that grows with the place: 1 ÷ 1 = 1, then 2 ÷ 1.585 = 1.262, then 0, then 1 ÷ 2.322 = 0.431. Together 2.693. The best possible order would have been 2, 1, 1, 0, and that gives 3.131. So we have reached 2.693 ÷ 3.131 = 0.86.</p>
 <p>86% of what would have been possible. The two in second place should have been at the top.</p>
 <p>You need this measure if you compare rerankers. For the beginning recall is enough.</p>
+<h3>The two pull in opposite directions</h3>
+<p>If you fetch more pieces, recall can only rise. In the mushroom wood: whoever picks everything has all the edible ones too. But precision falls. With 3 pieces perhaps 0.5 and 0.6. With 10 pieces perhaps 0.2 and 0.9.</p>
+<p>So never say one of the numbers without the number of pieces. &ldquo;Our recall is 0.9&rdquo; means nothing. &ldquo;Recall@5 is 0.9&rdquo; means something. And if somebody shows you a new method that has a higher recall, then ask first whether they are simply fetching more.</p>
 ''', kw=['precision at k', 'recall at k', 'hit rate', 'MRR', 'mean reciprocal rank', 'nDCG', 'graded relevance'])
 
 K.lesson('generation', 'Generation metrics: faithfulness and relevance', f'''
@@ -149,6 +156,10 @@ K.lesson('generation', 'Generation metrics: faithfulness and relevance', f'''
 <p>If you get a bad one somewhere, then you know at once where to look. Bad context recall: work on the search. Good context but bad faithfulness: work on the prompt or the model. This is a table for finding faults and not for showing around.</p>
 <h3>Faithful and wrong at the same time</h3>
 <p>If the handbook is out of date and says 1 rupee, and the assistant says 1 rupee, then it is perfectly faithful. And wrong. No measurement of the assistant will ever show you this. Here the source is at fault. This is why there should be a few questions in every test for which a person from the department has written the answer.</p>
+<h3>Taking an answer apart by hand</h3>
+<p>Do it once yourself, it takes five minutes. The answer is, &ldquo;Late books cost 2 rupees per day, at most 60, and after a month your card is blocked.&rdquo;</p>
+<p>Take it apart into single claims. One: 2 rupees per day. Two: at most 60. Three: after a month the card is blocked. Now look for each one in the sources. The first is there. The second is there, on another page. The third is not there. Somebody might think that it follows from it. It does not.</p>
+<p>So two out of three are covered, 67%. This is precisely what the well-known measuring tools do. A model takes the answer apart, and a second look checks each part. If you have done it by hand ten times, then you will know what you may expect from them, and where they trip up: mostly with the word &ldquo;not&rdquo;, and with numbers.</p>
 ''', kw=['faithfulness', 'groundedness', 'answer relevance', 'context precision', 'context recall', 'RAGAS', 'TruLens', 'RAG triad', 'correctness'])
 
 K.lesson('judge', 'LLM as a judge, carefully', f'''
@@ -193,6 +204,9 @@ K.lesson('testset', 'Building the test set', f'''
 <h3>Do not change the route</h3>
 <p>While you are comparing, the set stays as it is. If you take out a question that always goes wrong, then the number rises, and nothing has got better. It happens to serious people. Add new ones, but note the date, and calculate the old number again on the new set.</p>
 {lab('Score your handbook bot', 'Use the handbook bot from RAG 1.2. Write 20 questions, including 4 that the handbook cannot answer. Label the relevant chunk ids. Compute recall@3 and MRR with the ret program. Then judge faithfulness of each answer by hand. Change one setting, such as chunk size, and run everything again to see which numbers move.')}
+<h3>Growing with the mistakes</h3>
+<p>Every complaint is a present. &ldquo;It told me the wrong opening time.&rdquo; Put the question on the list, with the right page. Then repair it. From now on this mistake cannot come back without your noticing.</p>
+<p>After a year the list has 150 questions, and each of them has a story. New colleagues learn more about the subject from it than from the handbook. Once a year go through and throw out what no longer applies, because the rule has changed. Write a date next to each one as well. A test with outdated answers punishes the assistant for being right.</p>
 ''', kw=['test set', 'golden set', 'reference answer', 'unanswerable questions', 'synthetic questions', 'labelling'])
 
 K.lesson('levels', 'From beginner to expert', f'''
