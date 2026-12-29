@@ -120,6 +120,12 @@ K.lesson('why', 'Why a team can beat one agent', f'''
 <p>Now the costs. The single agent goes from 5 to 12 times a chat. The team goes from 3 to 24. So the more parts there are, the more time you save and the more you pay.</p>
 <p>There was another finding in the report that sobers one up. In a test in which facts that are hard to find had to be looked for on the internet, the number of tokens used explained about 80 per cent of the differences. To put it simply, whoever reads more finds more. A team is to a large extent a way of reading a lot sensibly at the same time. This is no magic. It is diligence that you pay for.</p>
 {note('Agents in Anthropic’s data used about 4 times the tokens of a chat, and the multi agent system about 15 times. A team only makes sense when the answer is worth that much.', 'warn')}
+<h3>The bill for the scooters</h3>
+<p>Let us attach numbers to the question about the 30 scooters, so that the decision is no longer a matter of taste. An ordinary chat about it costs, let us say, 2 cents.</p>
+<p>One agent with five parts: according to the table 4 minutes per part, so 20 minutes, and roughly nine times a chat. 9 × 2 = 18 cents.</p>
+<p>A team with five helpers: about 8 minutes and roughly 15 times a chat. 15 × 2 = 30 cents.</p>
+<p>So you buy 12 minutes for 12 cents. If somebody is sitting in front of the screen and is being paid, that is a bargain. If the same question runs every night for 2,000 shops and nobody is waiting, then it is 240 dollars per night for nothing.</p>
+<p>And now the value of the answer. 30 scooters cost about as much as a small flat. Whether the research costs 18 or 30 cents does not matter at all. With a question such as, &ldquo;When does the shop open?&rdquo; it would be absurd. This is what is meant by the sentence that a task has to be worth a team. Not that the team is expensive, but that some questions are cheap.</p>
 ''', kw=['parallel', 'context window', 'tokens', 'BrowseComp', '90.2 percent', '15 times'])
 
 K.lesson('whennot', 'When a team makes things worse', f'''
@@ -136,6 +142,12 @@ K.lesson('whennot', 'When a team makes things worse', f'''
     '<ul><li>Editing code where files depend on each other</li><li>Writing one story or report with one voice</li><li>Anything needing quick back and forth between agents</li></ul>')}
 <h3>A test for your own task</h3>
 <p>Imagine that you gave the parts to people who sit in different cities and may not telephone. Each only gets one sheet of paper. In the evening they send in their results. Would the parts fit? If you think, &ldquo;They would have to talk to each other briefly about...&rdquo;, then write down what about. If it is one thing, put it on every sheet: &ldquo;The light comes from the left.&rdquo; If it is ten things, let one person do it.</p>
+<h3>The silent decisions, made visible</h3>
+<p>You can make these silent decisions visible with a small game. Ask two people, separately, to describe a living room in five sentences. Then compare. In one there is a window on the left, in the other there is none. One has a cat. The one is from 1970, the other from today.</p>
+<p>Neither of them did anything wrong. You had said, &ldquo;a living room&rdquo;, and everything that you had not said they decided on themselves, without noticing.</p>
+<p>Now imagine that one person was to describe the room and the other the people who are sitting in it. The second one writes, &ldquo;She looks out of the window at the snow.&rdquo; In the first text it is summer.</p>
+<p>This is what happens when one agent writes the database and another one the page that shows it. The one calls the field &ldquo;customer_name&rdquo;, the other &ldquo;fullName&rdquo;. Both are good names. The program does not run.</p>
+<p>There are three remedies, and you should try them in this order. First: do not divide it. Second: decide on the common things beforehand and write them on every sheet, for example a list with the names of all the fields. Third: let them work one after another, so that the second one sees what the first one did. What does not help is to hope that they will notice.</p>
 ''', kw=['shared context', 'dependencies', 'Cognition', 'implicit decisions', 'coding'])
 
 K.lesson('budget', 'Context windows and the budget', f'''
@@ -159,6 +171,10 @@ K.lesson('budget', 'Context windows and the budget', f'''
 <p>The last line of the list is the most important. If one of the answers is no, begin with a single agent. You can still turn it into a team later on. The other way round hardly anybody does it, since a team that has been built once wants to be used.</p>
 <p>There is a pleasant way in between. A single agent does the work and has one additional tool: &ldquo;Send somebody ahead to look something up.&rdquo; Most of the time it does not use it. When it has to look through 40 files in order to find one line, it does. This is not a team in the sense of this chapter, but it takes the most useful part from it, the separate desk.</p>
 {see('agents', 'ag-patterns', 'Agent design: workflow patterns', 'Orchestrator and workers is one of the five patterns. Often a fixed workflow is enough.')}
+<h3>How a team is allowed to grow</h3>
+<p>If you start with a team after all, let it grow slowly. Begin with a leader and one helper, although the animation shows you that this is not worth it. You are not doing it for the result. You want to see whether the order arrives, whether the report comes back in the agreed form, and what happens if the helper does not find anything. When this is running smoothly, go to three.</p>
+<p>Most teams never need more than five. Think of Mrs Kapoor on her Friday. Five half pages can be compared with one another. With 20 she would need somebody to read them for her, and then somebody who reads what that person has read. With every additional level something is lost.</p>
+<p>And measure it against the single agent, every time. Take 20 real questions, let both answer them, and have somebody judge the answers without knowing who wrote which. If the team is not clearly better or clearly faster, you know what to do. It is not a defeat. You have saved a lot of money.</p>
 ''', kw=['context budget', 'window', 'summary', 'overflow'])
 
 K.lesson('levels', 'From beginner to expert', f'''
