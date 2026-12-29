@@ -9,7 +9,7 @@ system_tokens, question_tokens, calls = 6000, 200, 10_000
 
 no_cache = calls * (system_tokens + question_tokens) * price_in
 write = system_tokens * price_in * 1.25                     # first call writes the cache
-reads = (calls - 1) * system_tokens * price_in * 0.1         # later calls read it at a tenth
+reads = (calls - 1) * system_tokens * price_in * 0.05        # later calls read it at a twentieth
 fresh = calls * question_tokens * price_in
 with_cache = write + reads + fresh
 print(f"without caching: ${no_cache:,.2f}")
