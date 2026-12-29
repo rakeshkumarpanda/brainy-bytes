@@ -75,6 +75,9 @@ K.lesson('why', 'What fuzzing is', f'''
 <h3>The difference from a test</h3>
 <p>In a test you say: with this input this has to come out. With a fuzz test you do not know the input. So you cannot say what has to come out either. What can you say then?</p>
 <p>You can say what always has to be true. Whoever turns a text round twice gets the old one back. Whoever compresses something and unpacks it has the same as before. A program that reads a file may say, &ldquo;This is rubbish.&rdquo; It may not crash. Such sentences are called properties. Finding them is the real work, and it takes some practice.</p>
+<h3>Where the name comes from</h3>
+<p>In the autumn of 1988 Barton Miller, a professor in Wisconsin, was sitting at home and was connected to the computer at the university by telephone. Outside there was a thunderstorm. The lightning caused crackling in the line, and strange characters turned up between what he was typing. What amazed him was not the crackling. It was that well known programs crashed because of it. He made a task for his students out of it: feed programs with random characters. They tried it with 90 of the usual tools, and more than a quarter of them fell over.</p>
+<p>He called it fuzz, after the noise in the line. Since then somebody has been finding mistakes in this way every year, in programs that everybody uses. What is new in Go is only how easy it is. Before that one needed a tool of its own, a different compiler and a free weekend.</p>
 ''', kw=['fuzzing', 'fuzz test', 'testing.F', 'corpus', 'Go 1.18'])
 
 K.lesson('find', 'Fuzzing finds a real bug', f'''
@@ -101,6 +104,9 @@ K.lesson('find', 'Fuzzing finds a real bug', f'''
 {note('The failing input is written under <code>testdata/fuzz/FuzzReverse/</code>. Commit that file: from then on, plain <code>go test</code> replays it every time, so the bug can never come back silently.', 'tip')}
 <h3>Why nobody had found it</h3>
 <p>Because everybody who wrote it and tested it writes with letters that take up one byte. It is not stupidity. It is the edge of one&rsquo;s own field of vision. This is the reason for which one gets help from somebody who has no field of vision at all.</p>
+<h3>Good seeds</h3>
+<p>The fuzzer starts from what you give it. If you only plant &ldquo;hello&rdquo;, then it has a long way to go to a complete address with a colon and slashes. Give it one example of each kind. For a function that reads dates: a proper one, one with a time, one with a zone, an empty text. It will take the parts from them and put them together in a way in which nobody would.</p>
+<p>And put in everything that has ever caused trouble. If a customer rang up in March because a name with an apostrophe got lost, then O&rsquo;Brien belongs in the seeds. It is then checked with each ordinary test, and at the same time it is material for new ideas.</p>
 ''', kw=['go test -fuzz', 'f.Add', 'f.Fuzz', 'properties', 'UTF-8 bug', 'Reverse'])
 
 K.lesson('fix', 'Fixing the bug and fuzzing again', f'''
@@ -167,6 +173,9 @@ func FuzzReverse(f *testing.F) {
 <p>There and back: turning something into JSON and reading it in again. Encrypting and decrypting. Writing a date and reading it.</p>
 <p>Never crash: anything that reads something foreign. This is the easiest one, since you do not have to claim anything at all. An empty function body with one call is enough. If it panics, the fuzzer will notice.</p>
 <p>Two that have to agree: you have written a quick version and still have the old slow one. Give the same thing to both. If they differ, one of them is wrong. This is wonderful when rebuilding something.</p>
+<h3>Before and after in numbers</h3>
+<p>Put both runs side by side. The first with three seeds and an error after 0.04 seconds. The second with twelve starting points, <code>0/12</code>, although only four are in the code. Where do the other eight come from? From the memory of the run before. Go keeps interesting inputs in a folder of its own so that the next run does not have to begin from the front.</p>
+<p>This explains something that people often find odd. On your computer the fuzzer finds something after two seconds, and with your colleague it needs two minutes. You have been collecting for a week, and they are beginning today. What is saved under <code>testdata</code>, on the other hand, everybody has, since it lies in the project.</p>
 ''', kw=['fix', 'runes', 'invalid UTF-8', 'fuzz properties', 'round trip'])
 
 K.lesson('more', 'Types, limits and where fuzzing shines', f'''
@@ -190,10 +199,16 @@ K.lesson('more', 'Types, limits and where fuzzing shines', f'''
 <p>And only one fuzz test can run at a time. With five of them you need five commands one after the other.</p>
 <h3>What it has already found</h3>
 <p>The people who make Go run it over their own standard library, all the time. It has found hundreds of mistakes, among them some through which one could have brought down a server with a single prepared picture. If even code that thousands of experts have read contains such a thing, then nobody should be ashamed if theirs does too.</p>
+<h3>If it finds nothing</h3>
+<p>You let it run for an hour, and it is green. This can mean two things. Your function is good. Or the fuzzer does not get past the front door. Look at the number behind &ldquo;new interesting&rdquo;. If it is still at 3 after an hour, then it is stuck, because your function for instance wants a checksum first, and no random input has the right one.</p>
+<p>Then help it. Give it a seed that passes the first check. Or call the inner function directly, behind the checksum. And look into the coverage report for which lines were reached. A fuzz test that never gets past line 5 is like a toddler that you have given a remote control without batteries.</p>
 ''', kw=['fuzz types', 'fuzztime', 'CI', 'parsers', 'security'])
 
 K.lesson('levels', 'From beginner to expert', f'''
 <h3>Where you stand</h3>
+<h3>Fuzzing two versions against each other</h3>
+<p>In a company somebody rebuilds the function that splits up an address. The old one is slow and works. The new one is ten times as fast. How does one find out whether both do the same? One can compare ten examples, and in each of them they agree.</p>
+<p>The fuzz test has three lines. Call the old one. Call the new one. If the two differ, report it. After four seconds there is something: an address with two spaces one after the other. The old one gave back an empty street, the new one an error. Which one is right? Perhaps neither. But now one knows about it and can decide, before the change goes out. The old function stays on in the test file for as long as the new one has not proved itself. After half a year it can go.</p>
 {ladder('<p>Know what fuzzing is and run go test -fuzz on a ready made test.</p>',
         '<p>Write FuzzXxx with seeds and simple properties. Commit failures in testdata.</p>',
         '<p>Choose strong properties (round trips, two implementations agree), fuzz parsers in CI at night.</p>',
