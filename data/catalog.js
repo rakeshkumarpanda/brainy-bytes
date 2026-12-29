@@ -14197,7 +14197,7 @@ function gaFoundModules() {
         { id: "kinds", title: "Generative versus discriminative models", emoji: "", group: "Lesson", keywords: ["generative model", "discriminative model", "P(x)", "P(y|x)", "classification", "GAN", "VAE", "diffusion"] },
         { id: "history", title: "How we got here: a short timeline", emoji: "", group: "Lesson", keywords: ["history", "GAN", "transformer", "Attention Is All You Need", "GPT-3", "175 billion parameters", "ChatGPT", "Claude", "Llama 2", "Stable Diffusion", "MCP"] },
         { id: "landscape", title: "The landscape: models, sizes and who makes them", emoji: "", group: "Lesson", keywords: ["closed model", "open weights", "Claude", "GPT", "Gemini", "Llama", "Mistral", "Qwen", "Gemma", "DeepSeek", "parameters", "Hugging Face"] },
-        { id: "first", title: "Your first call to a real model", emoji: "", group: "Lesson", keywords: ["API", "API key", "environment variable", "anthropic", "pip install", "messages", "model id", "claude-opus-5-5", "virtual environment"] },
+        { id: "first", title: "Your first call to a real model", emoji: "", group: "Lesson", keywords: ["API", "API key", "environment variable", "anthropic", "pip install", "messages", "model id", "claude-opus-5-6", "virtual environment"] },
         { id: "limits", title: "What goes wrong: hallucination, bias and cost", emoji: "", group: "Lesson", keywords: ["hallucination", "Mata v. Avianca", "Air Canada chatbot", "bias", "stale knowledge", "knowledge cutoff", "prompt injection", "privacy", "cost"] },
         { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "AI engineer", "career path"] },
         { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
@@ -14289,7 +14289,7 @@ function gaFoundModules() {
         sections: [
         { id: "why", title: "From scores to a choice", emoji: "", group: "Lesson", keywords: ["logits", "softmax", "greedy decoding", "sampling", "temperature", "decoding"] },
         { id: "filters", title: "Top k and top p: cutting off the weird tail", emoji: "", group: "Lesson", keywords: ["top k", "top p", "nucleus sampling", "Holtzman", "seed", "max_tokens", "stop sequences", "renormalise"] },
-        { id: "api", title: "Decoding settings in real APIs", emoji: "", group: "Lesson", keywords: ["API parameters", "stop_reason", "max_tokens", "end_turn", "stop_sequences", "effort", "Ollama options", "num_ctx", "Claude Opus 5.5"] },
+        { id: "api", title: "Decoding settings in real APIs", emoji: "", group: "Lesson", keywords: ["API parameters", "stop_reason", "max_tokens", "end_turn", "stop_sequences", "effort", "Ollama options", "num_ctx", "Claude Opus 5.6"] },
         { id: "context", title: "The context window", emoji: "", group: "Lesson", keywords: ["context window", "context length", "one million tokens", "Lost in the Middle", "context budget", "long context"] },
         { id: "thinking", title: "Thinking before answering", emoji: "", group: "Lesson", keywords: ["chain of thought", "reasoning tokens", "adaptive thinking", "effort", "test time compute", "Wei 2022"] },
         { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "speculative decoding", "constrained decoding", "min p"] },
@@ -14739,7 +14739,7 @@ function gaProdModules() {
         sections: [
         { id: "why", title: "Why evaluation comes first", emoji: "", group: "Lesson", keywords: ["evaluation", "evals", "test set", "golden dataset", "baseline", "regression", "Air Canada chatbot"] },
         { id: "graders", title: "Graders: code, LLM judges and people", emoji: "", group: "Lesson", keywords: ["graders", "exact match", "LLM as a judge", "rubric", "position bias", "verbosity bias", "human evaluation", "Zheng 2023"] },
-        { id: "run", title: "Running evals and comparing versions", emoji: "", group: "Lesson", keywords: ["eval run", "regression", "A/B comparison", "promptfoo", "DeepEval", "OpenAI Evals", "Inspect", "CI evals"] },
+        { id: "run", title: "Running evals and comparing versions", emoji: "", group: "Lesson", keywords: ["eval run", "regression", "A/B comparison", "promptfoo", "DeepEval", "Ragas", "Inspect", "CI evals"] },
         { id: "bench", title: "Benchmarks, leaderboards and their limits", emoji: "", group: "Lesson", keywords: ["benchmarks", "MMLU", "HumanEval", "pass@k", "SWE-bench", "GPQA", "Chatbot Arena", "Elo", "contamination", "saturation", "online evaluation", "A/B test"] },
         { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert"] },
         { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },

@@ -1843,7 +1843,7 @@ const GAZ = (() => {
       const big = p.model === 'big', inTok = 3000 + p.docs * 400, cached = p.cache ? 3000 : 0;
       const inPrice = big ? 4 : 0.1, outPrice = big ? 20 : 0.5, outTok = 350;
       const ansMs = Math.round((big ? 900 : 300) + (inTok - cached) * (big ? 0.12 : 0.04) + outTok * (big ? 12 : 4));
-      const cost = ((inTok - cached) * inPrice + cached * inPrice * 0.1 + outTok * outPrice) / 1e6;
+      const cost = ((inTok - cached) * inPrice + cached * inPrice * 0.05 + outTok * outPrice) / 1e6;
       const spans = [['embed question', 0, 40, ''], ['vector search', 40, 60, `${p.docs} chunks`], ['rerank', 100, 120, ''],
         ['model call', 220, ansMs, `${inTok.toLocaleString('en')} in${cached ? ' (3,000 cached)' : ''}, ${outTok} out`], ['output check', 220 + ansMs, 80, '']];
       const fr = [{ n: 0, spans, say: 'A user asks a question. The trace starts.' }];
