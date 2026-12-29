@@ -15,7 +15,7 @@ def solve(node, name="root"):
     if kind == "chance":
         value, plan = 0, {}
         for p, child in kids:
-            v, sub = solve(child, name)
+            v, sub = solve(child, f"{name} [{p}]")
             value += p * v
             plan.update(sub)
         return value, plan
@@ -47,51 +47,69 @@ print("skip:", 0.5 * 10 + 0.5 * 0)
 ''')
 
 K.lesson('idea', 'Decisions that unfold over time', f'''
-<p>In chapter 2.2 the firm chose once, at the start. Lecture 4 adds a second choice later. After it learns whether research worked, the firm decides whether to spend on a marketing campaign. Because the second decision can depend on what has already happened, the firm can react to news. That is what makes this a decision over time.</p>
+<h3>Beginning with the end</h3>
+<p>The birthday party begins at three. When do you have to get up? Nobody calculates this forwards. You begin with the party. At three I want to be there. The journey takes 40 minutes, so I have to leave at twenty past two. Before that the cake has to cool for an hour. Before that it has to bake. Before that somebody has to buy eggs. And so, step by step, you arrive at the morning.</p>
+<p>If there are several decisions one after another, that is the only sensible direction. For what you should do now depends on what you will do later. And what you will do later you can only work out if you go there in your thoughts and look back from there.</p>
+<h3>Deciding when one knows more</h3>
+<p>In the last chapters the company decided once, at the beginning. Research, yes or no. Then came luck, and that was it. Now something is added that makes life much more pleasant. After the research it knows whether it has worked, and then it may decide again: should it advertise or not?</p>
 {table(['Path', 'Then', 'Payoffs'], [
     ['Skip research (s)', 'Nature picks the market', '10 or 0, each with 0.5'],
     ['Go for research (g), success with 0.625', 'Choose marketing m or not d, then the market is good with 0.9', 'm: 13 or −7, d: 9 or −1'],
     ['Go for research (g), failure with 0.375', 'Choose m or d, then the market is good with 0.5', 'm: 13 or −7, d: 9 or −1']])}
+<p>Whoever plans a trip with children knows how much this is worth. &ldquo;If the weather&rsquo;s nice, we&rsquo;ll go to the lake, otherwise to the museum.&rdquo; That is better than &ldquo;to the lake&rdquo; and better than &ldquo;to the museum&rdquo;. One does not have to decide today for something that will be clear tomorrow. One only has to know today what one will do in each case.</p>
 {fxs(
     fx('Backward induction', 'start at the last decision, replace each chance node by its expected value, keep the best action at each decision node, and move one level back', 'Repeat until you reach the root.', key=True),
     fx('At a chance node', 'V(<i>n</i>) = ∑<sub><i>k</i></sub> <i>p</i><sub><i>k</i></sub> V(child<sub><i>k</i></sub>)', 'Nature moves, so you average.'),
     fx('At a decision node', 'V(<i>n</i>) = max<sub><i>a</i></sub> V(child<sub><i>a</i></sub>)', 'You move, so you take the best.'))}
+<p>The recipe consists of two rules, and everything depends on not mixing them up. There are two kinds of forks. At one kind you decide. There you take the best branch. At the other kind the world decides. There you do not take the best but the average, weighted with the probabilities. Begin on the right, at the ends, work out the last forks, write the number on them, and pretend from then on that the fork is an end. Then the next ones. Each time the tree becomes a bit shorter, until only the root is left.</p>
 {viz('backind')}
+<p>In the animation this is called folding. At each <code>N</code> for nature the average is taken, at each <code>D</code> for decision the better branch. Go through it with Step. Before each step say the number yourself, at least for the first two. Then take the second tip: there a failed campaign only costs 2 instead of 7, and it is suddenly worth advertising after a failure as well. With the third one research hardly ever works, and it is only just worth it.</p>
 ''', kw=['decision over time', 'sequential decision', 'R&D', 'marketing', 'decision tree', 'backward induction'])
 
 K.lesson('solve', 'Solving the R&D and marketing tree', f'''
+<h3>The tree from the lecture</h3>
 {steps('Backward induction, exactly as in class', [
     'After success: E[m] = 0.9 × 13 + 0.1 × (−7) = 11 and E[d] = 0.9 × 9 + 0.1 × (−1) = 8. Market, and carry 11 back.',
     'After failure: E[m] = 0.5 × 13 + 0.5 × (−7) = 3 and E[d] = 0.5 × 9 + 0.5 × (−1) = 4. Do not market, and carry 4 back.',
     'Research chance node: 0.625 × 11 + 0.375 × 4 = 6.875 + 1.5 = 8.375.',
     'Skip: 0.5 × 10 + 0.5 × 0 = 5.',
     eq('8.375 &gt; 5: go for research, market only if it succeeds')])}
+<p>Look at the second line. After a failure advertising brings 3 on average and not advertising 4. If one had asked the managers at the beginning, they might have said: &ldquo;If the research goes wrong, we&rsquo;ll have to advertise all the more.&rdquo; That sounds brave. But here it is wrong. Only by looking at that one corner does one see it.</p>
+<p>And then a small wonder: as soon as one has written the 4 on it, one may forget the whole corner. Nobody has to know any more why it is 4. It is just as if somebody offered 4 there.</p>
 {code('fold')}
+<p>The function <code>solve</code> calls itself. That is the elegant thing about it. &ldquo;How much is this tree worth?&rdquo; &ldquo;Tell me how much its branches are worth, then I&rsquo;ll tell you.&rdquo; At the end of each branch there is a number, and a number is worth itself. In the output you see the value 8.375 and the plan. In square brackets there is the probability with which one arrives at that point, 0.625 for success, 0.375 for failure. After success <code>m</code>, advertise. After failure <code>d</code>, do not.</p>
 {note('Never compare raw leaf payoffs where nature moves. 13 is not "better than" −7 in any useful sense at a chance node, because the firm does not choose between them. Convert every chance node to its expected value first, and compare only at nodes where the firm chooses.', 'warn')}
-<h3>The cross check: list every full strategy</h3>
-<p>A strategy is a complete plan that says what to do at every point you might reach, even points you will not reach. Here a strategy says what to do after success and what to do after failure.</p>
+<p>This warning is the most important one in the chapter. The 13 at the end of a branch shines. But nobody can choose it. One can only choose a branch on which 13 may come. Whoever takes the biggest number at a fork that belongs to the world is planning with good weather that they have not got.</p>
+<h3>The other way: write down every plan</h3>
 {table(['After success, after failure', 'Expected payoff'], [
     ['M, M (always market)', '0.625 × 11 + 0.375 × 3 = 8.000'],
     ['M, D (market only after success)', '0.625 × 11 + 0.375 × 4 = 8.375, the best'],
     ['D, M (market only after failure)', '0.625 × 8 + 0.375 × 3 = 6.125'],
     ['D, D (never market)', '0.625 × 8 + 0.375 × 4 = 6.500']])}
+<p>One can also do it differently. One writes down every complete plan, &ldquo;after success this, after failure that&rdquo;, and calculates each one from beginning to end. Four plans, four numbers. The best is again 8.375. This is a good check, and for two forks it is quick.</p>
 {code('strategies')}
-<p>Both methods give 8.375. The professor\'s point was about effort. With k binary decision nodes there are 2<sup>k</sup> full strategies, and listing them quickly becomes hopeless. Backward induction visits each node once.</p>
+<p>But it grows badly. With ten forks at which one can choose between two things there are 1,024 plans. With thirty more than a thousand million. Folding visits each fork once. Thirty forks, thirty small calculations. This is the reason why all this is important for computers.</p>
 {scene('a vaccine maker', '<p>How does a firm know research has succeeded? A vaccine maker learns it from clinical trial results. That observable signal is what lets the marketing decision depend on the trial. Planning "if the trial works we launch a big campaign, if not we keep it small" is exactly the M, D strategy.</p>')}
+<p>The word &ldquo;strategy&rdquo; is meant precisely here. It is not a list of steps: first this, then that. It is an answer to every situation one could get into. A football coach who only has a plan for a 1:0 lead does not have a strategy.</p>
 ''', kw=['backward induction', 'expected value', 'strategy', 'full plan', 'cross check', 'enumeration', '8.375'])
 
 K.lesson('practice', 'Practice problem A: the film studio', f'''
-<p>A studio picks a big or a small budget. With a big budget, nature sets the audience buzz: good with 0.4, weak with 0.6. After seeing the buzz the studio decides whether to push extra marketing. A small budget gives 6 or 1 with equal chance.</p>
+<h3>The film studio</h3>
+<p>Here is a second tree to do on your own. Cover the solution with a sheet of paper.</p>
 {table(['Buzz', 'Push: success chance, payoffs', 'No push: payoffs'], [
     ['Good (0.4)', '0.8: 18 or 0', '0.8: 14 or 2'],
     ['Weak (0.6)', '0.3: 18 or −4', '0.3: 10 or 1']])}
+<p>First draw it. On the left a fork that belongs to you: big or small budget. After the big one a fork that belongs to the world: is there a lot of talk about the film or little? Then again one of yours: advertise or not. And at the end one of the world&rsquo;s: does it become a success?</p>
 {steps('Fold the tree back', [
     'Good buzz: push 0.8 × 18 + 0.2 × 0 = 14.4, no push 0.8 × 14 + 0.2 × 2 = 11.6. Push, value 14.4.',
     'Weak buzz: push 0.3 × 18 + 0.7 × (−4) = 2.6, no push 0.3 × 10 + 0.7 × 1 = 3.7. Hold back, value 3.7.',
     'Big budget: 0.4 × 14.4 + 0.6 × 3.7 = 5.76 + 2.22 = 7.98.',
     'Small budget: 0.5 × 6 + 0.5 × 1 = 3.5.',
     eq('Choose the big budget, push only on good buzz, value 7.98')])}
+<p>Did you begin on the right? Then you had only four small averages to work out: 14.4 against 11.6, and 2.6 against 3.7. If there is a lot of talk, advertise. If there is little, hold back. Afterwards a single average remains, 7.98, and a comparison with 3.5.</p>
+<p>It is worth looking at what the possibility of reacting brings. If the studio had to decide on advertising beforehand, always, then it would be 0.4 × 14.4 + 0.6 × 2.6 = 7.32. If never, 0.4 × 11.6 + 0.6 × 3.7 = 6.86. With waiting it is 7.98. So being allowed to wait until one knows more is worth 0.66 here. That is a price one can calculate with. If somebody asks for 0.5 for keeping the advertising space free until then, pay it.</p>
 {deep('Why backward induction is correct: the principle of optimality', '<p>Bellman\'s principle says that whatever the first decision, the rest of an optimal plan must be optimal for the situation that decision creates. Suppose the best plan used a sub plan that was not best from some node. Replacing it by the better sub plan raises the value of that node without changing the probability of reaching it, so the whole plan improves, which is a contradiction. Backward induction applies this from the leaves upward. Its cost is linear in the size of the tree, while listing strategies is exponential in the number of decision nodes.</p>')}
+<p>The box says why folding is allowed to forget. If the plan as a whole is the best, then every piece at the end must also be the best for the place where it begins. Otherwise one could replace this piece with a better one and would improve the whole. It is as with the shortest way from home to the sea. If it leads through a certain village, then the part from the village to the sea is also the shortest way from the village to the sea.</p>
 {ladder(
     '<p>Plan from the end. Ask what you would do at the last step in each situation, then use those answers to decide the step before, and so on back to today.</p>',
     '<p>Average at chance nodes, take the max at decision nodes, and fold from the leaves to the root. A strategy is a full contingent plan. The R&D tree gives 8.375 by both folding and listing the four strategies.</p>',
@@ -101,12 +119,30 @@ K.lesson('practice', 'Practice problem A: the film studio', f'''
 
 
 K.lesson('levels', 'From intuition to research', f'''
-<p>Backward induction solves plans that unfold over time by starting at the end. It is the idea behind dynamic programming and much of reinforcement learning.</p>
+<h3>From intuition to research</h3>
 {scene('planning revision for an exam', '<p>With the exam on Friday, decide first what Thursday must cover, then what Wednesday must cover to make Thursday possible, and so on back to today. A chess player solving an endgame works the same way: from the checkmate position back to the current move.</p>')}
 {steps('Work it out: invest 10 now, then launch or sell', ['After a good market (0.6): launch earns 50, selling earns 20. Choose launch, 50.', 'After a bad market (0.4): launch earns −10, selling earns 5. Choose sell, 5.', 'Value of investing: 0.6 × 50 + 0.4 × 5 − 10 = 30 + 2 − 10 = 22.', eq('22 > 0, so invest, then launch if good and sell if bad')])}
+<p>The last line is a plan with an if in it. Invest. If the market is good, launch. If not, sell. Without the possibility to sell, the bad case would cost 10 instead of bringing 5, and the whole would be worth 16 instead of 22.</p>
+<h3>A second example: the beehives above Bled</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>Neža has twenty beehives in the valley near Bled. In June the lime trees blossom down there, that brings in honey for about 800 euros, every year more or less the same. A forester offers her a place high up at the edge of the wood. If the spruces give a lot up there this year, it is 1,500. If they do not, hardly 100. &ldquo;Six years out of ten are good,&rdquo; he says.</p>
+<p>Transport costs 300 there. Neža is quick at mental arithmetic. 0.6 times 1,500 is 900, 0.4 times 100 is 40. 940, minus 300, that is 640. &ldquo;That&rsquo;s less than down here,&rdquo; she says. &ldquo;Thank you, but no.&rdquo;</p>
+<p>In the evening she tells her grandfather about it. He has kept bees all his life and never calculated anything. &ldquo;When do you know whether the spruces are giving?&rdquo; he asks. &ldquo;After a week, ten days. You can see it on the scales.&rdquo; &ldquo;And the lime trees? How long do they blossom?&rdquo; &ldquo;Till the beginning of July.&rdquo; He says nothing more and spreads butter on his bread.</p>
+<p>It takes Neža a moment. Then she fetches paper. If after ten days she sees that nothing is coming, she could bring the hives down again. She would catch the second half of the lime blossom, 600 perhaps. So she begins at the back. Up there, good year: stay 1,500, come down 700. Stay. Bad year: stay 100, come down 600. Come down. Then the fork in front of it: 0.6 times 1,500 plus 0.4 times 600, that is 900 plus 240, 1,140. Minus 300. 840. &ldquo;Now it&rsquo;s more than down here,&rdquo; she says, astonished. &ldquo;It&rsquo;s the same place, the same trees, the same luck. Only that I&rsquo;m allowed to change my mind.&rdquo;</p>
+<p>&ldquo;And who&rsquo;ll drive you down?&rdquo; asks her grandfather. That is a good question. The man with the lorry has a lot to do in June. She calls him. &ldquo;I can keep a night free for you,&rdquo; he says, &ldquo;but I&rsquo;d want 30 euros for it, whether you need me or not.&rdquo; Paying for a lorry that perhaps will not come. That goes against the grain with Neža. She looks at her sheet. 840 minus 30 is 810. That is still more than 800, by a hair&rsquo;s breadth. Without the lorry it is 640. &ldquo;All right,&rdquo; she says.</p>
+<p>After nine days the scales up at the wood show nothing. On the tenth night they load up the hives by the light of head torches. The bees hum angrily. In the valley the limes smell. &ldquo;So it was a bad year,&rdquo; says the lorry driver. &ldquo;Yes,&rdquo; says Neža. &ldquo;But not a bad plan.&rdquo;</p>
+<p>That summer she has earned less than if she had stayed at the bottom, 600 minus 300 minus 30. She writes it down honestly in her book. Behind it she writes: &ldquo;Next year the same.&rdquo;</p>
+<h3>From the bees to chess</h3>
 {deep('the analysis', '<p>Bellman’s principle of optimality: whatever the first decision, the remaining decisions must be optimal for the situation it creates. In equations V<sub>t</sub>(s) = max<sub>a</sub>(r(s, a) + E[V<sub>t+1</sub>(s′)]). Decision nodes take a maximum, chance nodes take an expectation, and the work grows with the number of states rather than with the number of complete plans.</p>')}
 {deep('the research view', '<p>Zermelo (1913) used backward induction to show that chess is determined: either White can force a win, Black can, or both can force a draw. Nobody knows which, because the tree is too large. AlphaZero approximates the backed-up values with a neural network and tree search, which is backward induction at scale.</p>')}
+<p>What Neža did on her sheet, Richard Bellman wrote down as an equation in the 1950s: the value of a place is what one gets there, plus the average value of the place one arrives at next, if one always takes the best. You will meet this sentence again and again in this subject. And with chess one could do it too, if one had endless paper. Begin with every position in which somebody is checkmate, and go back. The result would be a single word for the starting position: win, draw or loss. This word exists. Nobody knows it, because there are far too many positions. That is why chess programs only look a few moves ahead and estimate the value there.</p>
 {note('At chance nodes average with the probabilities. Taking the maximum there assumes luck always goes your way.', 'warn')}
+<h3>A wrong belief: a good plan does not have to be changed</h3>
+<p>&ldquo;We decided that, and now we&rsquo;ll go through with it.&rdquo; This sounds strong. But a plan without an if is a poor plan if something will become clear along the way. Neža did not change her plan when she fetched the hives. Coming down was the plan, for this case. Whoever says beforehand what they will do if it goes badly does not have to be brave or ashamed later. It is already written on the sheet.</p>
+<p>There is also something to beware of. One must really do later what one has promised oneself. If Neža had stayed up there on the tenth day out of stubbornness, &ldquo;it&rsquo;ll come yet&rdquo;, then the whole calculation would have been wrong from the beginning. The chapter after next returns to this.</p>
+<h3>What you should take with you</h3>
+<p>If decisions come one after another, begin with the last one. At your own forks take the best branch, at the world&rsquo;s forks the average. Write the number on the fork and forget what is behind it. A strategy is an answer to every situation that can arise, not a list of steps. Being able to react to news later has a value, and one can work it out by calculating once with and once without this possibility. For every fork one calculates only once, and that is why it also works with big trees.</p>
+<p>Something for today: take something for the weekend that depends on the weather or on another person. Write down the last decision first, for both cases, and only then the one for today. Perhaps you will notice that you should keep a possibility open, and then ask yourself what it is worth to you.</p>
 ''', kw=['backward induction', 'Bellman equation', 'dynamic programming', 'Zermelo', 'AlphaZero'])
 
 # ---------------------------------------------------------------- quiz
