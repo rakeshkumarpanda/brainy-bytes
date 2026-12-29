@@ -265,6 +265,10 @@ K.lesson('tcp', 'A TCP client and server', f'''
     ['OSError: Address already in use', 'Another program, or your old one, has the port', 'Pick another port, or wait. SO_REUSEADDR helps after a restart'],
     ['socket.gaierror', 'The host name could not be found (DNS)', 'Check the spelling and the network']])}
 {note('Host "127.0.0.1" (localhost) only accepts connections from the same computer. "0.0.0.0" accepts them from every network card, so other computers can connect. Use 127.0.0.1 while you learn.', 'warn')}
+<h3>The three-way greeting</h3>
+<p>Before two computers talk over TCP, they shake hands, in three steps. &ldquo;Can you hear me?&rdquo; &ldquo;Yes. Can you hear me?&rdquo; &ldquo;Yes.&rdquo; Only then does the first word follow. In the animation you can see these three arrows at the top.</p>
+<p>Why three and not two? After two, one of them knows that both directions work. The other does not know it yet. You know this from a bad telephone line: one says &ldquo;hello?&rdquo;, the other &ldquo;hello?&rdquo;, and until each has heard that the other can hear, nobody begins to tell the story.</p>
+<p>These greetings cost a journey there and back each time. With a server on the other side of the world this is a good tenth of a second before anything useful has happened. This is the reason why connections are kept open and reused wherever possible.</p>
 ''', kw=['socket', 'bind', 'listen', 'accept', 'connect', 'create_connection', 'create_server', 'send', 'sendall', 'recv', 'close', 'timeout', 'ConnectionRefusedError', 'SO_REUSEADDR', 'localhost'])
 
 K.lesson('framing', 'TCP is a stream: framing messages', f'''
@@ -301,6 +305,10 @@ K.lesson('udp', 'UDP: single packets, no promises', f'''
     'TCP is better when every byte matters, such as files, web pages and payments. UDP is better when old data is useless anyway, such as the position of a player a second ago, or when one small question needs one small answer, such as DNS.')}
 {note('A UDP datagram larger than the path allows (about 1,472 bytes of data on normal Ethernet) gets split by IP, and if one piece is lost the whole datagram is lost. Keep UDP messages small.', 'tip')}
 <p>And a postcard has one advantage over the string of beads. It is always whole. Whoever receives one gets exactly this one and not half of two. There is no need for a sign with the length.</p>
+<h3>Looking for the fault from bottom to top</h3>
+<p>A program does not get through. Do not guess, but climb a ladder, rung by rung.</p>
+<ul><li>Is the name right? <code>socket.gethostbyname("example.com")</code> gives a number or an error. If an error comes here, it is not a matter of the server at all.</li><li>Is the house there? <code>ping</code> asks. But some houses do not answer to it on principle.</li><li>Is there somebody behind the door? Try <code>create_connection((host, port), timeout=3)</code>. &ldquo;Refused&rdquo; means that the house is there and the door is not. A timeout often means that a firewall is in between, which swallows everything without a word.</li><li>Does somebody answer sensibly? Only now look at your own protocol.</li></ul>
+<p>At each rung you know which half of the world is innocent. That is the same halving as when searching in a sorted list.</p>
 ''', kw=['UDP', 'SOCK_DGRAM', 'sendto', 'recvfrom', 'datagram', 'packet loss', 'DNS', 'TCP vs UDP'])
 
 K.lesson('many', 'Serving many clients at once', f'''
