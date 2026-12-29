@@ -355,6 +355,10 @@ K.lesson('layout', 'The application factory and blueprints', f'''
 {note('Inside a blueprint, link with the blueprint name: url_for("api.status") or url_for(".status") for the same blueprint. Use <b>current_app</b> instead of a global app variable, because with a factory there is no global app.', 'exam')}
 <h3>Why there is no global app any more</h3>
 <p>If the house is only built when it is needed, there is nothing you could import at the top of a file. Beginners stumble over this. In a function that is dealing with a request <code>current_app</code> therefore means &ldquo;the house in which I am standing right now&rdquo;. You do not have to know which one. It is like the word &ldquo;here&rdquo;.</p>
+<h3>Where does which line belong</h3>
+<p>After the division into rooms the question comes up with every new function: where does it go? A simple rule helps. Ask what it knows about.</p>
+<p>If it knows about addresses, forms and pages, it belongs in the views. If it knows about tables, it belongs in the module for the database. If it knows about neither of them and only about the matter itself, for example how a late fee is calculated, then it belongs in a module of its own without any Flask in it.</p>
+<p>This third kind is the most valuable one. You can test it without a server, without a database, in a thousandth of a second. And if one day you move to a different framework, you take it with you unchanged. In a restaurant the recipe is not nailed to the cash register either.</p>
 ''', kw=['create_app', 'application factory', 'Blueprint', 'register_blueprint', 'url_prefix', 'current_app', 'project layout', 'instance folder'])
 
 K.lesson('database', 'A database with sqlite3', f'''
@@ -418,6 +422,9 @@ K.lesson('testing', 'Testing a Flask app', f'''
     ['Coverage', 'Which lines the tests ran', 'coverage run -m pytest, then coverage report']])}
 <h3>Which tests are worth it first</h3>
 <p>Begin with the things that hurt the most. Can one get to the orders without logging in? Is an empty title rejected? What happens with a number that does not exist? Four or five such tests take half an hour and catch most of what one breaks by accident. The colour of a button does not need a test.</p>
+<h3>A test for every mistake that has ever happened</h3>
+<p>Some people try to test everything and give up after two weeks. A different way works better. Begin with five tests for the most important ways through your application. And then, for each fault that somebody reports, first write a test that shows it. It is red. Then you repair it, and it turns green.</p>
+<p>In this way exactly those places get tests at which things really do go wrong, and not those which happen to be easy to test. After a year you have eighty tests, and each one has a story. New people in the team read them like a diary: &ldquo;Ah, somebody has already fallen in here once.&rdquo;</p>
 ''', kw=['pytest', 'fixture', 'conftest', 'test_client', 'test_cli_runner', 'TESTING', 'assert', 'coverage', 'unit test'])
 
 K.lesson('config', 'Configuration, errors and logging', f'''
@@ -472,6 +479,9 @@ K.lesson('maths', 'The maths: hashing cost, commits and capacity', f'''
     'The same search now takes 2.09 &times; 10<sup>11</sup> / 10,000 &asymp; 2.1 &times; 10<sup>7</sup> s, about 242 days, and a salt stops one search from cracking every user at once.',
     eq('slow, salted hashes turn seconds into months')])}
 <p>Now one calculates each hash a million times over. The same work takes a million times as long, 21 million seconds, that is about eight months. And one more letter in the password multiplies this by 26. Both together are the reason why length is worth more than strange signs.</p>
+<h3>The first night after the opening</h3>
+<p>When your application is running on a real server for the first time, do not go to bed immediately. Go through it like a visitor, from a different device and a different network. Does the padlock appear? Does the login work in a private window? What does a page look like that does not exist?</p>
+<p>Then look at it from the other side. Is something being written in the log? Do you see your own visit in it? Restart the server on purpose. Does the application come back by itself, or do you have to start it by hand? This question decides whether you will be woken up in the night at some point. And finally: restore yesterday&rsquo;s backup into an empty database. A backup that nobody has ever restored is only a hope.</p>
 ''', kw=['password hashing cost', 'PBKDF2 iterations', 'brute force', 'transactions', 'birthday bound', 'salt', 'test speed'])
 
 K.lesson('levels', 'From beginner to expert', f'''
