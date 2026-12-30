@@ -542,17 +542,31 @@ DG = {
 }
 
 PARTS = [
-    part('webfirst', '✅', 'Web-first assertions retry', f'''
-<p>An assertion checks that the page is the way it should be. Playwright assertions are <b>web-first</b>: they know the page is still changing, so they keep checking until the condition is true or the timeout ends. The default timeout is 5 seconds.</p>
+    part('webfirst', '✅', 'Web-first assertions retry', '''
+<h3>Looking out of the window for the guest</h3>
+<p>You are expecting a guest at seven. At seven you look out of the window once. Nobody is there. You go to the phone and tell everybody: &ldquo;They aren&rsquo;t coming.&rdquo; A minute later the bell rings.</p>
+<p>Nobody would do that. You look, you put the plates on the table, you look again. If nobody has come by half past seven, then you start to worry.</p>
+<p>A check in a test is called an assertion. It says: &ldquo;This is how it should be now.&rdquo; The guest at the window is the same problem. A page needs a moment after each click. If you look exactly once, you will often look too early.</p>
 <div class="viz" data-viz="flow" data-k="retry"></div>
+<p>Press Play and go round the circle a few times. Read the page, compare. If it fits, straight on, without wasting any time. If not, wait a tiny moment and read again. Only when the time is up, by default five seconds, is it said: no. Checks that behave like this are called web-first, because they are made for pages that move.</p>
 [[retry]]
-{tip('A rule that catches many flaky tests: never put await inside expect. Write ' + by(java='<code>assertThat(locator).isVisible()</code>, not <code>assertTrue(locator.isVisible())</code>', py='<code>expect(locator).to_be_visible()</code>, not <code>assert locator.is_visible()</code>', js='<code>await expect(locator).toBeVisible()</code>, not <code>expect(await locator.isVisible()).toBe(true)</code>') + '.', 'warn')}
+<p>Here the difference is made visible. The button has just been pressed, and the offer needs 1.2 seconds. The first line asks quickly: &ldquo;Are you there?&rdquo; and gets a no. That is an honest answer for this moment. The second line says: &ldquo;It should be there&rdquo; and then waits by itself. It is there. After that the quick question says yes as well.</p>
+''' + str(tip('A rule that catches many flaky tests: never put await inside expect. Write ' + by(java='<code>assertThat(locator).isVisible()</code>, not <code>assertTrue(locator.isVisible())</code>', py='<code>expect(locator).to_be_visible()</code>, not <code>assert locator.is_visible()</code>', js='<code>await expect(locator).toBeVisible()</code>, not <code>expect(await locator.isVisible()).toBe(true)</code>') + '.', 'warn')) + '''
+<p>Remember this rule, it is short and it saves you more trouble than any other in this subject. The two versions look nearly the same. In the first you hand the check a description, and it can keep looking. In the second you look yourself, once, and hand over only the result, a yes or a no. The check can do as much waiting as it likes then. A &ldquo;no&rdquo; doesn&rsquo;t turn into a &ldquo;yes&rdquo; just because you stare at it for five seconds.</p>
+<p>This mistake is so mean because it often goes well on your own computer. It is quick, and the offer is already there. On the busy server in the night it isn&rsquo;t.</p>
+<p class="key">A web-first check keeps looking until it is right or five seconds are over. For that you have to give it the locator and not a value that you have already read.</p>
 ''', easy=True, kw=['assertion', 'expect', 'assertThat', 'web-first', 'retry', 'isVisible']),
 
-    part('kinds', '📚', 'The assertions you will use every day', f'''
-<p>There is one assertion for each thing a user can notice. In JavaScript and TypeScript they start with <code>to</code>, in Python with <code>to_</code>, and in Java with <code>is</code> or <code>has</code> after <code>assertThat</code>.</p>
+    part('kinds', '📚', 'The assertions you will use every day', '''
+<h3>The checklist before the holiday trip</h3>
+<p>Before a long drive some people walk round the car with a list. Tyres. Oil. Lights at the front, lights at the back. Is the boot closed? Every point is small, and each can be answered with yes or no. &ldquo;Is the car all right?&rdquo; would be a useless question. Nobody could answer it.</p>
+<p>There is one assertion for each thing that a person could notice about a page.</p>
 [[many]]
-{table(['Checks', 'JavaScript and TypeScript', 'Python', 'Java'], [
+<p>Fifteen points for a simple page for signing in. Go through them and answer for each what would be missing if it weren&rsquo;t checked.</p>
+<p>The title at the top: this is what it says in the tab when you have twenty open. The email field has the type <code>email</code>: because of that a phone shows the keyboard with the @. If somebody makes it a plain text field, nobody notices it on a computer. On the phone everybody is annoyed. The cursor is in the field after typing. &ldquo;Remember me&rdquo; isn&rsquo;t ticked, because on somebody else&rsquo;s computer that would be unpleasant. The red error message can&rsquo;t be seen as long as nothing has gone wrong.</p>
+<p>Then the colour of the button. The developer wrote it down as <code>#16a34a</code>, and the browser says <code>rgb(22, 163, 74)</code>. It is the same green, only in a different way of writing. If you compare colours, use the second.</p>
+<p>And the last: does the form have a name that a screen reader can read out? This belongs on the list just as much as the lights.</p>
+''' + str(table(['Checks', 'JavaScript and TypeScript', 'Python', 'Java'], [
     ['visible or hidden', 'toBeVisible, toBeHidden', 'to_be_visible, to_be_hidden', 'isVisible, isHidden'],
     ['text', 'toHaveText, toContainText', 'to_have_text, to_contain_text', 'hasText, containsText'],
     ['how many', 'toHaveCount', 'to_have_count', 'hasCount'],
@@ -563,41 +577,91 @@ PARTS = [
     ['the page', 'toHaveTitle, toHaveURL', 'to_have_title, to_have_url', 'hasTitle, hasURL'],
     ['an API answer', 'toBeOK', 'to_be_ok', 'isOK'],
     ['pictures and structure', 'toHaveScreenshot, toMatchAriaSnapshot', 'to_match_aria_snapshot', 'matchesAriaSnapshot'],
-])}
+])) + '''
+<p>You don&rsquo;t need to learn this table. Look at the left column and then remember: for everything that I can say about a page in one sentence there is a word. When you need it, come back here. <span class="only-java">In Java they are written after <code>assertThat</code> and begin with is or has.</span><span class="only-py">In Python they begin with <code>to_</code>, or with <code>not_to_</code> when something shouldn&rsquo;t be so.</span><span class="only-js only-ts">In JavaScript and TypeScript they begin with <code>to</code>, and with an <code>await</code> in front. If you forget the await, the test goes on without waiting for the answer.</span></p>
+<p>Should you check fifteen things in every test? No. Such a list is good once for each important page. In a test about paying, check what has to do with paying.</p>
+<p class="key">For each thing that a person can notice there is an assertion of its own: title, address, text, tick, colour, focus. Check single clear points and not whether everything is all right.</p>
 ''', easy=True, kw=['toHaveText', 'toBeVisible', 'toHaveCount', 'toHaveValue', 'toHaveAttribute', 'toHaveCSS', 'toHaveURL', 'toHaveTitle', 'toHaveRole']),
 
-    part('text', '🔤', 'Checking text and lists', f'''
-<p>Text checks are the most common checks of all. Both kinds ignore extra spaces and line breaks, so the layout of the HTML does not matter.</p>
+    part('text', '🔤', 'Checking text and lists', '''
+<h3>Checking the receipt</h3>
+<p>At the market the trader reads out: &ldquo;Tomatoes, three twenty. Bread, four fifty. Together seven seventy.&rdquo; You nod along. You are checking the names, the prices and the order all at once.</p>
+<p>Most checks are about text. Is it the right name? The right price? And with a list: are they all there, and in the right order?</p>
 [[text]]
-{table(['Assertion', 'With a string', 'With a list of strings'], [
+<p>There are two sisters. <code>toHaveText</code> is the strict one: exactly this text, and with a list exactly these entries in this order. Nothing more and nothing less. <code>toContainText</code> is the easygoing one: this must occur somewhere in it. In the example she is content with &ldquo;mug&rdquo; and &ldquo;pen&rdquo;, although there are five entries.</p>
+<p>Look at the last check. &ldquo;Sort by price&rdquo;, and then all five names are listed, from the pen for 20 to the lamp for 1,299. It is one line, and it checks the whole sorting. If the program puts 1,299 in front of 199 because it compares numbers like words, letter by letter, then you see it here at once. This really does happen, and often.</p>
+<p>Line breaks and double blanks don&rsquo;t matter. You needn&rsquo;t worry about how the text was written in the program. What a person sees counts.</p>
+''' + str(table(['Assertion', 'With a string', 'With a list of strings'], [
     ['toHaveText', 'the whole text must match', 'exactly these elements, in this order'],
     ['toContainText', 'the text must contain it', 'some elements, in this order, containing these parts'],
-])}
+])) + '''
+<p>Which of the two should you take? Think of the receipt. If you want to know whether the total is right, then use the strict one: &ldquo;Total: ₹219&rdquo; and not only &ldquo;219&rdquo;, because &ldquo;₹2,190&rdquo; contains 219 too. If the text contains something that changes every day, such as a date, then take the easygoing one and check the part that stays.</p>
+<p class="key">toHaveText wants the whole text and with a list every entry in order. toContainText is content with a part. The strict one finds more mistakes, so start with it.</p>
 ''', easy=True, kw=['toHaveText', 'toContainText', 'ignoreCase', 'regex', 'list', 'order']),
 
-    part('negative', '🙅', 'Checking that something is not there', f'''
-<p>Put <code>not</code> in front of any assertion: {by(java='<code>assertThat(x).not().isVisible()</code>', py='<code>expect(x).not_to_be_visible()</code>', js='<code>expect(x).not.toBeVisible()</code>')}. Negative checks retry too, so they wait for a spinner or an error message to go away.</p>
+    part('negative', '🙅', 'Checking that something is not there', '''
+<h3>The dog that isn&rsquo;t there</h3>
+<p>&ldquo;Is the dog out of the kitchen?&rdquo; You open the door, look, no dog. Good. But what if you had opened the wrong door, the one to the bathroom? There is no dog there either. You say &ldquo;all clear&rdquo;, and in the kitchen it is eating the cake.</p>
+<p>To check that something is not there is harder than it sounds. You put a &ldquo;not&rdquo; in front: <span class="only-java"><code>assertThat(x).not().isVisible()</code></span><span class="only-py"><code>expect(x).not_to_be_visible()</code></span><span class="only-js only-ts"><code>expect(x).not.toBeVisible()</code></span>. Like all the others it waits, this time until the thing has gone away. That is useful for a small wheel that turns while loading.</p>
 [[walkcheck]]
+<p>Go through it and pay attention to the order. First it is checked that five products are there. Then &ldquo;bottle&rdquo; is searched for, one is left. Only then comes &ldquo;phone&rdquo;, which this shop doesn&rsquo;t have, and it is checked that there is no button for buying left. Because of the first step you know: I am in the right kitchen. The buttons were there a moment ago, and now they have gone.</p>
 [[not]]
+<p>The same here with several checks. Look at the line in the middle: the list now contains the sentence &ldquo;No products match your search&rdquo;. That is a check for something that is there. And it is the better one, because it says: the page has understood that there is nothing and tells the customer so. An empty white page would also have no buttons.</p>
+<p>Here is the rule for it. A check with &ldquo;not&rdquo; is green immediately if your description is wrong. A typo is enough, &ldquo;Eror&rdquo; instead of &ldquo;Error&rdquo;, and it will be green for all eternity. So put next to each &ldquo;not&rdquo; a check that something else is there.</p>
+<p class="key">A check with &ldquo;not&rdquo; waits until something has gone. But it is also green if you look in the wrong place. So check something next to it that has to be there.</p>
 ''', kw=['not', 'toBeHidden', 'toHaveCount(0)', 'toBeAttached', 'negative']),
 
-    part('failing', '💥', 'Reading a failure', f'''
-<p>A good failure tells you what went wrong without opening the browser. Playwright prints the expected value, the value it really saw, the timeout and the call log.</p>
+    part('failing', '💥', 'Reading a failure', '''
+<h3>The doctor&rsquo;s letter</h3>
+<p>There are two kinds of doctor&rsquo;s letters. &ldquo;Patient not well.&rdquo; And: &ldquo;Temperature 39.2, measured twice at an interval of ten minutes, expected below 37.5, complains of earache on the left.&rdquo; With the second, another doctor can carry on straight away.</p>
+<p>A test spends most of its life being green, and nobody reads it. Only on the day when it is red does it have to speak, and then it should have something to say.</p>
 [[fail]]
-{tip('Change the timeout of one check with its timeout option, or of all checks: ' + by(java='<code>PlaywrightAssertions.setDefaultAssertionTimeout(10_000)</code>', py='<code>expect.set_options(timeout=10_000)</code> in conftest.py', js='<code>expect: { timeout: 10_000 }</code> in playwright.config') + '. Raise it for a slow test environment, not to hide a slow page.', 'tip')}
+<p>This one is red on purpose. Let&rsquo;s read it as if it had come in the night. In the first line there is a sentence that a person wrote: &ldquo;the mug should cost 149 in the sale&rdquo;. So you know what it is about even before you see any code. Then: expected <code>₹149</code>. Received: Coffee mug, Kitchen, <code>₹199</code>, Add to cart. So the mug was there, only the price was the old one. Then: 20 times it looked, for 2 seconds, and each time the same. So it wasn&rsquo;t slow, it really is wrong. At the bottom there is an arrow pointing to the line in the test.</p>
+<p>What do you do now? You don&rsquo;t change the test. You ask: &ldquo;Has the sale started?&rdquo; Perhaps nobody has switched on the new price. Perhaps it only starts tomorrow, and the test is a day early. The answer isn&rsquo;t in the code but with the person who does the prices.</p>
+<p>The sentence at the top costs you ten seconds when writing. Imagine you find the message in half a year, in a project that you have long forgotten. &ldquo;Expected 149, received 199.&rdquo; So what? &ldquo;The mug should cost 149 in the sale.&rdquo; Aha.</p>
+''' + str(tip('Change the timeout of one check with its timeout option, or of all checks: ' + by(java='<code>PlaywrightAssertions.setDefaultAssertionTimeout(10_000)</code>', py='<code>expect.set_options(timeout=10_000)</code> in conftest.py', js='<code>expect: { timeout: 10_000 }</code> in playwright.config') + '. Raise it for a slow test environment, not to hide a slow page.', 'tip')) + '''
+<p>There are two reasons for lengthening the time. The good one: this computer is weak, everything takes longer here. The bad one: this page needs twelve seconds, so I&rsquo;ll wait for fifteen. A customer doesn&rsquo;t wait for fifteen. If a page is so slow, the red test is right.</p>
+<p class="key">A failure shows what was expected, what was there, how long it looked and in which line. Write a sentence for the reader with important checks, saying what should be true and why.</p>
 ''', kw=['failure', 'error message', 'custom message', 'timeout', 'call log', 'diff']),
 
-    part('soft', '🧽', 'Soft assertions', f'''
-<p>A normal assertion stops the test at the first failure. A soft assertion records the failure and lets the test carry on, so one run tells you about every problem on the page. The test still fails at the end.</p>
+    part('soft', '🧽', 'Soft assertions', '''
+<h3>The inspection of the flat</h3>
+<p>When you hand over a flat, the landlord walks through all the rooms with you and writes a list. &ldquo;Scratch in the hall. Tap drips. Bulb missing in the cellar.&rdquo; They don&rsquo;t stop at the first scratch, throw down their pen and drive home. Otherwise you would have to meet eleven times.</p>
+<p>A normal check does just that. At the first mistake the test is over. Often that is right. If signing in didn&rsquo;t work, there is no point in looking at the basket. But sometimes there are many small things on a page that have nothing to do with each other. Then it is a pity to only hear about one each time.</p>
 [[soft]]
-{tip('Soft checks are handy for a page with many independent fields, such as an invoice or a profile. Do not use them for steps the rest of the test depends on, such as signing in.', 'pro')}
+<p>Three points, and two of them are wrong on purpose. The test still goes all the way through, the last line says that it carried on, and then at the end it is red, with both faults in the report. Important: soft doesn&rsquo;t mean that it is less strict. The test is red in either case. It only waits until the end before it says so.</p>
+<p><div class="only-java"><p>In Java there is no soft check in Playwright itself. The same can be done with <code>assertAll</code> from JUnit: you hand over several checks, all of them are carried out, and then all the mistakes are reported together.</p></div></p>
+''' + str(tip('Soft checks are handy for a page with many independent fields, such as an invoice or a profile. Do not use them for steps the rest of the test depends on, such as signing in.', 'pro')) + '''
+<p>A small test for deciding: if the first point is wrong, does it still make sense to look at the second? With the scratch and the tap, yes. With &ldquo;is the door open&rdquo; and &ldquo;how does the living room look&rdquo;, no.</p>
+<p class="key">A soft check writes the mistake down and goes on, and at the end the test is red all the same. It is good for many independent points on one page, not for steps that build on each other.</p>
 ''', kw=['soft assertion', 'expect.soft', 'assertAll', 'multiple failures']),
 
-    part('values', '🔢', 'Plain values, polling and blocks', f'''
-<p>Not everything is on the screen. For values you already hold, such as API data, use the normal checks of your language. They do not wait, because the value cannot change.</p>
+    part('values', '🔢', 'Plain values, polling and blocks', '''
+<h3>The shopping bag on the table</h3>
+<p>You have come home, the bag is standing on the table, and you are counting: five eggs. You count once. Nobody would count for five seconds and hope that there will be six.</p>
+<p>What is on the screen can still change. What you are already holding in your hand can&rsquo;t. For such things you take the ordinary checks of your language, and they don&rsquo;t wait.</p>
 [[values]]
-<p>Playwright Test also has ways to retry your own code.</p>
+<p>The test gets the list of products directly from the server. The answer has arrived, now it is a perfectly ordinary list. Five entries. One is called &ldquo;Desk lamp&rdquo;. The first looks exactly like this, with all five details. The third costs more than 1,000. Only the first line, about whether the answer was all right at all, comes from Playwright.</p>
+<p>Things get interesting in between. Something isn&rsquo;t on the screen, but it isn&rsquo;t finished yet either. An invoice that is made in the background. An email that has to arrive. A number in the database.</p>
+<p><div class="only-java"><p>In Java you can wait for a value that the page can compute with <code>page.waitForFunction(...)</code>. For things outside the page a small helper library for waiting is usual.</p></div></p>
+<p><div class="only-py"><p>In Python you can wait for a value that the page can compute with <code>page.wait_for_function(...)</code>. For things outside the page you write a small loop that asks several times and gives up after a while.</p></div></p>
 [[poll]]
+<p><div class="only-js only-ts"><p>There are two tools for this. <code>expect.poll</code> asks again and again: &ldquo;How many are there now? And now?&rdquo; until the number is right. <code>toPass</code> repeats a whole block with several steps. In the example it fails twice on purpose and passes on the third try. Between the tries it takes breaks that you choose, here 100, 200 and 500 thousandths of a second. That is considerate, since a server that is just working hard shouldn&rsquo;t be asked a hundred times a second whether it is ready.</p></div></p>
+<h3>A second example: the fish auction of Peniche</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>In Peniche on the Portuguese coast, a small company builds a page on which restaurants can see in the morning which fish came in and what it costs. Lurdes is responsible for the prices, Tomé for the tests.</p>
+<p>One Monday a restaurant phones. It had ordered sea bass for 1.80 a kilo. The right price was 18. Lurdes is pale. Tomé looks at his tests. All green. For the prices there is one that says: the row with sea bass contains &ldquo;18&rdquo;. He looks at the page. &ldquo;1.80&rdquo;. It contains 18? No, it contains a 1, a point and 80. He looks again. The row also contains the weight, &ldquo;18 kg&rdquo;.</p>
+<p>He makes it strict: in this row, in the column price, exactly &ldquo;18.00&rdquo;. Red. &ldquo;Finally,&rdquo; he says.</p>
+<p>Then he goes through the others. In one it says: no error message to be seen. He asks himself whether it has ever been red. He switches off the server and lets it run. Still green. The message is called &ldquo;We can&rsquo;t reach the auction&rdquo;, and the test looks for &ldquo;Error&rdquo;. It has been looking in the wrong kitchen for a year.</p>
+<p>Another one checks whether the list has been sorted. It reads the first price, once, straight after the click. On his computer it works. On the server one time out of five it doesn&rsquo;t. For that his team had a word: &ldquo;The moody one.&rdquo; He hands over the description instead of the value, and the moods are over.</p>
+<p>In the evening he writes a sentence for each of the important ones. For the sea bass it says: &ldquo;Restaurants order by this price, it must be exact.&rdquo; Lurdes reads over his shoulder. &ldquo;I even understand that,&rdquo; she says. &ldquo;Couldn&rsquo;t you always have written it like that?&rdquo;</p>
+<p>On Thursday it is red in the morning. In the report it says: &ldquo;Restaurants order by this price, it must be exact. Expected 21.00, received 2.10.&rdquo; Lurdes sees it at ten to five, before the page opens at five. She has an idea what it is: at one of the scales on the quay the comma is stuck.</p>
+<h3>A wrong belief: a test without a mistake is a good test</h3>
+<p>A test that is always green can mean two things. Either the page is always right, or the test can&rsquo;t notice anything. From the outside they look exactly the same. There is only one way to find out: break something on purpose. Change the price, switch off the server, write a wrong text in the check. If the test doesn&rsquo;t turn red then, it is only decoration. Do this once with each new test, before you believe it.</p>
+<h3>What you should take with you</h3>
+<p>A web-first check looks again and again for up to five seconds, provided that you give it the description and not the result. There is a word for each thing that a person can notice. Be strict with texts. For &ldquo;not there&rdquo; you also need something that is there. Write a sentence for the reader when it matters. Soft checks collect several mistakes, plain checks are for what you already hold in your hand. And see each test red once before you trust it.</p>
+<p>Something for today: take a check that you know, and change the expected value into something wrong. Read the message as if you had never seen the project. Would you know what to do?</p>
+<p class="key">For values that you already have, use the ordinary checks of your language, they don&rsquo;t wait. For everything that is still changing you need a check that asks again.</p>
 ''', kw=['toEqual', 'toBe', 'assert', 'assertEquals', 'expect.poll', 'toPass', 'expect.configure']),
 ]
 
