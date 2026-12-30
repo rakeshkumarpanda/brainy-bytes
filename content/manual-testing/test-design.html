@@ -1134,7 +1134,7 @@ h2 .vx-say{flex:none}
   <div class="crumb"><a class="home-link" href="../../subject.html?s=manual-testing" target="_top">🧪 Manual Testing</a><span>›</span><span>📋 Test process</span><span>›</span><span>Test design and documents</span></div>
   <header class="hero" id="top" data-say="top">
     <div class="hero-row"><span class="em">📝</span><div><h1>Test Case Design and Documents</h1><p class="lead">A tester who keeps everything in their head forgets values, wastes time and tests differently every release. Test documents fix all three. This lesson builds them step by step: scenarios, test cases with real values chosen by proven techniques, review, traceability and the final report.</p></div></div>
-    <div class="chips"><span class="chip">⏱️ About 11 min read</span><span class="chip">📚 12 parts</span><span class="chip">🎬 7 animations</span><span class="chip">🎯 19 quiz questions</span><span class="chip">🧮 9 calculations</span><button type="button" class="listen-btn" id="listenAll">🎧 Listen in 6 languages</button></div>
+    <div class="chips"><span class="chip">⏱️ About 32 min read</span><span class="chip">📚 12 parts</span><span class="chip">🎬 7 animations</span><span class="chip">🎯 19 quiz questions</span><span class="chip">🧮 9 calculations</span><button type="button" class="listen-btn" id="listenAll">🎧 Listen in 6 languages</button></div>
   </header>
   <nav class="toc" aria-label="Parts of this page"><a href="#why-docs"><span>📚</span>Why test documents, and how they are made</a><a href="#scenarios"><span>🗺️</span>Test scenarios</a><a href="#test-case"><span>📋</span>The test case template</a><a href="#techniques"><span>🎯</span>Error guessing, equivalence partitioning and boundary values</a><a href="#more-techniques"><span>🧮</span>Decision tables, state transitions and pairwise testing</a><a href="#cases"><span>🧾</span>Functional, integration and system test cases</a><a href="#review"><span>🔎</span>Test case review</a><a href="#rtm"><span>🧭</span>The repository and the RTM</a><a href="#ter"><span>📊</span>The test execution report</a><a href="#stlc"><span>🔁</span>STLC: the software testing life cycle</a><!-- mt2 toc -->
 <a href="#use-case"><span>🎭</span>Use case testing and checklist based testing</a><a href="#good-cases"><span>✨</span>Writing test cases that others can run</a>
@@ -1143,14 +1143,22 @@ h2 .vx-say{flex:none}
   <section class="card reveal" id="comic"></section>
 
 <section class="card reveal jsec" id="why-docs" data-say="why-docs"><div class="sec-num">Part 1</div><h2><span class="sec-em">📚</span><span>Why test documents, and how they are made</span></h2>
+<h3>The babysitter on Saturday evening</h3>
+<p>A couple are going out in the evening. The mother explains everything to the babysitter in the hall, with one arm in her coat: the milk is in the fridge, not too hot, the blue cloth and not the yellow one, he only falls asleep if the door stays open a crack. The babysitter nods. At nine she is standing there with two cloths and can&rsquo;t remember which one it was. The next time, a different babysitter comes, and everything is explained again. The third time, there is a sheet of paper on the fridge.</p>
+<p>Testers without documents are babysitters without a sheet of paper.</p>
 <div class="grid2"><div class="box"><h4>😟 Without test documents</h4><p>Testers forget values, every new tester starts from zero, and two testers test the same feature in two different ways.</p></div>
 <div class="box"><h4>🙂 With test documents</h4><p>Nothing is forgotten, a new tester can start at once, and testing is consistent from release to release.</p></div></div>
-<p><b>Test documents are written by testers before test execution, while developers are writing the business logic</b>, so that they are ready when the first build arrives.</p>
+<p>The left box describes three things that really happen every day. You forget a value because you have forty in your head. Somebody new comes and asks for weeks. And two people test the same page, one with the amount 100 and one with 5,000, and each says &ldquo;I&rsquo;ve tested it&rdquo;.</p>
+<p>The sheet is written before it is needed. Not at nine in the evening when the child is crying. For testing this means: while the developers are building, the testers write. When the first version arrives, the sheet is hanging on the fridge.</p>
 <div class="viz" data-viz="flow" data-k="tdprocess"></div>
+<p>Follow the way of the paper through the seven stations. Take a close look at the meeting in the middle. The requirement is read aloud there, and everybody may ask. This hour is worth its weight in gold, because a question there costs one sentence. And look at the last but one station too: somebody else reads what you have written. We will come back to that.</p>
+<p class="key">Test documents keep the knowledge so that nothing is forgotten, new people can begin at once and everybody tests in the same way. They are written before the first version arrives.</p>
 </section>
 
 <section class="card reveal jsec" id="scenarios" data-say="scenarios"><div class="sec-num">Part 2</div><h2><span class="sec-em">🗺️</span><span>Test scenarios</span></h2>
-<p>A <b>test scenario</b> is a high level, one or two line statement of something to test. Each one has a <b>do</b> part and a <b>check</b> part, and scenarios are written module by module. They help a tester understand the flow without worrying yet about exact values.</p>
+<h3>The holiday in ten lines</h3>
+<p>If somebody asks you what you are going to do on holiday, you don&rsquo;t say: &ldquo;On Tuesday at 9.14 I shall put my left foot into the sea.&rdquo; You say: &ldquo;Swim, eat fish, visit the old fort.&rdquo; Ten lines and everybody knows roughly what the week will look like. The details come when it is time.</p>
+<p>A test scenario is such a line. It says what is to be tried out, in one or two sentences, without exact values. Each has two halves: do something and look at something.</p>
 <div class="tw"><div class="tw"><table class="jt"><tr><th>#</th><th>Do</th><th>Check</th></tr>
 <tr><td>1</td><td>Enter a valid username and password and click OK</td><td>The home page is displayed</td></tr>
 <tr><td>2</td><td>Enter an invalid username or password</td><td>An error message is displayed</td></tr>
@@ -1160,69 +1168,101 @@ h2 .vx-say{flex:none}
 <tr><td>6</td><td>Compose a mail and send it</td><td>A confirmation message is displayed</td></tr>
 <tr><td>7</td><td>Compose and send a mail</td><td>It is in the receiver's inbox and the sender's sent items</td></tr>
 <tr><td>8</td><td>Compose a mail and save it as a draft</td><td>A confirmation message is displayed and the mail is in drafts</td></tr></table></div></div>
+<p>Read the third column on its own once. Every line says something that you can see. &ldquo;Is displayed&rdquo;, &ldquo;are reset&rdquo;, &ldquo;is in the inbox&rdquo;. If you ever write &ldquo;works well&rdquo; in this column, stop. What would somebody see if it works well? Write that down.</p>
+<p>Look at the lines 6 and 7 as well. The action is almost the same, sending a mail. But once you look at the message and once at whether the mail has arrived. These are two different things, and you know from the chapter about the levels how often the first is right and the second isn&rsquo;t.</p>
+<p>Scenarios are quick to write and quick to read. That is their strength. You can put the list in front of the business analyst and ask: &ldquo;Is anything missing?&rdquo; Nobody would read a hundred pages of exact steps. But somebody will read twelve lines, and perhaps they will say: &ldquo;What about people who have two accounts?&rdquo;</p>
 <div class="tip">Product based companies usually write scenarios first. Service based companies often go straight to test cases.</div>
+<p class="key">A scenario says in one line what is done and what is looked at, still without exact values. It gives an overview and shows early what is missing.</p>
 </section>
 
 <section class="card reveal jsec" id="test-case" data-say="test-case"><div class="sec-num">Part 3</div><h2><span class="sec-em">📋</span><span>The test case template</span></h2>
-<p>A <b>test case</b> is a detailed document with the step by step procedure, the inputs and the expected result for every scenario. Each company has its own template, usually an Excel sheet supplied by the test lead. It has three parts:</p>
+<h3>The sheet on the fridge in detail</h3>
+<p>A scenario says &ldquo;Give the child his bottle&rdquo;. The sheet on the fridge says: &ldquo;1. Take the bottle out of the fridge. 2. 40 seconds in warm water. 3. One drop on your wrist, it should feel lukewarm. 4. If it is too hot, wait for two minutes.&rdquo; Now even somebody who has never held a baby can do it.</p>
+<p>This is a test case. Step for step, with the exact value and with what should happen.</p>
 <div class="tw"><div class="tw"><table class="jt"><tr><th>Part</th><th>Fields</th></tr>
 <tr><td>Header</td><td>Test case name, type (FT, IT, ST), requirement number, module, status, severity, pre condition, test data, release, version, brief description</td></tr>
 <tr><td>Body</td><td>Step number, description, inputs, expected result, actual result, status (pass if expected equals actual), comments</td></tr>
 <tr><td>Footer</td><td>Author, date, reviewed by, approved by</td></tr></table></div></div>
+<p>It has a head, a body and a foot, like a letter. In the head is what somebody needs to know before they begin. In the body are the steps. In the foot is who wrote it and who read it.</p>
 <div class="grid2"><div class="box"><h4>Severity of a test case</h4><p>How important it is: critical, major or minor. If there is time for only 150 of 200 cases, severity decides which ones run.</p></div>
 <div class="box"><h4>Pre condition and test data</h4><p>A pre condition is the minimum set up needed before running (for example, a valid login). Test data is the specific data used (for example, user Dinga, password Dingi).</p></div></div>
-<p>A test case name follows a pattern such as <code>Release_Version_Project_Module_Type</code>, for example <code>Cheeta_2.0_ICICI_AT_FT</code>. Status is filled in only during execution: <b>pass</b> when every step behaves as expected, <b>fail</b> when some step does not, and <b>partial</b> when the main steps work and only minor ones fail.</p>
+<p>The word &ldquo;pre condition&rdquo; is easier to understand with the baby. Before step 1 there must be a bottle in the fridge. If there isn&rsquo;t, you don&rsquo;t even need to begin. With a transfer: there must be an account with money in it. If you don&rsquo;t write this down, somebody will do everything right and still get an error, and then look for a mistake that doesn&rsquo;t exist.</p>
+<p>Now carry out a test case yourself:</p>
 <div class="viz" data-viz="tcexec"></div>
-<p>The same test case run on three builds:</p><div class="tw"><div class="tw"><table class="jt"><tr><th>Build</th><th>Step results</th><th>Status</th></tr>
+<p>Take build B001 first and go step by step. After each step the column &ldquo;Actual&rdquo; is filled in and compared with the column next to it. Then choose B003. Step 3, the transfer, is the heart of the matter, and it goes wrong. So the whole case has failed, no matter how nicely step 4 works.</p>
+<div class="tw"><div class="tw"><table class="jt"><tr><th>Build</th><th>Step results</th><th>Status</th></tr>
 <tr><td>B001</td><td>Pass, pass, pass, pass</td><td class="yes">Pass</td></tr>
 <tr><td>B002</td><td>Pass, pass, pass, fail (a minor step)</td><td>Partial</td></tr>
 <tr><td>B003</td><td>Pass, pass, fail (a main step), pass</td><td class="no">Fail</td></tr></table></div></div>
+<p>In this table there is an interesting middle. With B002 only the clearing of the boxes went wrong. The money moved correctly. Many teams call that partial. Others don&rsquo;t know this word and say failed straight away. Both are fine as long as everybody in the team means the same thing. Ask on your first day.</p>
+<p>And one more thing: the status is only filled in when the test has really been carried out. An empty box is honest. A tick made in advance isn&rsquo;t.</p>
+<p class="key">A test case describes the exact steps, values and expected results so that somebody else can carry it out without asking. The status is filled in only during the execution.</p>
 </section>
 
 <section class="card reveal jsec" id="techniques" data-say="techniques"><div class="sec-num">Part 4</div><h2><span class="sec-em">🎯</span><span>Error guessing, equivalence partitioning and boundary values</span></h2>
-<p>The hardest part of writing test cases is <b>maximum test coverage</b> with a small number of values. Three techniques from the notes:</p>
+<h3>How many plums do you have to try?</h3>
+<p>A woman is standing at a market stall in front of three crates of plums: green, violet, brown. She wants to know what they taste like. She doesn&rsquo;t try all four hundred. She takes one from each crate. All the violet ones will taste more or less like the one violet one.</p>
+<p>This is the first technique, and it has a long name: equivalence partitioning. You divide everything into groups that behave in the same way, and take one out of each.</p>
+<p>Then she sees a crate in which the colour runs from green to violet. Where does &ldquo;ripe&rdquo; begin? She tries it exactly there, one just before and one just after. In the middle of the violet ones there is no doubt. At the edge there is. This is the second technique, boundary value analysis.</p>
+<p>And her grandmother, who has bought plums for sixty years, turns one over and looks at the stalk. &ldquo;The worm is always here.&rdquo; This is error guessing. It can&rsquo;t be calculated. It comes from experience.</p>
 <div class="tw"><div class="tw"><table class="jt"><tr><th>Technique</th><th>Idea</th><th>For an amount from 5,000 to 50,000</th></tr>
 <tr><td>Error guessing (EG)</td><td>Guess values from experience: blank, decimals, letters, copy and paste</td><td>6,000 ✓, 51,000 ✗, blank ✗, 12.50 ✗, "Ten" ✗</td></tr>
 <tr><td>Equivalence partitioning (EP)</td><td>Split inputs into classes that behave the same and test one value from each</td><td>One valid (6,000) and two invalid (4,000 and 61,000)</td></tr>
 <tr><td>Boundary value analysis (BVA)</td><td>Bugs hide at the edges, so test each boundary and its neighbours</td><td>4,999 ✗, 5,000 ✓, 5,001 ✓, 49,999 ✓, 50,000 ✓, 50,001 ✗</td></tr></table></div></div>
-<p>For a range [a, b], BVA tests <span class="eq">a − 1, a, a + 1, b − 1, b, b + 1</span>: four valid and two invalid values. EP has three forms:</p>
+<p>Go through the third column with a pencil. The amount may lie between 5,000 and 50,000. For the groups you need three values: one that is too small, one that fits, one that is too large. For the edges you need six: at each end one outside, one exactly on it and one inside. As a formula, for a range from a to b:</p>
+<p><code>a - 1, a, a + 1, b - 1, b, b + 1</code></p>
 <div class="tw"><div class="tw"><table class="jt"><tr><th>Input type</th><th>EP rule</th><th>Example</th></tr>
 <tr><td>Range</td><td>One valid, two invalid (below and above)</td><td>Amount 5,000 to 60,000: 6,000 ✓, 4,000 ✗, 61,000 ✗</td></tr>
 <tr><td>Set</td><td>One valid, two invalid</td><td>Product id in {1 … 5}: 1 ✓, 0 ✗, 6 ✗</td></tr>
 <tr><td>Boolean</td><td>True and false</td><td>A true or false question: select each option once</td></tr></table></div></div>
+<p>Not everything is a range. Sometimes there is a list, for example five product numbers. Sometimes there is only yes or no. The table shows what the groups look like then.</p>
+<p>Now you can see why the edges are worth so much:</p>
 <div class="viz" data-viz="bva"></div>
+<p>Choose &ldquo;Amount&rdquo; and &ldquo;BVA&rdquo; and then &ldquo;Buggy build&rdquo;. The developer has written &ldquo;less than 50,000&rdquo; instead of &ldquo;at most 50,000&rdquo;. Of the six values exactly one finds it, the 50,000 itself. Now switch to &ldquo;EP&rdquo;. The three values of the groups are all right, and the mistake stays in. Nobody was careless. The technique simply doesn&rsquo;t look there.</p>
 <div class="rule">Rules of thumb from the notes: for maximum coverage always add error guessing to any technique. Use BVA plus EG for ranges, EP plus EG for sets and booleans, and plain EG for simple fields such as "exactly 3 digits".</div>
-<h3>When the range has criteria: the general practice method</h3>
-<p>A loan of 1 to 7 lakh has different interest rates: 1 to 2 lakh at 5.68%, above 2 to 5 lakh at 3.29%, above 5 to 7 lakh at 1.99%. Testing only 1 lakh and 7 lakh misses the inner edges. Apply BVA to <b>every band's boundary</b>, then add EG.</p>
-<p>The values a tester writes down for the loan field:</p><div class="tw"><div class="tw"><table class="jt"><tr><th>Band</th><th>Values to test</th><th>Expected result</th></tr>
+<p>There is another trap when a range is divided up on the inside. A loan from 1 to 7 lakh has three rates of interest: up to 2 lakh 5.68%, above that up to 5 lakh 3.29%, above that up to 7 lakh 1.99%. Somebody who only tests at the outer ends, at 1 and at 7, has overlooked two edges in the middle.</p>
+<div class="tw"><div class="tw"><table class="jt"><tr><th>Band</th><th>Values to test</th><th>Expected result</th></tr>
 <tr><td>Below the range</td><td>99,999</td><td class="no">Loan amount should be 1 to 7 lakh</td></tr>
 <tr><td>1 to 2 lakh</td><td>1,00,000, 1,00,001, 1,99,999, 2,00,000</td><td>5.68% interest</td></tr>
 <tr><td>Above 2 to 5 lakh</td><td>2,00,001, 2,00,002, 4,99,999, 5,00,000</td><td>3.29% interest</td></tr>
 <tr><td>Above 5 to 7 lakh</td><td>5,00,001, 5,00,002, 6,99,999, 7,00,000</td><td>1.99% interest</td></tr>
-<tr><td>Above the range</td><td>7,00,001</td><td class="no">Loan amount should be 1 to 7 lakh</td></tr></table></div></div><p>That is 14 boundary values. Error guessing adds a blank field, the amount typed in words and decimals.</p>
+<tr><td>Above the range</td><td>7,00,001</td><td class="no">Loan amount should be 1 to 7 lakh</td></tr></table></div></div>
+<p>Fourteen values for one single box. Choose &ldquo;Loan with bands&rdquo; in the animation above together with the buggy build. At 200,000 the wrong rate comes out, and at 500,001 there is an error in the middle of a permitted range. Both mistakes sit on the inner edges. With one value from each group you wouldn&rsquo;t have seen either.</p>
+<p class="key">Take one value from each group that behaves in the same way, then test directly at and beside every edge, the inner ones too, and add what experience whispers to you.</p>
 </section>
 
 <section class="card reveal jsec" id="more-techniques" data-say="more-techniques"><div class="sec-num">Part 5</div><h2><span class="sec-em">🧮</span><span>Decision tables, state transitions and pairwise testing</span></h2>
-<p>Three more techniques complete a tester's toolbox:</p>
+<h3>What am I going to wear today?</h3>
+<p>In the morning a father stands in front of the wardrobe with his little daughter. Is it raining? Is it cold? Are we going by car? Three questions, each with yes or no, so 2 × 2 × 2 = 8 different mornings. He draws a table on a piece of paper and sticks it inside the door. From now on she can look for herself: raining, cold, on foot, so rubber boots and the thick jacket.</p>
+<p>This is a decision table. You need it when the result doesn&rsquo;t depend on one thing but on several at the same time.</p>
 <div class="tw"><div class="tw"><table class="jt"><tr><th>Technique</th><th>Use it when</th><th>Example</th></tr>
 <tr><td>Decision table</td><td>The outcome depends on a combination of conditions</td><td>Valid user? Valid password? Account locked? Each combination is one rule with one expected action</td></tr>
 <tr><td>State transition</td><td>The system moves between states and only some moves are allowed</td><td>An account: active, then locked after 3 wrong passwords, then active again after reset. A bug life cycle is another example</td></tr>
 <tr><td>Pairwise (all pairs)</td><td>Many parameters with many values make every combination impossible</td><td>OS × browser × language: cover every pair of values instead of every triple</td></tr></table></div></div>
-<p>Three yes or no conditions give 8 rules. Rules with the same action merge, so 5 test cases are enough (a dash means the condition does not matter):</p><div class="tw"><div class="tw"><table class="jt"><tr><th>Valid user</th><th>Valid password</th><th>Account locked</th><th>Expected result</th></tr>
+<p>The father soon notices that some lines come to the same thing. If they are going by car, it doesn&rsquo;t matter whether it is raining, the trainers will do. So he puts them together. The same has been done here with a login:</p>
+<div class="tw"><div class="tw"><table class="jt"><tr><th>Valid user</th><th>Valid password</th><th>Account locked</th><th>Expected result</th></tr>
 <tr><td>Y</td><td>-</td><td>Y</td><td>Account locked</td></tr>
 <tr><td>Y</td><td>Y</td><td>N</td><td>Home page</td></tr>
 <tr><td>-</td><td>N</td><td>N</td><td>Invalid username or password</td></tr>
 <tr><td>N</td><td>Y</td><td>-</td><td>Invalid username or password</td></tr>
 <tr><td>N</td><td>N</td><td>Y</td><td>Invalid username or password</td></tr></table></div></div>
+<p>A line in the place of a yes or no means: it doesn&rsquo;t matter. Take the first row. The account is locked and the user exists, so it doesn&rsquo;t matter whether the password is right. This is a test that is often forgotten, by the way: a locked account with the RIGHT password. It must stay outside too.</p>
+<p>The second technique in the list is about things that have states. A traffic light goes from red to green, but never from green straight to red. An account is active, after three wrong attempts it is locked, after resetting it is active again. You draw circles and arrows, and then you test two things: does every arrow work, and is there anything that works without an arrow? The second is the more exciting.</p>
+<p>The third technique is for when there is too much of everything. Five kinds of phone, four browsers, six languages, that is 5 × 4 × 6 = 120 combinations. Nobody does that. But experience shows that most mistakes come from two things that don&rsquo;t get on with each other, and seldom from three. So it is arranged that every pair turns up at least once: every phone with every browser, every browser with every language, every phone with every language. For that you need at least 6 × 5 = 30, because there are thirty pairs of phone and language alone. Thirty instead of a hundred and twenty. There are free tools that work out the list for you.</p>
+<p class="key">Decision tables show combinations of conditions, state diagrams show which changes are allowed, and pairwise testing covers every pair when there are too many combinations.</p>
 </section>
 
 <section class="card reveal jsec" id="cases" data-say="cases"><div class="sec-num">Part 6</div><h2><span class="sec-em">🧾</span><span>Functional, integration and system test cases</span></h2>
-<p>The same template holds all three levels. Only the scope changes:</p>
+<h3>The same form for three kinds of journey</h3>
+<p>At a railway company there is one form for all journeys. For the trip to the next village there are two lines in it, for the trip across the country there are twenty. The form is the same. Only what is filled in is longer.</p>
+<p>It is the same with the test case. Whether you are testing a single box, the way between two pages or a whole month in the life of a customer, the head, the body and the foot stay the same.</p>
 <div class="tw"><div class="tw"><table class="jt"><tr><th></th><th>FT case: amount transfer</th><th>IT case: amount transfer</th><th>ST case: overdraft</th></tr>
 <tr><td>Name</td><td><code>Cheeta_2.0_ICICI_AT_FT</code></td><td><code>Cheeta_2.0_ICICI_AT_Int</code></td><td><code>Bhalu_3.0_ICICI_OD_ST</code></td></tr>
 <tr><td>Pre condition</td><td>1 valid login, 2 valid accounts, minimum balance</td><td>2 valid logins, 2 valid accounts</td><td>2 valid logins (user and manager), employee id, salary, database access</td></tr>
 <tr><td>Focus</td><td>Every value of FAN, TAN and amount, Transfer and Cancel</td><td>A's balance falls and B's rises by the amount</td><td>Apply, approve, credit after 30 days, repay with interest and fee</td></tr>
 <tr><td>Typical steps</td><td>8</td><td>8</td><td>22</td></tr></table></div></div>
+<p>Look at the row &ldquo;Pre condition&rdquo; and go from left to right. In the first one person is enough. In the second you need two, because you have to look at both ends. In the third you also need the manager who approves something, and access to the database so that nobody has to wait for 30 days. The further the journey, the more has to be packed beforehand.</p>
+<p>And here is what some steps look like in the case for a single page:</p>
 <pre class="pseudo">Step 6  Enter amount values
         Valid: 5000, 5001, 49999, 50000      Expected: accepted
         Invalid: 4999, 50001                 Expected: "Amount should be 5000 to 50000"
@@ -1232,28 +1272,41 @@ Step 7  Valid FAN, TAN and 5000, click Transfer
         Expected: "Amount transferred successfully"
 Step 8  Enter values and click Cancel
         Expected: every field is reset</pre>
+<p>In step 6 you will recognise the values from the plum market: 5000, 5001, 49999, 50000 and the two outside them. You see how the technique turns into a step that anybody can type in. Every wrong value has its own message, word for word. This is important. &ldquo;An error appears&rdquo; would also be fulfilled if the page wrote &ldquo;Database gone&rdquo;.</p>
 <div class="exam">Interview tip from the notes: if asked to write test cases for an unknown application (ERP, insurance), ask for the requirement first. For a known one (Gmail), write scenarios. For an object (a pen, a chair, an ATM), think of functional, integration, system, compatibility, performance and usability checks.</div>
+<p>The question about the pen is popular in interviews, and it isn&rsquo;t a joke. Nobody wants to hear about ink. They want to see whether you put things in order. What is it supposed to do, it writes. Do the parts fit together, the cap on the pen. Does a whole page work. On which paper. For how long. In whose hand, left or right. If you begin by asking &ldquo;What is it for?&rdquo;, you have already half won.</p>
+<p class="key">The same template serves the single page, the connection and the whole journey. Only the preparation grows with it, and each wrong value gets its exact message.</p>
 </section>
 
 <section class="card reveal jsec" id="review" data-say="review"><div class="sec-num">Part 7</div><h2><span class="sec-em">🔎</span><span>Test case review</span></h2>
-<p>After every tester finishes writing, test cases are <b>reviewed</b> by another tester, for two reasons: <b>accuracy</b> (maximum coverage) and <b>proper flow</b>, so anyone can reuse them.</p>
+<h3>Somebody else reads the directions</h3>
+<p>You are writing down for friends how to get to your holiday house. &ldquo;After the bakery, left.&rdquo; You know what you mean. A friend who has never been there reads it and asks: &ldquo;Which bakery? There are two.&rdquo; You had never noticed the second one. You had simply driven past it a hundred times.</p>
+<p>Nobody can test their own directions. You always read what you wanted to write. That is why somebody else reads every test case.</p>
 <div class="viz" data-viz="flow" data-k="review"></div>
+<p>Look at the arrow that goes back. It is normal for it to be walked twice or three times. A sheet that comes back without a single remark has either been written by a genius or hasn&rsquo;t been read.</p>
 <div class="tw"><div class="tw"><table class="jt"><tr><th>Step</th><th>Severity</th><th>Review comment</th><th>Author's response</th></tr>
 <tr><td>Header</td><td>Critical</td><td>Pre condition missing</td><td>Not fixed, with a reason: none is needed</td></tr>
 <tr><td>5</td><td>Critical</td><td>Positive values missing for FAN</td><td class="yes">Fixed</td></tr>
 <tr><td>9</td><td>Major</td><td>Need more positive values</td><td class="yes">Fixed</td></tr>
 <tr><td>14</td><td>Minor</td><td>Need more negative values</td><td class="yes">Fixed</td></tr>
 <tr><td>22</td><td>Minor</td><td>Sentence not clear</td><td class="yes">Fixed</td></tr></table></div></div>
+<p>There are two things worth noticing in this table. First, every remark has a severity, just like a mistake in the program. A missing value is serious, a clumsy sentence isn&rsquo;t. Second, look at the first row. The author didn&rsquo;t do it, and gave a reason. That is allowed. A review isn&rsquo;t an order. It is a question that wants an answer.</p>
 <div class="rule">Review ethics: aim for maximum coverage, point out mistakes rather than writing the solutions, review the content and not the author, and remember that both are responsible. If a scenario was never written and the reviewer missed it, both share the blame. If it was written but skipped while testing, the author is responsible.</div>
+<p>The tone decides whether anybody still likes to have their work read. &ldquo;You&rsquo;ve forgotten the positive values&rdquo; sounds like an accusation. &ldquo;In step 5 I couldn&rsquo;t find any positive values&rdquo; says the same thing about the paper and not about the person.</p>
+<p>When you are the reader, try to do it like the friend with the directions. Don&rsquo;t read and nod. Imagine that you have to carry it out tomorrow morning, alone, without being able to ask anybody. At every point where you would have to guess, make a note.</p>
+<p class="key">Every test case is read by somebody else, because nobody sees their own gaps. Remarks point at the paper and not at the person, and every one of them gets an answer.</p>
 </section>
 
 <section class="card reveal jsec" id="rtm" data-say="rtm"><div class="sec-num">Part 8</div><h2><span class="sec-em">🧭</span><span>The repository and the RTM</span></h2>
-<p>Approved test cases go into the <b>test case repository</b>, a central place created by the test lead. Once stored they are <b>baselined</b>: written, reviewed and approved, and not changed casually. Smoke test cases are not written separately. They are picked from the existing functional, integration and system cases.</p>
-<p>The <b>requirement traceability matrix (RTM)</b> maps every requirement to its test cases. Without it, requirement 3 can slip through with no test case at all, and the customer finds the bug.</p>
+<h3>The seating plan for the village dinner</h3>
+<p>A hundred guests are invited to a dinner. The hostess has a list with the names and a plan with the tables. In the evening before, she takes the list, goes from name to name and writes the number of the table behind it. With Mr Kovacs there is nothing. He would have come tomorrow, stood in the doorway in his good suit, and there would have been no chair.</p>
+<p>This is what a traceability matrix does, RTM for short. On the left all the wishes, on the right the tests for them. An empty box is a guest without a chair.</p>
 <div class="viz" data-viz="flow" data-k="rtmflow"></div>
+<p>Play it to the end. Requirement 3, the advance on the salary, has nobody. In a pile of hundreds of test cases nobody would have noticed this, because one sees what is there and not what is missing. Only the list from the other side shows the gap.</p>
 <div class="tw"><div class="tw"><table class="jt"><tr><th>When</th><th>Who</th></tr>
 <tr><td>After test cases are reviewed and stored, before execution starts. Not while writing (incomplete) and not during review (cases may be rejected)</td><td>Every tester for their own modules. The lead consolidates them for the release</td></tr></table></div></div>
-<p>A small RTM for ten requirements:</p><div class="tw"><div class="tw"><table class="jt"><tr><th>Requirement</th><th>Test cases</th></tr>
+<p>When is it done? When the test cases are finished and have been read, and before anybody begins to test. Too early, and the plan isn&rsquo;t right yet. Too late, and the guest is already standing in the doorway.</p>
+<div class="tw"><div class="tw"><table class="jt"><tr><th>Requirement</th><th>Test cases</th></tr>
 <tr><td>R1</td><td>TC01, TC02</td></tr>
 <tr><td>R2</td><td>TC03</td></tr>
 <tr><td class="no">R3</td><td class="no">No test case</td></tr>
@@ -1263,22 +1316,35 @@ Step 8  Enter values and click Cancel
 <tr><td>R7</td><td>TC09, TC10</td></tr>
 <tr><td>R8</td><td>TC11</td></tr>
 <tr><td>R9</td><td>TC12</td></tr>
-<tr><td>R10</td><td>TC13, TC14</td></tr></table></div></div><p>Nine of ten requirements (90%) are covered. Test cases must be written for R3 before execution starts.</p>
+<tr><td>R10</td><td>TC13, TC14</td></tr></table></div></div>
+<p>Count for yourself. Ten requirements, nine with a test, so 9 / 10 = 90%. That sounds good. But if R3 is the page on which people borrow money, then the missing 10% are the most important part. So don&rsquo;t only look at the number, look at the name.</p>
 <div class="warn"><b>Drawback of the RTM:</b> it only ensures that every requirement has at least one test case. It does not guarantee that all the test cases a requirement needs are there.</div>
+<p>This limit is worth understanding. Mr Kovacs has a chair, says the plan. It doesn&rsquo;t say whether there is a plate in front of it. One test case for the login fills the box, even if it only tests the right password and nothing else. The matrix finds what has been forgotten completely. It doesn&rsquo;t find what has been done halfway.</p>
+<p class="key">The RTM writes behind every requirement which test cases belong to it, and so shows the one that has none. It doesn&rsquo;t say whether the existing ones are enough.</p>
 </section>
 
 <section class="card reveal jsec" id="ter" data-say="ter"><div class="sec-num">Part 9</div><h2><span class="sec-em">📊</span><span>The test execution report</span></h2>
-<p>The <b>test execution report (TER)</b> is prepared by the lead and handed to the customer. It shows how stable the product is: test cases written, executed, passed and failed per module, with percentages.</p>
+<h3>The report after the inspection of the lifts</h3>
+<p>A house has four lifts. After the inspection the owner doesn&rsquo;t want to see the inspector&rsquo;s screws. She wants one page: how many points were planned, how many were checked, how many were fine, which weren&rsquo;t? Then she can decide whether the people may ride in them tomorrow.</p>
+<p>The test execution report, TER, is this one page.</p>
 <div class="tw"><div class="tw"><table class="jt"><tr><th>Module</th><th>Written</th><th>Executed</th><th>Pass</th><th>Fail</th><th>Pass %</th><th>Fail %</th></tr>
 <tr><td>Loans</td><td>480</td><td>480</td><td>476</td><td>4</td><td>99.2%</td><td>0.8%</td></tr>
 <tr><td>Sales</td><td>490</td><td>490</td><td>490</td><td>0</td><td>100.0%</td><td>0.0%</td></tr>
 <tr><td>Market</td><td>370</td><td>370</td><td>368</td><td>2</td><td>99.5%</td><td>0.5%</td></tr>
 <tr><td><b>Total</b></td><td><b>1340</b></td><td><b>1340</b></td><td><b>1334</b></td><td><b>6</b></td><td><b>99.6%</b></td><td><b>0.4%</b></td></tr></table></div></div>
+<p>Go through one row and do the sums. Loans: 480 written, 480 carried out, 476 passed, so 476 / 480 = 0.9917, which is 99.2%. Then the last row: 1,334 / 1,340 is 99.55%, rounded 99.6%. If the first two columns aren&rsquo;t the same in a report of this kind, then ask. &ldquo;Passed 100%&rdquo; can also mean that only ten out of five hundred were carried out.</p>
 <div class="tip">If the test plan's exit criterion is 97% and the TER shows 99.6%, the release can go ahead.</div>
+<p>The 97% was agreed upon beforehand, in the plan. That is the whole trick of it. If you first look at the result and only then consider what is good enough, you will always find that it is good enough.</p>
+<p>And yet the number isn&rsquo;t everything. Six tests have failed. Which ones? If all six are about a crooked line, nobody needs to wait. If one of them is &ldquo;The money doesn&rsquo;t arrive&rdquo;, then 99.6% is worthless. A good report therefore has a short list of what didn&rsquo;t work underneath, in words that the owner of the house understands.</p>
+<p class="key">The execution report shows on one page what was planned, carried out, passed and failed. It is compared with the limit from the plan, and the failed ones are named.</p>
 </section>
 
 <section class="card reveal jsec" id="stlc" data-say="stlc"><div class="sec-num">Part 10</div><h2><span class="sec-em">🔁</span><span>STLC: the software testing life cycle</span></h2>
+<h3>A year in the vineyard</h3>
+<p>A winegrower doesn&rsquo;t only work in September. In winter she prunes, in spring she ties up the shoots, in summer she cuts leaves, in autumn she harvests, and in November she sits with the others and talks about what they will do differently next year. A visitor who only comes in September thinks that wine is made in two weeks.</p>
+<p>Many people think that testing is the harvest: pressing buttons and finding mistakes. But that is only step five of eight.</p>
 <div class="viz" data-viz="flow" data-k="stlc"></div>
+<p>Go through it once with Play and count how many of the steps take place before anybody has touched the program. There are four. STLC is the name for this year, the software testing life cycle.</p>
 <div class="tw"><div class="tw"><table class="jt"><tr><th>Phase</th><th>What happens</th></tr>
 <tr><td>System study</td><td>Read, review and understand the requirement</td></tr>
 <tr><td>Test plan</td><td>Leads and managers plan the whole testing activity</td></tr>
@@ -1288,31 +1354,44 @@ Step 8  Enter values and click Cancel
 <tr><td>Defect tracking</td><td>Log, follow and retest bugs</td></tr>
 <tr><td>Test execution report</td><td>Report stability to the customer</td></tr>
 <tr><td>Retrospect (post mortem)</td><td>What went well, what went wrong, what to improve</td></tr></table></div></div>
-<h3>Good test cases</h3>
+<p>Each step needs the one before it. Without understanding there is no plan, without a plan no cases, without cases no list, and without all of this the execution is only pressing around. If a project tells you &ldquo;We&rsquo;ll start testing straight away, there&rsquo;s no time for the paper&rdquo;, then they are harvesting in March.</p>
+<p>The last step has several names, among them post mortem, which sounds gloomy. It is the best evening of all if it is done well. What was good, what do we keep? What was annoying, what do we change? It is only important that at the end there is one single thing that somebody really does. A list with twenty good intentions is an empty bottle.</p>
 <div class="grid2"><div class="box"><h4>Advantages</h4><p>They record the tester's knowledge, reach maximum coverage, keep testing consistent, save time for new testers, make testing process oriented instead of person oriented, and become the base for automation scripts.</p></div>
 <div class="box"><h4>Characteristics</h4><p>Detailed with a proper flow, simple language, minimum steps with maximum coverage, and able to catch the maximum number of bugs.</p></div></div>
 <div class="exam">Typical interview numbers from the notes: about 3 to 4 test cases written a day and 2 to 3 executed, depending on complexity, and roughly 90 to 120 test cases for a two to three month project.</div>
+<p>If you are asked for such numbers, say yours and say what they depend on. &ldquo;With simple pages there were six a day, with the loan calculation it was two.&rdquo; This shows that you have done it yourself.</p>
+<p class="key">Testing has a life cycle of its own from understanding to looking back. Half of it happens before the first version arrives, and the pressing of buttons is only one step.</p>
 </section>
 
 <!-- mt2 parts -->
 
 <section class="card reveal jsec" id="use-case" data-say="use-case"><div class="sec-num">Part 11</div><h2><span class="sec-em">🎭</span><span>Use case testing and checklist based testing</span></h2>
-<p>A <b>use case</b> describes how an actor (a user or another system) reaches a goal, step by step. It has a <b>main flow</b> where everything goes well, <b>alternative flows</b> where the user takes another valid path, and <b>exception flows</b> where something goes wrong. Use case testing writes at least one test for each flow.</p>
+<h3>The school play and its evenings</h3>
+<p>A school class is performing a play. In the script is how the evening should go: the curtain opens, the king comes on, he loses his crown, everybody laughs. That is the main path. But the teacher also rehearses the others. The king is ill, so his understudy steps in, and the play goes on. That is a side path, also good. And the light goes out in the middle. Then somebody comes on with a torch and says a sentence, and it goes on calmly. That isn&rsquo;t what anybody wants, but they have a plan for it.</p>
+<p>A use case is written in the same way. Somebody wants to achieve something, step by step. There is a main path, there are other paths that also lead to it, and there are paths on which something goes wrong.</p>
 <div class="viz" data-viz="flow" data-k="usecase"></div>
+<p>Try to go through the picture with your own experience at the cash machine. Look at the last exception: somebody doesn&rsquo;t take the money. They have received a phone call and gone away. What should the machine do? If it leaves the notes in the slot, the next person takes them. If it pulls them in and still debits the account, the first person is angry. So pull them in, and debit nothing. This has to be written down and it has to be tested, although it hardly ever happens.</p>
 <div class="tw"><table class="jt"><tr><th>Flow</th><th>Steps of "Withdraw cash at an ATM"</th><th>Test idea</th></tr>
 <tr><td>Main</td><td>Insert card, enter PIN, choose amount, take cash, take card</td><td>Withdraw ₹2,000 with enough balance</td></tr><tr><td>Alternative</td><td>Choose "other amount" instead of a quick amount</td><td>Withdraw ₹1,500 using other amount</td></tr><tr><td>Alternative</td><td>Ask for a receipt</td><td>Receipt shows the right amount and balance</td></tr><tr><td>Exception</td><td>Wrong PIN three times</td><td>Card is blocked with a clear message</td></tr><tr><td>Exception</td><td>Amount above the balance</td><td>"Insufficient balance", no cash, no debit</td></tr><tr><td>Exception</td><td>Cash not taken within 30 seconds</td><td>Cash is taken back and the account is not debited</td></tr></table></div>
-<h3>Checklist based testing</h3>
-<p>Experienced testers keep <b>checklists</b>: short lists of things to verify, built from past bugs, standards and experience. A checklist does not give exact steps, so each tester applies it a little differently, which adds variety.</p>
+<p>For each path at least one test. With this you have a simple rule for how many you need at the very least, and you can&rsquo;t forget the light going out.</p>
+<p>At the end of the part there is a tool for experienced people, the checklist. A pilot has flown a thousand times and still reads from her card before take off. It doesn&rsquo;t say how to fly. It says what mustn&rsquo;t be forgotten.</p>
 <div class="grid2">
 <div class="box"><h4>📝 Form checklist</h4><p>Required fields marked, tab order, max length, paste, leading spaces, error next to the field, data kept after an error, double submit.</p></div>
 <div class="box"><h4>🔁 Every release checklist</h4><p>Login and logout, password reset, main journeys, emails and SMS, mobile view, browser back button, session timeout.</p></div>
 </div>
+<p>Make one for yourself. Every time that a mistake slips through your fingers, write a line in it. After a year you will have a list that nobody can buy.</p>
+<p class="key">A use case has a main path, other good paths and paths on which something goes wrong, and each gets at least one test. A checklist collects what mustn&rsquo;t be forgotten.</p>
 </section>
 
 <section class="card reveal jsec" id="good-cases" data-say="good-cases"><div class="sec-num">Part 12</div><h2><span class="sec-em">✨</span><span>Writing test cases that others can run</span></h2>
-<p>A test case is written once and run many times, often by someone else. These habits make it useful for years.</p>
+<h3>A recipe from an old exercise book</h3>
+<p>After the death of an old aunt the family finds her exercise book with the recipes. &ldquo;Take enough flour. Bake until it is ready.&rdquo; Everybody remembers how good the cake was. Nobody can bake it. She had written it for herself, and she knew what &ldquo;enough&rdquo; was.</p>
+<p>Test cases live for years. The person who carries them out will often be somebody you have never met. So write them for a stranger.</p>
 <div class="tw"><table class="jt"><tr><th>Mistake</th><th>Example</th><th>Better</th></tr>
 <tr><td>Vague step</td><td>Enter details and submit</td><td>Enter amount 5,000 and account 1234567890, then click Transfer</td></tr><tr><td>Vague expected result</td><td>It should work</td><td>Message "Transfer successful" and balance reduced by 5,000</td></tr><tr><td>Many checks in one case</td><td>Test login, transfer and logout</td><td>One goal per case, so a failure points to one thing</td></tr><tr><td>Hidden dependency</td><td>Uses the account created in case 12</td><td>Preconditions list the data the case needs</td></tr><tr><td>Only happy paths</td><td>Valid amounts only</td><td>Add boundaries, invalid classes and error recovery</td></tr><tr><td>Copied UI text that changes</td><td>Click the blue button</td><td>Click Transfer (the button name, not its look)</td></tr></table></div>
+<p>Take the first two rows and hold a hand over the right column. &ldquo;Enter details and submit.&rdquo; What details? &ldquo;It should work.&rdquo; What does somebody see then? This is the aunt with her flour. In the right column there is a number, a button with its name, and a sentence that must appear.</p>
+<p>The third row is about the wish to save paper. Three things in one case look efficient. But if it fails, you know only that one of the three is broken. And the two that follow were never carried out, because the first had stopped everything.</p>
+<p>The last row is small and saves a lot of work. If you write &ldquo;the blue button&rdquo;, all the cases are wrong on the day on which somebody in the design department likes green better. The name lasts longer than the colour.</p>
 <div class="grid2">
 <div class="box"><h4>🎯 One clear goal</h4><p>The title says what is checked: "Transfer is refused when the amount exceeds the daily limit".</p></div>
 <div class="box"><h4>🧱 Independent</h4><p>Each case can run alone, in any order.</p></div>
@@ -1320,6 +1399,20 @@ Step 8  Enter values and click Cancel
 <div class="box"><h4>♻️ Maintainable</h4><p>Common steps such as login live in one place, and cases refer to them.</p></div>
 </div>
 <div class="tip">Read your own case as if you joined the team today. If you would need to ask a question to run it, the answer belongs in the case.</div>
+<h3>A second example: the night ferry from Piran</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>In Piran on the Slovenian coast, a small firm runs boat trips across the bay. Bojana sells the tickets, her uncle Zvonko steers, and since spring there has been a booking page, which was built by a student named Matjaž. Bojana is to test it. She has never tested anything, but she has kept the books for twenty years.</p>
+<p>At first she clicks around. After an hour she no longer knows what she has already done. So she takes a sheet of squared paper and writes down ten lines, what somebody would like to do on this page. Book for two. Cancel. Book for tomorrow. Book for a dog. Zvonko reads over her shoulder. &ldquo;And if the boat is full?&rdquo; That wasn&rsquo;t on it. That is line eleven.</p>
+<p>Then she makes steps out of the lines. The boat holds 24 people. She writes down 1, 2, 23, 24 and 25, and because she knows people, also 0 and &ldquo;two and a half&rdquo;. With 24 it says &ldquo;Fully booked&rdquo;. &ldquo;But there are 24 seats,&rdquo; says Bojana. Matjaž looks. He had written &ldquo;less than 24&rdquo;. With 10, which everybody had tried up to then, everything had been fine.</p>
+<p>Now there is a second list. On the left there is everything that the page should be able to do, on the right the numbers of her tests. Next to &ldquo;Child price up to the age of 6&rdquo; there is nothing. She had overlooked it completely. She adds 5, 6 and 7. The six year old pays the full price.</p>
+<p>In June Bojana breaks her wrist. Zvonko&rsquo;s neighbour Alenka has to carry out the tests before the new version goes online. She takes the sheets, reads and begins. She rings up only once. &ldquo;Step 4 says: check the booking as usual. What is usual?&rdquo; Bojana laughs with her arm in plaster and dictates the sentence again: &ldquo;Open the list for the day. The name is there with the number of people.&rdquo; Alenka writes it down.</p>
+<p>In August they sit on the quay. &ldquo;How many mistakes did you find?&rdquo; asks Alenka. Bojana thinks. &ldquo;Nine,&rdquo; she says. &ldquo;Seven with the paper and two because Zvonko can&rsquo;t keep his mouth shut.&rdquo;</p>
+<h3>A wrong belief: more test cases mean better testing</h3>
+<p>A folder with a thousand test cases looks impressive. But if 900 of them try the violet plums in the middle of the crate, then they say the same thing nine hundred times. They cost time in every round, they have to be kept up to date, and they give a good feeling that isn&rsquo;t deserved. Bojana found the mistake with one single number, the 24. Ask of each case: which mistake would it find that no other one finds? If you have no answer to that, leave it out.</p>
+<h3>What you should take with you</h3>
+<p>First write lines, then steps. Choose the values with care: one from each group, all the edges, also the inner ones, and what experience tells you. If several things come together, draw a table. Give it to somebody else to read, who doesn&rsquo;t know what you meant. Go through the wishes one by one and look for the one without a test. Agree on what is good enough before you count. And write all of it for a stranger who is standing in front of the fridge at nine in the evening with a crying child.</p>
+<p>Something for today: write down how to make your favourite dish, for somebody who has never cooked. Then give it to somebody and watch them without saying anything. Every question that they ask you is a missing line.</p>
+<p class="key">A good test case has one goal, exact values, a visible result and everything that is needed beforehand. It is written for somebody who can&rsquo;t ask you.</p>
 </section>
 
 <!-- /mt2 parts -->
