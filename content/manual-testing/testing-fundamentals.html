@@ -1134,7 +1134,7 @@ h2 .vx-say{flex:none}
   <div class="crumb"><a class="home-link" href="../../subject.html?s=manual-testing" target="_top">🧪 Manual Testing</a><span>›</span><span>🧱 Foundations</span><span>›</span><span>Testing fundamentals</span></div>
   <header class="hero" id="top" data-say="top">
     <div class="hero-row"><span class="em">🧪</span><div><h1>Software Testing Fundamentals</h1><p class="lead">A bank asks a software company for an application. Developers write the code, test engineers check it against the requirement, and bugs travel back and forth until the product is stable. This page explains that loop and every word you need to talk about it.</p></div></div>
-    <div class="chips"><span class="chip">⏱️ About 12 min read</span><span class="chip">📚 11 parts</span><span class="chip">🎬 6 animations</span><span class="chip">🎯 16 quiz questions</span><span class="chip">🧮 9 calculations</span><button type="button" class="listen-btn" id="listenAll">🎧 Listen in 6 languages</button></div>
+    <div class="chips"><span class="chip">⏱️ About 30 min read</span><span class="chip">📚 11 parts</span><span class="chip">🎬 6 animations</span><span class="chip">🎯 16 quiz questions</span><span class="chip">🧮 9 calculations</span><button type="button" class="listen-btn" id="listenAll">🎧 Listen in 6 languages</button></div>
   </header>
   <nav class="toc" aria-label="Parts of this page"><a href="#software"><span>🏦</span>What software is and who builds it</a><a href="#testing"><span>🔍</span>What testing means</a><a href="#manual"><span>🙋</span>Manual testing</a><a href="#automation"><span>🤖</span>Automation testing</a><a href="#languages"><span>⌨️</span>Programming and scripting languages</a><a href="#boxes"><span>📦</span>White box, black box and gray box</a><a href="#principles"><span>📜</span>The seven principles of testing</a><a href="#cost"><span>💸</span>Why a late bug costs more</a><a href="#roles"><span>👥</span>Who does what in a software company</a><!-- mt2 toc -->
 <a href="#qa-qc"><span>🏭</span>QA, QC and testing: three different jobs</a><a href="#oracle-mindset"><span>🧠</span>Test oracles and the tester mindset</a>
@@ -1143,8 +1143,10 @@ h2 .vx-say{flex:none}
   <section class="card reveal" id="comic"></section>
 
 <section class="card reveal jsec" id="software" data-say="software"><div class="sec-num">Part 1</div><h2><span class="sec-em">🏦</span><span>What software is and who builds it</span></h2>
-<p><b>Software is a business need of a customer, turned into a working program.</b> A bank such as ICICI wants its customers to log in, check a balance, transfer money and apply for a loan. The bank is not a software company, so it hands this need to one. The bank becomes the <b>client</b> or <b>customer</b> of that company.</p>
-<p>The need is broken into <b>modules</b>, each a separate area of the application:</p>
+<h3>The wardrobe that was ordered over the phone</h3>
+<p>A woman needs a wardrobe for the niche in her hall. She can&rsquo;t build one herself, so she rings up a joiner. She tells him what she needs: 1.80 metres wide, three doors, room for long coats, a drawer for gloves. The joiner writes it down. His apprentice saws and screws. And before it is delivered, a colleague walks round the wardrobe with the note in her hand. Three doors, yes. She opens every one of them. The drawer for the gloves sticks. She doesn&rsquo;t say &ldquo;It&rsquo;s bad&rdquo;. She says: &ldquo;The drawer sticks from halfway. It should open right up.&rdquo; The apprentice planes a bit off the edge, and she pulls it out again.</p>
+<p>This is the whole of testing, in a workshop. There is somebody with a need, somebody who writes it down, somebody who builds, and somebody who compares what was built with the note.</p>
+<p>Software is also a need that somebody turns into something that works. A bank such as ICICI wants its customers to look at their balance and send money from home. The bank can do banking, but it can&rsquo;t write programs. So it gives the job to a software company and becomes its customer. The need is first divided into areas, and these are called modules.</p>
 <div class="tw"><div class="tw"><table class="jt"><tr><th>Module</th><th>What the customer asked for</th></tr>
 <tr><td>Login</td><td>Username of 5 alphabets, password of 5 alphabets, an OK and a Cancel button</td></tr>
 <tr><td>Account balance</td><td>Show the current balance of the logged in user</td></tr>
@@ -1152,53 +1154,72 @@ h2 .vx-say{flex:none}
 <tr><td>Loan</td><td>Apply for a loan and track it</td></tr>
 <tr><td>Logout</td><td>End the session safely</td></tr>
 </table></div></div>
-<p><b>Developers</b> write the code in programming languages such as C, C++, C#, Java or .NET. <b>Test engineers</b> (TEs) then use the application exactly as a user would and check every behaviour against the requirement. When something does not match, the TE reports a <b>bug</b>, the developer fixes it, and the TE tests it again. The loop repeats until the application is <b>stable</b>: bug free and working as per the requirement.</p>
+<p>Notice how exact the first row is. It doesn&rsquo;t say &ldquo;People can log in&rdquo;. It says five letters, five letters, one button and another one. The more exact the note, the less there is to argue about later on.</p>
 <div class="viz" data-viz="flow" data-k="bankloop"></div>
+<p>Press Play and follow the way. Most of the time isn&rsquo;t spent on the straight stretch but on the loop between the tester and the developer: a bug is reported, repaired, a new version comes, it is tested again. A new version that has been put together for testing is called a build. This loop runs until everything on the note is true. Only then is the product called stable, and the customer gets it.</p>
+<p>A beginner is easily ashamed when they send something back for the third time. There is no reason for it. The third round is not a sign that somebody is bad at their job. It is the job.</p>
 <div class="rule">Testing never stops at "it works for me". The question is always: <b>does it behave exactly as the customer's requirement says?</b></div>
+<p class="key">Software is a customer&rsquo;s need turned into something that works. A tester compares what was built with what was ordered, reports every difference, and looks again after it has been repaired.</p>
 </section>
 
 <section class="card reveal jsec" id="testing" data-say="testing"><div class="sec-num">Part 2</div><h2><span class="sec-em">🔍</span><span>What testing means</span></h2>
-<p>There are three common definitions, and a good answer in an interview mentions all three:</p>
+<h3>Three people look at the same bridge</h3>
+<p>A new wooden bridge is standing in the park. The first person from the council walks across it with the plan in her hand: length, width, height of the railing, all as ordered. The second one jumps up and down in the middle, leans over the railing and pours a bucket of water over it, because he wants to know when it gets slippery. He is hoping to find something. The third one sits down with the original letter from the citizens and asks: &ldquo;They wanted to get to the playground with prams. Does it do that?&rdquo;</p>
+<p>All three are testing. That is why there isn&rsquo;t only one definition but three, and in an interview you had best mention all of them.</p>
 <ol>
 <li>Testing is <b>checking the functionality of an application as per the customer requirement</b>.</li>
 <li>Testing is checking an application <b>with the intention of finding bugs</b>.</li>
 <li>Testing is <b>validating the software against the requirement document</b>.</li>
 </ol>
-<p>Before a test engineer can start, four things must be in hand:</p>
+<p>The first is the woman with the plan. The second is the man with the bucket. The third is the one with the letter. If you only have the first in your head, you will confirm things. If you only have the second, you will find funny mistakes and overlook that a door is missing. You need all three pairs of eyes.</p>
+<p>Before you can start, four things have to be on the table.</p>
 <div class="grid2">
 <div class="box"><h4>📄 The requirement</h4><p>The document (SRS) that says what each module must do.</p></div>
 <div class="box"><h4>🔗 The test URL</h4><p>The address of the application installed on the test server.</p></div>
 <div class="box"><h4>🧩 Assigned modules</h4><p>Which modules this TE owns, given by the test lead.</p></div>
 <div class="box"><h4>🗄️ DB schema</h4><p>The table structure, so data shown on screen can be cross checked in the database.</p></div>
 </div>
+<p>If one of them is missing, ask for it before you begin. Somebody who tests without the requirement is only testing whether they themselves like it.</p>
 <div class="viz" data-viz="fieldlab" data-k="login"></div>
+<p>Now it&rsquo;s your turn. The rule is simple: the name must have exactly five letters and the password too. Type in &ldquo;Dinga&rdquo; and &ldquo;Ranii&rdquo; and press OK. That works. Most beginners stop here. But you know nothing yet except that the right thing works. So go on: four letters, six letters, a digit in the middle, a space, nothing at all. Look at the log below it closely each time. In one place the application lets somebody in whom it ought to have turned away. That is your first bug.</p>
 <div class="tip">Notice how one small requirement, "username of 5 alphabets", already needs many test values: exactly 5 letters, 4 letters, 6 letters, digits, a space, a blank field, copy and paste. Thinking of these values is the core skill of a tester.</div>
+<p>It is worth counting. One single short sentence, &ldquo;exactly five letters&rdquo;, has given at least seven different attempts. This is what the work of a tester consists of: hearing the questions in a sentence that aren&rsquo;t written down in it.</p>
+<p class="key">Testing means comparing with the requirement, searching for mistakes on purpose, and asking whether it helps the customer. The interesting values are the ones that ought to be refused.</p>
 </section>
 
 <section class="card reveal jsec" id="manual" data-say="manual"><div class="sec-num">Part 3</div><h2><span class="sec-em">🙋</span><span>Manual testing</span></h2>
-<p><b>Manual testing is the process of testing an application as per the client requirement, done by a test engineer by hand, without any tool running the steps.</b> The TE reads the requirement, opens the application, enters values, clicks buttons and compares what happens with what should happen.</p>
+<h3>The woman who tastes the tea</h3>
+<p>In a tea company there is a woman who tastes 200 cups every morning. There are machines that measure the colour and the caffeine. All the same nobody would send off a sack that she hasn&rsquo;t tasted. She can say something that no device has a needle for: &ldquo;Something is wrong here. It tastes like cardboard.&rdquo;</p>
+<p>Manual testing is testing by hand. A person reads the requirement, opens the application, types, clicks, looks and compares. No tool carries out the steps for them.</p>
 <ul>
 <li>Manual testing is always done <b>first</b>. A feature has to be understood and stable before anyone can automate it.</li>
 <li>The requirement must be <b>clearly understood</b>. A tester who misreads the requirement will pass wrong behaviour or report correct behaviour as a bug.</li>
 <li>The result <b>depends on the person</b>: their understanding, attention and product knowledge.</li>
 </ul>
+<p>The first of these points is often doubted. &ldquo;We&rsquo;ll automate it straight away, then we&rsquo;ll save time.&rdquo; But how do you want to teach a machine to look at something that you haven&rsquo;t understood yourself yet? You need to have walked the path once before you can describe it to somebody else.</p>
+<p>The second point is the most dangerous one. Somebody who misunderstands the requirement works diligently in the wrong direction. They report as a bug what is right, and wave through what is wrong. So the best investment of the day is often ten minutes spent asking.</p>
 <div class="grid2">
 <div class="box"><h4>👍 Where people do better</h4><p>Judging look and feel, usability, new and changing features, exploring without a script, and catching things nobody wrote down.</p></div>
 <div class="box"><h4>👎 Where people struggle</h4><p>Repeating the same 400 checks every release. It is slow, boring, and attention drops, so mistakes creep in.</p></div>
 </div>
+<p>Read both boxes as two halves. A person is wonderful when something is new, unclear or strange. A person is bad when they are to do the same thing for the 400th time. That isn&rsquo;t laziness. A brain that experiences the same thing 400 times stops looking, and that is just how it is made. So don&rsquo;t give it such work if it can be avoided.</p>
+<p class="key">Manual testing comes first, because somebody has to understand a thing before a machine can repeat it. People are strong at what is new and unexpected, and weak at endless repetition.</p>
 </section>
 
 <section class="card reveal jsec" id="automation" data-say="automation"><div class="sec-num">Part 4</div><h2><span class="sec-em">🤖</span><span>Automation testing</span></h2>
-<p><b>Automation testing is testing an application with the help of a tool.</b> A tester writes or records a <b>test script</b> once, and the tool runs it again and again. Automation is chosen when the work is <b>repetitive</b>, which is why it usually starts from the second release, when old features must be checked again.</p>
-<h3>Record and playback</h3>
-<p>The notes tell a story. King Raja loves Queen Rani's singing, but she cannot sing for him all day. So her song is recorded, and the recording plays whenever he wants. The recording is a "virtual Rani". A tool such as QTP works the same way: the tester performs the steps once while the tool records them, and the recording becomes a test script that plays back on every build.</p>
+<h3>The lullaby on the old phone</h3>
+<p>A father sings his daughter the same song every evening. It has seven verses. For three weeks he is travelling, and before that he records himself on an old phone. The mother presses a button every evening, and the voice sings, always in the same way, without being tired. One evening the child asks: &ldquo;Papa, why is the moon red today?&rdquo; The phone sings the third verse.</p>
+<p>In this little story there is everything that you need to know about automation. A tool repeats what somebody showed it once, as often as you like and always in exactly the same way. But it answers no question that nobody foresaw.</p>
+<p>It becomes worthwhile when the same thing comes back again and again. That is usually from the second release on. Something new is added, and everything old has to be checked once more, in case it has been damaged.</p>
 <div class="viz" data-viz="flow" data-k="record"></div>
+<p>Follow the picture. A person carries out the steps once on a version that works. The tool records them. This becomes a script, that is, a list of instructions that can be saved and improved. After that it runs with every new version. And look at the last step: if it turns red, a person goes there again. The tool only says that something is different. Whether it is a mistake is decided by somebody.</p>
 <div class="grid2">
 <div class="box"><h4>⏱️ Time saving</h4><p>A script that took 2 hours to create runs in about a minute every time after that.</p></div>
 <div class="box"><h4>🎯 Accuracy</h4><p>A tool does not get bored on the 300th repetition, so it never skips a step.</p></div>
 <div class="box"><h4>♻️ Reuse</h4><p>The same script runs on every build and every release.</p></div>
 <div class="box"><h4>😴 No monotony</h4><p>People are freed from repeating the same checks and can test new features.</p></div>
 </div>
+<p>Let&rsquo;s work it out with the numbers in the first box. Writing the script took two hours, running it takes one minute. If the same check takes ten minutes by hand, the script has paid for itself after about 13 rounds. If the thing is only checked twice, it was a waste of time. So first ask how often it is going to come back.</p>
 <div class="tw"><div class="tw"><table class="jt"><tr><th>Tool</th><th>Used for</th><th>Notes</th></tr>
 <tr><td>QTP (now UFT One)</td><td>Functional testing</td><td>Created by Mercury, later HP, now sold by OpenText. VB Script. Licensed, comes with support</td></tr>
 <tr><td>Selenium</td><td>Functional testing of web applications</td><td>Open source and free. Scripts in Java, Python, JavaScript and more</td></tr>
@@ -1207,7 +1228,8 @@ h2 .vx-say{flex:none}
 <tr><td>Quality Center (ALM)</td><td>Test management</td><td>Requirements, test cases, execution and defects in one place</td></tr>
 <tr><td>Bugzilla, Jira, Mantis</td><td>Bug tracking</td><td>Log, assign and follow every defect</td></tr>
 </table></div></div>
-<p>An automated check feeds many usernames to the login rule and compares each answer with the expected result, exactly the work a TE would otherwise do by hand. This is the report from one such run:</p>
+<p>You don&rsquo;t have to know all of these tools. Remember the purposes: trying out functions, creating many users at the same time, managing test cases, following up bugs. For each of these there are several, and they come and go.</p>
+<p>This is what a report looks like after such a run. A tool typed eight pairs of names and passwords into the login and compared each answer.</p>
 <div class="tw"><div class="tw"><table class="jt"><tr><th>#</th><th>Username</th><th>Password</th><th>Expected</th><th>Actual</th><th>Status</th></tr>
 <tr><td>1</td><td>Dinga</td><td>Ranii</td><td>Home page</td><td>Home page</td><td class="yes">Pass</td></tr>
 <tr><td>2</td><td>Ding</td><td>Ranii</td><td>Invalid username or password</td><td>Invalid username or password</td><td class="yes">Pass</td></tr>
@@ -1216,10 +1238,15 @@ h2 .vx-say{flex:none}
 <tr><td>5</td><td>(blank)</td><td>Ranii</td><td>Username can't be blank</td><td>Username can't be blank</td><td class="yes">Pass</td></tr>
 <tr><td>6</td><td>Dinga</td><td>(blank)</td><td>Password can't be blank</td><td>Password can't be blank</td><td class="yes">Pass</td></tr>
 <tr><td>7</td><td>Dinga</td><td>Ran1i</td><td>Invalid username or password</td><td>Invalid username or password</td><td class="yes">Pass</td></tr>
-<tr><td>8</td><td>DINGA</td><td>abcde</td><td>Home page</td><td>Home page</td><td class="yes">Pass</td></tr></table></div></div><p>Seven checks pass and one fails: the application lets in a 6 letter username, which breaks the rule of exactly 5 letters.</p>
+<tr><td>8</td><td>DINGA</td><td>abcde</td><td>Home page</td><td>Home page</td><td class="yes">Pass</td></tr></table></div></div>
+<p>Go through the &ldquo;Status&rdquo; column. Seven times &ldquo;Pass&rdquo;, once &ldquo;Fail&rdquo;. In row 3 the application lets in a name with six letters, although exactly five are allowed. The tool found that in a few seconds. But the idea of trying six letters at all came from a person.</p>
+<p class="key">Automation repeats quickly and precisely what a person has thought up. It is worthwhile for what returns often, and it never asks a question by itself.</p>
 </section>
 
 <section class="card reveal jsec" id="languages" data-say="languages"><div class="sec-num">Part 5</div><h2><span class="sec-em">⌨️</span><span>Programming and scripting languages</span></h2>
+<h3>The crane and the ladder</h3>
+<p>On a building site there is a crane. It takes a week to put up, and then it lifts whole walls. Next to it leans a ladder. It is set up in ten seconds, and with it you quickly look at whether the gutter is leaking. Nobody would build the house with the ladder. And nobody would put up a second crane to look at a gutter.</p>
+<p>With languages for computers people used to distinguish in a similar way. With some you build large applications, with the others you write short helpers.</p>
 <div class="tw"><div class="tw"><table class="jt"><tr><th>Programming languages</th><th>Scripting languages</th></tr>
 <tr><td>C, C++, C#, Java, .NET languages</td><td>VB Script, JavaScript, Python, Shell, Perl</td></tr>
 <tr><td>Used to <b>develop</b> applications</td><td>Used to <b>automate, validate and test</b></td></tr>
@@ -1227,12 +1254,18 @@ h2 .vx-say{flex:none}
 <tr><td>Larger programs with strict structure</td><td>Shorter programs that glue steps together</td></tr>
 <tr><td>Run on servers and machines</td><td>Often run in a browser or inside another tool</td></tr>
 </table></div></div>
+<p>As a manual tester you don&rsquo;t need any of these languages in order to begin. It is still good to know the words, because they come up in every meeting. If somebody says &ldquo;We&rsquo;ll write a quick script for that&rdquo;, then they mean the ladder.</p>
 <div class="tip">The line between the two has blurred. Python and JavaScript now build whole products, and Java is used to write Selenium test scripts. What matters is the job: building the product, or checking it.</div>
+<p>The tip matters, because this table describes how things used to be separated. Today the largest web pages are built in JavaScript, and with Java, the language for cranes, people write test scripts. So ask less about what kind of a language it is, and more about what it is being used for at the moment.</p>
+<p class="key">Some languages were mainly used to build applications and others for short helpers, but the border has become blurred. What counts is whether somebody is building or checking.</p>
 </section>
 
 <section class="card reveal jsec" id="boxes" data-say="boxes"><div class="sec-num">Part 6</div><h2><span class="sec-em">📦</span><span>White box, black box and gray box</span></h2>
-<p>Testing is grouped by how much of the inside the tester can see.</p>
+<h3>The clock with and without a back</h3>
+<p>A watchmaker opens the back of a clock and looks at the wheels. She sees that one tooth is worn. The buyer in the shop sees only the face. He listens, compares it with his phone and says: &ldquo;It&rsquo;s two minutes slow.&rdquo; Neither of them sees everything. The watchmaker might overlook that the hands can&rsquo;t be read in the dark. The buyer will never know about the tooth.</p>
+<p>Tests are named according to how much of the inside you can see.</p>
 <div class="viz" data-viz="flow" data-k="boxes"></div>
+<p>With white box testing the back is open. The developers test their own code: every line, every fork in the road, every repetition. With black box testing it is closed. You use the application like a customer and compare it with the requirement. In between is the gray box: you look at it from outside, but you know a little about the inside. You change your address on the page, for example, and then you look in the database to see whether it has really arrived there.</p>
 <div class="tw"><div class="tw"><table class="jt"><tr><th></th><th>White box testing</th><th>Black box testing</th><th>Gray box testing</th></tr>
 <tr><td>Also called</td><td>Glass box, unit, structural testing</td><td>Functional, behavioural testing</td><td>A mix of both</td></tr>
 <tr><td>Done by</td><td>Developers</td><td>Test engineers</td><td>People with coding and testing knowledge</td></tr>
@@ -1240,11 +1273,15 @@ h2 .vx-say{flex:none}
 <tr><td>Code is</td><td>Visible</td><td>Invisible</td><td>Partly visible (for example the database)</td></tr>
 <tr><td>Needs</td><td>Programming knowledge</td><td>Application and domain knowledge</td><td>Both</td></tr>
 </table></div></div>
+<p>Pay attention to the row &ldquo;Needs&rdquo;. For the black box you don&rsquo;t need to know how to program, but you need to know a lot about the subject. Whoever tests a page for insurance and doesn&rsquo;t know what an excess is will find spelling mistakes and nothing else.</p>
 <div class="exam">Interviewers ask about black box testing more than anything else, because that is the daily work of a test engineer. The next pages go deep into white box testing and then into every level of black box testing.</div>
+<p class="key">White box looks at the code, black box looks at the behaviour, gray box looks at the behaviour with some knowledge of the inside. Each finds mistakes that the others can&rsquo;t see.</p>
 </section>
 
 <section class="card reveal jsec" id="principles" data-say="principles"><div class="sec-num">Part 7</div><h2><span class="sec-em">📜</span><span>The seven principles of testing</span></h2>
-<p>These seven principles (as taught by ISTQB) explain why testers work the way they do.</p>
+<h3>Seven sentences from an old fisherman</h3>
+<p>An old fisherman doesn&rsquo;t explain much to his grandson. But over the years he has said a few sentences that turn out to be true every time. &ldquo;If the net is empty, that doesn&rsquo;t mean that there are no fish.&rdquo; &ldquo;Where you caught something yesterday, go there again.&rdquo; &ldquo;But not for ever with the same bait.&rdquo;</p>
+<p>Testers have seven such sentences too. They come from the ISTQB, and behind each is an experience that somebody paid for dearly.</p>
 <div class="tw"><div class="tw"><table class="jt"><tr><th>Principle</th><th>What it means in practice</th></tr>
 <tr><td>1. Testing shows the presence of defects</td><td>Testing can prove that bugs exist. It can never prove that none are left.</td></tr>
 <tr><td>2. Exhaustive testing is impossible</td><td>Every possible input is far too many to try, so we choose values smartly (boundary values, equivalence classes).</td></tr>
@@ -1254,8 +1291,10 @@ h2 .vx-say{flex:none}
 <tr><td>6. Testing is context dependent</td><td>A banking app, a game and a heart monitor are tested very differently.</td></tr>
 <tr><td>7. Absence of errors is a fallacy</td><td>A bug free app that does not meet the user's need is still a failure.</td></tr>
 </table></div></div>
-<p>A single 10 digit account number field already has <span class="eq">10¹⁰ = 10,000,000,000</span> possible values. Two such fields together have <span class="eq">10²⁰</span> combinations. Testing one value a second would take 317 years for one field alone. That is why the rest of this course teaches you to pick a handful of values that represent all the others.</p>
-<p>One release of a mail application, with its 100 bugs counted by module:</p><div class="tw"><div class="tw"><table class="jt"><tr><th>Module</th><th>Bugs</th><th>Running total</th></tr>
+<p>The empty net is the first one. If you find nothing, you have found nothing. That isn&rsquo;t the same as &ldquo;There is nothing there&rdquo;. So don&rsquo;t write &ldquo;The application has no bugs&rdquo; in a report, but &ldquo;With these 120 tests we didn&rsquo;t find any more&rdquo;.</p>
+<p>The second becomes clear if you do the sum. A field for an account number with ten digits has 10,000,000,000 possible values. If you tried one of them every second, you would be busy for 317 years. For one field. So the art isn&rsquo;t testing everything but choosing the few values that speak for all the others. How to do that is the subject of a chapter of its own.</p>
+<p>The fourth is the place where yesterday there was something. Look at the bugs of a mail application, sorted by area.</p>
+<div class="tw"><div class="tw"><table class="jt"><tr><th>Module</th><th>Bugs</th><th>Running total</th></tr>
 <tr><td class="no">Compose</td><td class="no">48</td><td>48%</td></tr>
 <tr><td class="no">Chat</td><td class="no">32</td><td>80%</td></tr>
 <tr><td>Settings</td><td>7</td><td>87%</td></tr>
@@ -1265,26 +1304,40 @@ h2 .vx-say{flex:none}
 <tr><td>Drafts</td><td>1</td><td>98%</td></tr>
 <tr><td>Trash</td><td>1</td><td>99%</td></tr>
 <tr><td>Help</td><td>1</td><td>100%</td></tr>
-<tr><td>Logout</td><td>0</td><td>100%</td></tr></table></div></div><p>Two of the ten modules hold 80% of the bugs, so they deserve the most testing time.</p>
+<tr><td>Logout</td><td>0</td><td>100%</td></tr></table></div></div>
+<p>There were a hundred bugs in ten modules. If they were spread evenly, each would have ten. But &ldquo;Compose&rdquo; alone has 48, and together with &ldquo;Chat&rdquo; it is 80. So two of ten areas hold four fifths of all the bugs. Whoever has one day left knows where to spend it. This isn&rsquo;t a coincidence: those two areas are usually the most complicated ones, or the ones built in the greatest hurry.</p>
+<p>The fifth is the bait. If you spray against insects with the same poison every year, in the end only those are left that it does no harm to. Tests are like that as well. The same 50 test cases find a lot in the first month and nothing in the twelfth. Not because everything is right by then, but because everything that they can find has been found.</p>
+<p>And the seventh is the saddest. You can build something without a single mistake that nobody needs.</p>
+<p class="key">Tests show that there are bugs, never that there are none. You can&rsquo;t try everything, so choose wisely, look where many have been already, and change your tests from time to time.</p>
 </section>
 
 <section class="card reveal jsec" id="cost" data-say="cost"><div class="sec-num">Part 8</div><h2><span class="sec-em">💸</span><span>Why a late bug costs more</span></h2>
-<p>A mistake in the requirement that is found during a requirement review costs a short conversation. The same mistake found after release means changing the design, the code, the tests and the documents, then shipping again. A widely quoted rule of thumb says the cost grows roughly like this:</p>
+<h3>The socket behind the cupboard</h3>
+<p>A family is building a house. On the plan a socket is missing next to the bed. If somebody notices it now, a pencil line is enough. If they notice it when the walls are up, a groove has to be cut. If it is already plastered, dust is added. And if they notice it on the first evening in the finished bedroom, the electrician, the plasterer and the painter have to come, and the bed has to be moved out again.</p>
+<p>It is always the same socket. Only the point in time has changed.</p>
 <div class="tw"><div class="tw"><table class="jt"><tr><th>Phase where the bug is found</th><th>Relative cost to fix</th></tr>
 <tr><td>Requirement</td><td>1×</td></tr><tr><td>Design</td><td>5×</td></tr><tr><td>Coding</td><td>10×</td></tr><tr><td>Testing</td><td>20×</td></tr><tr><td>After release</td><td>100×</td></tr>
 </table></div></div>
+<p>These numbers are a rule of thumb that is quoted everywhere. Nobody has measured them exactly for your project, and researchers argue about how large the factor really is. But hardly anybody argues about the direction: later is more expensive.</p>
 <div class="viz" data-viz="costbar"></div>
-<p>Two teams find 50 bugs each, but at different phases. Using the relative costs above:</p><div class="tw"><div class="tw"><table class="jt"><tr><th>Phase found</th><th>Cost per bug</th><th>Late team</th><th>Early team</th></tr>
+<p>Click through the phases from left to right and read which work is added each time. In the requirement a sentence is changed. After the release the sentence, the plan, the code and the tests have to be changed, a new version has to be delivered, and in the meantime customers have been ringing up.</p>
+<p>Two teams have found 50 bugs each. One of them found most of them late, the other one early.</p>
+<div class="tw"><div class="tw"><table class="jt"><tr><th>Phase found</th><th>Cost per bug</th><th>Late team</th><th>Early team</th></tr>
 <tr><td>Requirement</td><td>1</td><td>2</td><td>15</td></tr>
 <tr><td>Design</td><td>5</td><td>3</td><td>10</td></tr>
 <tr><td>Coding</td><td>10</td><td>10</td><td>15</td></tr>
 <tr><td>Testing</td><td>20</td><td>25</td><td>8</td></tr>
 <tr><td>After release</td><td>100</td><td>10</td><td>2</td></tr>
-<tr><td><b>Total cost</b></td><td></td><td><b>1617</b></td><td><b>575</b></td></tr></table></div></div><p>Finding the same number of bugs earlier saves 1042 cost units, about 64%.</p>
+<tr><td><b>Total cost</b></td><td></td><td><b>1617</b></td><td><b>575</b></td></tr></table></div></div>
+<p>Do the sum for one row. The late team found 10 bugs after the release, at 100 each, that is 1,000. The early one found 2 there, that is 200. In total it is 1,617 against 575. The same number of bugs, and the early team saves 1,042, almost two thirds. It didn&rsquo;t work more. It only looked earlier.</p>
 <div class="tip">This is the idea behind "shift left": involve testers from the very first phase, review every document, and catch defects where they are cheapest.</div>
+<p class="key">The later a mistake is found, the more people have to do their work again because of it. So the cheapest place for a tester is right at the beginning, next to the requirement.</p>
 </section>
 
 <section class="card reveal jsec" id="roles" data-say="roles"><div class="sec-num">Part 9</div><h2><span class="sec-em">👥</span><span>Who does what in a software company</span></h2>
+<h3>Who does what at a village festival?</h3>
+<p>At a village festival somebody asks the people in advance what they would like. Somebody draws where the stage will go. Some build it. Somebody tests whether the steps wobble. Somebody drives the drinks there. And at the end the village comes and decides whether it was a nice festival. If one of them is missing, you notice it at once. But hardly anybody could list them all off the top of their head.</p>
+<p>In a software company it is just as full.</p>
 <div class="tw"><div class="tw"><table class="jt"><tr><th>Role</th><th>Main job</th></tr>
 <tr><td>Business analyst (BA)</td><td>Collects the requirement from the customer and writes it down (service based companies)</td></tr>
 <tr><td>Product analyst (PA)</td><td>Studies the market and decides what the product needs (product based companies)</td></tr>
@@ -1296,38 +1349,61 @@ h2 .vx-say{flex:none}
 <tr><td>Build and release team</td><td>Turn the code into a build and install it on the servers</td></tr>
 <tr><td>Customer</td><td>Gives the requirement and finally accepts the product (UAT)</td></tr>
 </table></div></div>
-<p>A tester's career usually grows from test engineer to senior test engineer, test lead and test manager, or towards automation engineer and SDET (software development engineer in test).</p>
+<p>For you as a tester three of these people are particularly important. The business analyst knows what was meant. Go there with every question about the requirement. The developer knows how it was built. Go there with every bug, and bring exact steps along. The test lead knows what is most urgent. Go there when you notice that you won&rsquo;t get everything done.</p>
+<p>The build and release team is often forgotten, until one morning the test server is empty. Learn their names before you need them.</p>
+<p>For your own path there are two directions. One leads to responsibility for people: senior tester, test lead, test manager. The other leads to technology: automation, and then SDET, a software developer who specialises in testing. Neither is higher than the other. Ask yourself whether you would rather talk to people all day or solve puzzles.</p>
+<p class="key">Many roles share the work, and you need them all. Take questions about the meaning to the analyst, bugs to the developer, and questions of priority to the test lead.</p>
 </section>
 
 <!-- mt2 parts -->
 
 <section class="card reveal jsec" id="qa-qc" data-say="qa-qc"><div class="sec-num">Part 10</div><h2><span class="sec-em">🏭</span><span>QA, QC and testing: three different jobs</span></h2>
-<p>People often use these words as if they mean the same thing. They do not, and interviewers love to ask about the difference.</p>
+<h3>The kitchen rules and the spoon</h3>
+<p>In the kitchen of a restaurant there is a sheet of paper on the wall. Wash your hands. Use a different board for raw chicken. Every new cook spends two days watching. This sheet prevents something from going wrong. That is quality assurance, QA. At the pass, just before the plate goes out, the head chef stands and looks at each one. This finds what has gone wrong all the same. That is quality control, QC. And when she dips her spoon into the sauce, that is testing, one part of the control, and the most important one.</p>
 <div class="tw"><table class="jt"><tr><th></th><th>Quality assurance (QA)</th><th>Quality control (QC)</th><th>Testing</th></tr>
 <tr><td>Focus</td><td>The <b>process</b>: are we working in a way that prevents defects?</td><td>The <b>product</b>: does this product meet the standard?</td><td>A main activity inside QC: running and checking the product</td></tr><tr><td>Goal</td><td>Prevent defects</td><td>Find defects</td><td>Find defects and give information about quality</td></tr><tr><td>When</td><td>All through the project</td><td>When there is something to inspect</td><td>Whenever something can be checked</td></tr><tr><td>Examples</td><td>Review templates, coding standards, training, audits, retrospectives</td><td>Reviews of the product, testing, inspections, sign off</td><td>Functional, integration, system and acceptance testing</td></tr><tr><td>Owned by</td><td>Everyone, led by managers and the QA function</td><td>Testers and reviewers</td><td>Testers, and developers at unit level</td></tr></table></div>
-<p>A restaurant shows the difference. <b>QA</b> is the kitchen rules: wash hands, keep raw and cooked food apart, train new cooks. <b>QC</b> is the head chef tasting each plate before it leaves the kitchen. <b>Testing</b> is that tasting itself. Good rules mean fewer bad plates, but someone still tastes every one.</p>
-<h3>Error, defect and failure</h3>
-<p>A bug has a life story with three stages. ISTQB uses these words precisely:</p>
+<p>QA asks: &ldquo;Are we working in such a way that mistakes hardly happen?&rdquo; QC asks: &ldquo;Is this thing here all right?&rdquo; In many job advertisements it says &ldquo;QA Engineer&rdquo;, and what they mean is a tester. Don&rsquo;t correct anybody for it. But if you are asked in an interview, you should know the difference.</p>
+<p>Three further words are mixed up just as often, and they describe the life of a bug. In a cookery book it says &ldquo;a spoonful of salt&rdquo;. That is the root of it: it doesn&rsquo;t say whether a teaspoon or a tablespoon. The cook takes the large one. That is the error, something that a person does. Now the pot contains too much salt. That is the defect. It is there, but as long as nobody eats, nobody notices it. Then the first guest makes a face. That is the failure.</p>
 <div class="viz" data-viz="flow" data-k="errchain"></div>
+<p>In the picture the same thing happens with a bank. The requirement says &ldquo;above 5,000&rdquo; and doesn&rsquo;t say whether 5,000 itself is included. Somebody reads it in one way. The program now has a flaw. For months nothing happens, because people send 4,000 or 7,200. Then somebody sends exactly 5,000. Pay attention to the grey step in between: the mistake was there the whole time. It was only silent.</p>
 <div class="tw"><table class="jt"><tr><th>Word</th><th>Meaning</th><th>Example</th></tr>
 <tr><td>Error (mistake)</td><td>A human action that produces a wrong result</td><td>The developer reads "greater than 5,000" as "5,000 or more"</td></tr><tr><td>Defect (bug, fault)</td><td>The flaw that the error leaves in a work product</td><td>The code says amount &gt;= 5000 instead of amount &gt; 5000</td></tr><tr><td>Failure</td><td>What the user sees when the defect is executed</td><td>A transfer of exactly 5,000 goes through when it should be blocked</td></tr><tr><td>Root cause</td><td>The deepest reason the error happened</td><td>The requirement used the word "above" without saying whether 5,000 is included</td></tr></table></div>
+<p>From this you can learn something for your daily work. If you report a bug, you report the failure, the guest&rsquo;s face. Which defect is behind it the developer finds out. And if somebody asks at the end why it happened at all, they are asking about the spoon in the cookery book. If you only ever pour away the soup and never correct the book, you will taste the same soup again next week.</p>
 <div class="tip">Not every defect causes a failure. A defect in a screen nobody opens stays silent. And not every failure comes from a defect: a power cut or radiation can also cause one. That is why testers report failures and developers look for defects.</div>
+<p class="key">QA prevents mistakes, QC finds them, and testing is the most important part of QC. A person makes an error, this leaves a defect, and only when it is carried out does the user see a failure.</p>
 </section>
 
 <section class="card reveal jsec" id="oracle-mindset" data-say="oracle-mindset"><div class="sec-num">Part 11</div><h2><span class="sec-em">🧠</span><span>Test oracles and the tester mindset</span></h2>
-<p>To call something a bug, a tester must know what the right result is. Whatever tells you the right result is called a <b>test oracle</b>. The requirement is the main one, but it is never complete, so good testers use several:</p>
+<h3>How do you know that the milk is off?</h3>
+<p>You open a carton of milk. Is it still good? You look at the date. You smell it. You compare it with a fresh one. You remember that last week it was standing outside for an hour. You ask your grandmother. None of these is the truth. But together they give you a good answer.</p>
+<p>To say &ldquo;That is a bug&rdquo;, you need to know what would be right. Whatever tells you this is called a test oracle. Usually it is the requirement. But it is never complete, and so you need other noses too.</p>
 <div class="tw"><table class="jt"><tr><th>Oracle</th><th>Example question</th></tr>
 <tr><td>The requirement, user story or acceptance criteria</td><td>What does SRS 4.2 say should happen?</td></tr><tr><td>A previous version of the product</td><td>Did the old app round this amount the same way?</td></tr><tr><td>A comparable product</td><td>How do other banking apps show a failed transfer?</td></tr><tr><td>Standards and laws</td><td>Does this meet WCAG contrast rules, or the RBI rule on OTP?</td></tr><tr><td>A domain expert or the product owner</td><td>Should a holiday count as a working day for this rule?</td></tr><tr><td>Consistency inside the product</td><td>Every other page says "Sign in". Why does this one say "Login"?</td></tr><tr><td>User expectations and common sense</td><td>Would a real customer understand this message?</td></tr></table></div>
+<p>The last two rows are the ones that newcomers trust themselves with least. It doesn&rsquo;t say anywhere that the button has to be called the same on every page. But if it says &ldquo;Sign in&rdquo; eleven times and &ldquo;Login&rdquo; once, then something isn&rsquo;t right. You may report it. Write down which oracle told you so: &ldquo;Differs from all other pages.&rdquo;</p>
 <div class="tip">When oracles disagree, for example the requirement says one thing and the old version did another, do not guess. Raise it as a question. Many important bugs are found exactly in these gaps.</div>
-<h3>Thinking like a tester</h3>
-<p>The ISTQB syllabus describes the tester's mindset as curious, professionally pessimistic, critical, detail minded and keen to communicate well. In practice it means a few habits:</p>
+<p>For this kind of work you need a particular attitude. It isn&rsquo;t distrust of people. It is curiosity about what else could happen.</p>
 <div class="grid2">
 <div class="box"><h4>🤔 Ask "what if?"</h4><p>What if the user presses Back? What if two people do this at once? What if the network drops?</p></div>
 <div class="box"><h4>🎯 Question assumptions</h4><p>"It always works" is a belief until it has been tested with odd data, slow networks and real users.</p></div>
 <div class="box"><h4>🤝 Report without blame</h4><p>A bug report describes the product, not the developer. Facts, steps and impact, calmly written.</p></div>
 <div class="box"><h4>🧑‍🤝‍🧑 Respect the builder</h4><p>Developers and testers want the same thing: a product users trust. Testers bring a different point of view, not an opposing team.</p></div>
 </div>
+<p>The third box is the one that decides whether you will be liked. &ldquo;It doesn&rsquo;t work&rdquo; helps nobody. &ldquo;If I press Back after paying, the cart is full again&rdquo; helps at once. The one sounds like a reproach, the other like a gift.</p>
 <details class="m2-deep"><summary>🔎 Go deeper: confirmation bias and how to beat it</summary><div class="m2-dbody"><p>People tend to look for proof that they are right. A developer who tests their own code often tries the inputs they already expected to work. That is confirmation bias, and it is one reason independent testing finds more bugs. Testers fight their own bias too: plan negative tests on purpose, vary data, swap areas with a colleague, and use checklists so that tiredness does not decide what gets skipped.</p></div></details>
+<h3>A second example: the parcel shop of Kilkenny</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>In Kilkenny in Ireland, Aoife has a shop for woollen blankets. She has a small company in Waterford build a page for orders from abroad. Her brother-in-law Declan, a retired bus driver, is supposed to test it. &ldquo;I don&rsquo;t know anything about computers,&rdquo; he says. &ldquo;That&rsquo;s fine,&rdquo; says Aoife, &ldquo;you know something about people.&rdquo;</p>
+<p>Declan gets a sheet with eleven sentences. The third one says: &ldquo;Up to 5 kilos the postage is 12 euros, above that 19.&rdquo; He orders a blanket. 12 euros. He orders ten. 19 euros. Good, he thinks. On the bus he used to have a sign: &ldquo;Children up to 12 half price&rdquo;. Every week somebody had stood in front of him with a child who was turning twelve today. So he puts exactly 5.0 kilos into the cart. The page says 19 euros.</p>
+<p>He doesn&rsquo;t ring up and say that it is broken. He writes three lines: what he put into the cart, what he expected, what came. Then he asks Aoife: &ldquo;Up to 5, is 5 included?&rdquo; She thinks about it. &ldquo;Of course.&rdquo; The developer in Waterford had read it the other way. On the same day it says in the requirement: &ldquo;Up to and including 5 kilos.&rdquo;</p>
+<p>In the second week he tries what he knows from the bus. People change their minds. He puts a blanket in, takes it out again, puts it in, presses Back. Suddenly there are two in the cart. People are in a hurry. He presses the button for paying twice. People have names that don&rsquo;t fit on tickets. He enters Mrs O&rsquo;Shaughnessy-Fitzgerald, and the last four letters are missing on the label.</p>
+<p>In the end there are 17 notes. Nine of them come from the cart, though the page has six areas. &ldquo;Then I&rsquo;ll look in there again tomorrow,&rdquo; says Declan. On the Friday he finds two more in it.</p>
+<p>Before the page goes online, Aoife asks: &ldquo;So is it free of mistakes now?&rdquo; Declan has driven a bus for 34 years. &ldquo;No,&rdquo; he says. &ldquo;But I&rsquo;d get on.&rdquo;</p>
+<h3>A wrong belief: anyone can test, you only have to click</h3>
+<p>It looks easy from outside, just as driving a bus looks easy. Clicking can indeed be learned in five minutes. But which value you type in, where you look afterwards, when you become suspicious and how you say it so that somebody is glad to repair it, that is a craft. Two people with the same page and the same hour find very different things. The difference isn&rsquo;t in the fingers.</p>
+<h3>What you should take with you</h3>
+<p>A customer has a need, somebody writes it down, somebody builds it, and you compare. You look with three pairs of eyes: does it fit the plan, does it stand up to rough treatment, does it help? You begin by hand and let a machine do what comes back again and again. You know that you can never prove that there are no mistakes, and so you look where they tend to gather, and you look early. You report what you saw, exactly and without blame. And to know what is right you use the requirement, and also your nose.</p>
+<p>Something for today: take a vending machine, a lift or the login of any page. Write down ten things that you would try, and make sure that at least seven of them are things that ought not to work. If you can think of ten, you are already thinking like a tester.</p>
+<p class="key">Whatever tells you what is right is your oracle, and there are more of them than just the requirement. Stay curious, ask &ldquo;what if&rdquo;, and report facts without blame.</p>
 </section>
 
 <!-- /mt2 parts -->
