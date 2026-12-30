@@ -582,7 +582,7 @@ PARTS = [
 <p>At a conference each speaker has five minutes. The whole morning has three hours. And at noon the building closes, whatever happens. These are three clocks, one inside the other. If a speaker doesn&rsquo;t stop, the small clock rings first. If all the speakers are slow, the large one does.</p>
 <p>In a test there are clocks like these as well. Without them a broken test would sit there for ever and wait.</p>
 <p><div class="viz" data-viz="pwtime"></div></p>
-<p>At the beginning the page needs 7 seconds here, and the test fails. Not because of the large clock of 30 seconds but because of the small one: the check only looks for 5. Push it to 8, and it passes. Now let the page need 35 seconds. Then it no longer helps to turn the small clock. Read the sentence below the boxes each time. It says which clock rang.</p>
+<p>At the beginning the page needs 7 seconds here, and the test fails. Not because of the large clock of 30 seconds but because of the small one: the check only looks for 5. Push the expect timeout to 8, and it passes. Now set the test timeout to 5. It is red again, although the check would have waited long enough, because this time the clock for the whole test rang first. Read the sentence below the boxes each time. It says which clock rang.</p>
 ''' + str(table(['Limit', 'Default', 'Playwright Test', 'Python', 'Java'], [
     ['one test', '30 s', 'timeout: 30_000, test.setTimeout(), test.slow()', 'not built in (the pytest-timeout plugin adds it)', 'JUnit @Timeout(30)'],
     ['one expect check', '5 s', 'expect: { timeout: 5_000 }', 'expect.set_options(timeout=5_000)', 'PlaywrightAssertions.setDefaultAssertionTimeout(5_000)'],
