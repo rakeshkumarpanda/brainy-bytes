@@ -44,6 +44,10 @@ def check(page, textfile):
                         ('double', [b for b in set(have) if have.count(b) > 1])):
             if l:
                 bad.append(f'{i}: {what} {l}')
+        # table2 before table would swap their names in the next run
+        for b in {re.sub(r'\d+$', '', w) for w in want if re.search(r'\d+$', w) and re.sub(r'\d+$', '', w) in want}:
+            if [h for h in have if re.fullmatch(b + r'\d*', h) and h in want] != [w for w in want if re.fullmatch(b + r'\d*', w) and w in have]:
+                bad.append(f'{i}: keep the order of the {b} boxes')
         if len(re.findall(r'(?m)^KEY: ', x)) != 1:
             bad.append(f'{i}: needs one KEY line')
         if not re.match(r'\s*(drop:.*\s+)*## ', x):
