@@ -98,6 +98,7 @@ print(fdist.freq('a'), fdist.N(), fdist.B())""", """<FreqDist with 3 samples and
 {code('count')}
 <p>This is what is under the bonnet. A dictionary with a number for each letter. For each stroke the program looks up what is there so far, or takes 0 if there is nothing yet, and adds one. In line 6 this happens in a single line. Everything after that only reads the sheet.</p>
 {note('An item seen once is called a hapax legomenon (Greek for "said once"). In real corpora about half of all types are hapaxes. They are the reason smoothing exists, which is the subject of chapter 4.', 'tip')}
+<p>Of course you could also ask which scoops nobody ordered. But the sheet can&rsquo;t tell you that. There is no row for &ldquo;liquorice with chilli&rdquo; if it never came. A tally sheet only knows what has been there. This sounds obvious, but it will be the main problem of a whole chapter, because a machine quickly concludes from a missing row that something is impossible.</p>
 <p>Pay attention to the word in the note, because it is a lovely one. A hapax is something that was said only once. You would think that such words are rare. It is exactly the other way round. In a large collection about half of all the sorts have only a single stroke. Each one on its own hardly counts, but together they are a crowd. They will give us trouble throughout chapter 4.</p>
 ''', kw=['FreqDist', 'frequency distribution', 'counting', 'N()', 'B()', 'freq', 'most_common', 'relative frequency', 'hapax'])
 
@@ -124,6 +125,7 @@ print(brown.tagged_sents(tagset='universal')[0][:8])""", """[('The', 'AT'), ('Fu
 {viz('tagcount')}
 <p>Switch back and forth between the two. In Brown &ldquo;the&rdquo; is right at the top with more than five percent. In the newspaper the comma is in first place. Financial reports are full of lists and subordinate clauses. You can see from a table of numbers what somebody writes about, without having read a single sentence.</p>
 <h3>Explain the difference in words</h3>
+<p>Imagine you wanted to find out how people in your town talk. If you stand in front of the stock exchange in the morning with a recorder, you hear about prices and percentages. If you stand in the park, you hear about dogs and grandchildren. Both are real, and neither is the town. Whoever works with a corpus should therefore always be able to say in one sentence where the recorder was standing.</p>
 <p>This is a popular exam question: describe in your own words why the results are different. Then it isn&rsquo;t enough to repeat the numbers. You have to say where they come from. There are four reasons.</p>
 <ul><li>One is more than eleven times as large. So it contains more sorts.</li><li>One is a mixture, the other is only about money. This is why there are so many numbers and company names in it.</li><li>In the treebank there are placeholders. Where a word in a sentence has been moved or left out, there is a sign such as <code>*-1</code>. Nobody wrote it, and yet it is counted along with the rest. There are 6,592 of them, so there are only 94,084 real words.</li><li>And the comma that is in front of &ldquo;the&rdquo;.</li></ul>
 {note('Exam questions often ask you to "verbally describe how the results differ". Mention size, genre, tagset and the -NONE- tokens, and back each point with one number.', 'exam')}
@@ -182,6 +184,7 @@ K.lesson('sequences', 'Counting pairs: towards language models', f'''
     'Under the universal tagset, NOUN = 28,867.',
     eq('28,867 ÷ 100,676 ≈ 0.2867 = 28.67%'),
     'Under the PTB tagset you would add NN, NNS, NNP and NNPS, which gives the same total because they all map to NOUN.'])}
+<p>Do you notice how little is needed? A sheet with strokes, a division, a comparison. There is no understanding in it, and nevertheless you can say something about a language that nobody could tell you from their feeling alone. Ask ten people which share of the words are nouns. You will get ten answers between ten and seventy percent.</p>
 <p>Here you can see how a question becomes a calculation. Which share of the words are nouns? With the coarse labels it is a single division, 28,867 by 100,676. More than a quarter. With the fine ones you have to add up four rows beforehand and arrive at the same number. If it isn&rsquo;t the same, you have forgotten one, probably the names.</p>
 {ladder(
     '<p>Counting tells you which words and tags are common. Dividing a count by the total gives a share, which is a probability.</p>',
