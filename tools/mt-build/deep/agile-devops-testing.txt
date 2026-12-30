@@ -1,0 +1,211 @@
+=== whole-team
+## Who salts the soup?
+
+In a large hotel kitchen there used to be a man at the very end of the line. He tasted every plate before it went out to the guests. If there was too much salt in it, he sent it back. The cooks got used to him. "He'll notice," they said, and tasted less and less themselves. On good evenings he sent back ten plates, on bad ones forty, and the guests waited. Then a new head cook came. She gave everybody a spoon. Whoever makes the soup tastes the soup. The man at the end didn't lose his job. He now walks through the kitchen from the morning on, tastes a sauce while it is still simmering, and says: "If you put the lemon in now, it will turn bitter."
+
+For a long time software was made like in the old kitchen. First weeks of writing, then weeks of programming, and at the end the testers got everything at once. In agile teams the kitchen is a different one. Agile means working in small steps and looking at the result with the customer again and again. Such a step is called a sprint and usually lasts two weeks. Nobody can wait until the end in it, because the end is always close.
+
+[[table]]
+
+Read the fourth row slowly. "Testing found 200 bugs" sounds like success. But every one of these 200 had to be found, described, discussed, repaired and tested again. If the team prevents 180 of them by talking in good time, that is far less work for everybody. Only it is harder to boast about it, because nobody sees the accident that didn't happen.
+
+[[viz]]
+
+Go through a sprint with the tester step by step. The first box is already testing, although there is nothing to click on yet. The tester asks: "What about this story worries us?" In the second one three people talk about examples. Only in the third does something get tried out, and on the same day on which it was built. The box with the daily stand up lies across all of it: a few minutes in the morning, everybody says what they are stuck on.
+
+This is unfamiliar for somebody who comes from the old way of working. They have to talk before they know anything for certain. They have to test things that are half finished. For this they are listened to at a time when something can still be changed.
+
+[[tip]]
+
+KEY: In an agile team everybody is responsible for quality, and the tester is there from the first conversation. Preventing a mistake by asking is cheaper than finding it at the end.
+
+=== stories
+## "I'd like a haircut, please"
+
+You sit down at the hairdresser's and say: "Shorter, please." The hairdresser could start now. A good one doesn't. She holds a strand between two fingers and asks: "This much?" You say: "A bit less." She asks: "And over the ears or not?" Only now do both of you mean the same thing. It took a minute and saves you three weeks with a cap on.
+
+In agile teams a wish is written down as a user story. It is one sentence with three pieces: who wants something, what they want, and what for.
+
+[[rule]]
+
+The third piece looks like decoration and is the most important of all. "So that a thief cannot empty my account." Once you know this, further questions come to you by themselves. Does the limit also apply on the second phone? What if the thief simply changes the limit first? Without the third piece nobody would have thought of it.
+
+A story is the word "shorter". The two fingers holding the strand are the acceptance criteria: clear sentences of which each can be tested with yes or no. Whether the story itself is any good is checked with six letters.
+
+[[table]]
+
+As a tester you are above all the guardian of the last letter. If you can't say when a story has passed, say so in the planning meeting and not on the last day.
+
+Many teams write their criteria as small scenes with the three words Given, When and Then. Given is how things stand at the start. When is what somebody does. Then is what must happen. This way of writing is called Gherkin. It isn't a programming language, and anybody in the bank can read it.
+
+[[m2-gwt]]
+
+Work it out: 15,000 have already been sent, 6,000 more are 21,000, and 20,000 are allowed. So it must be refused. Now look for the neighbours of this scene. What about exactly ₹5,000? That makes 20,000 on the dot. Is that still allowed? The scene doesn't say so. You have just found a question that would otherwise have been a bug.
+
+[[viz]]
+
+In the picture you can see that everything begins with a conversation and not with a form. The three who talk are often called the three amigos: one knows the business, one builds, one asks "And what if...?" At the end the examples aren't thrown away. They stay lying there as a description of what the thing does, and if the rule changes, the example is changed first.
+
+[[m2-deep]]
+
+KEY: A story says who wants what and why. Only concrete examples make it testable, and the best ones come out of a conversation before the building begins.
+
+=== dor-dod
+## Two doors with a sign
+
+In a paediatric ward there are signs on two doors. On the way in: "Wash your hands, take off your jacket, no colds." On the way out: "Discharge letter with you? Medicine explained? Next appointment?" Nobody thinks that the parents are stupid. But at two in the morning even a professor forgets the discharge letter. So the door does the remembering.
+
+A sprint also has two doors.
+
+[[grid2]]
+
+The first, Definition of Ready, protects the team from stories that nobody has understood. If a story comes in without anyone knowing which test data it needs, then the tester will be sitting there on the eighth day and waiting for access to something. The second, Definition of Done, protects the customer. "Done" is a word that everybody understands differently. For the developer it is done when it runs on their machine. For the product owner it is done when they can show it. The list puts an end to this.
+
+[[table]]
+
+Look at the right column. "Tester" is only in three of the eight rows. The others belong to developers, to the pipeline, to the product owner and to everybody together. The list shows the thought from the first part once more, this time in a form that can be ticked off.
+
+Don't take over this list as it is. Make your own with the team, and make it short enough for everybody to know it by heart. If you find that a point is ticked every time without anybody having looked, there are two honest possibilities: take it out or take it seriously.
+
+[[warn]]
+
+This warning has a reason. If a team carries stories over that are "done except for testing", a second heap grows in secret. After four sprints there are eleven such stories, and then there is a week in which only testing is done. That is the old kitchen again, only with new words.
+
+KEY: Ready says what a story needs before anybody begins. Done says what must be true before it counts as finished, and testing is always a part of that.
+
+=== quadrants
+## Four drawers for the first aid cupboard
+
+Somebody tidies up the first aid cupboard. Before that everything was in a heap: plasters, cough syrup, a thermometer, sunscreen. Now there are four drawers: for cuts, for illness, for measuring, for prevention. No plaster has been added by this. But for the first time you can see that the drawer for illness is empty. In the heap nobody had noticed.
+
+For tests there is also a cupboard with four drawers. Brian Marick thought it up, and Lisa Crispin and Janet Gregory made it known with their book. It asks two questions. Does the test speak the language of the customer or of the technology? And does it help while building, or does it look critically at what is finished?
+
+[[viz]]
+
+Press Play and let the four drawers open one after the other. At the bottom left are the small tests of the developers. At the top left are the examples from the stories. At the top right people try out the finished thing, freely and with their heads. At the bottom right everything is measured that needs special tools: speed, safety, endurance.
+
+[[table]]
+
+Now think of the last project that you know and write next to each drawer what was in it. Most people get Q1 and Q2 filled quickly. With Q3 it says "we clicked around a bit before the release". With Q4 there is often nothing at all, and then somebody says: "But we have never had problems with the speed." That may be so. Only nobody measured it.
+
+The numbers aren't an order. You don't begin with Q1 and end with Q4. Often a look at Q4 at the very beginning is worthwhile, because a slow foundation is hard to replace later.
+
+[[tip]]
+
+KEY: The four quadrants aren't a schedule. They are a cupboard in which you can see at once which kind of test is missing.
+
+=== pyramid
+## The tower made of building blocks
+
+A child is building a tower. The large blocks are at the bottom, the small ones at the top. It stands. Then the child has an idea: the other way round looks funnier. A small block at the bottom, a larger one on it, a very large one at the top. It stands for about as long as somebody holds their breath.
+
+Mike Cohn drew the tests of a team as such a tower. At the bottom are very many small tests that each check only one tiny thing, for example whether a discount is worked out correctly. They take milliseconds. In the middle are the tests of the services behind the page. At the top are a few tests that use the whole application through the screen as a person would. They take tens of seconds each.
+
+[[viz]]
+
+Now try both forms in the box. With the healthy form there are 900 small tests, 120 in the middle and 20 through the screen. That is over a thousand tests, and one run takes about 18 minutes. Then press "Ice cream cone". It is called that because it is thin at the bottom and wide at the top. Now there are 400 through the screen, 60 in the middle and only 30 small ones. That is fewer than half as many tests, and yet one run takes five hours.
+
+But the worse number is the one next to it. In this model 87 out of 100 runs fail although nothing is broken. Somewhere a page loaded too slowly, a button moved by a finger's width. With so many slow tests it is enough if each of them stumbles only rarely, for with 400 there is almost always one among them. After two weeks nobody looks any more when it turns red.
+
+[[table]]
+
+At the very top, almost outside the tower, is the person who explores. A person is slow. But a person adapts if a button has moved, and notices things that nobody has thought of.
+
+[[tip]]
+
+You don't need to write any of these tests yourself to use the picture. If you suggest that something should be automated, add the floor: "This is a calculation, please test it at the bottom." With that sentence you help more than with ten tests through the browser.
+
+KEY: Many small quick tests at the bottom, few slow ones at the top. If it is the other way round, every run takes hours and fails for no reason, until nobody believes it any more.
+
+=== cicd
+## The parcel on the conveyor belt
+
+In a parcel centre a parcel rides on a belt. First it is weighed. Too heavy, and a flap opens, the parcel slides out to the side, and somebody looks at it. If not, it travels on. Then the address is read. Not legible, flap. Then it goes through the scanner. Only a parcel that has passed all the flaps reaches the lorry. Nobody carries it from one table to the next, and nobody can forget a station.
+
+Such a belt also exists for software, and it is called a pipeline. The parcel is a small change that a developer has made.
+
+[[viz]]
+
+Go along with it. The first flap comes after a few minutes: can it be built at all, do the small tests pass, does a tool find something suspicious? If it opens, the developer finds out while still remembering what they have just done. You as a tester never get to see this parcel. That is a gift. In former times you spent half a morning finding out that a version wouldn't start at all.
+
+After the second station the new version is on the test environment. Now it's your turn. You don't try out everything, the machine has already done the dull part. You look at what is new.
+
+Three names belong to this, and they are often mixed up. Continuous integration means: every change is built and tested straight away. Continuous delivery means: after that it is always ready to be sent, and a person presses the button. Continuous deployment means: nobody presses a button any more. If all the flaps stay shut, it goes to the customers by itself.
+
+[[table]]
+
+The right column is written for you. At every station there is something that a person can do better than the belt.
+
+A flap is called a quality gate. It is a rule that stops everything: "All smoke tests are green." "The safety scan found nothing new that is critical." You know this thought from the test plan, where it is called an exit criterion. Here it doesn't lie in a document that somebody may overlook on a Friday. It is built in.
+
+[[tip]]
+
+In recent years the DORA researchers have added a fifth number: how many deployments are unplanned repairs of an earlier one. It is interesting that good teams aren't either fast or careful. They are mostly both, because small changes are easier to test and easier to take back.
+
+KEY: Every small change goes through the same stations by itself, and a gate stops it if something is wrong. This leaves you time for what no machine can judge.
+
+=== shift
+## Before the journey and during the journey
+
+A mother is sending her son off on a cycling tour for the first time. Before that she checks the brakes with him, looks at the map and packs a repair kit. This is to the left of the journey, if you draw time from left to right. But when he has set off, she doesn't stop. He sends a message from every place. In the second village he writes: "The bridge is closed." No preparation could have told her that.
+
+Testing has moved in both directions. Shift left means: earlier, before anything has been built. Shift right means: go on looking after the release, when real people are using it.
+
+[[grid2]]
+
+Many testers are frightened by the right side. Testing with real customers? But it isn't meant that you let mistakes loose on people. It is meant that you release something so carefully that a mistake only hits few, and that you notice it at once.
+
+[[table]]
+
+The second row, the canary, has its name from the mines. Miners used to take a canary down with them, because it reacted to poisonous gas sooner than a person did. Today a small part of the users gets the new version first, and everybody watches closely.
+
+[[viz]]
+
+Leave the slider at 0.4 and press "Next stage" a few times. At one percent 2,000 people have the new version, and 8 of them see an error. This is under the limit, so it may go on: 10,000, then 50,000. Now start again and set the hidden error rate to 3. Press once. The monitor sees 3 percent, more than the permitted 1, and brings everybody back. 60 people noticed the mistake. If the new version had gone to everybody at once, it would have been 6,000.
+
+But don't believe that this replaces testing before. Sixty people have had a bad day. And there are mistakes that no monitor sees, for example if the price is wrong but no error message appears. For the machine everything is fine then.
+
+KEY: Test earlier by asking and later by watching. Release a new version to a few people first, look closely, and practise the way back.
+
+=== sbtm
+## The mushroom picker with a watch
+
+Two people go mushroom picking. One of them strolls off and comes back at some point. "How was it?" "Nice." The other one says beforehand: "I'm going to the slope behind the mill for an hour and a half and looking for chanterelles." Afterwards she says: "I've been along the lower half, eleven of them, all near the birches. I didn't get to the upper half. And there's a wasps' nest at the old gate." Both have walked through the wood. But only the second one knows afterwards what she knows, and the next person can carry on from there.
+
+Exploratory testing is free. You learn, think up tests and carry them out, all at the same time, and what you see decides what you do next. This is its strength. Its reputation suffers because many people make a stroll out of it. For this reason Jonathan and James Bach thought up a light framework: test sessions with an order, a time limit and a short conversation afterwards.
+
+[[table]]
+
+The word for the order is charter. It is long enough to give a direction and short enough to leave room. "Test the transfer" is too wide. "Enter 20,000.01" is too narrow, that is already a finished test case.
+
+[[rule]]
+
+The time limit is not a corset. It protects you. For 90 minutes nobody may call you away, and after that you may stop even if you haven't found everything. The notes are written while you are doing it, in keywords. In the evening you no longer remember what you had typed in when the strange thing happened.
+
+And the conversation at the end takes ten minutes. It is the part that is most often left out. In it somebody asks: "What did you not get to?" The answer to this is worth more than the list of bugs, for it says where the next person should go.
+
+## A second example: the kitchen boat near the Tobago Cays
+
+On a small island in the Grenadines, near the reef of the Tobago Cays, Shanelle runs a kitchen on a boat. Yachts order their dinner through a small page, and at six Shanelle's brother Kemar rows it across. Their cousin Aldon builds the page from Barbados, and their neighbour Miss Ivy tests it, because she is patient and wears strong glasses.
+
+Until last year it went like this. Aldon built for five weeks and then sent everything at once. Miss Ivy sat over it for a weekend and found 34 things. Aldon repaired them and broke four others while doing so. Shanelle was still writing her orders on a pad.
+
+Then they try it differently. Every Monday the three of them speak on the phone for a quarter of an hour. Shanelle has a wish: "People should be able to order lobster." "How many do you have?" asks Miss Ivy. "It depends what Kemar catches." Silence. Then Aldon says: "So a number has to go in that you can change at noon." They write down three scenes. Given there are four lobsters, when somebody orders five, then the page says that only four are left. Given two yachts order the last one at the same moment... "Then what?" asks Miss Ivy. Nobody had thought of that.
+
+On Thursday it is finished, and on Thursday evening she tests it on the real boat, with wet fingers. She sets her egg timer to an hour. Her order to herself is on the back of an envelope: explore ordering lobster, with two phones, to find out who gets the last one. Both get it. She rings up, Aldon is still at his computer, and at half past nine it is repaired.
+
+In the first week they show the lobster only to three yachts that Kemar knows. One of them writes back that the button can't be seen in the evening sun. Miss Ivy goes up on deck and looks. It is true. In her kitchen it had been perfect.
+
+At Christmas Shanelle counts. In the old way there were two versions in three months and 34 mistakes in one go. Now there have been eleven small ones, and none had more than three. "Are you finding less these days?" she teases her neighbour. "I'm asking more," says Miss Ivy.
+
+## A wrong belief: agile means no plan and no documents
+
+Some teams say "We're agile" and mean that nobody writes anything down. The manifesto of 2001 says something else. It says that conversations are more valuable than processes, and that the things on the other side are valuable too. Writing down less is only good if what is left is read. A story with three clear scenes is less paper than an old specification and says more. A sprint in which nobody can say when something is finished isn't agile. It is only without order.
+
+## What you should take with you
+
+In short steps nobody can wait until the end. So a tester asks before the building begins, makes examples out of wishes, and sees to it that "done" includes testing. The cupboard with four drawers shows what is missing. The tower shows where a test belongs. The belt checks the dull part with every change, and for this you have time to explore, with an order and a watch. And after the release you go on watching, first with a few people.
+
+Something for today: take an app that you use every day. Give yourself an order of one sentence and 25 minutes. Take notes while you are doing it. At the end write down one sentence about what you didn't get to.
+
+KEY: Explore with a clear order, a fixed time, notes and a short talk afterwards. Then free testing leaves something behind on which others can build.
