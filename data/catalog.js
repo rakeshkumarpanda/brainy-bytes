@@ -5038,7 +5038,7 @@ function pwModules() {
         keywords: ["what's new", "release notes", "AI", "agents", "test agents", "planner", "generator", "healer", "MCP", "Playwright MCP", "init-agents", "consoleMessages", "pageErrors", "upgrade"],
         added: "2026-10-24",
         sections: [
-        { id: "versions", title: "How Playwright changes, and how to keep up", emoji: "🆕", group: "Beginner path", keywords: ["release notes", "new features", "update", "upgrade", "version", "1.56", "1.63", "1.64"] },
+        { id: "versions", title: "How Playwright changes, and how to keep up", emoji: "🆕", group: "Beginner path", keywords: ["release notes", "new features", "update", "upgrade", "version", "1.56", "1.63", "1.64", "1.65", "1.66"] },
         { id: "collect", title: "A new feature in all four languages", emoji: "🧾", group: "Lesson", keywords: ["consoleMessages", "pageErrors", "requests", "console", "page errors", "1.56"] },
         { id: "agents", title: "Playwright Test Agents", emoji: "🤖", group: "Lesson", keywords: ["AI", "agents", "test agents", "planner", "generator", "healer", "init-agents", "seed", "specs", "Claude Code", "Copilot"] },
         { id: "mcp", title: "Playwright MCP: a browser for AI assistants", emoji: "🔌", group: "Lesson", keywords: ["MCP", "Model Context Protocol", "Playwright MCP", "assistant", "Copy prompt", "accessibility snapshot"] },
