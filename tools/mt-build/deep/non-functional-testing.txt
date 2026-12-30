@@ -1,0 +1,238 @@
+=== what-nft
+## The chair that you can sit on
+
+A furniture shop sells a chair. It has four legs, a seat and a back. You sit down, and it holds. So it does what a chair should do. But after ten minutes your back hurts. It scrapes over the floor with a noise that wakes the baby. It is too heavy for your grandmother to move. And when your uncle sits down on it, who is a large man, it creaks in a way that makes everybody fall silent.
+
+Nobody would say that this chair doesn't work. And nobody buys it.
+
+Functional testing asks: "Can you sit on it?" Non functional testing asks: "How well can you sit on it, for how long, who can, and where?"
+
+[[viz]]
+
+Look at where it stands in the picture. First it is tested whether everything is right, and only then how well. This order has a simple reason, and it is in the box:
+
+[[rule]]
+
+If the chair still has three legs, you needn't measure how comfortable it is. But this doesn't mean that nobody may think about it beforehand. Somebody has to say before the building begins: "Uncle Rudi must be able to sit on it too." If this comes out only at the end, the carpenter has to begin again from the start. So ask for the numbers early, and measure later.
+
+Exactly this is the difficulty with these requirements. "The page should be fast" is easily said. Nobody can test it. "Under 5 seconds with 1,000 people at the same time" can be tested. In this chapter you will learn which questions turn the first sentence into the second.
+
+KEY: Non functional testing measures how well something works that already works: on which devices, how easily, how quickly and for how long. It needs numbers that somebody has laid down beforehand.
+
+=== compat
+## The song in the kitchen and in the car
+
+A band has recorded a song. In the studio, on the expensive loudspeakers, it sounds wonderful. Then the singer listens to it in the kitchen on a small radio, and the bass is gone. In the car it booms. On her daughter's phone you can only hear the drums. It is always the same song. Only what it is played on is different.
+
+People will open your page on their radio, and they won't come to your studio. Compatibility testing means: listen to the song in the kitchen and in the car.
+
+[[grid2]]
+
+[[viz]]
+
+Click through the platforms and guess each time before you read the sentence below. With Safari on the Mac the labels aren't in line. With the old Edge the button is lying on top of the box for the password, so nobody can sign in. On the phone it has slipped out of sight. With Linux a font is missing. And on the iPhone the link for a forgotten password leads to a page that doesn't work there. In the code not a single line is different.
+
+Most of these mistakes are visible. That makes the work easier. You don't have to repeat all the test cases on every device. Go once through the most important journey with your eyes open, and take pictures.
+
+Of course you can't try everything. So you ask who is listening:
+
+[[table]]
+
+Follow the last column. With one platform you reach 41 of 100 people. With two it is 57, with four it is already 82, and with six 91. For the remaining nine you would need four more platforms, and each brings only two or three. Somewhere you draw a line and say so openly. Where these numbers come from is important: from your own customers, not from the newspaper. For an app for farmers it looks different from one for students.
+
+KEY: The same page can look and behave differently on every device. Choose the platforms by how many of your own customers use them, and go through the most important journey on each.
+
+=== vm
+## Seven kitchens in one house
+
+A woman writes cookery books. She wants to know whether her cake succeeds in every oven: gas, electric, the old one with the wobbly temperature, the tiny one in a student flat. She can't put seven ovens into her kitchen. She can't drive to seven friends every day either. But there is a cookery school in the town with seven kitchens, and she can book any of them for an hour.
+
+This cookery school is called a virtual machine. On one single strong computer several others live that consist only of software. One believes that it is a Mac, one is a Windows, one is an Android. You sit in your place and look into one of them through a window.
+
+[[viz]]
+
+Go through it step by step. First everybody works in their own ordinary kitchen, the base platform, until the recipe is right. Only then does it go to the others. If you tried it out in seven kitchens while the recipe is still being changed every day, you would find each mistake seven times.
+
+[[steps]]
+
+Today many teams rent these kitchens by the hour on the internet, with real phones that are lying in a rack somewhere. The principle is the same.
+
+[[table]]
+
+These two words are easy if you think of the oven. Does the recipe also work in the oven that will be bought next year? That is forward. Does it still work in Grandma's? That is backward. Most people test backward and forget about forward. But browsers renew themselves every few weeks, without asking anybody.
+
+[[tip]]
+
+This hint protects you from working for nothing. If all the employees of a firm have the same laptop, you need one kitchen. Ask before you book seven.
+
+KEY: Virtual machines put many platforms on one computer, so that nobody has to keep restarting. First everything is made right on the base platform, then the others follow.
+
+=== usability
+## The door that everybody pushes
+
+There is a glass door in an office. It has a large handle, and on it is written "Pull". All day long people push against it. They read the sign, they aren't stupid, and they still push, because the handle on the other side looks exactly the same. One day somebody changes the handle for a flat plate. From now on nobody makes a mistake, and nobody needs a sign.
+
+If ten people make the same mistake, it isn't the ten people. It is the door.
+
+This is the heart of usability testing. It is about how easily somebody gets what they want without having to think.
+
+[[list]]
+
+Five points that you can tick. It is important that it is a list and not a feeling. "I don't like it" starts a quarrel. "On the page Market the line is missing that shows where I am" doesn't. The list is put together beforehand and the customer agrees to it.
+
+[[table]]
+
+Take a look at the first row. On the page for signing in, two of the five points don't fit, because there is nothing to sign out of yet. So they aren't counted as wrong, but as not applicable. Be this exact, otherwise the good page looks worse than it is.
+
+But the best test needs no list at all. Take somebody who has never seen the page, give them a task, "Transfer 20 to your sister", and be quiet. Don't help. This is terribly difficult. You will want to call out "Up there on the right!". Every time that you have to bite your tongue, you have found something. Write it down.
+
+It is said that a handful of people is enough to find most of the large stumbling blocks. So it is better to watch five this week than a hundred next year.
+
+KEY: Usability shows how easily somebody reaches their goal. A checklist makes it measurable, and watching silently while somebody uses it for the first time shows the most.
+
+=== performance
+## The only toilet at the campsite
+
+At a campsite there is one shower. In the morning at six it is wonderful. At eight there are 14 people standing in front of it. The shower hasn't become slower. It still needs five minutes per person. But the last one waits for over an hour. If the owner had only tried it out at six, he would have said: "Everything is fine."
+
+Performance testing means looking at eight o'clock.
+
+[[table]]
+
+Three questions. How quickly does it answer? How many at the same time? And for how long does it hold out? None of them is enough alone. "Three seconds" says nothing if you don't know with how many. "A thousand people" says nothing if you don't know for how long.
+
+You can't fetch a thousand people to press at the same time. So a program pretends to be a thousand. It is recorded once what a person does, and then it is played back a thousand times over.
+
+[[viz]]
+
+Notice the third step. Not all thousand do the same. In real life some people write, others read, a few chat. If everybody only opened the first page, you would have tested a shower that nobody uses.
+
+[[table2]]
+
+`40% + 35% + 25% = 100%`
+
+`400 + 350 + 250 = 1,000`
+
+They don't all come in one second either. 50 new ones every minute, after 1,000 / 50 = 20 minutes everybody is there. And then it is held for a whole day. If each of them does something every two minutes, that is 30 times an hour, so 1,000 × 30 × 24 = 720,000 requests. Only a machine has this kind of patience.
+
+And now the most important table in this part:
+
+[[table3]]
+
+The goal was 5 seconds. The average is 4.70. Passed! But look more closely: 4 of 20 people waited longer than 5 seconds, that is one in five. The slowest waited for 7. How can this be? Because the average mixes the quick ones with the slow ones. If one person has their head in the oven and their feet in the ice, then on average the temperature is pleasant.
+
+[[tip]]
+
+The 90th percentile is more honest. You line up all the times from the shortest to the longest and look at the one at which 90 of 100 are behind you. Here it is 5.2 seconds. This is above the goal. So the honest answer is: not passed yet.
+
+KEY: Performance is measured with response time, number of users and duration, distributed as in real life. Don't be content with the average, look at the 90th percentile as well.
+
+=== bottleneck
+## Where is the queue forming?
+
+At a school canteen it takes forever. The headmistress wants to employ a second cook. Then she goes in at twelve and simply looks. The food is ready, steaming, on the counter. The cook is leaning against the wall. The queue is at the till, where one single person is looking for change. A second cook would have been leaning against the wall as well.
+
+A bottleneck is the narrowest place. Everything else may be as fast as it likes, the whole thing is only as fast as this one place.
+
+[[viz]]
+
+Follow the circle. Measured, 6.3 seconds instead of 5. Then several people sit together, because nobody alone can see everything: one knows the code, one the database, one the network. They look for where the queue is forming, change one single thing and measure again.
+
+One single one. This is important. If you change three at the same time and it becomes faster, you don't know which it was. And perhaps one of them even made it slower.
+
+[[table]]
+
+These are the places where people look. A frequent one is in the second row, the missing index. Imagine a telephone directory that isn't sorted. To find Mr Weber you have to read every line. An index is the sorting. The same question, and instead of a minute it takes a blink. As a tester you can't put the index in, but you can say: "It is only slow when I search for a name, everything else is quick." With this you have already led them to the till.
+
+KEY: The slowest place determines the speed of the whole. Look for it by measuring, change one thing at a time and measure again.
+
+=== types
+## The bridge and the elephants
+
+A village has built a wooden bridge. The mayor wants to know what it can take. First ten people walk over it, as many as on market day. It holds. This is load testing: what is to be expected. Then twenty, then thirty, until it groans. This is stress testing: more than expected, to find out where the end is. Then ten people stand on it from morning till evening. This is stability. Then they let the children go over it every day for months, to see whether a screw is working itself loose. This is soak testing. And one day a circus comes along with elephants, few, but very heavy. This would be volume testing: not many visitors but huge amounts of data.
+
+[[table]]
+
+[[viz]]
+
+Push the slider up slowly. At 1,000 it is 4.5 seconds. At 1,100 it is 6, over the goal. It goes on, and at 1,500 the server falls over. Now comes what many people forget. Press "Downward (after the crash)" and set the slider back to 1,000. One would think that it would be 4.5 again. It is 7.0.
+
+[[table2]]
+
+Compare the two rows. Before the crash it managed 1,000 people. Afterwards it only manages 700. Imagine that you had let the elephants down from the bridge and it stayed bent. Something wasn't tidied up, memory that wasn't given back, connections that nobody closed.
+
+For this reason a stress test has two questions and not just one. Where does it break? And does it recover by itself when the crowd has gone? In real life the second is often the more important, for crowds come and go. A shop that is slow for an hour on the day of a sale is annoying. A shop that then stays slow for the rest of the week loses its customers.
+
+[[exam]]
+
+You can understand the formula in this box with the campsite. If each person needs 5 minutes in the shower and then does something else for 15 minutes, a round takes 20 minutes. With 20 people that means one person per minute at the door. In the example it is seconds and 1,000 people: 1,000 / (5 + 15) = 50 per second.
+
+KEY: Load testing checks what is expected, stress testing goes beyond it, soak and stability testing take a long time, and volume testing uses a lot of data. After the crash, always check whether the system recovers.
+
+=== iso25010
+## The list before buying a flat
+
+Somebody is viewing a flat. They like the view so much that they forget everything else. Three months later they notice: no mobile reception, the neighbour plays the tuba, and the window can't be opened for cleaning. The next time they take a list with them. Light, noise, water, heating, neighbours, rubbish. A list doesn't fall in love.
+
+For software there is a list of this kind that experts from all over the world have agreed on. It is called ISO/IEC 25010 and has had nine points since 2023.
+
+[[viz]]
+
+[[table]]
+
+Go through it with the flat. Does it have what I need? Is it warm quickly? Does my furniture fit in? Can my mother with her walking stick manage it? Does the power stay on? Does the door lock? Can something be repaired without tearing down the wall? Could I also use it as an office? And is it safe, or is there a balcony without a railing?
+
+The last one is new in the 2023 edition: safety. It isn't the same as security, although some languages have only one word for both. Security protects the program from bad people. Safety protects people from the program. With a pump that gives out medicine, you need both.
+
+You don't have to test all nine every time. But go through the list at the beginning of every project and say something about each point, even if it is only: "Not important for us, because." The tuba player is always in the point that nobody mentioned.
+
+[[tip]]
+
+KEY: The standard ISO/IEC 25010 names nine characteristics of quality. Used as a checklist it makes sure that nobody forgets a kind of quality just because another is so beautiful.
+
+=== reliability
+## The power cut at the baker's
+
+In the middle of the night the power goes off in a bakery. At four it comes back on. And now it becomes clear who is prepared. Does the oven start again by itself? Does the machine know that there was already salt in the dough, or does it add some a second time? Is there a second oven? Is there a sheet of paper with the orders, in case the computer doesn't wake up?
+
+Nobody orders a power cut. But it comes, and then it isn't about whether something breaks. It is about how one comes out of it again.
+
+[[table]]
+
+These tests are special because you break something yourself, on purpose and with an announcement. In the second row you pull out the cable in the middle of a transfer. Afterwards there are only two good answers: the money is still with A, or it has arrived at B. If it is with neither, you have found the worst mistake of the year.
+
+The fourth row deserves a sentence of its own. Many firms make a copy every night. Few have ever tried to get anything back out of it. A copy that nobody has ever restored isn't a safety net, it is a hope. Try it once, on a different computer, with a watch in your hand.
+
+How reliable is reliable? It is counted in nines:
+
+[[table2]]
+
+Work out one row. A year has 365 × 24 = 8,760 hours. If one percent of it may be missing, that is 87.6 hours, so about 3.65 days. With another nine it is a tenth: 8.76 hours. And once more a tenth: 53 minutes. Each nine sounds like a tiny step and costs a great deal. When somebody says "We need five nines", ask whether they really mean 5 minutes a year. For a bakery in a village, two are enough.
+
+[[eq]]
+
+MTBF is how long it goes well on average until something happens. MTTR is how long it then takes until it goes again. If something breaks every 99 hours and the repair takes one hour, then the availability is 99 / (99 + 1) = 99%. You can see from this that there are two ways of getting better: let it break less often, or repair it more quickly. The second is usually cheaper.
+
+## A second example: the oven day in Matera
+
+In Matera in the south of Italy five families share an old stone oven. Each marks its loaves with a wooden stamp, as people used to do there. Because visitors like to see this, Donatella has made a page on which you can book a place at the baking day. Her father Eustachio understands nothing about computers, but everything about the oven. Her friend Vito tests.
+
+Everything works. You can book, pay, cancel. On the Friday before the opening Vito sits down in the square with four people from the café, one after the other, gives them the phone and says: "Book two places for Sunday." Then he keeps silent. Three manage it. A man from Bari looks for the button for four minutes. It is there, only light grey on white, and the sun is shining. On Donatella's screen in the cool room it had looked elegant.
+
+In the evening he looks at who has visited the page up to now. Two thirds have a phone, most of them an older one. He borrows his aunt's. The calendar covers up the price. Nobody had known the price before paying. Nobody had complained either. They had simply gone away.
+
+On Sunday there is to be a report on the regional television. Donatella says: "Then perhaps a hundred people will come at once." Vito has a program pretend to be a hundred. The page takes 3 seconds. With 200 it is 9. With 300 it is gone. He takes the crowd away again and waits. After ten minutes there is still nothing. Somebody has to restart it. "Who does that if we're standing at the oven?" asks Eustachio. Nobody had thought of this. Vito's cousin gets the task, and a sheet of paper with four lines.
+
+The report runs at half past seven. 260 people come. It is slow, but it holds. The cousin sits there with the sheet in front of him, bored and proud. On the baking day Eustachio stamps a loaf and gives it to him. "It isn't enough that the oven gets hot," he says. "It has to stay hot when everybody comes."
+
+## A wrong belief: first the functions, and the rest if there is still time
+
+There is never still time. And the rest isn't a decoration. If the button can't be seen in the sun, then the function doesn't exist for this person, no matter how many tests it has passed. Whether something is fast, readable and reliable is decided in the first sketches, just as with the chair. You can measure it later, but you can't stick it on later. So ask your three questions on the first day: on which devices, for how many people, and what happens when it breaks?
+
+## What you should take with you
+
+First make sure that it works, then ask how well. Listen to the song in the kitchen and in the car, and choose the radios of your own customers. Watch somebody and keep silent. Look at eight o'clock and not at six. Don't trust the average, ask about the slowest tenth. Look for the queue before you hire a cook. Press on the bridge until it groans, and then look at whether it straightens up again. Go through the list with the nine points. And once in a while pull the plug out, on purpose and with an announcement.
+
+Something for today: open a page that you use every day on the oldest phone that you can find in the family, outside in the light. Write down three things that you notice.
+
+KEY: Reliability shows itself when something breaks: does the data stay right, does somebody else take over, and how quickly does it run again? Practise the restoring before you need it.
