@@ -65,7 +65,9 @@ def write(page, textfile):
     def put(m):
         x = re.sub(r'(?m)^(\[\[[\w-]+\]\])\n(?=\[\[)', r'\1\n\n', t[m[2]])
         # a box that was dropped earlier is gone from the page, so a second run must not ask for it
-        h = P.render(x, P.boxes(body(m[3])), f'{page} {m[2]}').replace('<ul><li>', '<ul class="txt"><li>')
+        # a list that belongs to the page stays a box, only the lists of the text are marked
+        box = {k: v.replace('<ul><li>', '<ul ><li>') for k, v in P.boxes(body(m[3])).items()}
+        h = P.render(x, box, f'{page} {m[2]}').replace('<ul><li>', '<ul class="txt"><li>').replace('<ul ><li>', '<ul><li>')
         return m[1] + '\n' + h + '\n' + m[4]
     s = SEC.sub(put, s)
     n = sum(len(re.sub('<[^>]+>', ' ', m[3]).split()) for _, _, m in secs(s))

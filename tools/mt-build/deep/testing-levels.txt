@@ -134,7 +134,7 @@ This is a smoke test. As soon as a new version has arrived, you check the few th
 
 [[viz]]
 
-Play it through and compare both teams day by day. Team B tries everything briefly on day one and finds that Compose is broken. The developer has two calm days for the repair, and in the meantime the team tests Login, Home and Help. Team A begins thoroughly with Login. It doesn't notice until day five. Then it sits idle for two days, while the developer hurries. In the end team B is finished on day nine and team A only later. Both have done the same work. Only the order was different.
+Play it through and compare both teams day by day. Team B tries everything briefly on day one and finds that Compose is broken. The developer has two calm days for the repair, and in the meantime the team tests Login, Home and Help. Team A begins thoroughly with Login. It doesn't notice until day five. Then it sits idle for two days, while the developer hurries. In the end team B is finished on day nine, when team A still has a module to go. Both have done the same work. Only the order was different.
 
 [[grid2]]
 
@@ -159,7 +159,7 @@ Ad hoc testing is testing like Emil. Without a plan, criss-cross, and somewhat c
 
 [[list]]
 
-All three examples have the same cause: people are impatient. The page is slow, so they press again. They press something else. They close it. Every page that has to do with money has to put up with this. The third example, three clicks and three transfers, really has happened to people, and since then the button turns grey after the first click.
+All three examples have the same cause: people are impatient. The page is slow, so they press again. They press something else. They close it. Every page that has to do with money has to put up with this. For this reason the button should turn grey after the first click, so that three clicks don't become three transfers.
 
 [[table]]
 
@@ -207,7 +207,7 @@ The further out a mistake is found, the more people have already been busy with 
 
 [[grid2]]
 
-These two words will accompany you everywhere. Functional means what it does. Non functional means how well it does it. A lift that takes you to the fifth floor has done what it should. If it needs four minutes for it and shakes, it has still failed. The fourth lesson after this one, about performance, usability and compatibility, deals with the shaking.
+These two words will accompany you everywhere. Functional means what it does. Non functional means how well it does it. A lift that takes you to the fifth floor has done what it should. If it needs four minutes for it and shakes, it has still failed. The chapter about non functional testing deals with the shaking.
 
 KEY: The levels go from the single part through the connection and the whole journey to the customer's life. Look for each mistake as far in as possible, and don't leave out any circle.
 
