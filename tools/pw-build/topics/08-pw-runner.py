@@ -364,17 +364,32 @@ RUNNERS = table(['Language', 'Test runner', 'How Playwright plugs in'], [
 ])
 
 PARTS = [
-    part('runners', '🏃', 'One library, a runner per language', f'''
-<p>Playwright itself drives the browser. A <b>test runner</b> finds your tests, runs them, and reports the results. Each language uses the runner its developers already know.</p>
-{RUNNERS}
+    part('runners', '🏃', 'One library, a runner per language', '''
+<h3>The actor and the stage manager</h3>
+<p>An actor can act. But who switches on the light? Who says that it is time for the second scene? Who notes down which evening went wrong, and why? In the theatre this is the stage manager. You never see this person, and without them there would be no performance.</p>
+<p>Playwright is the actor. It can click and type and look. But it doesn&rsquo;t know that you have two hundred tests, in which order they come, and what should happen when the seventeenth fails. For this there is the test runner. It finds the tests, starts them, gives each a fresh page, collects the results and writes them down.</p>
+''' + str(RUNNERS) + '''
+<p>Each language brings its own stage manager along. If you have been writing tests for years, you probably know yours already. That was the idea: nobody should have to learn a new one only because the browser is now moved by Playwright.</p>
+<p><div class="only-js only-ts"><p>In JavaScript and TypeScript the runner comes from the same people as Playwright itself. It is called Playwright Test, and everything is in one package. That is the reason why there are a few things here that the others have to add on.</p></div></p>
+<p><div class="only-py"><p>In Python the runner is pytest, which nearly everybody uses anyway. A small addition, pytest-playwright, connects the two. With it you simply write <code>page</code> in the brackets of your test, and a fresh page is there.</p></div></p>
+<p><div class="only-java"><p>In Java the runner is JUnit or TestNG. For JUnit it is enough to write <code>@UsePlaywright</code> above the class, and then each test can ask for a page. With TestNG you open and close the browser yourself.</p></div></p>
 <div class="viz" data-viz="flow" data-k="run"></div>
-{tip('Playwright Test was built by the Playwright team, so it has the most features out of the box. pytest, JUnit and TestNG need a plugin or a little code for the same things, which the next chapters show side by side.', 'tip')}
+<p>Press Play and follow what happens between your command and the first green tick. The files are searched. The settings are read. Then helpers are started, the workers, each with a browser. Then come the tests. This takes a second or two, and that explains why even a single tiny test never needs less than about a second and a half.</p>
+''' + str(tip('Playwright Test was built by the Playwright team, so it has the most features out of the box. pytest, JUnit and TestNG need a plugin or a little code for the same things, which the next chapters show side by side.', 'tip')) + '''
+<p class="key">Playwright moves the browser, the test runner organises everything around it: finding tests, starting them, giving each a fresh page and reporting. Each language uses its own familiar runner.</p>
 ''', easy=True, kw=['test runner', 'Playwright Test', 'pytest', 'JUnit', 'TestNG', 'UsePlaywright']),
 
-    part('organize', '🗂️', 'Grouping, tags and annotations', f'''
-<p>A real suite has hundreds of tests. Groups keep related tests together, tags let you run a slice such as the smoke tests, and annotations say why a test is skipped or expected to fail.</p>
+    part('organize', '🗂️', 'Grouping, tags and annotations', '''
+<h3>The pantry with the labels</h3>
+<p>In a tidy pantry there are shelves. Jams on the left, pasta on the right. That is one kind of order. Then there are small stickers: a red dot for &ldquo;use up soon&rdquo;, a green one for &ldquo;without nuts&rdquo;. A jar with a red dot can be on any shelf. And here and there a note is stuck on: &ldquo;Lid is broken, don&rsquo;t open, Dad knows about it.&rdquo;</p>
+<p>With tests there are the same three things. Groups are the shelves. Tags are the dots. And annotations are the notes.</p>
 [[organize]]
-{table(['You want', 'JavaScript and TypeScript', 'Python (pytest)', 'Java (JUnit 5)'], [
+<p>Four tests on one shelf called &ldquo;products page&rdquo;. Let&rsquo;s look at them one after the other, because each stands for something that you will need.</p>
+<p>The first has the dot &ldquo;smoke&rdquo;. This is a strange word. It comes from people who build devices: switch it on, and if no smoke comes out, then you can carry on looking. A smoke test is the shortest possible check of whether anything works at all.</p>
+<p>The second has &ldquo;regression&rdquo;. That means: this used to work, please make sure that it stays so.</p>
+<p>The third is skipped. The list of wishes hasn&rsquo;t been built yet. The test is already there, as a reminder, but nobody runs it.</p>
+<p>The fourth is the most interesting. The shop doesn&rsquo;t sell phones yet, and everybody knows it. So the test says: &ldquo;I&rsquo;m going to fail, and that is right.&rdquo; If it fails, all is well. And on the day when the phones arrive, it suddenly passes, and then the run turns red and says: &ldquo;Hey, something has changed here.&rdquo; So the note takes itself down when it is no longer true. Notes on jars can&rsquo;t do that.</p>
+''' + str(table(['You want', 'JavaScript and TypeScript', 'Python (pytest)', 'Java (JUnit 5)'], [
     ['a group', 'test.describe()', 'a class TestSomething', 'a test class with @DisplayName'],
     ['a tag', "{ tag: '@smoke' }", '@pytest.mark.smoke', '@Tag("smoke")'],
     ['skip', 'test.skip()', '@pytest.mark.skip(reason=...)', '@Disabled("why")'],
@@ -383,25 +398,45 @@ PARTS = [
     ['broken, fix later', 'test.fixme()', '@pytest.mark.skip with a reason', '@Disabled'],
     ['give it more time', 'test.slow()', 'a timeout marker from a plugin', '@Timeout'],
     ['run only this one', 'test.only()', '-k name on the command line', '-Dtest=Class#method'],
-])}
-{tip('A test.only left in the code silently skips every other test. Set forbidOnly in the CI config so such a run fails instead.', 'warn')}
+])) + '''
+<p>There are two ways of putting a test aside: &ldquo;skip&rdquo; and &ldquo;known to fail&rdquo;. The difference is important. A skipped test sleeps. Nobody looks at it. After a year there are thirty of them, and nobody knows what they are for. A test that is known to fail runs every day and speaks up when the matter is settled. If you can choose, take the second. And always write down why, best of all with the number of the ticket.</p>
+''' + str(tip('A test.only left in the code silently skips every other test. Set forbidOnly in the CI config so such a run fails instead.', 'warn')) + '''
+<p class="key">Groups put tests together that belong together, tags mark them across the groups, and notes say why a test is skipped or allowed to fail. A test marked as known to fail speaks up when it passes.</p>
 ''', easy=True, kw=['describe', 'tag', 'grep', 'skip', 'fixme', 'fail', 'xfail', 'marker', 'Disabled', 'Tag', 'annotation']),
 
-    part('select', '🎯', 'Running a slice of the suite', f'''
-<p>Tags pay off when you run only some tests: smoke tests on every deploy, the full regression at night.</p>
+    part('select', '🎯', 'Running a slice of the suite', '''
+<h3>Only the red dots today</h3>
+<p>Your aunt is coming to dinner in an hour. You won&rsquo;t check the whole pantry now. You take what has a red dot. In the evening, when you have time, you go through everything.</p>
 [[select]]
+<p>It is the same file as before, with the same four tests. Only one ran, because the command said: only those with the dot &ldquo;smoke&rdquo;. It took a few seconds. The other three were not even started.</p>
+<p>How do people use this in daily work? Usually in three steps. While you are writing: only the one file, or even only the one test. When you hand in your change: all with &ldquo;smoke&rdquo;, so perhaps twenty tests in one minute. In the night: everything.</p>
+<p>You can also combine. &ldquo;Smoke, but not the slow ones.&rdquo; &ldquo;Everything except payment.&rdquo; This works in all the languages, only the way of writing is a little different.</p>
+<p>A piece of advice about the dots themselves: agree on a few. Four or five are enough. In some teams everybody invents their own, &ldquo;smoke&rdquo;, &ldquo;Smoke&rdquo;, &ldquo;quick&rdquo;, &ldquo;fast&rdquo;, &ldquo;sanity&rdquo;, and in the end nobody knows which one the server uses. A dot that nobody searches for is only a splash of colour.</p>
+<p class="key">With tags you run just a part: a few important tests with each change, everything in the night. Agree on a handful of tags and use them in the same way everywhere.</p>
 ''', kw=['grep', 'markers', '-m', 'groups', 'smoke', 'regression']),
 
-    part('param', '🔁', 'Parameterised tests', f'''
-<p>When the same steps should run with different data, write the steps once and feed them rows of data. Each row becomes its own test in the report.</p>
+    part('param', '🔁', 'Parameterised tests', '''
+<h3>One recipe, four kinds of flour</h3>
+<p>You have a recipe for bread and want to know how it turns out with different kinds of flour. You don&rsquo;t write the recipe down four times. You write it once and put a list next to it: wheat, rye, spelt, oat. Then you bake four loaves, and each gets a little flag so that you know afterwards which was which.</p>
 [[param]]
-{tip('In real projects the rows often come from a CSV or JSON file, for example 50 postcodes for a delivery check. Read the file at the top of the test file and loop over it, or use @CsvFileSource in JUnit and a list built from the file in pytest.', 'pro')}
+<p>Here the recipe is: search for something and count what is found. And the list has four rows. &ldquo;mug&rdquo; finds one. &ldquo;o&rdquo; finds three. &ldquo;pen&rdquo; finds one. &ldquo;BOTTLE&rdquo; in capital letters finds one as well, so the search doesn&rsquo;t care about capitals.</p>
+<p>In the report there are four tests and not one. That is the point. If you wrote it as a loop inside a single test, then the first bad loaf would end the whole baking, and you wouldn&rsquo;t learn anything about the other three. Here each stands for itself, with its own fresh page and its own name. &ldquo;Search for BOTTLE finds 1&rdquo; is red, the other three are green, and you know at once where to look.</p>
+<p>What belongs in such a list? Not twenty rows that all check the same thing. &ldquo;mug&rdquo;, &ldquo;pen&rdquo;, &ldquo;lamp&rdquo;, &ldquo;notebook&rdquo; would be four times the same loaf. Take the edges: something with one letter. Something in capitals. Something that isn&rsquo;t there. Something with an umlaut or an apostrophe, such as O&rsquo;Brien. Something with a blank at the end, because people often copy one along. Each row should be able to be wrong in its own way.</p>
+''' + str(tip('In real projects the rows often come from a CSV or JSON file, for example 50 postcodes for a delivery check. Read the file at the top of the test file and loop over it, or use @CsvFileSource in JUnit and a list built from the file in pytest.', 'pro')) + '''
+<p class="key">If the same steps should run with different values, write them once and add a list. Each row becomes a test of its own with a name. Choose rows that differ in what could go wrong.</p>
 ''', easy=True, kw=['parameterize', 'parametrize', 'ParameterizedTest', 'CsvSource', 'data driven']),
 
-    part('config', '⚙️', 'Configuration in one place', f'''
-<p>Settings that are the same for every test belong in one place, not in each test: the base URL, the browser, timeouts, retries, what to record on failure, and the devices to test.</p>
+    part('config', '⚙️', 'Configuration in one place', '''
+<h3>The thermostat in the hall</h3>
+<p>In some houses each radiator has its own knob. In the evening you walk through nine rooms and turn. In others there is a thermostat in the hall. One number, and it applies to the whole house.</p>
+<p>If the address of the shop is written in every test, then one day you walk through two hundred rooms. It is better to write it once, in one place, and everybody looks there.</p>
 [[config]]
-{table(['Setting', 'Playwright Test', 'pytest-playwright', 'Java JUnit'], [
+<p>The test itself is short. It opens a page and prints what it sees. And yet it knows that it speaks Indian English and that the clock is in India. Nobody told it that. It is the thermostat in the hall.</p>
+<p>Then it runs twice, once as a large screen with a width of 1280 and once as a phone with 412. That too is only in the settings. If you want to add a third device tomorrow, it is one line, and all the tests run on it as well.</p>
+<p><div class="only-js only-ts"><p>Three lines in this file are worth a closer look. <code>forbidOnly</code> makes sure that a forgotten &ldquo;only this test&rdquo; doesn&rsquo;t slip onto the server. <code>retries</code> says two tries more on the server and none on your own computer, since at home you want to see the mistake at once. And <code>trace: &rsquo;on-first-retry&rsquo;</code> records a kind of film when something has gone wrong.</p></div></p>
+<p><div class="only-py"><p>In Python the settings are in two places. In <code>pytest.ini</code> are the things that you could also type on the command line, such as the address and the browser. In <code>conftest.py</code> are the things that need a bit of code, such as language and time zone. That sounds like more work, but you get used to it: numbers and words here, functions there.</p></div></p>
+<p><div class="only-java"><p>In Java the settings are in a class that you give to <code>@UsePlaywright</code>. If you need two different setups, for example desktop and phone, you write two such classes.</p></div></p>
+''' + str(table(['Setting', 'Playwright Test', 'pytest-playwright', 'Java JUnit'], [
     ['base URL', "use: { baseURL }", '--base-url', 'setBaseUrl'],
     ['browser', "projects with devices['Desktop Firefox']", '--browser firefox', 'setBrowserName("firefox")'],
     ['headed', '--headed or use: { headless: false }', '--headed', 'setHeadless(false)'],
@@ -409,7 +444,21 @@ PARTS = [
     ['locale and other context options', "use: { locale }", 'browser_context_args fixture', 'setContextOptions(...)'],
     ['test timeout', 'timeout', 'a plugin such as pytest-timeout', '@Timeout or junit.jupiter.execution.timeout'],
     ['screenshots, video, trace', "use: { screenshot, video, trace }", '--screenshot, --video, --tracing', 'setTrace(...) and your own hooks'],
-])}
+])) + '''
+<p>What doesn&rsquo;t belong in there? Passwords. This file is seen by everybody who has the project. Names and passwords come from outside, from the environment, and chapter 16 shows how.</p>
+<h3>A second example: the surf school of Taghazout</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>In Taghazout on the coast of Morocco, Salma and Younes run a surf school. On their page you can book a board, a wetsuit and a lesson. A friend wrote 60 tests for them. They take eleven minutes. Younes starts them before every change and goes off to make tea. After the third tea in one afternoon he stops starting them.</p>
+<p>&ldquo;Which of them would you want to know about immediately?&rdquo; asks Salma. He thinks. &ldquo;Whether you can book at all. Whether the price is right. Whether the email comes.&rdquo; That makes seven. They get a dot, &ldquo;smoke&rdquo;. From then on he waits for forty seconds, and the tea stays in the cupboard. All 60 run in the night.</p>
+<p>Then they look at the rest. There are nine tests for the size of the wetsuit. They are all the same, apart from one word: S, M, L and so on. They become one test with a list. When Salma sees the list, she says: &ldquo;What about people who are between two sizes?&rdquo; They add a row. It is red. On the page you get an M if you are between M and L. In the water, she says, that is exactly the wrong way round, too tight is worse than too loose.</p>
+<p>In the folder there is also a file with five skipped tests. Nobody knows any more why. One is called &ldquo;group booking&rdquo;. Younes takes away the skip. It passes. The feature was finished a year ago. &ldquo;So for a year nobody has checked it,&rdquo; says Salma. They mark the others as &ldquo;known to fail&rdquo; and write a reason next to each.</p>
+<p>And in March the page moves to another address. Their friend had written the old one into each of the 60 tests. It is the last evening on which Younes does something sixty times.</p>
+<h3>A wrong belief: more tests are always better</h3>
+<p>Ten tests that all check the same thing don&rsquo;t find more than one. But they take ten times as long, and if something changes, you repair ten. What counts is how many different mistakes you would notice. In the case of the wetsuits it was one additional row that was worth more than the other nine together. When you write a new test, ask: which mistake would only this one find? If you can&rsquo;t think of any, don&rsquo;t write it.</p>
+<h3>What you should take with you</h3>
+<p>The test runner does everything that isn&rsquo;t clicking. Groups bring order, tags let you choose, and a note says why something is resting. &ldquo;Known to fail&rdquo; is better than &ldquo;skip&rdquo;, because it speaks up. Write the steps once and give them a list with rows that differ. And whatever applies to all the tests belongs in one place.</p>
+<p>Something for today: imagine you had only one minute after each change. Write down the five things on a website that you know which you would check in this minute. That is your smoke test.</p>
+<p class="key">Everything that applies to all the tests, such as the address, the devices, the timeouts and the recordings, is in one place and not in the tests. Passwords don&rsquo;t belong in there.</p>
 ''', kw=['playwright.config', 'pytest.ini', 'conftest', 'OptionsFactory', 'projects', 'devices', 'baseURL', 'use']),
 ]
 
