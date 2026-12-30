@@ -103,6 +103,7 @@ K.lesson('semester', 'Tier 2: university semester and IIT course exams', f'''
     'Shared rules cancel in the ratio.',
     'VP attachment ∝ 0.3 × P(VP → V NP) = 0.3 × 0.7 = 0.21. NP attachment ∝ 0.7 × 0.2 = 0.14.',
     'Ratio 1.5, so VP attachment: I wore the pajamas.'])}
+<p>You can use this trick everywhere. If a question only asks &ldquo;which one&rdquo;, you never need the parts that are the same on both sides. Two rucksacks are to be compared, and there is a sleeping bag of the same kind in each. Take both out, and then lift them.</p>
 <p>The trick here is not to calculate everything. If two trees share the same recipes, these cancel out. You only have to look at what is different. This saves you five multiplications and at least one chance of making a mistake.</p>
 <p>Then there are the comparisons. Explain the difference between two things. Stemming and lemmatising (2.2). Backoff and interpolation (4.3). ppl and ppl1 (4.4). The actor and the bouncer (5.1). Mealy and Moore (5.2). Chunk and constituent (5.4). Hands and mobile (5.5). The best answer has three parts: what they have in common, what the difference is, and one example in which it shows.</p>
 {note('State your convention for &lt;s&gt; and &lt;/s&gt; before computing. Counting &lt;/s&gt; as a predicted token changes both the probability and the N in perplexity.', 'warn')}
@@ -126,6 +127,7 @@ K.lesson('mcq', 'Tier 3: multiple choice and numerical answer papers', f'''
     'KL = Σ P log₂(P ÷ Q).',
     '= 0.5 log₂(0.5 ÷ 0.75) + 0.5 log₂(0.5 ÷ 0.25) = 0.5 × (−0.585) + 0.5 × 1.',
     eq('≈ 0.2075 bits. Cross entropy H(P, Q) = H(P) + KL = 1.2075 bits')])}
+<p>A tip for all questions with numbers: first estimate, then calculate. Is the result supposed to be larger or smaller than 1? Is a perplexity below 1 possible? Never, because there is always at least one door. Can a chance be larger than 1? If one of the four answers is impossible, cross it out. Often two are gone before you have picked up the calculator.</p>
 <p>KL, with two coins. Take the first as the truth. For each side: how likely is it really, times the logarithm of real divided by believed. One part is negative here. That is allowed, only the sum isn&rsquo;t. 0.2075. If you swap the two, 0.1887 comes out, and this number will certainly be among the answers. So read exactly what is on the left.</p>
 {steps('Question 11. P(x, y) = 0.01, P(x) = 0.05 and P(y) = 0.1. Find the pointwise mutual information.', [
     'PMI = log₂ P(x, y) ÷ (P(x) P(y)).',
@@ -172,6 +174,7 @@ K.lesson('derive', 'Tier 4: derivations, design and critique', f'''
     'log is concave, so by Jensen\'s inequality Σ P log(Q ÷ P) ≤ log Σ P (Q ÷ P) = log Σ Q ≤ log 1 = 0.',
     'So KL ≥ 0, with equality only when Q ÷ P is constant, that is P = Q.',
     'Consequence: cross entropy H(P, Q) = H(P) + KL ≥ H(P). No model beats the true entropy on average.'])}
+<p>If you get stuck in a derivation, don&rsquo;t leave the sheet empty. Write down what you know: the definition of both sides, what has to be shown, and at which place you are stuck. Examiners give points for that. And quite often you see the missing step while you are writing down what is missing.</p>
 <p>The ruler against the curve, from chapter 3.3. The curve of the logarithm bends downwards, and so the average of the logarithms is never larger than the logarithm of the average. In the exam this is called Jensen&rsquo;s inequality, and you are allowed to use the name.</p>
 <h3>Questions without a single right answer</h3>
 <p>&ldquo;Build a tagger for short messages in which Hindi and English are mixed.&rdquo; There is no solution to that at the back of the book. But there is an order in which you can answer it. Which data do I need, and who puts the labels on? Which labels? Which model, and why this one? What do I do with words that nobody has ever seen? How do I measure it? Where will it go wrong? Whoever works through these six questions gets the points, even if the examiner would have done it differently.</p>
