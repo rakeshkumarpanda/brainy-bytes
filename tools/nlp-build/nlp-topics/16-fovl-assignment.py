@@ -179,9 +179,13 @@ SOL = f'''
 '''
 
 K.lesson('paper', 'The question paper', f'''
-<p>This chapter is the FoVL assignment on word embeddings for Indian languages, with a complete worked solution. Download the question paper first and read it once.</p>
+<h3>Learning a language from one single book</h3>
+<p>Imagine that somebody locks you in a room with one book in a language that you have never heard. No dictionary, no pictures, nobody whom you could ask. Only the book. After a week they knock and ask: &ldquo;How similar are these two words, on a scale from 0 to 10?&rdquo; And then come two words, one of which isn&rsquo;t in your book at all. &ldquo;I don&rsquo;t know&rdquo; isn&rsquo;t allowed as an answer.</p>
+<p>This is the assignment. The book is a collection of 5,000 lines for each language. The questions come from people who were asked how similar two words are. And there isn&rsquo;t one room but seven, one for each language.</p>
+<p>This chapter is a real piece of homework from the course on the foundations of language processing, with a complete solution. Everything that you have learned in chapters 2.1 to 2.5 turns up here in a real job. First download the question paper and read it once, before you look at the solution.</p>
 {dl('FOVL_assignment.pdf', 'PDF', 'FOVL assignment question paper', 'Objective, training data, tasks, scoring and what to submit.')}
-<h3>The question in short</h3>
+<h3>What is really being asked</h3>
+<p>A task like this has a lot of lines, and it helps to put them into your own words first. Somebody who starts programming before that often builds something that nobody had asked for.</p>
 {table(['Part', 'What the paper asks'], [
     ['Objective', 'Train word embeddings that capture meaning in Indian languages'],
     ['Training data', 'Only IndicCorpV2 (the 5,000 line per language subset on Hugging Face)'],
@@ -190,17 +194,36 @@ K.lesson('paper', 'The question paper', f'''
     ['OOV', 'Unseen words must still get a meaningful vector. Dropping pairs is not allowed'],
     ['Score', 'Macro average of Spearman over all evaluated languages, final ranking on a private test'],
     ['Submit', '(N, 2, 300) .npy per language, vocabulary file, PDF report, one .ipynb that can embed any word']])}
+<p>Go through the table from the point of view of the room with the book. You may only use this one book, and nobody may slip you a finished dictionary. Your notes must have exactly 300 numbers for each word. For each pair you say how similar the two are, that is the cosine from chapter 2.1. Then it is checked whether your order matches the one from the people, that is Spearman from chapter 2.5. And every pair counts, even with words that you have never seen.</p>
+<p>The score at the end is a simple average over the languages. That is important for your plan. If you are brilliant in Hindi and helpless in Telugu, it doesn&rsquo;t help you much. Each language weighs the same, no matter how many pairs it has. So you should think about the weak ones.</p>
 {note('The public word similarity sets cover Gujarati, Hindi, Marathi, Punjabi, Tamil, Telugu and Urdu, so these are the 7 languages every model must cover.', 'exam')}
+<p>Before you go on: how would you do it? Which model from chapters 2.2 to 2.5 can say something about a word that it has never seen? If the answer comes to you at once, you have understood the most important decision of the whole task.</p>
 ''', kw=['FOVL assignment', 'question paper', 'IndicCorpV2', 'word similarity', 'Indian languages'])
 
 K.lesson('solution', 'The worked solution', f'''
-<p>The full solution follows the order in which the work was done: plan, data, cleaning, model, OOV handling, tuning, results, coverage, pictures, error analysis, files and limits. Press the button to open it.</p>
-<p>Final answer: one FastText skip-gram model per language, 300 dimensions, with a macro average Spearman of <b>{MACRO:.4f}</b> on the public sets.</p>
+<h3>The way there, before you open the box</h3>
+<p>In the box below there is the whole solution, with all the tables and programs. It is long. So here is the story of it first, and then you can look up each step at your leisure.</p>
+<p>The first decision was the model. Word2vec and GloVe hang every word on a hook of its own. If there is no hook, there is nothing. Between 10 and 30 percent of the words in the questions don&rsquo;t occur in the book. So only one remains, the one with the snippets: fastText. It has an address for every snippet of three to six letters. If a new word turns up, it adds up the snippets that it knows.</p>
+<p>You can see how well this works with the word for &ldquo;keyboard&rdquo; in Hindi. It is a loan word and wasn&rsquo;t in the 5,000 lines. But the snippet &ldquo;board&rdquo; was, in other words. So the machine puts it next to &ldquo;billboard&rdquo; and &ldquo;dashboard&rdquo;. It doesn&rsquo;t know what a keyboard is. It knows that it is some kind of board. In the room with the book you would have guessed just the same.</p>
+<h3>The mistake that nearly nobody would have noticed</h3>
+<p>The second thing was the cleaning, and here something happened from which you can learn more than from the model. To cut the text into words you usually use a small ready-made pattern that says &ldquo;everything that is a letter belongs together&rdquo;. It works perfectly for English. In Hindi many vowels are written as little signs on the consonant in front. For the pattern these signs aren&rsquo;t letters. So it cut the words apart in the middle.</p>
+<p>No error message came. The program ran through, it trained, it gave numbers. Only the number of different words was suspicious: 5,426 for Hindi, when over 24,000 would have been right. Whoever hadn&rsquo;t looked would have trained a model on rubble and then wondered for a week about the bad results. So look at your data. Print twenty words and read them, before you train anything. If you can&rsquo;t read the language, ask somebody who can.</p>
+<h3>Trying out sixteen times</h3>
+<p>Then came the settings. How far should the machine look to the left and right? Should it also take words that only occur once? How often should it go through the text? Nobody knows this in advance. So you change one thing, leave everything else as it was, and look at whether it gets better. As with a soup: if you put in salt, pepper and lemon at the same time, you don&rsquo;t know which of them it was.</p>
+<p>Three things came out. The version in which one word guesses its neighbours was nearly twice as good as the one the other way round, 0.30 against 0.16. With so little text every rare word needs a turn of its own. Second, throw nothing away. Usually you leave out words that occur only once, because you can&rsquo;t learn anything from them. With a tiny book that would be a waste. Keeping them brought 0.316 instead of 0.298. And third, look further, eight words instead of five.</p>
+<p>One idea sounded especially clever: one single model for all the languages, so that they help each other. It was the worst but one, with 0.219. The snippets are the same, but they mean something different in each language. As with &ldquo;gift&rdquo;, which is a present in English and poison in German. Throwing the two into one pot helps nobody.</p>
+<p>And one more thing was tested, and it is the mark of careful work: the same setting twice, with another roll of the dice at the beginning. It gave 0.3195 and 0.3129. So chance alone makes a difference of nearly 0.01. Now you know that a jump from 0.3320 to 0.3335 means nothing. Without this test you would have been pleased about it.</p>
+<p>The final answer: one fastText model for each language, 300 numbers per word, and on average 0.3365. Press the button to open the full solution.</p>
 {solution(SOL)}
+<h3>Is 0.34 good or bad</h3>
+<p>At first sight it looks poor. 1 would be perfect. But think of the room. 5,000 lines are about as much as two or three thick novels. Published vectors are trained on thousands of times as much. And people don&rsquo;t agree with each other perfectly either.</p>
+<p>It is more interesting to look at where it goes wrong. &ldquo;Money&rdquo; and &ldquo;bank&rdquo; got far too low a value. For us they belong together. But in 5,000 lines they hardly ever stand next to each other, because everybody knows it and nobody writes it down. &ldquo;Lobster&rdquo; and &ldquo;wine&rdquo; in Punjabi came out far too high. Both are foreign words that the machine had never seen, and it put them together from snippets that happen to look alike. It had judged by the sound, and the sound is a bad adviser with names and foreign words.</p>
+<p>And the weakest of all were Telugu and Tamil. In both, a great many endings are stuck onto the word, so that each single form is rare. In the book for Telugu 30 percent of the words asked about were missing. This isn&rsquo;t because the languages are more difficult. They would simply need a thicker book.</p>
 ''', kw=['solution', 'FastText', 'OOV', 'Spearman', 'macro average', 't-SNE', 'error analysis'])
 
 K.lesson('notebook', 'The notebook', f'''
-<p>The notebook below runs the whole solution from the raw files to the submission files. Every code cell has a note above it that says what the step does, why it is needed and how the code does it. It already holds the outputs of a full run.</p>
+<h3>The kitchen in which it was cooked</h3>
+<p>A recipe in a book is one thing. Standing next to somebody while they are cooking is another. The notebook is the second. It goes from the raw text to the finished files, and above every step there is a note about what is happening, why it is needed and how it is done.</p>
 {dl('FOVL_word_embeddings_explained.ipynb', 'ipynb', 'FOVL word embeddings, explained notebook', 'Twelve steps from loading IndicCorpV2 to the files for the private test.')}
 {table(['Step', 'What happens'], [
     ['1 and 2', 'Load IndicCorpV2 and clean every line into words'],
@@ -213,7 +236,23 @@ K.lesson('notebook', 'The notebook', f'''
     ['10', 't-SNE of 100 words per language'],
     ['11', 'Right and wrong pairs'],
     ['12', 'embed_file for the private test']])}
+<p>If you go through it, don&rsquo;t start with step 1. Look at step 6 first. There is a function there that gives an address for any word whatsoever. That is the heart. Everything before it is preparation, everything after it is use. When you have understood this function, the rest falls into place.</p>
+<p>Then change something. Set the window from 8 to 3 and train a single language again. The number should fall. If it does, you have understood what the window does, and besides you know that your copy works.</p>
 {note('Put fovl_data/data.parquet and the folder Word-Similarity-Datasets-for-Indian-Languages next to the notebook. Training uses one thread on purpose so the numbers match the report, and takes about 35 minutes on a laptop.', 'tip')}
+<p>One thread sounds odd. A computer has many, and with all of them it would be done sooner. But if several people work on the same notes at the same time, it depends on chance who writes first, and with each run something slightly different comes out. With only one, the same number comes out every time. If somebody is supposed to check your homework, that is worth the longer wait.</p>
+<h3>A second example: the seed box of Munnar</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>In Munnar in the hills of Kerala, Annamma looks after a collection of seeds from old gardens. A school has asked her to help with a competition. The children get pairs of seeds, and they are supposed to say how closely related the plants are. To practise they have one single box with 200 kinds.</p>
+<p>Her nephew Jobin helps a group. He tells them to learn each seed by heart. After two weeks they know all 200. Then Annamma puts one on the table that isn&rsquo;t in the box. Silence. &ldquo;We haven&rsquo;t had that one,&rdquo; says a girl called Fousiya. &ldquo;That&rsquo;s going to happen to you with every fourth one,&rdquo; says Annamma.</p>
+<p>So they start again. This time they don&rsquo;t learn any names. They describe. Round or long. Smooth or with a groove. With a small hook or without. Black, brown, spotted. For each quality they write down which plants have it. When Annamma puts down the unknown one, Fousiya says: &ldquo;A groove, a hook, spotted. So something like a bean.&rdquo; It is one.</p>
+<p>After that Jobin wants to be clever. There is a second box from a garden in the north. &ldquo;If we put them together, we&rsquo;ll have 400.&rdquo; They do so, and they get worse. In the north they had dyed the seeds before sowing, against the birds. &ldquo;Spotted&rdquo; means something different there. They sort them out again. It takes an afternoon.</p>
+<p>On the day before the competition they test each other again. They get 14 out of 20. An hour later, with the same method and other pairs, 12. &ldquo;We&rsquo;re getting worse,&rdquo; says Jobin. &ldquo;No,&rdquo; says Annamma. &ldquo;You&rsquo;re getting 13.&rdquo;</p>
+<p>In the competition two seeds come up that both have a hook, both have a groove and are both spotted. The group writes &ldquo;very closely related&rdquo;. It is wrong. One is a bean, the other a weed that has looked like a bean for a thousand years so that nobody pulls it out. Fousiya is annoyed on the way home. &ldquo;We looked at everything.&rdquo; &ldquo;You looked at everything that you can see,&rdquo; says Annamma.</p>
+<h3>A wrong belief: the best model wins</h3>
+<p>In this task the choice of model was important, but it was made in five minutes. What took time were other things: that one file was separated by commas and the others by tabs, that 149 pairs for Marathi had no value from people at all, that one word in Tamil was empty, that the pattern for letters cut up Hindi. Each of these would have ruined the result, whatever the model. People who do this for a living say that most of their work is looking at data. That isn&rsquo;t the tiresome part before the real work. It is the real work.</p>
+<h3>What you should take with you</h3>
+<p>Put a task into your own words first. Choose a model for the hardest rule, here the words that nobody has seen. Look at your data before you train on it. Change one thing at a time, and find out how much chance alone does. Look at the mistakes and not only at the number, because they tell you what is missing. And write everything down in such a way that somebody else gets the same number.</p>
+<p>Something for today: take a language that you speak and write down ten pairs of words, two of them with rare foreign words. Give each a value from 0 to 10. Then ask yourself for each pair whether a machine could know this from the newspaper, or whether you know it from life.</p>
 ''', kw=['notebook', 'ipynb', 'download', 'gensim'])
 
 # ---------------------------------------------------------------- quiz
