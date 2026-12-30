@@ -42,7 +42,7 @@ But it can also be that the test is wrong. Perhaps the customer wants bread at a
 
 [[grid2]]
 
-Here is what it looks like in real code. Run it line by line and watch how each test calls the function and compares:
+Here is the calculator from the beginning with its helpers in real code. Seven tests call the functions and compare. Five pass and two fail, and both of the failed ones belong to `add`. Notice that `add(0, 0)` passes although the function is broken:
 
 [[c3]]
 
@@ -69,7 +69,7 @@ The number also says something else. A function with a 3 is easy to understand. 
 
 [[c3]]
 
-Run the program and follow which lines light up with each call. With the first call you will see that some are left out. Those are the paths on which nobody has walked yet.
+The program walks through the same website for you. It starts at the URL, goes to every following page, and whenever there is nothing more after a page, it notes one finished path. At the end it prints all eight. The sixth, seventh and eighth are the short ones, which end straight after Sports, News and Movies.
 
 KEY: Path testing walks every independent way through the code at least once. For one function their number is the number of decisions plus one.
 
@@ -92,7 +92,7 @@ The strictest one costs more, so it is only demanded where lives depend on it, f
 
 [[c3]]
 
-In the program you can watch how the computer decides. Notice something curious: if the first half of an AND is already false, it doesn't look at the second at all. If it isn't raining, it doesn't ask how you are travelling. So a mistake in the second half can remain hidden for a long time.
+The program works out a delivery fee. It has three decisions, so there are 3 × 2 = 6 answers that have to be seen. Follow how each test adds something: after the first, 3 of 6 have been seen, then 4, then 5, and only the fourth, with the unusually large amount of 20,000, brings the last one. If you had stopped after three friendly tests, nobody would ever have seen what happens with a very large order.
 
 KEY: Every condition must be tested with yes and with no. If it consists of several parts, the strictest form shows of each part that it can change the decision by itself.
 
@@ -111,7 +111,7 @@ The zero is particularly rewarding. Developers think of a full basket. An empty 
 
 [[c3]]
 
-The program shows three cases. Once the loop runs to the end. Once it is left early because what was being looked for has been found, like somebody who stops searching in the cupboard as soon as they are holding the sugar. And once it doesn't run at all, because there is nothing to do. Watch the counter while it is running.
+Here is such a mistake in real code. The function is supposed to add up the first prices in a list of five. With zero, one, two, three and four prices everything is right. With five it gives 100 instead of 150, because the loop stops one step too early and leaves out the last price. Somebody who had tested only with three would have been satisfied. Only the attempts right at the limit, with five and six, show the mistake.
 
 KEY: Test a loop with zero, one, two and a normal number of passes, and right around its limit. Most mistakes are at the beginning and at the end and not in the middle.
 
@@ -132,7 +132,7 @@ An example in words: "If the customer is a regular, take off 10%. Then print the
 
 [[c3]]
 
-In the program you can see exactly this. Look for the moment at which one number is already at the top and the other isn't yet.
+The program divides people into invalid, minor and adult, and counts both numbers. With one test, the age 25, 60% of the lines and 50% of the branches have been touched. With the age 10 added, it is 80% and 75%. Only the third test, the strange age of -1, brings both to 100%. The lines are always a little ahead, and the missing piece is once again the case that nobody thinks of.
 
 [[tip]]
 
@@ -153,7 +153,7 @@ The picture shows two helpers from the world of large firms. The first goes thro
 
 [[c3]]
 
-In the program you can watch how such a helper works in principle. First it notes everything that has been packed. Then it notes everything that is used. What is on the first list and not on the second is dead weight.
+The program is such a helper in miniature. It reads eight lines of code, looks for every name that is given to a variable or a function, and asks whether this name turns up again anywhere else. Three don't: in lines 3, 6 and 7. This is dead weight.
 
 As a manual tester you can't see the memory, but you can feel the leak. Leave the app open for a whole working day. Open and close the same page fifty times. If it becomes slower and slower and a restart helps, write exactly that down. It is one of the most useful reports that you can give a developer, because hardly anybody has the patience for it.
 
@@ -170,7 +170,7 @@ There is another trick that needs no new juicer. In a queue at the counter 99 of
 
 [[c3]]
 
-Work it out before you run the program. If the rare case is asked about first, 99 people pay one unnecessary question each. If the frequent one is asked first, only one does. So 199 questions become 101. The program counts it for you, compare it with your own result and look at where it counts differently if it does.
+Work it out before you run the program. If the rare case is asked about first, 99 people pay one unnecessary question each. If the frequent one is asked first, only one does. So 199 questions become 101. The program does the same with a login that knows four different mistakes. If it first looks for all four and only then lets somebody in, 100 people cost 499 checks. If it asks about the good case first, it is 104. That is about 4.8 times less work, and everybody gets the same answer as before.
 
 One warning goes with it. Don't begin to rearrange things that nobody has measured. In the guesthouse the bread could be made faster, from 60 seconds to 50. Nobody would notice.
 

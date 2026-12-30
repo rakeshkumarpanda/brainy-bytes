@@ -1134,7 +1134,7 @@ h2 .vx-say{flex:none}
   <div class="crumb"><a class="home-link" href="../../subject.html?s=manual-testing" target="_top">🧪 Manual Testing</a><span>›</span><span>🧱 Foundations</span><span>›</span><span>White box testing</span></div>
   <header class="hero" id="top" data-say="top">
     <div class="hero-row"><span class="em">🔬</span><div><h1>White Box Testing</h1><p class="lead">Before a build ever reaches a tester, the developer checks the code line by line. White box testing looks inside: every path a call can take, every condition, every loop, the memory the code wastes and the time it takes. This page shows how it is done and why it matters to testers too.</p></div></div>
-    <div class="chips"><span class="chip">⏱️ About 22 min read</span><span class="chip">📚 10 parts</span><span class="chip">🎬 5 animations</span><span class="chip">🎯 18 quiz questions</span><span class="chip">🧮 10 calculations</span><button type="button" class="listen-btn" id="listenAll">🎧 Listen in 6 languages</button></div>
+    <div class="chips"><span class="chip">⏱️ About 23 min read</span><span class="chip">📚 10 parts</span><span class="chip">🎬 5 animations</span><span class="chip">🎯 18 quiz questions</span><span class="chip">🧮 10 calculations</span><button type="button" class="listen-btn" id="listenAll">🎧 Listen in 6 languages</button></div>
   </header>
   <nav class="toc" aria-label="Parts of this page"><a href="#what-wbt"><span>🔬</span>What white box testing is</a><a href="#utp"><span>🧾</span>Unit test programs</a><a href="#paths"><span>🛤️</span>Path testing</a><a href="#conditions"><span>🔀</span>Condition testing</a><a href="#loops"><span>🔁</span>Loop testing</a><a href="#coverage"><span>📊</span>Statement and branch coverage</a><a href="#memory"><span>🧠</span>Memory testing</a><a href="#response"><span>⏱️</span>Response time testing</a><a href="#compare"><span>⚖️</span>White box versus black box</a><!-- mt2 toc -->
 <a href="#mcdc-mutation"><span>🧬</span>Stronger coverage: MC/DC and mutation testing</a>
@@ -1173,7 +1173,7 @@ h2 .vx-say{flex:none}
 <p>The first rule in the list is about honesty. The bell rings, it is annoying, and there are two ways of making it quiet. You can close the oven door, or you can take off the bell. The second is quicker. Whoever changes the test until it matches the wrong answer has taken off the bell.</p>
 <p>But it can also be that the test is wrong. Perhaps the customer wants bread at a lower temperature now. Then the helper has to be changed, because the requirement has changed. The difference is where you look: at the requirement and not at the wish for some peace and quiet.</p>
 <div class="grid2"><div class="box"><h4>⏱️ Time saving</h4><p>Hundreds of checks run in seconds after every change.</p></div><div class="box"><h4>🎯 Accuracy and reuse</h4><p>The same checks run the same way every time, on every build.</p></div></div>
-<p>Here is what it looks like in real code. Run it line by line and watch how each test calls the function and compares:</p>
+<p>Here is the calculator from the beginning with its helpers in real code. Seven tests call the functions and compare. Five pass and two fail, and both of the failed ones belong to <code>add</code>. Notice that <code>add(0, 0)</code> passes although the function is broken:</p>
 <div class="c3" data-k="mt_utp" data-label="A unit test program finds the calculator bug"></div>
 <p class="key">A unit test calls one function with chosen values and compares the result with the expected one. If it fails, the program is repaired and not the test, unless the requirement itself has changed.</p>
 </section>
@@ -1189,7 +1189,7 @@ h2 .vx-say{flex:none}
 <p>E stands for the arrows, N for the points, P for how many separate pieces there are, usually one. Nobody wants to count arrows every day, so there is the short form: count the decisions and add one. With two questions, &ldquo;Is it raining?&rdquo; and &ldquo;Is it cold?&rdquo;, there are 2 + 1 = 3 ways that are independent of each other, and you need at least three tests.</p>
 <p>The number also says something else. A function with a 3 is easy to understand. One with a 30 is a maze in which even the person who planted it gets lost. Many teams set themselves an upper limit and divide a function up as soon as it grows beyond that.</p>
 <div class="c3" data-k="mt_paths" data-label="Counting every path in a call tree"></div>
-<p>Run the program and follow which lines light up with each call. With the first call you will see that some are left out. Those are the paths on which nobody has walked yet.</p>
+<p>The program walks through the same website for you. It starts at the URL, goes to every following page, and whenever there is nothing more after a page, it notes one finished path. At the end it prints all eight. The sixth, seventh and eighth are the short ones, which end straight after Sports, News and Movies.</p>
 <p class="key">Path testing walks every independent way through the code at least once. For one function their number is the number of decisions plus one.</p>
 </section>
 
@@ -1207,7 +1207,7 @@ h2 .vx-say{flex:none}
 <p>Go through the rows with the umbrella. In the first it is enough that the umbrella is taken once and left behind once. In the second each half has to have been true once and false once. In the third, the strictest, it has to be shown that each half can tip the decision by itself: rain and on foot, umbrella. No rain and on foot, no umbrella, so the rain counts. Rain and not on foot, no umbrella, so the walking counts too. Three tests, and nobody can claim any more that one half was superfluous.</p>
 <p>The strictest one costs more, so it is only demanded where lives depend on it, for example in aircraft.</p>
 <div class="c3" data-k="mt_branches" data-label="Which tests cover which branch"></div>
-<p>In the program you can watch how the computer decides. Notice something curious: if the first half of an AND is already false, it doesn&rsquo;t look at the second at all. If it isn&rsquo;t raining, it doesn&rsquo;t ask how you are travelling. So a mistake in the second half can remain hidden for a long time.</p>
+<p>The program works out a delivery fee. It has three decisions, so there are 3 × 2 = 6 answers that have to be seen. Follow how each test adds something: after the first, 3 of 6 have been seen, then 4, then 5, and only the fourth, with the unusually large amount of 20,000, brings the last one. If you had stopped after three friendly tests, nobody would ever have seen what happens with a very large order.</p>
 <p class="key">Every condition must be tested with yes and with no. If it consists of several parts, the strictest form shows of each part that it can change the decision by itself.</p>
 </section>
 
@@ -1221,7 +1221,7 @@ h2 .vx-say{flex:none}
 <p>Read the table from top to bottom as if you were testing a shopping basket. What happens if there is nothing in it? With one thing? With two? With an ordinary number? And if at most 20 things fit in, then with 19, with 20 and with 21? You don&rsquo;t have to see the code for this. The same seven attempts are worthwhile from the front.</p>
 <p>The zero is particularly rewarding. Developers think of a full basket. An empty one is boring, so nobody tries it, and then somebody presses &ldquo;Print the list&rdquo; with an empty basket and the page crashes.</p>
 <div class="c3" data-k="mt_loops" data-label="Loop boundary tests catch an off by one bug"></div>
-<p>The program shows three cases. Once the loop runs to the end. Once it is left early because what was being looked for has been found, like somebody who stops searching in the cupboard as soon as they are holding the sugar. And once it doesn&rsquo;t run at all, because there is nothing to do. Watch the counter while it is running.</p>
+<p>Here is such a mistake in real code. The function is supposed to add up the first prices in a list of five. With zero, one, two, three and four prices everything is right. With five it gives 100 instead of 150, because the loop stops one step too early and leaves out the last price. Somebody who had tested only with three would have been satisfied. Only the attempts right at the limit, with five and six, show the mistake.</p>
 <p class="key">Test a loop with zero, one, two and a normal number of passes, and right around its limit. Most mistakes are at the beginning and at the end and not in the middle.</p>
 </section>
 
@@ -1234,7 +1234,7 @@ h2 .vx-say{flex:none}
 <p>What is the difference? Imagine a slat that has a front and a back. The first formula asks whether you have been at the slat. The second asks whether you have painted both sides.</p>
 <p>An example in words: &ldquo;If the customer is a regular, take off 10%. Then print the bill.&rdquo; You test with a regular customer. Every line has run, the first formula says 100%. But nobody has looked at what happens with a customer who isn&rsquo;t a regular. The second formula says 1 of 2 branches, so 50%.</p>
 <div class="c3" data-k="mt_coverage" data-label="Measuring statement and branch coverage by hand"></div>
-<p>In the program you can see exactly this. Look for the moment at which one number is already at the top and the other isn&rsquo;t yet.</p>
+<p>The program divides people into invalid, minor and adult, and counts both numbers. With one test, the age 25, 60% of the lines and 50% of the branches have been touched. With the age 10 added, it is 80% and 75%. Only the third test, the strange age of -1, brings both to 100%. The lines are always a little ahead, and the missing piece is once again the case that nobody thinks of.</p>
 <div class="tip">High coverage is a good sign, not a proof. Code can be fully covered by tests that check the wrong expected values.</div>
 <p>The hint in the box is worth remembering because numbers are so convincing. &ldquo;We have 95% coverage&rdquo; sounds like safety. But you can paint a fence completely with water. A test that calls the function and doesn&rsquo;t look at the answer covers everything and checks nothing. So when somebody tells you this number, ask kindly: &ldquo;And what are the missing five percent?&rdquo; The answer is often more interesting than the number.</p>
 <p class="key">Coverage says how much of the code has run during the tests. Branch coverage is stricter than statement coverage, and neither of them says whether the right thing was expected.</p>
@@ -1247,7 +1247,7 @@ h2 .vx-say{flex:none}
 <div class="viz" data-viz="flow" data-k="tools"></div>
 <p>The picture shows two helpers from the world of large firms. The first goes through ten thousand lines and writes down where something is lying around, with the line number. The second you will meet in the next part. Play the steps and look at how exact the message is: not &ldquo;there is something unnecessary somewhere&rdquo;, but &ldquo;lines 14, 78, 407&rdquo;.</p>
 <div class="c3" data-k="mt_unused" data-label="A tiny static check for unused variables"></div>
-<p>In the program you can watch how such a helper works in principle. First it notes everything that has been packed. Then it notes everything that is used. What is on the first list and not on the second is dead weight.</p>
+<p>The program is such a helper in miniature. It reads eight lines of code, looks for every name that is given to a variable or a function, and asks whether this name turns up again anywhere else. Three don&rsquo;t: in lines 3, 6 and 7. This is dead weight.</p>
 <p>As a manual tester you can&rsquo;t see the memory, but you can feel the leak. Leave the app open for a whole working day. Open and close the same page fifty times. If it becomes slower and slower and a restart helps, write exactly that down. It is one of the most useful reports that you can give a developer, because hardly anybody has the patience for it.</p>
 <p class="key">Memory testing looks for unnecessary things in the code and for memory that isn&rsquo;t given back. From the front you recognise a leak by the fact that everything becomes slower over hours and a restart helps.</p>
 </section>
@@ -1258,7 +1258,7 @@ h2 .vx-say{flex:none}
 <p>A profiler is the niece with the stopwatch. It lets the program run and measures how long each function takes. Then it isn&rsquo;t guessed any more where time is being lost, it is known. This is important because even experienced people guess wrongly very often.</p>
 <p>There is another trick that needs no new juicer. In a queue at the counter 99 of 100 people want to collect something and one wants to complain. If the clerk asks every single one first: &ldquo;Would you like to complain?&rdquo;, she loses time 99 times. If she asks first: &ldquo;Collecting?&rdquo;, she loses it once. The result is the same for everybody. Only the order of the questions has changed.</p>
 <div class="c3" data-k="mt_order" data-label="The order of checks changes the work done"></div>
-<p>Work it out before you run the program. If the rare case is asked about first, 99 people pay one unnecessary question each. If the frequent one is asked first, only one does. So 199 questions become 101. The program counts it for you, compare it with your own result and look at where it counts differently if it does.</p>
+<p>Work it out before you run the program. If the rare case is asked about first, 99 people pay one unnecessary question each. If the frequent one is asked first, only one does. So 199 questions become 101. The program does the same with a login that knows four different mistakes. If it first looks for all four and only then lets somebody in, 100 people cost 499 checks. If it asks about the good case first, it is 104. That is about 4.8 times less work, and everybody gets the same answer as before.</p>
 <p>One warning goes with it. Don&rsquo;t begin to rearrange things that nobody has measured. In the guesthouse the bread could be made faster, from 60 seconds to 50. Nobody would notice.</p>
 <p class="key">A profiler measures how long each function takes, so that the slowest is improved and not just any. Whoever asks about the most frequent case first saves work without changing the result.</p>
 </section>
