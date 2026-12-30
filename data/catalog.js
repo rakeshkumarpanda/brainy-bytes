@@ -5755,7 +5755,7 @@ function nlpModules() {
         added: "2026-10-27",
         sections: [
         { id: "frequency", title: "Do words have an average frequency?", emoji: "", group: "Lesson", keywords: ["corpus", "normal distribution", "heavy tail", "function words", "content words", "word frequency", "dice"] },
-        { id: "law", title: "Zipf's law", emoji: "", group: "Lesson", keywords: ["Zipf's law", "rank", "frequency", "power law", "log log plot", "Estoup", "slope minus one", "f times r"] },
+        { id: "law", title: "Zipf’s law", emoji: "", group: "Lesson", keywords: ["Zipf's law", "rank", "frequency", "power law", "log log plot", "Estoup", "slope minus one", "f times r"] },
         { id: "coverage", title: "How much text do the top words cover?", emoji: "", group: "Lesson", keywords: ["coverage", "harmonic number", "Euler Mascheroni", "least effort", "law of abbreviation", "Mandelbrot", "Heaps' law", "vocabulary growth"] },
         { id: "monkey", title: "The Zipf mystery: monkey typing", emoji: "", group: "Lesson", keywords: ["Zipf mystery", "monkey typing", "random text", "Miller", "Li", "exponent", "staircase", "bigram Zipf"] },
         { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },

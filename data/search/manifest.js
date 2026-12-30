@@ -27,7 +27,7 @@ window.LH_SEARCH_MANIFEST = {
  "master-claude": "4de2d5fff6",
  "ml-maths": "8214577383",
  "mlops": "73bfffdb7a",
- "nlp": "b69ea17d92",
+ "nlp": "f4585a7942",
  "playwright": "7eab3773fb",
  "python": "09b4a40824",
  "rag": "8ec4b15208",
