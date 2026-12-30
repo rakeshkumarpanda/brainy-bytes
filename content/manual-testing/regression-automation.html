@@ -1134,7 +1134,7 @@ h2 .vx-say{flex:none}
   <div class="crumb"><a class="home-link" href="../../subject.html?s=manual-testing" target="_top">🧪 Manual Testing</a><span>›</span><span>📋 Test process</span><span>›</span><span>Regression and automation</span></div>
   <header class="hero" id="top" data-say="top">
     <div class="hero-row"><span class="em">🔁</span><div><h1>Regression, Retesting and Automation</h1><p class="lead">Every change to the code can break something that used to work. Regression testing re-runs old test cases to prove it did not. This lesson shows how to pick which old cases to run, why that work moves to automation from the second release on, and how to tell the many look alike terms apart.</p></div></div>
-    <div class="chips"><span class="chip">⏱️ About 8 min read</span><span class="chip">📚 10 parts</span><span class="chip">🎬 7 animations</span><span class="chip">🎯 19 quiz questions</span><span class="chip">🧮 10 calculations</span><button type="button" class="listen-btn" id="listenAll">🎧 Listen in 6 languages</button></div>
+    <div class="chips"><span class="chip">⏱️ About 26 min read</span><span class="chip">📚 10 parts</span><span class="chip">🎬 7 animations</span><span class="chip">🎯 19 quiz questions</span><span class="chip">🧮 10 calculations</span><button type="button" class="listen-btn" id="listenAll">🎧 Listen in 6 languages</button></div>
   </header>
   <nav class="toc" aria-label="Parts of this page"><a href="#what-regression"><span>🔁</span>What regression testing is</a><a href="#types"><span>🎚️</span>Unit, regional and full regression</a><a href="#impact"><span>🧩</span>Impact analysis and the regression suite</a><a href="#retest"><span>↩️</span>Retesting versus regression</a><a href="#automation"><span>🤖</span>Why regression moves to automation</a><a href="#auto-lc"><span>⚙️</span>The automation life cycle</a><a href="#cant-automate"><span>🚧</span>What cannot be automated</a><a href="#compare"><span>⚖️</span>The classic comparisons</a><!-- mt2 toc -->
 <a href="#what-first"><span>🥇</span>Choosing what to automate first</a><a href="#flaky"><span>🎲</span>Flaky tests and why they matter</a>
@@ -1143,41 +1143,58 @@ h2 .vx-say{flex:none}
   <section class="card reveal" id="comic"></section>
 
 <section class="card reveal jsec" id="what-regression" data-say="what-regression"><div class="sec-num">Part 1</div><h2><span class="sec-em">🔁</span><span>What regression testing is</span></h2>
-<p>Each new release adds features, removes some, or modifies others. All three mean the code changes, and any code change can break something that already worked.</p>
+<h3>The new shelf and the lamp in the hall</h3>
+<p>A man puts up a shelf in the living room. It hangs straight, he is satisfied. In the evening the lamp in the hall doesn&rsquo;t work. He had drilled into a cable that runs through the wall to the hall. Nobody would have looked for the reason there. The shelf is perfect. What was already there is broken.</p>
+<p>This is the reason for regression testing. Somebody builds something new, it is right, and somewhere else something old stops working.</p>
 <div class="viz" data-viz="flow" data-k="releases"></div>
+<p>Each new release brings something along. But the old things have to be looked at again too, at least those behind which the cable runs. See in the picture where these tests come from: from the cupboard. They were written a long time ago. They only have to be taken out again.</p>
 <div class="rule"><b>Regression testing</b> is re-executing old test cases across releases (or builds) to make sure that changes have not affected existing functionality. The old test cases that are picked again are <b>regression test cases</b>. They are taken from the repository, not written again.</div>
-<p>How the work grows over three releases:</p><div class="tw"><div class="tw"><table class="jt"><tr><th>Release</th><th>New test cases</th><th>Regression cases</th><th>Total run</th><th>Repository</th><th>Regression share</th></tr>
+<p>And here is the catch:</p>
+<div class="tw"><div class="tw"><table class="jt"><tr><th>Release</th><th>New test cases</th><th>Regression cases</th><th>Total run</th><th>Repository</th><th>Regression share</th></tr>
 <tr><td>1</td><td>300</td><td>0</td><td>300</td><td>300</td><td>0%</td></tr>
 <tr><td>2</td><td>250</td><td>150</td><td>400</td><td>550</td><td>37%</td></tr>
 <tr><td>3</td><td>320</td><td>300</td><td>620</td><td>870</td><td>48%</td></tr></table></div></div>
+<p>Follow the column &ldquo;Regression cases&rdquo;. In the first release there is nothing old, so 0. In the second there are 150, in the third 300. The team hasn&rsquo;t become larger. In release three nearly half of the work already consists of looking at things that were fine last time: 300 / 620 = 48%. Continue the row in your head to release ten.</p>
 <div class="tw"><div class="tw"><table class="jt"><tr><th>Challenge</th><th>Why</th></tr>
 <tr><td>Finding the impact area</td><td>A change in one module can affect modules that look unrelated</td></tr>
 <tr><td>Time</td><td>The number of test cases grows every release, while the team often does not</td></tr>
 <tr><td>Accuracy</td><td>Running the same cases again and again is monotonous, and attention drops</td></tr></table></div></div>
+<p>The third difficulty is the human one. When you have tested the same login for the thirtieth time, you no longer look. You see what you expect. The lamp in the hall could be off, and you would tick it.</p>
+<p>All the rest of the chapter is about these three sentences. How do I find out where the cable runs? How do I manage it in the time available? And who does it when I have become tired?</p>
+<p class="key">Regression testing carries out old tests again to see whether something new has broken something old. The amount grows with every release, so you have to choose wisely and eventually automate.</p>
 </section>
 
 <section class="card reveal jsec" id="types" data-say="types"><div class="sec-num">Part 2</div><h2><span class="sec-em">🎚️</span><span>Unit, regional and full regression</span></h2>
+<h3>How much do you check after a repair?</h3>
+<p>The plumber has changed a tap in the kitchen. You can turn on this one tap. You can also check the tap in the bathroom and the washing machine, which hang on the same pipe. Or you can go through the entire house, including the heating and the light in the cellar. Which one is sensible depends on what he has done. For a new seal the first is enough. If he has torn open the wall, better do the third.</p>
 <div class="tw"><div class="tw"><table class="jt"><tr><th>Type</th><th>What is tested</th><th>When</th></tr>
 <tr><td>Unit regression</td><td>Only the changed feature</td><td>A small, isolated change. Login changes from 3 letters to 3 digits, so only login cases are run</td></tr>
 <tr><td>Regional regression</td><td>The changes plus the <b>impact area</b> found by impact analysis</td><td>The usual case. A change in Compose is checked together with Inbox and Sent items</td></tr>
 <tr><td>Full regression</td><td>The changes plus every old feature</td><td>Most of the product changed, or the application is life or machine critical. A release after three years with 70% of the code rewritten</td></tr></table></div></div>
-<p>Pick a changed module in the widget and compare how many test cases each type runs.</p>
+<p>Unit, regional, full. The middle one is the normal case. The first is only good if you know for sure that nothing else hangs on the pipe. The third costs days and is for when almost everything is new or when somebody&rsquo;s life depends on it.</p>
 <div class="viz" data-viz="impactmap"></div>
-<p>Follow the dependencies one step at a time to find the impact area of a change:</p><div class="tw"><div class="tw"><table class="jt"><tr><th>Changed module</th><th>Impact area</th></tr>
+<p>Try it out. Choose &ldquo;Compose changed&rdquo; and click through the three buttons. With &ldquo;Unit&rdquo; it is 40 tests of 175, with &ldquo;Regional&rdquo; 110, with &ldquo;Full&rdquo; all 175. Then choose &ldquo;Login changed&rdquo; and &ldquo;Regional&rdquo;. Now it is 165, nearly everything, because everybody has to go through the login. And with &ldquo;Chat changed&rdquo; only 25, for nothing else hangs on the chat. The same kind of regression, and yet such different amounts. Not the size of the change decides but its position in the pipe system.</p>
+<div class="tw"><div class="tw"><table class="jt"><tr><th>Changed module</th><th>Impact area</th></tr>
 <tr><td>Compose</td><td>Sent items, Drafts and Inbox (step 1), Search (step 2)</td></tr>
 <tr><td>Settings</td><td>Inbox (step 1), Search (step 2)</td></tr>
 <tr><td>Login</td><td>Home (step 1), Compose, Inbox and Chat (step 2), Sent items, Drafts and Search (step 3)</td></tr></table></div></div>
+<p>Read it like a journey along the pipe. The changed thing itself, then everything that hangs directly on it, then everything that hangs on that. The further away, the less likely it is that something has happened. If time is short, start near the tap.</p>
 <div class="exam">If an interviewer asks which regression you do, the usual answer is <b>regional regression</b>, with the impact area found by impact analysis.</div>
+<p class="key">Unit regression checks only what was changed, regional also what is connected with it, and full checks everything. The normal case is regional, and what is connected decides on the amount.</p>
 </section>
 
 <section class="card reveal jsec" id="impact" data-say="impact"><div class="sec-num">Part 3</div><h2><span class="sec-em">🧩</span><span>Impact analysis and the regression suite</span></h2>
-<p>No single person sees every impact, so three groups each send a report:</p>
+<h3>Three people who know the old house</h3>
+<p>Somebody has bought an old farmhouse and wants to take out a wall. Whom do they ask? The old farmer&rsquo;s wife who lived there says: &ldquo;Behind it is the cradle room, the warmth of the stove goes through there.&rdquo; The builder says: &ldquo;This one is holding up the beam.&rdquo; And the neighbour&rsquo;s boy, who has been climbing around everywhere for years, says: &ldquo;There&rsquo;s a pipe on the left, you can hear it at night.&rdquo;</p>
+<p>Each of them knows something different, and nobody knows everything. If you only ask the builder, the house stays up and the bedroom gets cold.</p>
 <div class="tw"><div class="tw"><table class="jt"><tr><th>Who</th><th>Knowledge they bring</th></tr>
 <tr><td>Customer</td><td>Business knowledge: which business flows use the changed feature</td></tr>
 <tr><td>Developers</td><td>Coding knowledge: which code calls the changed code</td></tr>
 <tr><td>Testers</td><td>Product knowledge: which screens and flows the user sees together</td></tr></table></div></div>
+<p>The customer knows the life in the house. The developers know the beams. The testers know the pipe that you hear at night. This is your part, and it is worth just as much as the others. You have clicked through all the pages for months. You know that the list on page nine always goes crazy when somebody changes something in the settings, even if there is no obvious reason for it.</p>
 <div class="viz" data-viz="flow" data-k="impact"></div>
-<p>The lead combines the three reports and picks the old test cases for every flagged feature:</p><div class="tw"><div class="tw"><table class="jt"><tr><th>Feature</th><th>Flagged by</th><th>Test cases picked</th></tr>
+<p>Each group writes a list, and the test lead puts them together. In the picture F1 appears twice, with the customer and the developers. It is only taken once.</p>
+<div class="tw"><div class="tw"><table class="jt"><tr><th>Feature</th><th>Flagged by</th><th>Test cases picked</th></tr>
 <tr><td>F1</td><td>Customer, developer</td><td>TC#1 to TC#12 (12)</td></tr>
 <tr><td>F2</td><td>Customer</td><td>TC#13 to TC#20 (8)</td></tr>
 <tr><td>F3</td><td>Developer</td><td>TC#21 to TC#29 (9)</td></tr>
@@ -1185,99 +1202,159 @@ h2 .vx-say{flex:none}
 <tr><td>F8</td><td>Developer</td><td>TC#70 to TC#77 (8)</td></tr>
 <tr><td>F9</td><td>Tester</td><td>TC#78 to TC#89 (12)</td></tr>
 <tr><td>F27</td><td>Tester</td><td>TC#240 to TC#250 (11)</td></tr>
-<tr><td>F29</td><td>Tester</td><td>TC#260 to TC#265 (6)</td></tr></table></div></div><p>The regression suite for release 2 has 75 test cases from 8 features.</p>
+<tr><td>F29</td><td>Tester</td><td>TC#260 to TC#265 (6)</td></tr></table></div></div>
+<p>Do the sum for the last column: 12 + 8 + 9 + 9 + 8 + 12 + 11 + 6 = 75. The cupboard had 300 tests. The three lists have made 75 out of them, a quarter. And now look at the column in the middle. F9, F27 and F29 were only named by the testers. Without your list 29 tests would be missing, and nobody would have known.</p>
+<p>Write down your list even if nobody asks for it. &ldquo;When something in the settings is changed, please also look at the list on page nine&rdquo; is a sentence that comes from experience, and it isn&rsquo;t in any drawing.</p>
+<p class="key">Customers, developers and testers each see different consequences of a change. Their lists are put together, and from them come the old tests that are carried out again.</p>
 </section>
 
 <section class="card reveal jsec" id="retest" data-say="retest"><div class="sec-num">Part 4</div><h2><span class="sec-em">↩️</span><span>Retesting versus regression</span></h2>
-<p>Regression happens at two levels. Across <b>releases</b> because of new or changed features, and across <b>builds</b> because of bug fixes: B001 has bugs, the developer changes the code to fix them, and on B002 the tester checks the fixes and the areas around them.</p>
+<h3>The zip and the seam beside it</h3>
+<p>You take your jacket to have the zip repaired. When you collect it, you pull the zip up and down. It works. This is one look. Then you turn the jacket round and look at whether the lining was sewn in by mistake and whether the pocket is still open. This is the other one.</p>
 <div class="grid2"><div class="box"><h4>↩️ Retesting</h4><p>Checking that a <b>reported bug is really fixed</b>. Only the failed test case is run again, similar to unit regression.</p></div>
 <div class="box"><h4>🔁 Regression</h4><p>Checking the fix <b>and the impact area</b>, because the fix changed code that other features use.</p></div></div>
+<p>The first look, retesting, goes to exactly the place that was broken. You do the same thing that went wrong the last time, with the same values, and see whether it is right now. The second look, regression, goes to what is next to it.</p>
+<p>Both are needed, and in this order. If the zip still sticks, you needn&rsquo;t look at the lining. You give the jacket straight back.</p>
 <div class="tip">Retesting answers "is this bug gone?". Regression answers "did the fix break anything else?". Both are done on every new build.</div>
+<p>In everyday life the first one is forgotten less often. Something was broken, it was in the report, everybody is waiting for the answer. The second one has nobody waiting for it. So make it a fixed habit: for each repaired bug, look at two things next to it. Which two? Ask the developer what they had to touch. Often the answer is a surprise: &ldquo;Oh, I changed the date format for all the pages while I was at it.&rdquo;</p>
+<p>This happens on two levels, by the way. From one build to the next because something was repaired. And from one release to the next because something was added. The thought is the same both times.</p>
+<p class="key">Retesting asks whether the reported bug is gone. Regression asks whether something next to it has been broken by the repair. After every repair both are done.</p>
 </section>
 
 <section class="card reveal jsec" id="automation" data-say="automation"><div class="sec-num">Part 5</div><h2><span class="sec-em">🤖</span><span>Why regression moves to automation</span></h2>
-<p>Regression is the most repetitive work in testing, which makes it the best candidate for automation. A tool runs the same steps in seconds, does not get bored, and can run every night.</p>
+<h3>The dishwasher</h3>
+<p>A family with four children washes up by hand. It takes an hour every evening. Somebody works out what a dishwasher costs, how long it takes to fit it, and that it needs a minute to be switched on. For a single washing up it would be madness. For every evening it is the best purchase of the year.</p>
+<p>But a dishwasher can&rsquo;t do everything. It doesn&rsquo;t wash the wooden spoon, and it doesn&rsquo;t notice that there is a crack in Grandma&rsquo;s cup. For that somebody still has to look.</p>
+<p>Regression testing is washing up. The same thing every time, a lot of it, and nobody enjoys it. So let us buy a machine.</p>
 <div class="tw"><div class="tw"><table class="jt"><tr><th>Tool type</th><th>Examples</th><th>Licence</th></tr>
 <tr><td>Functional testing</td><td>Selenium, UFT (formerly QTP), WinRunner, SilkTest, Playwright, Cypress</td><td>Selenium, Playwright and Cypress are open source, UFT is licensed</td></tr>
 <tr><td>Performance testing</td><td>LoadRunner, JMeter, NeoLoad, WebLOAD, Gatling, k6</td><td>JMeter, Gatling and k6 are open source, LoadRunner is licensed</td></tr></table></div></div>
-<p>From the notes: testing login by hand takes about an hour each time. Writing the script takes two hours once, then each run takes a minute. Move the slider to see when automation pays off.</p>
 <div class="viz" data-viz="autocost"></div>
+<p>The numbers are already set: 60 minutes by hand, 120 minutes to write the script once, and one minute for each run. Look at where the two lines cross. At the third run. Then move the slider for the runs up to 50, and after that make the script more expensive, for example 600 minutes. The crossing moves to the right, but it still comes.</p>
 <div class="tw"><div class="tw"><table class="jt"><tr><th>Runs</th><th>Manual (minutes)</th><th>Automated (minutes)</th></tr>
 <tr><td>1</td><td>60</td><td>121</td></tr>
 <tr><td>2</td><td>120</td><td>122</td></tr>
 <tr><td class="yes">3</td><td class="yes">180</td><td class="yes">123, now cheaper</td></tr>
 <tr><td>50</td><td>3,000 (50 hours)</td><td>170 (2.8 hours)</td></tr></table></div></div>
+<p>Check the third row: by hand 3 × 60 = 180. With the machine 120 + 3 × 1 = 123. From here on every run saves nearly an hour. After fifty it is 50 hours against not quite three.</p>
+<p>One thing is missing from this sum, and you should know it. A machine needs care. If the login page is changed, somebody has to adapt the script. So don&rsquo;t count on one minute per run, but on a little more, and be glad anyway.</p>
 <div class="rule">Automate when there are multiple releases, many regression cycles or repetitive tasks. That normally starts from the <b>second release</b>, once there are stable old features to protect.</div>
+<p>Why only from the second release? In the first there is nothing old yet that has to be protected. The crockery hasn&rsquo;t been used yet.</p>
+<p class="key">Automation costs a lot once and little for each run, so it is worthwhile for what is often repeated and seldom changes. This is usually the case from the second release onwards.</p>
 </section>
 
 <section class="card reveal jsec" id="auto-lc" data-say="auto-lc"><div class="sec-num">Part 6</div><h2><span class="sec-em">⚙️</span><span>The automation life cycle</span></h2>
+<h3>The night shift in the bakery</h3>
+<p>In a large bakery there are two groups. During the day some people invent new pastries, taste them and throw a lot away. At night the machines run and bake what has been proven for years. In the morning somebody goes along the trays. Mostly everything is fine. On tray three the rolls are flat. Was the dough bad, or was the machine set wrongly? You can&rsquo;t tell from the roll. Somebody has to look.</p>
 <div class="viz" data-viz="flow" data-k="autolc"></div>
+<p>This is how both work side by side. The people take care of the new things, where there is something to discover. The machine takes care of the old ones, night after night. Follow the arrow after &ldquo;Run on each build&rdquo;: when something goes red, a person comes into play first.</p>
 <ol><li>Release 1 is tested manually: 350 test cases, 4 testers, about 4 months.</li>
 <li>In release 2, the <b>manual team</b> writes and runs test cases for the new features, while the <b>automation team</b> turns the 150 regression cases into scripts.</li>
 <li>Three things are needed to write a script: the <b>test case</b>, a <b>stable application</b> and the <b>tool</b>.</li>
 <li>The scripts run on every new build. A failed script is checked manually first. If it is a real bug it is reported, and the script is run again after the fix.</li>
 <li>The cycle repeats until every automated regression case passes.</li></ol>
-<p>A night of script runs on a new build, and what the team does with each failure:</p><div class="tw"><div class="tw"><table class="jt"><tr><th>Test case</th><th>Script</th><th>Status</th><th>Next step</th></tr>
+<p>The third step names three things without which nobody can begin: a written test case, an application that stands still, and a tool. The second is missing most often. If the page changes every day, you rewrite the script every day.</p>
+<div class="tw"><div class="tw"><table class="jt"><tr><th>Test case</th><th>Script</th><th>Status</th><th>Next step</th></tr>
 <tr><td>TC#1</td><td>TS#1</td><td class="yes">Pass</td><td></td></tr>
 <tr><td>TC#2</td><td>TS#2</td><td class="yes">Pass</td><td></td></tr>
 <tr><td>TC#3</td><td>TS#3</td><td class="no">Fail</td><td>Checked by hand: a real bug. Report it and rerun the script after the fix</td></tr>
 <tr><td>TC#4</td><td>TS#4</td><td class="yes">Pass</td><td></td></tr>
 <tr><td>TC#5</td><td>TS#5</td><td class="no">Fail</td><td>Checked by hand: the application is fine. Update the script</td></tr>
-<tr><td>TC#150</td><td>TS#150</td><td class="no">Fail</td><td>Checked by hand: a real bug. Report it and rerun the script after the fix</td></tr></table></div></div><p>Every failed script is checked manually before anything is reported.</p>
+<tr><td>TC#150</td><td>TS#150</td><td class="no">Fail</td><td>Checked by hand: a real bug. Report it and rerun the script after the fix</td></tr></table></div></div>
+<p>Compare TC#3 and TC#5. Both are red. With the first a person looks, and there really is a bug, so it is reported. With the second a person looks, and the application is all right. Perhaps the button now has a different name. Then the machine was set wrongly, and the script is adapted. The flat rolls had two different reasons.</p>
+<p>This is why nobody reports a red script straight away as a bug. It would be embarrassing if a developer searched for an hour and then you had to say: &ldquo;Oh, it was only our script.&rdquo; Look with your own hands first.</p>
+<p class="key">People test the new things, scripts guard the old ones on every build. Every red script is first checked by hand, because it can be a real bug or an outdated script.</p>
 </section>
 
 <section class="card reveal jsec" id="cant-automate" data-say="cant-automate"><div class="sec-num">Part 7</div><h2><span class="sec-em">🚧</span><span>What cannot be automated</span></h2>
+<h3>What you don&rsquo;t leave to the robot vacuum cleaner</h3>
+<p>A robot vacuum cleaner drives through the flat every day. It is good at that. But if there are building blocks all over the floor, it gets stuck. It can&rsquo;t go up the stairs. And it will never say: &ldquo;It smells funny in the corner.&rdquo;</p>
 <div class="tw"><div class="tw"><table class="jt"><tr><th>Reason</th><th>Examples</th></tr>
 <tr><td>The feature is unstable</td><td>New features, or features that are still changing. A script written today breaks tomorrow</td></tr>
 <tr><td>No technology support</td><td>Captcha, a virtual keyboard, a one time password sent to a phone</td></tr>
 <tr><td>Too complex or too human</td><td>Flows with many manual decisions, usability and look and feel, ad hoc testing</td></tr></table></div></div>
+<p>Go through the three rows with the robot. The first are the building blocks: as long as everything is still being rearranged, it isn&rsquo;t worth it. The second is the stairs: there are things that are built so that a machine CAN&rsquo;T do them. The puzzle with the pictures of traffic lights exists precisely to keep machines out. The code that is sent to a phone as well. In the test environment one often makes an agreement about this, for example a fixed code that only works there.</p>
+<p>The third is the smell. Is it nice? Is it confusing? Would my mother understand it? A script knows only what it has been told to look at. If the whole page is suddenly pink but all the buttons are in the right place, it reports: &ldquo;Passed.&rdquo;</p>
 <div class="warn">Automation does not replace testers. Someone still writes the test cases, reviews failures, and does the exploratory and usability testing that needs human judgement.</div>
+<p>This is good news for you. The dull part is taken off your hands, and the part remains for which somebody has to have eyes, experience and a bit of cheek. The people who only ever ticked the same boxes have reason to worry. Those who ask &ldquo;What if?&rdquo; don&rsquo;t.</p>
+<p class="key">Unstable things, technical barriers and human judgement can&rsquo;t be automated well. A script checks only what it was told, and it notices nothing else.</p>
 </section>
 
 <section class="card reveal jsec" id="compare" data-say="compare"><div class="sec-num">Part 8</div><h2><span class="sec-em">⚖️</span><span>The classic comparisons</span></h2>
-<h3>Smoke and sanity</h3>
+<h3>The words that sound like twins</h3>
+<p>In some families there are twins whom only the mother can tell apart. Visitors mix them up for years. Then somebody says: &ldquo;Lea has the dimple.&rdquo; From then on nobody makes a mistake any more. The words in this part are such twins, and for each pair there is a dimple.</p>
+<p>Smoke and sanity. The dimple is the direction. Smoke goes wide, sanity goes deep.</p>
 <div class="viz" data-viz="flow" data-k="sanity"></div>
+<p>Look at the picture with the menus. In the first step every menu is opened once: File, Edit, View, Help. In the last one only one menu, but everything in it. Before a move you walk through every room of the new flat for one minute each. This is smoke. After the plumber has been in the bathroom you check every tap in the bathroom. This is sanity.</p>
 <div class="tw"><div class="tw"><table class="jt"><tr><th>Smoke testing</th><th>Sanity testing</th></tr>
 <tr><td>As soon as a build is installed</td><td>When bug fixes arrive</td></tr>
 <tr><td>Shallow and wide: every main feature at a high level</td><td>Narrow and deep: one area in detail</td></tr>
 <tr><td>Can be documented and scripted</td><td>Usually not documented</td></tr></table></div></div>
-<h3>Static and dynamic</h3>
+<p>Static and dynamic. The dimple is whether something is running. If you read the recipe and find a mistake, that is static. If you taste the cake, it is dynamic.</p>
 <div class="tw"><div class="tw"><table class="jt"><tr><th>Static testing</th><th>Dynamic testing</th></tr>
 <tr><td>Without executing the code: reviews, walk throughs, inspections</td><td>By executing the code: unit, integration, system and acceptance testing</td></tr>
 <tr><td>Verification</td><td>Validation</td></tr></table></div></div>
-<h3>QA and QC</h3>
+<p>QA and QC. The dimple is the moment. Quality assurance comes before and looks at how the work is done. Quality control comes afterwards and looks at what has come out. Washing your hands before cooking is QA. Tasting the soup is QC.</p>
 <div class="tw"><div class="tw"><table class="jt"><tr><th>Quality assurance (QA)</th><th>Quality control (QC)</th></tr>
 <tr><td>Process oriented</td><td>Product oriented</td></tr>
 <tr><td>Are we developing it right?</td><td>Did we develop it right?</td></tr>
 <tr><td>Reviews and walk throughs (verification)</td><td>Unit, integration, system and acceptance testing (validation)</td></tr>
 <tr><td>Preventive: stops bugs before the product is built</td><td>Detective: finds bugs after it is built</td></tr></table></div></div>
-<h3>Functional and non-functional</h3>
+<p>Functional and non functional. You know this one already. Can you sit on the chair, and how well?</p>
 <div class="tw"><div class="tw"><table class="jt"><tr><th>Functional testing</th><th>Non-functional testing</th></tr>
 <tr><td>Does each feature work as the requirement says?</td><td>How well does it work: speed, ease of use, platforms</td></tr>
 <tr><td>Unit, integration, system, acceptance</td><td>Performance, usability, compatibility, security</td></tr>
 <tr><td>Expected results can be written in advance</td><td>Results are measured, then compared with targets</td></tr></table></div></div>
+<p>In the interview these pairs are asked about again and again. Don&rsquo;t recite the table. Tell the example and then say the rule. &ldquo;After the plumber I check every tap in the bathroom, that is sanity.&rdquo; This stays in people&rsquo;s minds, and it shows that you have understood it.</p>
+<p class="key">Smoke is wide and sanity deep. Static reads and dynamic runs. QA improves the way of working and QC checks the result. Remember one everyday example for each pair.</p>
 </section>
 
 <!-- mt2 parts -->
 
 <section class="card reveal jsec" id="what-first" data-say="what-first"><div class="sec-num">Part 9</div><h2><span class="sec-em">🥇</span><span>Choosing what to automate first</span></h2>
-<p>Nobody automates everything at once. A simple score helps a team pick the cases that pay back fastest:</p>
+<h3>What goes into the dishwasher first?</h3>
+<p>The new dishwasher is there, and it is too small for everything. What goes in first? The plates that are used three times a day. Not the soup tureen that is taken out at Christmas. Not the wooden bowl, which it would ruin. And not the one glass that is quicker to wash by hand.</p>
+<p>You have just used four of the five questions that a team asks itself.</p>
 <div class="tw"><table class="jt"><tr><th>Factor</th><th>Score high when</th><th>Example</th></tr>
 <tr><td>Frequency</td><td>The case runs every build or every release</td><td>Login, smoke checks, main payment journey</td></tr><tr><td>Business risk</td><td>A failure would hurt many users or cost money</td><td>Fund transfer, checkout, interest calculation</td></tr><tr><td>Stability</td><td>The feature and its screens rarely change</td><td>An address form unchanged for two years</td></tr><tr><td>Effort to run by hand</td><td>Many data sets or many browsers</td><td>The same rule checked for 40 tariff plans</td></tr><tr><td>Effort to automate (subtract)</td><td>It is easy to automate and to maintain</td><td>An API check is easier than a drag and drop screen</td></tr></table></div>
-<p>Multiply or add the scores and start from the top of the list. Combine this with the <b>test pyramid</b>: a rule checked through an API is faster and steadier than the same rule checked through the browser.</p>
+<p>Four of them speak in favour and one against. Give each case a few points for the first four, and take some off if it is difficult to build. The transfer of money: every day, important, seldom changes, with lots of different amounts. To the front. The page with the company history: once a year, nobody would die, and it takes two minutes. To the back.</p>
+<p>Then there is a second question, at which place it is best to check. A rule such as &ldquo;At most 5,000 a day&rdquo; can be checked by the browser: open the page, sign in, type, press, wait. Or directly at the hatch to the kitchen, over the API, in a fraction of a second. If it is about the rule, take the hatch. If it is about whether a person can find the button, take the browser.</p>
 <div class="grid2">
 <div class="box"><h4>👀 Visual regression</h4><p>Tools compare screenshots of each page with an approved baseline and highlight differences. They catch layout bugs that functional checks miss, such as a button pushed off the screen.</p></div>
 <div class="box"><h4>📜 Contract testing</h4><p>Checks that two services still agree on the shape of the data they exchange, so a change in one does not silently break the other.</p></div>
 </div>
+<p>The left box helps against the pink page from the last part but one. Two pictures are laid on top of each other, yesterday and today, and everything that is different lights up. A person then only has to say: &ldquo;This was on purpose&rdquo; or &ldquo;This wasn&rsquo;t.&rdquo;</p>
 <details class="m2-deep"><summary>🔎 Go deeper: return on investment in one line</summary><div class="m2-dbody"><p>Automation pays back when <b>cost to build + cost to maintain</b> is less than <b>manual time saved</b> over the runs you expect. A case that runs 50 times a year and takes 20 minutes by hand saves 1,000 minutes a year. If it takes 300 minutes to automate and 100 minutes a year to maintain, it pays back in the first year, and keeps paying after that.</p></div></details>
+<p>Go through the example in the box with a pencil. 50 × 20 = 1,000 minutes a year are saved. 300 + 100 = 400 are spent in the first year. So 600 are left, that is ten hours. In the second year only the 100 for the care remain, and 900 minutes are left over. If a case was only run three times a year, it would save 60 minutes, and you would never get your 400 back.</p>
+<p class="key">Automate first what runs often, would do great damage, seldom changes and is tedious by hand. Take off points for what is difficult to build, and check rules below the page where possible.</p>
 </section>
 
 <section class="card reveal jsec" id="flaky" data-say="flaky"><div class="sec-num">Part 10</div><h2><span class="sec-em">🎲</span><span>Flaky tests and why they matter</span></h2>
-<p>A <b>flaky test</b> passes and fails on the same code without any change. Run it ten times and you might see eight green and two red. Flaky tests are dangerous because people learn to ignore red results, and then a real failure is ignored too.</p>
+<h3>The smoke alarm that goes off when somebody makes toast</h3>
+<p>There is a smoke alarm in a student flat. It goes off when it is burning. It also goes off when somebody makes toast. And sometimes just like that. The first time everybody ran out into the street in their pyjamas. The fifth time somebody only shouted: &ldquo;It&rsquo;s the toast!&rdquo; The tenth time nobody looked up from the book any more. And one night it really is burning.</p>
+<p>A test that is sometimes green and sometimes red although nothing has changed is called flaky. The harm isn&rsquo;t the false alarm. The harm is that people stop listening.</p>
 <div class="viz" data-viz="flaky"></div>
+<p>Leave the chance at 10% and press &ldquo;Run 20 times&rdquo;. A few will be red, each time a different number, although nothing has been changed. Look at the number next to it: only in 12.2% of cases would all twenty be green. This can be worked out: each one is green with a probability of 0.9, and 0.9 multiplied by itself twenty times gives 0.122. Now imagine a team with three hundred such tests. There would be a red one every single morning.</p>
+<p>Then switch to &ldquo;Retry once&rdquo; and run it again. It looks much better. But nothing has got better. The alarm has only been told that it should wait for a second toast.</p>
 <div class="tw"><table class="jt"><tr><th>Common cause</th><th>Example</th><th>Typical fix</th></tr>
 <tr><td>Timing</td><td>The test clicks before the page finished loading</td><td>Wait for a condition, never a fixed sleep</td></tr><tr><td>Shared data</td><td>Two tests use the same account at the same time</td><td>Each test creates or owns its data</td></tr><tr><td>Test order</td><td>A test only passes if another test ran first</td><td>Make tests independent</td></tr><tr><td>Environment</td><td>A slow or overloaded test server, an outside service that times out</td><td>Stable environments, mocks for outside services</td></tr><tr><td>Real product bug</td><td>A race condition in the app itself</td><td>Report it as a bug. Users will meet it too</td></tr></table></div>
+<p>The most frequent cause is the first one, and it is a human one. The test is quicker than the page. It clicks on a button that isn&rsquo;t there yet. The bad remedy is: &ldquo;Wait for five seconds.&rdquo; On a slow day it is six. The good one is: &ldquo;Wait until the button is there.&rdquo;</p>
+<p>Read the last row twice. Sometimes it isn&rsquo;t the toast. Sometimes the test is right, and there is a mistake in the product that only shows itself when two things happen in the wrong order. Then real people meet it too, only they don&rsquo;t write a report. They try once more and are annoyed.</p>
 <div class="tip">As a manual tester, if an automated check is flaky, try the same steps by hand quickly and repeatedly. If you can make it fail, the flakiness may be a real bug in the product, not in the test.</div>
+<h3>A second example: the olive press at Ayvalık</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>Near Ayvalık on the Turkish coast a cooperative has a press to which 60 families bring their olives. Since last autumn there has been an app: you book an hour, bring the sacks, they are weighed, and in the end it says how many litres belong to you. Nurhan built it. Her brother Tarık keeps the books. Aunt Feride tests, because she trusts nobody and nothing.</p>
+<p>In the second autumn a new thing is added. You can swap your hour with a neighbour. Feride tests the swapping for a whole afternoon. It works. On Monday a man stands in front of Tarık and is angry. He has been credited with 40 litres, and there were 140. Nobody had touched the weighing. Only, the swapping had changed the number of the booking from three digits to four, and the scales cut off the first digit. Of everything, as it turned out.</p>
+<p>&ldquo;The shelf and the lamp,&rdquo; says Feride, who had once had an electrician. From now on she makes a list before every change. She asks Tarık what hangs on it, because he knows the books. She asks Nurhan, because she knows the code. And she asks old Halil at the scales, who can&rsquo;t use a phone. &ldquo;The number is printed on the slip,&rdquo; says Halil. &ldquo;And the slip is what the driver reads out.&rdquo; Nobody had known that.</p>
+<p>In the end there are 31 things that she goes through before every new version. It takes her a whole evening. At the third time she falls asleep over number 22. Nurhan writes a script for it. It takes two Sundays, and then the thing needs four minutes. Feride sits next to it and watches as the buttons press themselves. &ldquo;And who sees whether the writing is too small?&rdquo; she asks. She keeps nine of the 31 for herself.</p>
+<p>In November the script is red on some mornings. Always number 17, never twice in a row. &ldquo;That&rsquo;s nothing, just run it again,&rdquo; says Tarık. Feride does number 17 by hand, twenty times, stubbornly, with a glass of tea next to her. On the fourteenth attempt the hour is given to two families at once. It only happens if both press within the same second. &ldquo;In October,&rdquo; she says, &ldquo;sixty people press at the same time.&rdquo; Nurhan sits down again without a word.</p>
+<p>Halil gets a photo of the green list every morning now, on his grandson&rsquo;s phone. He can&rsquo;t read it. But he likes the colour.</p>
+<h3>A wrong belief: when everything is automated, nobody needs testers any more</h3>
+<p>A machine repeats. It does this better than any human being, and that is why it should be given the repeating. But it was Feride who asked Halil. It was she who didn&rsquo;t believe that number 17 was &ldquo;nothing&rdquo;. A green list says that everything that somebody once thought of is still all right. It says nothing about what nobody has thought of yet. The more is automated, the more time you have for exactly that.</p>
+<h3>What you should take with you</h3>
+<p>Every new shelf can hit an old cable. So look again at the old things, but wisely: ask who knows the house, follow the pipe, and start near the tap. After a repair look at the zip first and then at the lining. What you have to do often and always in the same way, give to a machine. Keep for yourself what needs eyes. When something goes red, look with your own hands before you raise the alarm. And if an alarm keeps going off for no reason, don&rsquo;t take out the battery. Find out whether it is really the toast.</p>
+<p>Something for today: think of the last thing that you changed at home or at work. Write down three things that hang on it and that you didn&rsquo;t look at. Then go and look.</p>
+<p class="key">A flaky test gives different results without any change, and with it people unlearn to take red seriously. Repair the cause, don&rsquo;t cover it up with repetition, and check whether it is a real mistake in the product.</p>
 </section>
 
 <!-- /mt2 parts -->

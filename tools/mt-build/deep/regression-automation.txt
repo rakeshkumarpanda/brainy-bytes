@@ -1,0 +1,253 @@
+=== what-regression
+## The new shelf and the lamp in the hall
+
+A man puts up a shelf in the living room. It hangs straight, he is satisfied. In the evening the lamp in the hall doesn't work. He had drilled into a cable that runs through the wall to the hall. Nobody would have looked for the reason there. The shelf is perfect. What was already there is broken.
+
+This is the reason for regression testing. Somebody builds something new, it is right, and somewhere else something old stops working.
+
+[[viz]]
+
+Each new release brings something along. But the old things have to be looked at again too, at least those behind which the cable runs. See in the picture where these tests come from: from the cupboard. They were written a long time ago. They only have to be taken out again.
+
+[[rule]]
+
+And here is the catch:
+
+[[table]]
+
+Follow the column "Regression cases". In the first release there is nothing old, so 0. In the second there are 150, in the third 300. The team hasn't become larger. In release three nearly half of the work already consists of looking at things that were fine last time: 300 / 620 = 48%. Continue the row in your head to release ten.
+
+[[table2]]
+
+The third difficulty is the human one. When you have tested the same login for the thirtieth time, you no longer look. You see what you expect. The lamp in the hall could be off, and you would tick it.
+
+All the rest of the chapter is about these three sentences. How do I find out where the cable runs? How do I manage it in the time available? And who does it when I have become tired?
+
+KEY: Regression testing carries out old tests again to see whether something new has broken something old. The amount grows with every release, so you have to choose wisely and eventually automate.
+
+=== types
+## How much do you check after a repair?
+
+The plumber has changed a tap in the kitchen. You can turn on this one tap. You can also check the tap in the bathroom and the washing machine, which hang on the same pipe. Or you can go through the entire house, including the heating and the light in the cellar. Which one is sensible depends on what he has done. For a new seal the first is enough. If he has torn open the wall, better do the third.
+
+[[table]]
+
+Unit, regional, full. The middle one is the normal case. The first is only good if you know for sure that nothing else hangs on the pipe. The third costs days and is for when almost everything is new or when somebody's life depends on it.
+
+[[viz]]
+
+Try it out. Choose "Compose changed" and click through the three buttons. With "Unit" it is 40 tests of 175, with "Regional" 110, with "Full" all 175. Then choose "Login changed" and "Regional". Now it is 165, nearly everything, because everybody has to go through the login. And with "Chat changed" only 25, for nothing else hangs on the chat. The same kind of regression, and yet such different amounts. Not the size of the change decides but its position in the pipe system.
+
+[[table2]]
+
+Read it like a journey along the pipe. The changed thing itself, then everything that hangs directly on it, then everything that hangs on that. The further away, the less likely it is that something has happened. If time is short, start near the tap.
+
+[[exam]]
+
+KEY: Unit regression checks only what was changed, regional also what is connected with it, and full checks everything. The normal case is regional, and what is connected decides on the amount.
+
+=== impact
+## Three people who know the old house
+
+Somebody has bought an old farmhouse and wants to take out a wall. Whom do they ask? The old farmer's wife who lived there says: "Behind it is the cradle room, the warmth of the stove goes through there." The builder says: "This one is holding up the beam." And the neighbour's boy, who has been climbing around everywhere for years, says: "There's a pipe on the left, you can hear it at night."
+
+Each of them knows something different, and nobody knows everything. If you only ask the builder, the house stays up and the bedroom gets cold.
+
+[[table]]
+
+The customer knows the life in the house. The developers know the beams. The testers know the pipe that you hear at night. This is your part, and it is worth just as much as the others. You have clicked through all the pages for months. You know that the list on page nine always goes crazy when somebody changes something in the settings, even if there is no obvious reason for it.
+
+[[viz]]
+
+Each group writes a list, and the test lead puts them together. In the picture F1 appears twice, with the customer and the developers. It is only taken once.
+
+[[table2]]
+
+Do the sum for the last column: 12 + 8 + 9 + 9 + 8 + 12 + 11 + 6 = 75. The cupboard had 300 tests. The three lists have made 75 out of them, a quarter. And now look at the column in the middle. F9, F27 and F29 were only named by the testers. Without your list 29 tests would be missing, and nobody would have known.
+
+Write down your list even if nobody asks for it. "When something in the settings is changed, please also look at the list on page nine" is a sentence that comes from experience, and it isn't in any drawing.
+
+KEY: Customers, developers and testers each see different consequences of a change. Their lists are put together, and from them come the old tests that are carried out again.
+
+=== retest
+## The zip and the seam beside it
+
+You take your jacket to have the zip repaired. When you collect it, you pull the zip up and down. It works. This is one look. Then you turn the jacket round and look at whether the lining was sewn in by mistake and whether the pocket is still open. This is the other one.
+
+[[grid2]]
+
+The first look, retesting, goes to exactly the place that was broken. You do the same thing that went wrong the last time, with the same values, and see whether it is right now. The second look, regression, goes to what is next to it.
+
+Both are needed, and in this order. If the zip still sticks, you needn't look at the lining. You give the jacket straight back.
+
+[[tip]]
+
+In everyday life the first one is forgotten less often. Something was broken, it was in the report, everybody is waiting for the answer. The second one has nobody waiting for it. So make it a fixed habit: for each repaired bug, look at two things next to it. Which two? Ask the developer what they had to touch. Often the answer is a surprise: "Oh, I changed the date format for all the pages while I was at it."
+
+This happens on two levels, by the way. From one build to the next because something was repaired. And from one release to the next because something was added. The thought is the same both times.
+
+KEY: Retesting asks whether the reported bug is gone. Regression asks whether something next to it has been broken by the repair. After every repair both are done.
+
+=== automation
+## The dishwasher
+
+A family with four children washes up by hand. It takes an hour every evening. Somebody works out what a dishwasher costs, how long it takes to fit it, and that it needs a minute to be switched on. For a single washing up it would be madness. For every evening it is the best purchase of the year.
+
+But a dishwasher can't do everything. It doesn't wash the wooden spoon, and it doesn't notice that there is a crack in Grandma's cup. For that somebody still has to look.
+
+Regression testing is washing up. The same thing every time, a lot of it, and nobody enjoys it. So let us buy a machine.
+
+[[table]]
+
+[[viz]]
+
+The numbers are already set: 60 minutes by hand, 120 minutes to write the script once, and one minute for each run. Look at where the two lines cross. At the third run. Then move the slider for the runs up to 50, and after that make the script more expensive, for example 600 minutes. The crossing moves to the right, but it still comes.
+
+[[table2]]
+
+Check the third row: by hand 3 × 60 = 180. With the machine 120 + 3 × 1 = 123. From here on every run saves nearly an hour. After fifty it is 50 hours against not quite three.
+
+One thing is missing from this sum, and you should know it. A machine needs care. If the login page is changed, somebody has to adapt the script. So don't count on one minute per run, but on a little more, and be glad anyway.
+
+[[rule]]
+
+Why only from the second release? In the first there is nothing old yet that has to be protected. The crockery hasn't been used yet.
+
+KEY: Automation costs a lot once and little for each run, so it is worthwhile for what is often repeated and seldom changes. This is usually the case from the second release onwards.
+
+=== auto-lc
+## The night shift in the bakery
+
+In a large bakery there are two groups. During the day some people invent new pastries, taste them and throw a lot away. At night the machines run and bake what has been proven for years. In the morning somebody goes along the trays. Mostly everything is fine. On tray three the rolls are flat. Was the dough bad, or was the machine set wrongly? You can't tell from the roll. Somebody has to look.
+
+[[viz]]
+
+This is how both work side by side. The people take care of the new things, where there is something to discover. The machine takes care of the old ones, night after night. Follow the arrow after "Run on each build": when something goes red, a person comes into play first.
+
+[[steps]]
+
+The third step names three things without which nobody can begin: a written test case, an application that stands still, and a tool. The second is missing most often. If the page changes every day, you rewrite the script every day.
+
+[[table]]
+
+Compare TC#3 and TC#5. Both are red. With the first a person looks, and there really is a bug, so it is reported. With the second a person looks, and the application is all right. Perhaps the button now has a different name. Then the machine was set wrongly, and the script is adapted. The flat rolls had two different reasons.
+
+This is why nobody reports a red script straight away as a bug. It would be embarrassing if a developer searched for an hour and then you had to say: "Oh, it was only our script." Look with your own hands first.
+
+KEY: People test the new things, scripts guard the old ones on every build. Every red script is first checked by hand, because it can be a real bug or an outdated script.
+
+=== cant-automate
+## What you don't leave to the robot vacuum cleaner
+
+A robot vacuum cleaner drives through the flat every day. It is good at that. But if there are building blocks all over the floor, it gets stuck. It can't go up the stairs. And it will never say: "It smells funny in the corner."
+
+[[table]]
+
+Go through the three rows with the robot. The first are the building blocks: as long as everything is still being rearranged, it isn't worth it. The second is the stairs: there are things that are built so that a machine CAN'T do them. The puzzle with the pictures of traffic lights exists precisely to keep machines out. The code that is sent to a phone as well. In the test environment one often makes an agreement about this, for example a fixed code that only works there.
+
+The third is the smell. Is it nice? Is it confusing? Would my mother understand it? A script knows only what it has been told to look at. If the whole page is suddenly pink but all the buttons are in the right place, it reports: "Passed."
+
+[[warn]]
+
+This is good news for you. The dull part is taken off your hands, and the part remains for which somebody has to have eyes, experience and a bit of cheek. The people who only ever ticked the same boxes have reason to worry. Those who ask "What if?" don't.
+
+KEY: Unstable things, technical barriers and human judgement can't be automated well. A script checks only what it was told, and it notices nothing else.
+
+=== compare
+## The words that sound like twins
+
+In some families there are twins whom only the mother can tell apart. Visitors mix them up for years. Then somebody says: "Lea has the dimple." From then on nobody makes a mistake any more. The words in this part are such twins, and for each pair there is a dimple.
+
+Smoke and sanity. The dimple is the direction. Smoke goes wide, sanity goes deep.
+
+[[viz]]
+
+Look at the picture with the menus. In the first step every menu is opened once: File, Edit, View, Help. In the last one only one menu, but everything in it. Before a move you walk through every room of the new flat for one minute each. This is smoke. After the plumber has been in the bathroom you check every tap in the bathroom. This is sanity.
+
+[[table]]
+
+Static and dynamic. The dimple is whether something is running. If you read the recipe and find a mistake, that is static. If you taste the cake, it is dynamic.
+
+[[table2]]
+
+QA and QC. The dimple is the moment. Quality assurance comes before and looks at how the work is done. Quality control comes afterwards and looks at what has come out. Washing your hands before cooking is QA. Tasting the soup is QC.
+
+[[table3]]
+
+Functional and non functional. You know this one already. Can you sit on the chair, and how well?
+
+[[table4]]
+
+In the interview these pairs are asked about again and again. Don't recite the table. Tell the example and then say the rule. "After the plumber I check every tap in the bathroom, that is sanity." This stays in people's minds, and it shows that you have understood it.
+
+KEY: Smoke is wide and sanity deep. Static reads and dynamic runs. QA improves the way of working and QC checks the result. Remember one everyday example for each pair.
+
+=== what-first
+## What goes into the dishwasher first?
+
+The new dishwasher is there, and it is too small for everything. What goes in first? The plates that are used three times a day. Not the soup tureen that is taken out at Christmas. Not the wooden bowl, which it would ruin. And not the one glass that is quicker to wash by hand.
+
+You have just used four of the five questions that a team asks itself.
+
+[[table]]
+
+Four of them speak in favour and one against. Give each case a few points for the first four, and take some off if it is difficult to build. The transfer of money: every day, important, seldom changes, with lots of different amounts. To the front. The page with the company history: once a year, nobody would die, and it takes two minutes. To the back.
+
+Then there is a second question, at which place it is best to check. A rule such as "At most 5,000 a day" can be checked by the browser: open the page, sign in, type, press, wait. Or directly at the hatch to the kitchen, over the API, in a fraction of a second. If it is about the rule, take the hatch. If it is about whether a person can find the button, take the browser.
+
+[[grid2]]
+
+The left box helps against the pink page from the last part but one. Two pictures are laid on top of each other, yesterday and today, and everything that is different lights up. A person then only has to say: "This was on purpose" or "This wasn't."
+
+[[m2-deep]]
+
+Go through the example in the box with a pencil. 50 × 20 = 1,000 minutes a year are saved. 300 + 100 = 400 are spent in the first year. So 600 are left, that is ten hours. In the second year only the 100 for the care remain, and 900 minutes are left over. If a case was only run three times a year, it would save 60 minutes, and you would never get your 400 back.
+
+KEY: Automate first what runs often, would do great damage, seldom changes and is tedious by hand. Take off points for what is difficult to build, and check rules below the page where possible.
+
+=== flaky
+## The smoke alarm that goes off when somebody makes toast
+
+There is a smoke alarm in a student flat. It goes off when it is burning. It also goes off when somebody makes toast. And sometimes just like that. The first time everybody ran out into the street in their pyjamas. The fifth time somebody only shouted: "It's the toast!" The tenth time nobody looked up from the book any more. And one night it really is burning.
+
+A test that is sometimes green and sometimes red although nothing has changed is called flaky. The harm isn't the false alarm. The harm is that people stop listening.
+
+[[viz]]
+
+Leave the chance at 10% and press "Run 20 times". A few will be red, each time a different number, although nothing has been changed. Look at the number next to it: only in 12.2% of cases would all twenty be green. This can be worked out: each one is green with a probability of 0.9, and 0.9 multiplied by itself twenty times gives 0.122. Now imagine a team with three hundred such tests. There would be a red one every single morning.
+
+Then switch to "Retry once" and run it again. It looks much better. But nothing has got better. The alarm has only been told that it should wait for a second toast.
+
+[[table]]
+
+The most frequent cause is the first one, and it is a human one. The test is quicker than the page. It clicks on a button that isn't there yet. The bad remedy is: "Wait for five seconds." On a slow day it is six. The good one is: "Wait until the button is there."
+
+Read the last row twice. Sometimes it isn't the toast. Sometimes the test is right, and there is a mistake in the product that only shows itself when two things happen in the wrong order. Then real people meet it too, only they don't write a report. They try once more and are annoyed.
+
+[[tip]]
+
+## A second example: the olive press at Ayvalık
+
+Near Ayvalık on the Turkish coast a cooperative has a press to which 60 families bring their olives. Since last autumn there has been an app: you book an hour, bring the sacks, they are weighed, and in the end it says how many litres belong to you. Nurhan built it. Her brother Tarık keeps the books. Aunt Feride tests, because she trusts nobody and nothing.
+
+In the second autumn a new thing is added. You can swap your hour with a neighbour. Feride tests the swapping for a whole afternoon. It works. On Monday a man stands in front of Tarık and is angry. He has been credited with 40 litres, and there were 140. Nobody had touched the weighing. Only, the swapping had changed the number of the booking from three digits to four, and the scales cut off the first digit. Of everything, as it turned out.
+
+"The shelf and the lamp," says Feride, who had once had an electrician. From now on she makes a list before every change. She asks Tarık what hangs on it, because he knows the books. She asks Nurhan, because she knows the code. And she asks old Halil at the scales, who can't use a phone. "The number is printed on the slip," says Halil. "And the slip is what the driver reads out." Nobody had known that.
+
+In the end there are 31 things that she goes through before every new version. It takes her a whole evening. At the third time she falls asleep over number 22. Nurhan writes a script for it. It takes two Sundays, and then the thing needs four minutes. Feride sits next to it and watches as the buttons press themselves. "And who sees whether the writing is too small?" she asks. She keeps nine of the 31 for herself.
+
+In November the script is red on some mornings. Always number 17, never twice in a row. "That's nothing, just run it again," says Tarık. Feride does number 17 by hand, twenty times, stubbornly, with a glass of tea next to her. On the fourteenth attempt the hour is given to two families at once. It only happens if both press within the same second. "In October," she says, "sixty people press at the same time." Nurhan sits down again without a word.
+
+Halil gets a photo of the green list every morning now, on his grandson's phone. He can't read it. But he likes the colour.
+
+## A wrong belief: when everything is automated, nobody needs testers any more
+
+A machine repeats. It does this better than any human being, and that is why it should be given the repeating. But it was Feride who asked Halil. It was she who didn't believe that number 17 was "nothing". A green list says that everything that somebody once thought of is still all right. It says nothing about what nobody has thought of yet. The more is automated, the more time you have for exactly that.
+
+## What you should take with you
+
+Every new shelf can hit an old cable. So look again at the old things, but wisely: ask who knows the house, follow the pipe, and start near the tap. After a repair look at the zip first and then at the lining. What you have to do often and always in the same way, give to a machine. Keep for yourself what needs eyes. When something goes red, look with your own hands before you raise the alarm. And if an alarm keeps going off for no reason, don't take out the battery. Find out whether it is really the toast.
+
+Something for today: think of the last thing that you changed at home or at work. Write down three things that hang on it and that you didn't look at. Then go and look.
+
+KEY: A flaky test gives different results without any change, and with it people unlearn to take red seriously. Repair the cause, don't cover it up with repetition, and check whether it is a real mistake in the product.
