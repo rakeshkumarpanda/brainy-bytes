@@ -13,7 +13,7 @@ The sheet is written before it is needed. Not at nine in the evening when the ch
 
 [[viz]]
 
-Follow the way of the paper through the seven stations. Take a close look at the meeting in the middle. The requirement is read aloud there, and everybody may ask. This hour is worth its weight in gold, because a question there costs one sentence. And look at the last but one station too: somebody else reads what you have written. We will come back to that.
+Follow the way of the paper through the seven stations. Take a close look at the meeting in the middle. The requirement is read aloud there, and everybody may ask. This hour is the best spent one of the whole project, because a question there costs one sentence. And look at the last but one station too: somebody else reads what you have written. We will come back to that.
 
 KEY: Test documents keep the knowledge so that nothing is forgotten, new people can begin at once and everybody tests in the same way. They are written before the first version arrives.
 
@@ -257,7 +257,7 @@ At the end of the part there is a tool for experienced people, the checklist. A 
 
 [[grid2]]
 
-Make one for yourself. Every time that a mistake slips through your fingers, write a line in it. After a year you will have a list that nobody can buy.
+Make one for yourself. Every time that you overlook a mistake, write a line in it. After a year you will have a list that nobody can buy.
 
 KEY: A use case has a main path, other good paths and paths on which something goes wrong, and each gets at least one test. A checklist collects what mustn't be forgotten.
 
