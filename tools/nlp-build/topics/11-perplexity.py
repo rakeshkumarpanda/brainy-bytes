@@ -61,96 +61,138 @@ print(dict(c), " P =", round(P, 5), " PP =", round(P ** (-1 / len(test)), 4))
 ''')
 
 K.lesson('surprise', 'From surprise to perplexity', f'''
-<p>Chapter 3 measured how surprising a single event is. A sentence is a chain of events, so its surprise is the sum of the surprises of its words. The lecture built perplexity from that idea in three small steps.</p>
+<h3>How many doors are there in the corridor</h3>
+<p>Imagine that you are walking through a house at night without a light. You come into a room, and it has a single door. You simply go on. In the next room there are two. In the one after that there are forty, all alike. In each room you have to decide which is the right one, and the number of doors tells you how hard that is.</p>
+<p>Reading a sentence is like walking through such a house. After &ldquo;Once upon a&rdquo; there is one door, behind it is &ldquo;time&rdquo;. After &ldquo;He bought a&rdquo; there are very many. A language model stands in every room and says how much it trusts each door. And at the end you would like to have one number: with how many doors on average was it struggling?</p>
+<p>This number is called perplexity. The word means being at a loss. A model with perplexity 6 is about as much at a loss in each room as somebody in front of six equally good doors. One with 900 stands in a hotel corridor.</p>
+<h3>From one surprise to the average</h3>
+<p>In chapter 3 you calculated how surprising a single thing is. A sentence is a chain of such things. So add up the surprises, divide by the number of words, and you have the average surprise per word. This is a number in bits. And because hardly anybody can picture 2.658 bits, you turn it back into doors at the end: two to the power of it.</p>
 {fxs(
     fx('Pointwise conditional entropy', '−log₂ m(<i>w<sub>i</sub></i> | <i>h<sub>i</sub></i>)', 'The surprise of one word given its history.'),
     fx('Total surprise', '<i>H</i><sub>total</sub> = −∑<sub><i>i</i></sub> log₂ m(<i>w<sub>i</sub></i> | <i>h<sub>i</sub></i>) = −log₂ m(<i>w</i>₁ … <i>w<sub>N</sub></i>)', 'Logs turn the chain rule product into a sum.'),
     fx('Perplexity', 'PP = 2<sup><i>Ĥ</i></sup>, &nbsp; <i>Ĥ</i> = ' + frac('<i>H</i><sub>total</sub>', '<i>N</i>') + ', &nbsp; so &nbsp; PP = m(<i>w</i>₁ … <i>w<sub>N</sub></i>)<sup>−1/<i>N</i></sup>', 'Lower perplexity means the model found the text less surprising.', key=True))}
+<p>Three steps, and none of them is new. First the surprise of one word when you know what came before. Then the sum. Then the average as the exponent of a two. The box on the right end gives you a second way of writing the same thing: multiply all the chances, turn the result upside down and take the root. If the sentence has five words, the fifth root.</p>
 {steps('The board derivation: why 2 to the average entropy is the N-th root', [
     'Start from PP = 2<sup>Ĥ</sup> with Ĥ = H<sub>total</sub> ÷ N.',
     'Substitute H<sub>total</sub> = −log₂ m(w₁ … w<sub>N</sub>): Ĥ = −(1/N) log₂ m.',
     'Move the factor inside the log: a log x = log x<sup>a</sup>, so Ĥ = log₂ (m<sup>−1/N</sup>).',
     eq('PP = 2<sup>log₂ (m<sup>−1/N</sup>)</sup> = m<sup>−1/N</sup> = ᴺ√(1 ÷ m)')])}
+<p>This is the calculation from the blackboard that shows why the two are the same. It only uses that a factor in front of the logarithm may be moved into it as an exponent. If this isn&rsquo;t quite clear to you, it doesn&rsquo;t matter. In a moment you will calculate it both ways and see that the same comes out.</p>
 {viz('perplexity')}
+<p>Each bar in the picture is the surprise of one word, and the average is worked out below. &ldquo;Coffee&rdquo; sticks up furthest, 4.322 bits. The model gave it only 0.05. Change this number to 0.0001 and look at the perplexity. It goes from 6.31 up to 25. A single word that the model really hadn&rsquo;t expected ruins the mark for the entire sentence.</p>
 {steps('Worked example: He put the coffee on', [
     'Model probabilities: P(He) = 0.2, P(put | He) = 0.1, P(the | put) = 0.25, P(coffee | the) = 0.05, P(on | coffee) = 0.4.',
     'Product: 0.2 × 0.1 × 0.25 × 0.05 × 0.4 = 1.0 × 10⁻⁴.',
     'Surprises in bits: 2.322, 3.322, 2.000, 4.322, 1.322. Total 13.288 bits.',
     'Average Ĥ = 13.288 ÷ 5 = 2.658 bits per word.',
     eq('PP = 2<sup>2.658</sup> = 6.31, and the root form (10⁻⁴)<sup>−1/5</sup> = 10<sup>0.8</sup> = 6.31 agrees')])}
+<p>Do it once by hand. Multiply the five chances, and you get one ten thousandth. The fifth root of ten thousand is 6.31. Or add up the bits, 13.288, divide by five, 2.658, and two to the power of that is 6.31 again.</p>
 {code('pp')}
-<h3>Perplexity is a branching factor</h3>
-<p>If a model spreads its probability evenly over k words at every step, each factor is 1/k, the product is (1/k)<sup>N</sup>, and PP = ((1/k)<sup>N</sup>)<sup>−1/N</sup> = k. So a perplexity of 109 means the model is as uncertain as if it had to pick fairly among 109 words at each position. For a real model it is an effective number of choices, not a literal count.</p>
+<h3>Why it really is a number of doors</h3>
+<p>Suppose a model knows nothing at all and gives each of k words the same chance. Then every factor is one divided by k. The average of many equal numbers is this same number. Upside down it is k. So the perplexity of a complete guesser is exactly the size of its vocabulary. If a model with 50,000 words has perplexity 109, it has learned enough to throw 49,891 doors out of the game.</p>
+<p>But take this with a pinch of salt. It doesn&rsquo;t mean that there really are 109 words to choose from. In one room there is one, in the next there are two thousand. 109 is the number that would be just as hard if it were the same everywhere.</p>
 {note('Base 2 gives bits, base e gives nats, base 10 gives hartleys. Perplexity does not depend on the base as long as you raise the same base you took the log with: 2<sup>Ĥ in bits</sup> = 10<sup>Ĥ in hartleys</sup>. That is why SRILM can print log₁₀ values and still match the textbook.', 'tip')}
 {deep('Are perplexity and entropy the same thing?', '<p>They move together but answer different questions. Entropy is in bits and adds: one extra bit means twice the choices. Perplexity counts the choices and multiplies. Going from 7 bits to 6 bits halves perplexity from 128 to 64. The professor called perplexity "almost proportional" to entropy. Strictly it is exponential in entropy. Ranking models by either gives the same order.</p>')}
+<p>This box answers a question that comes up every year. Entropy and perplexity say the same thing in two languages. If one goes down by 1, the other is halved. The one is good for calculating, the other for telling people about it.</p>
 ''', kw=['perplexity', 'surprisal', 'average entropy', 'branching factor', 'derivation', 'log base', 'bits', 'hartleys'])
 
 K.lesson('ppl1', 'PP, PP1 and whole files', f'''
-<p>SRILM prints two perplexities for every sentence and for the whole file. Both use the same log probability. They differ only in what they divide by.</p>
+<h3>The bill with and without the tip</h3>
+<p>Four people have been to a restaurant. The bill is 88 euros. Somebody asks: how much was it per person? 22. &ldquo;And the child?&rdquo; There were five of them, a child was there too. Then it is 17.60. Both answers are right. They only answer different questions, and there will be an argument if nobody says which.</p>
+<p>It is the same with perplexity. The bill is fixed, that is the sum of all the logarithms. But by how many do you divide? Only by the words? Or do you count the end sign as well, which the model also had to guess?</p>
 {fxs(
     fx('ppl', 'ppl = 10<sup>−logprob ÷ (words − OOVs − zeroprobs + sentences)</sup>', 'Counts one &lt;/s&gt; per sentence: how hard is it to predict every token, including where the sentence ends?', key=True),
     fx('ppl1', 'ppl1 = 10<sup>−logprob ÷ (words − OOVs − zeroprobs)</sup>', 'Words only. The cost of predicting the end is charged to the words, so ppl1 ≥ ppl always.', key=True))}
+<p>The SRILM program prints both, so that nobody has to argue. ppl counts the ends as well. ppl1 only counts the words. The bill is the same, but in ppl1 it is divided among fewer. So ppl1 is always the larger one of the two.</p>
 {viz('ngramlm', test='Sam I do I like\nSam I am', view='srilm')}
+<p>The animation shows the lines exactly as the program would print them. In the first sentence you see six lines with chances, although it only has five words. The sixth is the end. At the bottom there is the summary for both sentences together.</p>
 {steps('The file line of the SRILM output', [
     'Sentence totals from the activity: log₁₀ P(S1) = −2.01773 with 5 words, log₁₀ P(S2) = −1.14267 with 3 words.',
     'File logprob = −2.01773 + (−1.14267) = −3.16040.',
     'Tokens: 8 words + 2 end tags = 10 for ppl, 8 for ppl1.',
     eq('ppl = 10<sup>3.16040/10</sup> = 2.07033, &nbsp; ppl1 = 10<sup>3.16040/8</sup> = 2.48342'),
     'This is not the average of 2.169 and 1.930. Perplexity is a geometric mean over tokens, so it is computed from the totals.'])}
+<p>There is a trap in the last line. The first sentence has 2.169, the second 1.930. Whoever takes the average of the two gets 2.05. The program says 2.070. It is right. You mustn&rsquo;t average two averages if they belong to different numbers of words. As with a marathon: if you run ten kilometres slowly and two quickly, your average speed isn&rsquo;t in the middle. So first put all the bills together, then divide by all the people.</p>
 {code('file')}
 {note('For long documents PP and PP1 converge, since there is one end tag per twenty or more words. For three word toy sentences they differ a lot (1.93 against 2.40). In an exam, say which N you used and never compare PP from one model with PP1 from another.', 'exam')}
-<h3>OOVs and zero probabilities in the toolkit</h3>
-<p>In the demo SRILM did not print −∞ for the sentence with "linguistics". The professor put it this way: the model "kicked the culprit out". It reports the word as 1 OOV and computes logprob and perplexity over the rest. A known word with probability 0 is reported as a zeroprob and skipped in the same way. So a perplexity with OOVs is not comparable with one without. Always read the OOV and zeroprob counts on the line.</p>
+<h3>The guest who was sent out</h3>
+<p>Now for something that you have to know, otherwise you will be taken in. In the demonstration somebody typed a sentence with a word that the model didn&rsquo;t know: linguistics. By rights the whole sentence would have been impossible and the perplexity infinite. The program printed a perfectly normal number.</p>
+<p>The professor said it had kicked the culprit out. It reports: one word unknown. And then it works out the average for all the others as if the word had never been there.</p>
+<p>So the number is good because the worst has been left out. Imagine somebody says: &ldquo;All my pupils passed.&rdquo; And in small print: &ldquo;Three weren&rsquo;t allowed to sit the exam.&rdquo; So before you look at the perplexity, always look at two other numbers in the same line: how many words were unknown (OOVs), and how many were known but had a zero (zeroprobs). Only if these are the same for two models may you compare them.</p>
 ''', kw=['ppl', 'ppl1', 'file perplexity', 'geometric mean', 'SRILM output', 'OOV', 'zeroprobs', 'end of sentence'])
 
 K.lesson('evaluate', 'Evaluating language models', f'''
-<p>How do we know one language model is better than another? There are two ways, and both appear in the slides.</p>
+<h3>Which kitchen knife is better</h3>
+<p>You are standing in the shop with two knives. How do you find out which is better? You could measure the sharpness with an instrument. That takes a minute. Or you could take both home and cook with each of them for a week. That is what it is really about, but it takes two weeks.</p>
+<p>It is the same with language models. You can build it into the real thing, a translator or a keyboard, and look at whether people make fewer mistakes. Or you measure it on its own with a number.</p>
 {table(['', 'Extrinsic', 'Intrinsic'], [
     ['What', 'Put the model inside an application and measure the application', 'Measure the model alone on held out text'],
     ['Examples', 'The London word order task, translation, speech recognition, spelling correction', 'Likelihood, log likelihood, perplexity on a test set'],
     ['Strength', 'Measures what we really care about', 'Cheap, fast and repeatable'],
     ['Weakness', 'Slow and expensive', 'A lower perplexity usually, but not always, gives a better application']])}
+<p>The first way is the honest one, and the second is the one that you use every day. If you want to try out twenty versions, you can&rsquo;t have people type for two weeks for each one. So you measure perplexity, and only the best goes into the kitchen at the end. Usually the sharpest knife is also the best for cooking. Not always.</p>
 {fxs(
     fx('The three intrinsic measures', 'likelihood m(test), &nbsp; log likelihood log m(test), &nbsp; PP = m(test)<sup>−1/N</sup>', 'Higher likelihood, higher log likelihood and lower perplexity all mean the same thing, on the same test set and vocabulary.', key=True))}
-<h3>Why logs: underflow</h3>
-<p>A double precision number cannot hold values below about 10⁻³⁰⁸. A test set of 1,000 words with average probability 0.001 has P = 10⁻³⁰⁰⁰, which becomes exactly 0. Its log₁₀ is simply −3000, no problem at all. Toolkits add log probabilities for this reason.</p>
+<h3>When numbers become too small for the computer</h3>
+<p>There is a practical reason why nobody really multiplies here.</p>
 {code('underflow')}
-<h3>The WSJ table</h3>
+<p>A thousand words, each with a chance of one in a thousand. As a number this is a nought, a point and then almost three thousand noughts. The computer can&rsquo;t store that. It writes down 0. And from then on every sentence is equally impossible. If you add up the logarithms instead, there is just −3000. A perfectly harmless number.</p>
+<h3>A famous table</h3>
 {table(['Model', 'Perplexity', 'Bits per word'], [['Unigram', '962', '9.91'], ['Bigram', '170', '7.41'], ['Trigram', '109', '6.77']])}
-<p>Trained on 38 million words of the Wall Street Journal and tested on 1.5 million (Jurafsky and Martin). Each extra word of context cuts the effective number of choices. The gains shrink, and on finite data they eventually reverse: a 6-gram has so many unseen histories that, without very good smoothing, test perplexity rises again.</p>
+<p>These numbers are in practically every textbook. Three models learned from 38 million words from a business newspaper. The first remembers nothing and is at a loss in front of 962 doors. The second remembers one word, 170. The third two words, 109. The first word of memory helps enormously, the second still helps, but much less. And if you go on, at some point it turns round. With five words of memory almost everything that comes along has never been there before.</p>
 <h3>Three rules from class</h3>
-<ul>
-<li><b>Never train on the test set.</b> An MLE model trained on the test sentence gives it the highest probability any model of its kind can, so its perplexity says nothing about new text. Tuning λ or k on the test set is the same cheating. Use a dev set.</li>
-<li><b>Compare perplexities only with identical vocabularies.</b> The professor flagged this as a likely exam question. A model that maps most words to &lt;UNK&gt; finds the text easy because the task changed.</li>
-<li><b>Report everything.</b> Log probability, PP and PP1, the number of words, sentences and OOVs.</li>
-</ul>
+<p>First: never test on what was learned from. You give the pupils the exam questions together with the answers a week beforehand, and lo and behold, all of them get full marks. You have learned nothing about them. This also applies when you turn a control until the test looks good. For turning there is a third heap of its own, called dev. The test is opened exactly once, at the very end.</p>
+<p>Second: compare only if both know the same words. The professor hinted that this could come up in the exam, and the reason is a nice trick.</p>
 {code('lazy')}
 {steps('The vocabulary trick in numbers', [
     'A lazy model keeps only Sam and &lt;/s&gt;. I, am, do and like all become &lt;UNK&gt; with count 5 + 2 + 2 + 3 = 12.',
     'S1 becomes Sam &lt;UNK&gt; &lt;UNK&gt; &lt;UNK&gt; &lt;UNK&gt; &lt;/s&gt;, so P = (5/22)(12/22)⁴(5/22) = 0.00457.',
     eq('PP = 0.00457<sup>−1/6</sup> = 2.45, lower than the honest unigram\'s 5.58'),
     'Yet the lazy model cannot tell I from like. The lower number comes from the easier task, not a better model.'])}
+<p>This model is lazy. It only knows &ldquo;Sam&rdquo; and the end. For everything else it says &ldquo;some word or other&rdquo;. And it gets a perplexity of 2.45, while the honest one had 5.58. It has cheated, but not by calculating wrongly. It has made the task easier. If I ask you what the weather will be like tomorrow, and you say &ldquo;some sort of weather&rdquo;, you will be right.</p>
+<p>Third: write everything down. How many words, how many sentences, how many unknown ones, both perplexities. Then somebody else can check it.</p>
 {scene('a spelling app update', '<p>An app team reports that the new keyboard model has perplexity 40 against the old one\'s 65. Before celebrating, the reviewer asks two questions. Were both scored on the same held out messages? Do both use the same vocabulary and tokeniser? If the new model splits words into smaller pieces, its perplexity is per piece, and the two numbers measure different things.</p>')}
+<p>In this scene the reviewer asks exactly the right two questions. If one model counts whole words and the other small pieces, it is like comparing litres with gallons. The small number doesn&rsquo;t win.</p>
 ''', kw=['extrinsic evaluation', 'intrinsic evaluation', 'likelihood', 'underflow', 'log probability', 'WSJ', 'test set', 'dev set', 'vocabulary', 'comparability'])
 
 K.lesson('crossent', 'Perplexity as cross entropy', f'''
-<p>What a model measures on test data is not the true entropy of the language but a cross entropy: the average surprise of real text under the model's probabilities.</p>
+<h3>The best possible weather forecaster</h3>
+<p>There is a forecaster who is as good as anybody could be. They know everything that can be known. If they say 70 percent rain, it rains on 70 of 100 such days. Are they still surprised sometimes? Yes. On the other 30. Nobody can take this remainder away from them, because the weather isn&rsquo;t decided yet.</p>
+<p>It is the same with language. Even somebody who knew everything about English couldn&rsquo;t always say what comes next. You can always say something different from what was expected. This is the remainder that no model can get below.</p>
+<p>What you measure on a test is therefore made up of two parts. The one is this unavoidable part. The other is what your model does wrong on top of it.</p>
 {fxs(
     fx('Test set cross entropy', '<i>Ĥ</i> = −' + frac('1', '<i>N</i>') + ' log₂ m(<i>w</i>₁ … <i>w<sub>N</sub></i>) ≈ <i>H</i>(<i>p</i>, m) = <i>H</i>(<i>p</i>) + <i>D</i>(<i>p</i> ‖ m)', 'For long text this tends to the cross entropy of the truth p with the model m.', key=True))}
+<p>The second part is familiar to you. It is the waste from chapter 3.3, the packing list for the wrong country. It is never negative. So the measured number is always too high, and never too low.</p>
 {steps('Problem F8: perplexity can never beat the truth', [
     'True next word distribution p = (0.5, 0.25, 0.25). The model q is uniform, 1/3 each.',
     'H(p) = 0.5 × 1 + 2 × 0.25 × 2 = 1.5 bits, so the best possible perplexity is 2<sup>1.5</sup> = 2.828.',
     'H(p, q) = −Σ p log₂ (1/3) = log₂ 3 = 1.585 bits, so the model\'s perplexity is 3.',
     eq('KL = 1.585 − 1.5 = 0.085 bits ≥ 0, by Gibbs\' inequality'),
     'Test perplexity estimates 2<sup>H(p,q)</sup> ≥ 2<sup>H(p)</sup>. The gap is the KL divergence from chapter 3.3.'])}
-<h3>How do people predict each other?</h3>
-<p>Students answered "context, shared interest, past conversations". Underneath that, the professor said, we speak the same language, and language is built from predictable units: short frequent words, "the" followed by a noun. As context grows, the number of plausible next words falls for both speaker and listener. Psycholinguists find that reading time grows roughly in line with surprisal (Hale 2001, Levy 2008, Smith and Levy 2013), which suggests the listener runs something like a language model.</p>
+<p>In the example the truth has one half, one quarter, one quarter. Whoever knows this has 2.828 doors in front of them. The model believes that all three are equally likely, so it has 3. The difference looks small, 0.085 bits. But the model can&rsquo;t make it good by luck, not with a long text. If somebody comes along with a perplexity below the possible one, then they haven&rsquo;t found a miracle but a mistake. Usually the test text has slipped into the training text.</p>
+<h3>Who is predicting whom here</h3>
+<p>In class the question was asked how people actually manage to finish each other&rsquo;s sentences. &ldquo;Because they know each other.&rdquo; &ldquo;Because they&rsquo;re interested in the same thing.&rdquo; &ldquo;Because they&rsquo;ve talked before.&rdquo; All of this is right. But underneath there is something else: they speak the same language, and a language is made up of parts that can be foreseen.</p>
+<p>Researchers have looked at people&rsquo;s eyes while they were reading. At words that nobody would expect the eyes stay longer. And the time goes up fairly evenly with the number of bits. This was measured by several groups between 2001 and 2013. So something seems to be running in your head while you read that has to be very like a language model. You guess ahead, and where you have guessed wrongly you stumble.</p>
 {note('Adding another source of information, such as tone of voice or a facial expression, can only lower conditional entropy on average: H(Y | X, Z) ≤ H(Y | X). Sarcasm is the classic case where the text misleads and the voice resolves it.', 'tip')}
+<p>The tone of voice is a second clue. &ldquo;That went really well.&rdquo; On paper this is praise. With a sigh in front of it, it isn&rsquo;t. More clues make it easier to guess on average, and this is why jokes in emails so often go wrong. There a clue is missing.</p>
 {ladder(
     '<p>Perplexity says how many words the model is effectively choosing between at each step. Smaller is better.</p>',
     '<p>PP = 2<sup>Ĥ</sup> = P<sup>−1/N</sup>. ppl counts &lt;/s&gt;, ppl1 does not. Compare only on the same test set and vocabulary, after tuning on a dev set.</p>',
     '<p>Test perplexity is the exponential of cross entropy, which equals entropy plus KL, so it bounds the true entropy from above. Minimising it is maximum likelihood. Per token perplexities of models with different tokenisers must be converted to bits per character before comparing.</p>',
     '<p>Perplexity correlates imperfectly with downstream quality, especially for large models. Research studies calibration, bits per byte across tokenisers, test set contamination in web scale training data, and surprisal as a predictor of human reading times.</p>')}
+<h3>A second example: the ferryman on the Douro</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>In Peso da Régua on the Douro, Lurdes sells tickets for the boat to Pinhão. Next to her sits her cousin Amílcar, who has been retired for a year and is bored. He has thought up a game. For everybody who comes to the counter, he guesses beforehand what they are going to say.</p>
+<p>But he doesn&rsquo;t simply say one thing. That would be too easy, thinks Lurdes, because then he would only have to say &ldquo;two returns&rdquo; every time. He has to share out ten beans. If somebody comes with a rucksack, he puts six on &ldquo;one single&rdquo;, three on &ldquo;one return&rdquo; and one on &ldquo;where are the toilets&rdquo;. Then the person speaks, and Lurdes writes down how many beans were on it.</p>
+<p>After a week they have two long lists. On some days there are nearly always six or seven beans on it. On market day it is more like two. &ldquo;Today they&rsquo;re all mad,&rdquo; says Amílcar. &ldquo;Or you don&rsquo;t know them,&rdquo; says Lurdes. On market day people from the villages come, and he has never sat here on a market day before.</p>
+<p>Then his grandson Tiago joins in. After two days he has much better numbers. Amílcar is annoyed. He looks at it closely. The boy only ever makes two heaps. &ldquo;Buys something&rdquo; and &ldquo;doesn&rsquo;t buy anything&rdquo;. On the first there are always nine beans, and nearly always he is right. &ldquo;That doesn&rsquo;t count,&rdquo; says Amílcar. &ldquo;Why not? I&rsquo;ve got more beans on it.&rdquo; &ldquo;Because you haven&rsquo;t said anything.&rdquo;</p>
+<p>They argue until Lurdes makes a rule. Everybody has to use the same twelve answers, which are on a piece of cardboard, and only the ones who come after lunch count. In the morning you may practise. From that day on Amílcar is ahead again.</p>
+<p>But he never gets to ten beans. In September he asks Lurdes how many she would manage. She has been sitting here for nineteen years. She tries it for one afternoon. Seven and a bit. &ldquo;That&rsquo;s not much more than me.&rdquo; &ldquo;No,&rdquo; she says. &ldquo;The rest they don&rsquo;t know themselves until they&rsquo;re standing here.&rdquo;</p>
+<h3>A wrong belief: with half the perplexity the model is twice as good</h3>
+<p>It would be nice to have such a rule, but it doesn&rsquo;t exist. From 200 to 100 one bit has been saved per word. Whether this makes a translation better can&rsquo;t be read off from it. There are models with a lower perplexity that people like less when talking to them, for example because they have learned to predict spelling mistakes well. And a number without the text it was measured on says nothing at all. &ldquo;Our model has perplexity 20&rdquo; is like &ldquo;our car needs 5&rdquo;. The first question must always be: of what, and on which road?</p>
+<h3>What you should take with you</h3>
+<p>Perplexity is the average number of doors in front of which a model is standing. You add up the surprises, divide by the number of words and raise two to the power of the result. SRILM gives you two of them, once with the ends of the sentences and once without. Small is good, but only if both models have the same test text and the same words. And below the entropy of the language nobody gets, not even with the best model in the world.</p>
+<p>Something for today: play the bean game. Take any book, cover the next word and share out ten beans on what might come. Do this for twenty words. The number of beans on the right word, divided by ten, is your chance. Then work out your own perplexity.</p>
 ''', kw=['cross entropy', 'KL divergence', 'upper bound', 'true entropy', 'human prediction', 'surprisal theory', 'reading time'])
 
 # ---------------------------------------------------------------- quiz
