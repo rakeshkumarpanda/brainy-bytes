@@ -78,16 +78,24 @@ print("close to 0 -> blue, close to 1 -> red")
 '''
 
 K.lesson('neuron', 'A neuron: weigh, add, squash', f'''
-<p>The lecture moves from one input to two. Each flower has a length and a width, and is red (type 1) or blue (type 0). A mystery flower of length 4.5 and width 1 has an unknown colour. A neuron answers with a number between 0 and 1.</p>
+<h3>Should we go to the beach today</h3>
+<p>It is Saturday morning. Your family is deciding whether to go to the beach. The sun counts a lot. The wind counts a bit, and against it. Whether there is petrol in the car isn&rsquo;t so important, you could take the bus. Everybody says something, somebody adds it up in their head, and at the end it says: &ldquo;I&rsquo;d say yes. Fairly sure.&rdquo;</p>
+<p>This is a neuron. Several things go in. Each has its own weight, some speak for it and some against it. You add up. And at the end you turn it into an answer between a clear no and a clear yes.</p>
+<p>In the lecture it is about flowers. For each one somebody has measured how long and how wide the petals are, and written down whether it is red or blue. Then there is one more flower, 4.5 long and 1 wide. Somebody has forgotten to write down the colour. What was it?</p>
 {fxs(fx('One neuron with two inputs', 'NN(m₁, m₂) = σ(<i>w</i>₁m₁ + <i>w</i>₂m₂ + <i>b</i>)', 'Multiply each input by its weight, add the bias, then squash with the sigmoid σ.', key=True),
      fx('Sigmoid', 'σ(z) = ' + frac('1', '1 + e<sup>−z</sup>'), 'Maps any real number into (0, 1). σ(0) = 0.5.', key=True))}
+<p>First the weighing: the length times its weight, the width times its weight, plus a basic mood, the bias. That is the straight line from the last chapter, only with two inputs instead of one. New is the letter in front of it, sigma. It takes the sum, which might be 12 or −7, and presses it between 0 and 1.</p>
 {table(['length', '3', '2', '4', '3', '3.5', '2', '5.5', '1', '4.5'], [['width', '1.5', '1', '1.5', '1', '0.5', '0.5', '1', '1', '1'], ['type', '1', '0', '1', '0', '1', '0', '1', '0', '?']])}
+<p>Look at the eight flowers for a moment without calculating. Do you see something? The red ones, with a 1 at the bottom, tend to be longer. 3, 4, 3.5, 5.5. The blue ones are 2, 3, 2, 1. There is one place where it gets tight: two of them are exactly 3 long, one red, one blue. There the width decides it. Your eye has just been trained.</p>
 {steps('Slide example: NN(2, 1) with w₁ = 0.5, w₂ = 0.2, b = 0.3', [
     'Weighted sum z = 0.5 × 2 + 0.2 × 1 + 0.3 = 1.5.',
     'σ(1.5) = 1 ÷ (1 + e<sup>−1.5</sup>) = 1 ÷ 1.2231.',
     eq('NN(2, 1) = 0.8176, about 0.82'),
     'But the flower (2, 1) is blue, type 0. These starting weights are wrong, which is why we must train.'])}
+<p>Before the numbers come, think for a moment about what a weight means. A large positive one says: the more of this, the more red. A negative one says: the more of this, the more blue. A weight near 0 says: I don&rsquo;t care about this. If you show somebody a trained neuron and they know nothing about flowers, they could read from it which measurement matters and in which direction. With a single neuron you can really look inside. With millions of them this is no longer possible, and it is one of the big open questions today.</p>
+<p>The neuron begins with weights that somebody has simply made up. 0.5, 0.2 and 0.3. For the flower that is 2 long and 1 wide it gets 1.5, and pressed together 0.82. &ldquo;Rather red,&rdquo; it says. But the flower is blue. This isn&rsquo;t bad. It hasn&rsquo;t learned anything yet.</p>
 {code('forward')}
+<p>The program asks for three flowers, and the neuron says &ldquo;red&rdquo; every time, louder and louder. With these weights practically everything is red to it. It is like somebody who says &ldquo;Let&rsquo;s go to the beach!&rdquo; to everything, even in a hailstorm. In order for that to change, somebody has to turn the weights.</p>
 {ladder(
     '<p>A neuron is a tiny voting machine. Each input gets a vote strength (the weight). It adds the votes and then says "how sure am I" as a number from 0 to 1.</p>',
     '<p>One sigmoid neuron is logistic regression: a linear score z = <b>w</b>·<b>x</b> + b followed by σ. Its output is read as P(class 1 | x), and the decision boundary σ(z) = 0.5 is the straight line z = 0.</p>',
@@ -96,39 +104,78 @@ K.lesson('neuron', 'A neuron: weigh, add, squash', f'''
 ''', kw=['neuron', 'sigmoid', 'logistic regression', 'weights', 'flowers'])
 
 K.lesson('why', 'Why the sigmoid, and where to draw the line', f'''
-<p>A plain linear score can be any number from −∞ to +∞. A value like 12 or −7 has no probabilistic meaning and no natural cutoff. The sigmoid fixes that: it squeezes the score into (0, 1), so we can read it as a probability and use 0.5 as the cutoff.</p>
+<h3>A thermometer without an end</h3>
+<p>Suppose somebody asks you how sure you are that it will rain today. &ldquo;Twelve,&rdquo; you say. Twelve what? Out of what? With &ldquo;90 percent&rdquo; anybody can do something. With twelve nobody can.</p>
+<p>The weighted sum is such a twelve. It can be anything, a thousand or minus three. So you need a translator that turns any number into something between 0 and 1. It should do that gently. Large numbers become nearly 1, very negative ones nearly 0, and in the middle, where you aren&rsquo;t sure, a small difference should make a big effect.</p>
+<p>That is precisely the shape of the sigmoid. It looks like an S that somebody has pulled apart sideways. At 0 it is at exactly one half.</p>
 {fxs(fx('Decision rule', 'class 1 if σ(z) ≥ 0.5, which is the same as z ≥ 0', 'The boundary is the line <i>w</i>₁·length + <i>w</i>₂·width + <i>b</i> = 0.'),
      fx('Inverse of the sigmoid (logit)', 'z = ln ' + frac('p', '1 − p'), 'p = 0.8 needs z = ln 4 = 1.386.'),
      fx('Symmetry', 'σ(−z) = 1 − σ(z)', 'Used again in negative sampling.'))}
+<p>The first line is practical. If it is only about red or blue, you don&rsquo;t have to press anything together. Is the sum above 0? Then red. The second goes the other way: if you want to be 80 percent sure, how large does the sum have to be? 1.386. The third says that the S is the same on both sides. If you are 80 percent sure of a yes at 1.386, then at minus 1.386 it is 20 percent.</p>
 {viz('flowers')}
+<p>There are red and blue dots, and behind them a shading that says what the neuron would answer everywhere. The line between them is where it doesn&rsquo;t know. With the made-up weights nearly the whole picture is red. Turn the controls, and the line turns with them. Then switch to training and give it 10,000 steps. The line moves between the two groups, and the mystery flower is now deep in the red. Move it to a length of 2.6. It is now right on the border, and the neuron says about half. This isn&rsquo;t a fault. It is honest.</p>
 {table(['Output', 'Reading'], [['0.92', 'very likely red'], ['0.5', 'cannot tell, on the boundary'], ['0.08', 'very likely blue']])}
+<p>Take a sheet of paper and draw the eight flowers on it, length to the right, width upwards. Then take a ruler and look for the position at which all the red ones are on one side and all the blue ones on the other. It works, but there isn&rsquo;t much room between them. Everything that the training does is to look for this position of the ruler. The three numbers w1, w2 and b are nothing other than the way in which you would tell somebody on the phone how your ruler is lying.</p>
+<p>It is important to notice that a single neuron can only ever draw a straight line. However long you train it. If the blue ones were in the middle and the red ones in a ring around them, it would never get it right. For this you need several, one behind the other, and something in between that bends. This is the next chapter.</p>
 {scene('spam filter', '<p>An email filter adds up weighted clues: the word "free", a strange sender, many links. The sigmoid turns the total into "92 percent spam". The filter only moves the mail when the number passes a threshold, and that threshold can be moved to make it stricter or more relaxed.</p>')}
+<p>You can see from the spam filter why the number is worth more than the answer. &ldquo;92 percent&rdquo; can be treated differently from &ldquo;51 percent&rdquo;. If you were only told &ldquo;spam&rdquo;, you would have to believe it.</p>
+<p>It is also worth thinking about who decides on the threshold. The neuron says how sure it is. What you do with it is your business. At the smoke detector you would like to be woken up even at 10 percent. For a letter saying that somebody has won a million, you would like to have 99.9 percent before you quit your job. The same number, different consequences. A machine that only says yes or no has taken this decision away from you without telling you.</p>
 {note('The 0.5 threshold is a choice, not a law. A cancer screening test may use 0.2 to miss fewer cases. Changing the threshold moves the decision line without retraining.', 'tip')}
 ''', kw=['decision boundary', 'threshold', 'logit', 'probability', 'classification'])
 
 K.lesson('backprop', 'Backpropagation is the chain rule', f'''
-<p>To train, the notebook picks a random flower, predicts, measures the squared cost and nudges w₁, w₂ and b downhill. The slope of the cost with respect to each weight comes from the chain rule, one link at a time. The notebook names every link, and so do we.</p>
+<h3>Whose fault was the salty soup</h3>
+<p>The soup is too salty. Whose fault is it? At the end the head chef tasted it and said &ldquo;still a bit more&rdquo;. Before that the assistant put in the stock cube. And the person who did the shopping bought the salty cubes. You go backwards from the plate to the shop and ask at every station: how much did you contribute?</p>
+<p>This going backwards is called backpropagation. The word sounds like high technology. But it is the bicycle from the last chapter with a few more cogwheels.</p>
+<p>First you go forwards: length and width in, weighing, pressing, and a prediction comes out. You compare it with the truth. Then you go back. How does the mistake change with the prediction? How the prediction with the sum? How the sum with each of the weights? Multiply.</p>
 {fxs(fx('The three links', frac('∂cost', '∂w₁') + ' = ' + frac('∂cost', '∂pred') + ' · ' + frac('∂pred', '∂z') + ' · ' + frac('∂z', '∂w₁') + ' = 2(pred − target) · σ′(z) · length', 'For w₂ the last link is width, for b it is 1.', key=True),
      fx('Slope of the sigmoid', 'σ′(z) = σ(z)(1 − σ(z))', 'Largest at z = 0, where it is 0.25. Called sigmoid_p in the notebook.', key=True))}
+<p>In the first box there are the three links. Only the last one is different for each weight. For the one on the length it is the length itself. For the one on the width the width. For the bias a 1, because it doesn&rsquo;t care about the flower. This makes sense. If the petal is 5 long, then the weight on the length had a big say in the result, and so it gets a big part of the blame.</p>
+<p>The second box is the slope of the S. It is steepest in the middle, a quarter there. At the edges it is almost flat. A neuron that is already very sure is hard to talk round. Keep this in mind, it will become a problem later.</p>
 {steps('Worked step on the blue flower (2, 1) with η = 0.1', [
     'Forward: z = 1.5, pred = 0.8176, cost = (0.8176 − 0)² = 0.6684.',
     'dcost/dpred = 2 × 0.8176 = 1.6351. dpred/dz = 0.8176 × 0.1824 = 0.1491.',
     'dcost/dz = 1.6351 × 0.1491 = 0.2439. dcost/dw₁ = 0.2439 × 2 = 0.4878.',
     eq('w₁ ← 0.5 − 0.1 × 0.4878 = 0.4512. w₂ and b also drop, and the next prediction is lower')])}
 {code('backprop')}
+<p>Follow this with your finger, it is the whole of machine learning in ten lines. The flower is blue, so the target is 0. The neuron says 0.82. The cost is 0.67. Go backwards: 1.635 times 0.149 is 0.244. That is the blame for the sum. For the first weight times 2, because the petal is 2 long. For the second times 1. For the bias times 1. Then everything a tenth of it in the opposite direction.</p>
+<p>The new weights are 0.4512, 0.1756, 0.2756. Ask the same flower again: 0.79 instead of 0.82. It has got better. Only a tiny little bit. This has to be done ten thousand times.</p>
 {note('Do not forget the σ′(z) link. Without it you are differentiating a straight line, not a neuron.', 'warn')}
 {note('A typical question gives ŷ = σ(wx + b) or tanh(wx + b), one data point and the cost, and asks for ∂L/∂w, the predicted value, and the direction w moves.', 'exam')}
+<p>Notice one thing about the way of calculating. The first two links are the same for all three weights. You only need to work them out once, 0.2439, and then multiply by 2, by 1 and by 1. In a large network it is the same. The blame that has arrived at one layer is used for all the weights of this layer and then passed on to the one before. This is why going backwards costs hardly more than going forwards. If you had to work it out again from the beginning for each weight, nobody could ever have trained a large network.</p>
+<p>The first note names the commonest mistake. You write down the 2 times the error and the x, and forget the thing in between. That is as if you left out the small cogwheel on the bicycle. The chain is hanging in the air.</p>
 ''', kw=['backpropagation', 'chain rule', 'sigmoid derivative', 'sigmoid_p', 'update rule'])
 
 K.lesson('notebook', 'The flowers notebook, line by line', f'''
-<p>The class notebook trains the neuron for 10,000 steps, each on one random flower, with learning rate 0.1. Every 100 steps it adds the cost over all eight flowers to a list so that you can plot it going down. After training the mystery flower scores 0.9917: red.</p>
+<h3>Ten thousand flowers later</h3>
+<p>A child who is learning to ride a bicycle doesn&rsquo;t get a lecture about balance. It falls over, gets up, tries again. And each time it does something slightly different. After an afternoon it can do it, and it can&rsquo;t tell you how.</p>
+<p>This is what the notebook from class does. It draws one of the eight flowers at random. The neuron guesses. It compares. It turns three numbers a tiny little bit. Then the next flower. Ten thousand times. On your computer it takes about as long as it takes you to read this sentence.</p>
 {listing(NB_SRC, '0.9917291708851436\nclose to 0 -> blue, close to 1 -> red', title='flowers 1.ipynb, the training cells (numpy and matplotlib parts trimmed)', cap='Output recorded in the class notebook')}
+<p>Read through the program and look for what you already know. At the top the S and its slope. Then three random numbers for the start. Then the loop. In it there are exactly the lines from the last lesson: forwards, cost, the three links, turning. There is nothing else in it. At the end it asks about the mystery flower.</p>
+<p>0.9917. Red, and it is very sure.</p>
 {steps('What each part does', [
     'np.random.randn() gives each weight a random start, so every run begins somewhere different.',
     'One random flower per step is stochastic gradient descent: cheap, noisy steps that still head downhill on average.',
     'The cost list is only for watching. It plays no part in the updates.',
     'The final picture colours a 20 × 20 grid by the prediction. The colours split along the straight line where z = 0.'])}
+<p>The starting numbers are random, too. If you start the program twice, you get slightly different weights at the end, but both times the mystery flower is red. This is reassuring. If it were red one time and blue the next, you should trust neither. A good way of checking a result is therefore to let it run five times with different beginnings and to look at whether the answer stays the same.</p>
+<p>One thing in this is odd. It only ever looks at one flower at a time. Wouldn&rsquo;t it be better to look at all eight before turning anything? For eight that would be possible. For eight thousand million sentences it isn&rsquo;t. If you ask only one, you get a rather vague direction. Sometimes even a wrong one. But it costs almost nothing, and on average it goes downhill. This is called stochastic gradient descent, and stochastic just means &ldquo;with chance in it&rdquo;. In practice you take a small handful each time.</p>
+<p>The list with the costs is only there for you. You draw it as a curve in order to see whether it is going down. The neuron doesn&rsquo;t know anything about it. It is as with the marks on the door frame that show how tall a child is getting. The child doesn&rsquo;t grow because of them.</p>
 {deep('squared error against cross entropy for a sigmoid', '<p>With squared error the gradient is 2(σ − y)σ(1 − σ)x. If the neuron is confidently wrong, for example σ = 0.001 when y = 1, the factor σ(1 − σ) is about 0.001 and learning almost stops. With binary cross entropy L = −[y ln σ + (1 − y) ln(1 − σ)] the σ′ term cancels and the gradient is simply (σ − y)x, strong exactly when the mistake is big. That is why classification layers use cross entropy, and why the RNN chapters do too.</p>')}
+<p>This box is about the edges of the S. If the neuron is completely sure and completely wrong, it is on the flat part. There the slope is nearly 0, and it hardly learns anything, just when it would have most to learn. With a different way of measuring the mistake, cross entropy from chapter 3.3 of the first section, this bit cancels out. Then the rule is simply: the more wrong, the more it turns. This is why everybody uses it for such tasks today.</p>
+<h3>A second example: the melon scales of Oaxaca</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>At the market in Oaxaca, Fidencia sells melons. Her granddaughter Itzel is supposed to learn how you can tell whether one is ripe without cutting it open. &ldquo;You knock on it,&rdquo; says Fidencia. &ldquo;And you lift it.&rdquo; If it sounds hollow, that is good. If it is heavy for its size, that is good too.</p>
+<p>Itzel makes it more exact. For the sound she gives points from 0 to 5, for the weight as well. Then she says how sure she is, from 0 to 100. And then they cut it open. That is the best part.</p>
+<p>On the first day she says &ldquo;80&rdquo; for nearly every melon. She likes melons. The third one is as pale as a turnip inside. &ldquo;What did you hear?&rdquo; asks her grandmother. &ldquo;Four points.&rdquo; &ldquo;And the weight?&rdquo; &ldquo;One.&rdquo; &ldquo;And you said 80.&rdquo; So the sound had told her the wrong thing, or she had believed it too much. The weight had been right. She decides to listen a little less to the sound. Only a little, because it was just one melon.</p>
+<p>The next one: sound two, weight four. &ldquo;50,&rdquo; says Itzel. Dark red and sweet. So the weight counts even more.</p>
+<p>After three weeks she has cut open sixty melons, and she isn&rsquo;t allowed to eat any more for the time being. The knocking she now uses only when the weight doesn&rsquo;t tell her anything. She couldn&rsquo;t say why. Her hand has got used to it.</p>
+<p>Then an uncle brings melons from the coast. They are a different kind, small and very heavy. &ldquo;95,&rdquo; says Itzel, &ldquo;95, 95.&rdquo; Not one of them is ripe. She stands there with the knife and can&rsquo;t believe it. Three times completely sure and three times completely wrong. &ldquo;Now you&rsquo;ll have to learn it all over again,&rdquo; says her uncle. &ldquo;No,&rdquo; says Fidencia. &ldquo;Only from now on.&rdquo; She puts the first of the small ones in front of her. &ldquo;Knock.&rdquo;</p>
+<h3>A wrong belief: an artificial neuron is a small copy of a nerve cell</h3>
+<p>The name comes from the 1940s, when people were enthusiastic about it. A real nerve cell receives signals from thousands of others and fires when it gets to be too much for it. That is where the idea came from. But a real cell has a rhythm, gets tired, changes its connections, is swimming in chemistry. Ours is one line of arithmetic: multiply, add, press. Nobody has ever found anything in a brain that goes backwards and shares out the blame with the chain rule. Whoever says that a machine thinks &ldquo;like a brain&rdquo; is being misled by a word.</p>
+<h3>What you should take with you</h3>
+<p>A neuron weighs several things, adds them up and presses the result between 0 and 1. The S in it turns any number into &ldquo;how sure am I&rdquo;. A single one can only separate with a straight line. In training you go forwards, compare, and then go back link by link and ask each weight how much it contributed. Then it is turned a little. One random example at a time, ten thousand times over.</p>
+<p>Something for today: make a small neuron for a decision in your everyday life. Take three things that speak for or against it, and give each a weight between −5 and 5. Work it out for a few days in the evening and compare it with what you really wanted. Then change the weights, but only by a little.</p>
 ''', kw=['notebook', 'stochastic gradient descent', 'training loop', 'mystery flower', 'cross entropy'])
 
 # ---------------------------------------------------------------- quiz
