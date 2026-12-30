@@ -823,7 +823,7 @@
     ],
     tips: [
       { t: 'The slide example "where" with n = 3 to 6. The trigram <her> of "her" is different from the trigram her inside "where", thanks to the marks.', set: { word: 'where', lo: 3, hi: 6, other: 'her' } },
-      { t: 'The fastText slide "playing" with trigrams only. The suffix ing> is shared with every -ing word.', set: { word: 'playing', lo: 3, hi: 3, other: 'running' } },
+      { t: 'The fastText slide "playing" with trigrams only. The pieces ing and ng> are shared with every -ing word.', set: { word: 'playing', lo: 3, hi: 3, other: 'running' } },
       { t: 'cat against cats: most pieces are shared, so their vectors start out close even if cats was rare.', set: { word: 'cats', lo: 3, hi: 4, other: 'cat' } },
       { t: 'An unseen word such as "catsy" still gets a vector from its pieces. Word2vec would have nothing for it.', set: { word: 'catsy', lo: 3, hi: 4, other: 'cats' } }
     ],

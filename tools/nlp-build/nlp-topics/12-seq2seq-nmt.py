@@ -107,7 +107,7 @@ K.lesson('uses', 'Seq2seq is versatile', f'''
     'A tree can be written with brackets: (S (NP John) (VP has (NP a dog))).',
     'Treat every bracket and label as a token.',
     eq('The decoder writes the tree token by token, so a seq2seq model can parse')])}
-<p>The third line of the table is the most surprising. A tree isn&rsquo;t a row, is it? But in chapter 5.5 you wrote a tree with brackets. That is a row. So the machine can write trees, one bracket after another. It doesn&rsquo;t know that it is drawing a tree. And it has to make sure by itself that every bracket is closed again, nobody helps it with that.</p>
+<p>The third line of the table is the most surprising. A tree isn&rsquo;t a row, is it? But in chapter 5.5 of the first section you wrote a tree with brackets. That is a row. So the machine can write trees, one bracket after another. It doesn&rsquo;t know that it is drawing a tree. And it has to make sure by itself that every bracket is closed again, nobody helps it with that.</p>
 <p>This trick, writing something as a row of signs, is the reason why the large models of today can do so much. A table, a chess game, a piece of music, a program: everything can be written in a row.</p>
 {note('Encoder and decoder do not need to be RNNs. The encoder can be a CNN over an image (image captioning) and both can be transformers.', 'tip')}
 <p>The two halves don&rsquo;t have to be made of the same stuff. If you put a network for pictures on the left, you have a machine that writes a caption under a photo. The decoder doesn&rsquo;t care where the notebook comes from.</p>
