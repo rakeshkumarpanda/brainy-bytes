@@ -40,7 +40,7 @@ If one of them is missing, ask for it before you begin. Somebody who tests witho
 
 [[viz]]
 
-Now it's your turn. The rule is simple: the name must have exactly five letters and the password too. Type in "Dinga" and "Ranii" and press OK. That works. Most beginners stop here. But you know nothing yet except that the right thing works. So go on: four letters, six letters, a digit in the middle, a space, nothing at all. Look at the log below it closely each time. In one place the application lets somebody in whom it ought to have turned away. That is your first bug.
+Now it's your turn. The rule is simple: the name must have exactly five letters and the password too. Type in "Dinga" and "Ranii" and press OK. That works. Most beginners stop here. But you know nothing yet except that the right thing works. So go on: four letters, six letters, a digit in the middle, a space, nothing at all. Look at the log below it each time. This version does it right: it turns every wrong value away and says why. Check the message as well, because "exactly 5 letters" helps a customer, and "Error 17" would not. Further down you will meet a version that lets one of these values in.
 
 [[tip]]
 
