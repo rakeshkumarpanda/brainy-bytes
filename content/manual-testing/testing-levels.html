@@ -1223,7 +1223,7 @@ h2 .vx-say{flex:none}
 <tr><td>Chat with an offline user</td><td>The user's inbox</td></tr>
 </table></div></div>
 <p>Notice in this table that one action often leads to two places. If you send a mail, it must arrive in the inbox of the other person, and at the same time a copy must lie in your own sent items. Many people only look in one. The mistake is in the other.</p>
-<ul class="txt"><li>Functional testing comes first: each module must work on its own.</li>
+<ul><li>Functional testing comes first: each module must work on its own.</li>
 <li>You must know how data flows between modules, and test module by module in order.</li>
 <li>Integration testing applies only where data actually flows. Help and logout, for example, have no integration test.</li></ul>
 <p>Then there is an example that every tester should know, because it shows how a page can lie without meaning to:</p>
@@ -1283,7 +1283,7 @@ h2 .vx-say{flex:none}
 <p>A family is moving into a holiday flat. The father wants to unpack the suitcases straight away. The mother turns on the tap, presses the light switch and looks at whether the bed is there. Two minutes. There is no water. They ring the landlord before a single jumper is lying in the wardrobe. If they had unpacked first, they would have packed everything up again in the evening.</p>
 <p>This is a smoke test. As soon as a new version has arrived, you check the few things without which everything else is pointless, each with a single simple attempt. If one of them fails, the version goes back. Nobody begins with the details.</p>
 <div class="viz" data-viz="smokesim"></div>
-<p>Play it through and compare both teams day by day. Team B tries everything briefly on day one and finds that Compose is broken. The developer has two calm days for the repair, and in the meantime the team tests Login, Home and Help. Team A begins thoroughly with Login. It doesn&rsquo;t notice until day five. Then it sits idle for two days, while the developer hurries. In the end team B is finished on day nine and team A only later. Both have done the same work. Only the order was different.</p>
+<p>Play it through and compare both teams day by day. Team B tries everything briefly on day one and finds that Compose is broken. The developer has two calm days for the repair, and in the meantime the team tests Login, Home and Help. Team A begins thoroughly with Login. It doesn&rsquo;t notice until day five. Then it sits idle for two days, while the developer hurries. In the end team B is finished on day nine, when team A still has a module to go. Both have done the same work. Only the order was different.</p>
 <div class="grid2"><div class="box"><h4>Why it is called smoke</h4><p>Smoke comes before fire. A quick check catches the first sign of a serious problem.</p></div>
 <div class="box"><h4>When</h4><p>On every new build, and whenever a build is installed somewhere new: the test server, the UAT server and production (in front of the customer, using a customer login).</p></div></div>
 <div class="tw"><div class="tw"><table class="jt"><tr><th>Formal smoke testing</th><th>Informal smoke testing</th></tr>
@@ -1302,10 +1302,10 @@ h2 .vx-say{flex:none}
 <h3>Grandson Emil and the new radio</h3>
 <p>The grandparents have a new radio. They have read the instructions and use it as it says there. Then Emil comes to visit, who is four. He presses two buttons at the same time. He turns the knob while it is searching for a station. He pulls out the plug and puts it back in. After five minutes the radio is speaking Danish, and nobody knows how to get it back again. Emil has found something that wasn&rsquo;t in any set of instructions.</p>
 <p>Ad hoc testing is testing like Emil. Without a plan, criss-cross, and somewhat cheeky.</p>
-<ul class="txt"><li>A slow transfer, so the user clicks Cancel, but the money is still sent. Fix: disable Cancel once Transfer is pressed.</li>
+<ul><li>A slow transfer, so the user clicks Cancel, but the money is still sent. Fix: disable Cancel once Transfer is pressed.</li>
 <li>The user closes the window in the middle. Fix: ask for confirmation before closing.</li>
 <li>The user clicks Transfer three times. Fix: disable the button after the first click, so the money moves only once.</li></ul>
-<p>All three examples have the same cause: people are impatient. The page is slow, so they press again. They press something else. They close it. Every page that has to do with money has to put up with this. The third example, three clicks and three transfers, really has happened to people, and since then the button turns grey after the first click.</p>
+<p>All three examples have the same cause: people are impatient. The page is slow, so they press again. They press something else. They close it. Every page that has to do with money has to put up with this. For this reason the button should turn grey after the first click, so that three clicks don&rsquo;t become three transfers.</p>
 <div class="tw"><div class="tw"><table class="jt"><tr><th>Smoke testing</th><th>Ad hoc testing</th></tr>
 <tr><td>Basic and critical features</td><td>Random, unplanned use</td></tr>
 <tr><td>As soon as a build is installed</td><td>At the last stage</td></tr>
@@ -1347,7 +1347,7 @@ h2 .vx-say{flex:none}
 <p>The further out a mistake is found, the more people have already been busy with it. So one tries to catch it as far in as possible. But one doesn&rsquo;t leave out the outer circles, for there are mistakes that simply don&rsquo;t exist further in.</p>
 <div class="grid2"><div class="box"><h4>Functional testing</h4><p>Does the application do what the requirement says? Unit, integration, system and UAT. Results can be fully documented as pass or fail.</p></div>
 <div class="box"><h4>Non functional testing</h4><p>How well does it do it? Performance, usability, compatibility, security. Covered in its own lesson.</p></div></div>
-<p>These two words will accompany you everywhere. Functional means what it does. Non functional means how well it does it. A lift that takes you to the fifth floor has done what it should. If it needs four minutes for it and shakes, it has still failed. The fourth lesson after this one, about performance, usability and compatibility, deals with the shaking.</p>
+<p>These two words will accompany you everywhere. Functional means what it does. Non functional means how well it does it. A lift that takes you to the fifth floor has done what it should. If it needs four minutes for it and shakes, it has still failed. The chapter about non functional testing deals with the shaking.</p>
 <p class="key">The levels go from the single part through the connection and the whole journey to the customer&rsquo;s life. Look for each mistake as far in as possible, and don&rsquo;t leave out any circle.</p>
 </section>
 
