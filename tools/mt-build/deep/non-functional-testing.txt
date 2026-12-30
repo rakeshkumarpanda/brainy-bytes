@@ -165,7 +165,7 @@ For this reason a stress test has two questions and not just one. Where does it 
 
 [[exam]]
 
-You can understand the formula in this box with the campsite. If each person needs 5 minutes in the shower and then does something else for 15 minutes, a round takes 20 minutes. With 20 people that means one person per minute at the door. In the example it is seconds and 1,000 people: 1,000 / (5 + 15) = 50 per second.
+You can understand the formula in this box with the campsite. If each person needs 5 minutes in the shower and then does something else for 15 minutes, a round takes 20 minutes. With 20 people that means that one person comes to the showers every minute. In the example it is seconds and 1,000 people: 1,000 / (5 + 15) = 50 per second.
 
 KEY: Load testing checks what is expected, stress testing goes beyond it, soak and stability testing take a long time, and volume testing uses a lot of data. After the crash, always check whether the system recovers.
 
