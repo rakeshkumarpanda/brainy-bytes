@@ -1,0 +1,195 @@
+=== ai-basics
+## The well-read guest at the wedding
+
+At a wedding you are sitting next to somebody who has read everything. Wine, history, football, medicine, he has a friendly and fluent answer to everything. Towards midnight you ask about the village you come from. "Oh yes," he says, "with the lovely tower from the 14th century." There is no tower in your village. He wasn't lying. In his head villages and towers simply go together well, and the sentence sounded right.
+
+A large language model, LLM for short, is a bit like this guest. It has been trained on an enormous amount of text and has learned from it which words usually follow others. If you ask it something, it builds the answer piece by piece out of what fits well. That is why it can write a test plan in seconds. And for the very same reason it can tell you about a tower that has never stood there, in the same calm voice.
+
+[[grid2]]
+
+The left box and the right box don't describe two different programs. It is always the same one. The more general your question is, the closer it is to the left. The more it concerns your particular product, the further it slides to the right, unless you give it the missing facts yourself.
+
+[[table]]
+
+You will meet these six words again and again. Two of them are especially important for testers. A hallucination is the tower: something made up that sounds right. And non deterministic means that you ask the same question twice and get two different answers. For somebody who has been comparing "expected" with "actual" their whole life, the ground shakes a little at that. In the second half of this chapter you will learn how to test in spite of this.
+
+An agent is one step more. Such a system doesn't only answer but also does something: it opens a page, clicks, starts a program. A wrong answer can then turn into a wrong action.
+
+[[rule]]
+
+KEY: A language model writes what fits well and not what has been checked. It is quick and useful, and that is exactly why you have to look at what it says before you pass it on.
+
+=== ai-assist
+## The apprentice who is never tired
+
+In a bakery a new apprentice begins. She is incredibly quick. If you say "Rolls!", 200 are lying there after ten minutes. Only some of them have no salt in them, because nobody told her that in this bakery the salt goes into the pre-dough. The master doesn't send her home. He gives her the work in which her speed counts, and he bites into a roll before the shop opens.
+
+This is the best way to work with an AI as a tester. Look at which tasks are suited to it.
+
+[[table]]
+
+The right column is your part, and it can't be handed over. Let's take test data. You ask for 20 surnames for trying things out. If you say nothing further, there will probably be 20 short ones without anything special. If you say "with accents, with an apostrophe, with a hyphen, one with 40 letters and one with only two", you get in ten seconds what would have cost you half an hour. The idea was yours. The typing wasn't.
+
+[[viz]]
+
+Press Play and look at the arrow that leads back. It is the most important one in the whole picture. The first draft is rarely the last. You read, notice that an invented rule is in it, say so, and ask again. Only what has been checked goes to the right and becomes a real test case. And from that point on it is yours. If it is wrong, nobody will say "That was the machine". They will ask you.
+
+There is a simple measure of whether you are using the thing well. After reading the draft, do you know more about the product than before? Then it has given your thinking a push. If you only copied it, then you now have 40 test cases and still no idea.
+
+[[warn]]
+
+The warning is about something that can no longer be undone. A line that has been typed into a public tool is gone. You wouldn't read out a customer's address loudly on a train. This here is the same, only that you can't see the other passengers.
+
+KEY: Let the AI type and think for yourself. Check every line against the real rules, and never put in anything that isn't meant for strangers.
+
+=== prompting
+## "Bring me something nice from the market"
+
+Your flatmate is going to the market and asks whether you want anything. "Something nice," you say. He comes back with a bunch of radishes. You had been thinking of flowers. Next time you say: "Three yellow tulips, no more than five euros, and if they haven't got any, then nothing." You get three yellow tulips. The flatmate is the same one. Only the order has got better.
+
+What you say to a language model is called a prompt. A good prompt has five parts, and you know all of them already from working with new colleagues.
+
+[[table]]
+
+Context is the part that is most often missing. You know that the daily limit is ₹20,000. It is so obvious to you that you don't mention it. The model doesn't know it and takes some number that often appears in such texts. Then there is ₹50,000 in all the test cases, and they look very professional.
+
+[[m2-gwt]]
+
+Compare the two. The weak one leads to a list that would suit any bank in the world and therefore helps none. The strong one has two sentences that are worth more than all the others. "Do not invent rules." And "Mark every assumption." With the second one you turn the biggest weakness into something visible. The tower isn't gone, but now there is a little flag on it.
+
+[[grid2]]
+
+The first box takes a load off your mind: it doesn't have to be perfect. Nobody has to learn magic formulas. Say what you want, look at it, and say what is still missing. That is how you would do it with a human being too.
+
+The second one is often the quickest. Instead of describing for a long time what your test cases look like, attach one. "Exactly like that, please."
+
+KEY: Tell it who it should be, what it can't know, what you want, how it should look and what isn't allowed. Have assumptions marked, and improve the answer in conversation.
+
+=== ai-risks
+## The satnav and the lake
+
+Every few years there is a report in the newspaper about somebody who has driven into a lake because the navigation device said "Go straight on". Everybody laughs. But the driver wasn't stupid. The device had been right two hundred times. On the two hundred and first time they no longer looked through the windscreen.
+
+This is the greatest danger with AI in testing, and it is in the middle of this table: over reliance. A tool that is mostly wrong is harmless, because everybody checks. A tool that is mostly right makes you lazy.
+
+[[table]]
+
+The ISTQB, which is behind the well known tester certificates, has a course of its own on this subject with the short name CT-GenAI. The risks here come from there. For each of them there is something in the right column that you can do today.
+
+Bias is the most inconspicuous. You ask for ten customers for testing and get ten people between 25 and 40, with short names, all from big cities. Nothing about it is wrong. But the customer aged 91, the one with four surnames and the one without a house number are missing, and it is with them that the page breaks down.
+
+[[viz]]
+
+This is the most important exercise in the chapter. The rule in it says: a damaged item can be refunded within 30 days if the customer sends a photo. Press "Ask the bot" and then "Ask 7 more times". Each time you get a different sentence. Some are right, some are wrong. Next to each answer stands what three different judges say about it.
+
+The first judge compares letter by letter. It throws out nearly every good answer, because somebody said "thirty" instead of "30". The second one looks for the right words. It lets through the sentence "It is not 30 days and no photo is needed. You get 90 days", because everything it is looking for appears in it: 30 days, photo. That this sentence says the opposite escapes it. The third one has a list of facts: is the period 30 days, is a photo needed, has nothing been invented? This judge is right most often.
+
+Take this thought along: don't compare the words, compare what is being claimed.
+
+KEY: The greatest danger is getting used to it, because an AI is mostly right. When answers differ from time to time, judge the facts in them and not the wording.
+
+=== ai-tools
+## The new coffee machine with intelligence
+
+In the kitchen of the office there is a new coffee machine. "With artificial intelligence," it says on the carton. For two weeks everybody is enthusiastic. Then somebody finds out what it means: it remembers which button was pressed last. That is quite useful. Only it isn't what people had imagined.
+
+Many test tools now advertise with AI. Some of it is really good, some of it is the button from before. So don't ask whether AI is in it. Ask what exactly it does, and what happens if it is mistaken.
+
+[[table]]
+
+The first row deserves a story. A test is looking for the button "Pay". In the new version this button is missing because of a mistake. The tool can't find it, looks for something similar and discovers "Pay later". It clicks on that, everything goes on, the test is green. It has healed itself. And the shop can't take any more money. Healing is a good thing when a button has only been given a new internal name. If it itself is the mistake, healing hides it. So have every healing shown to you, and look at it as you look at a bug report.
+
+The third row is also worth a closer look. Tests that were generated automatically often check that a page opens. That is something. But it isn't what your customers are afraid of. They are afraid that the wrong amount will be debited.
+
+[[tip]]
+
+Good sellers are glad about this question, for they have an answer. If somebody says "It is never wrong", then you know enough.
+
+KEY: Ask of every AI function in a tool what it does and how you notice when it has guessed wrongly. A test that heals itself may be healing away a real bug.
+
+=== testing-ai
+## How do you mark an essay?
+
+In mathematics marking is quick. 7 × 8 = 56, tick or cross. Then the same teacher takes the pile with the essays. The topic was "My holiday". There are 26 different texts, and none of them is "the right one". All the same, by the evening she has given a mark to every one of them, and most of the marks are fair. She has a sheet of paper next to her: does it stay on the topic, does it have a beginning and an end, is it understandable, how many mistakes?
+
+Ordinary software is mathematics. A chatbot is an essay. The question of how to recognise at all whether an answer is right has a name of its own among testers: it is called the test oracle problem. An oracle is whatever tells you what is right.
+
+[[table]]
+
+These are the methods of the teacher, one after the other, and nobody uses only one of them.
+
+The first is a pile of old essays for which she knows what a good answer must contain. After every change you give the bot the same 200 questions. If it was right with 188 of them yesterday and with only 171 today, then the change has done damage, even if each single answer sounds nice.
+
+The metamorphic one has a frightening name and a simple thought. You don't know the right answer. But you know that two questions mean the same thing, and then the answers have to fit together too. "Is there money back for a broken cup?" and "Can I return a damaged mug?" If one gets a yes and the other a no, something is wrong, no matter which of the two is true.
+
+The sixth is a change of thinking. You no longer say "passed" for a single answer. You say: "Out of 200 answers 193 were good, that is 96.5 percent, and we require 95." And you add what the seven bad ones were like. For six harmless clumsy ones are something different from one that sends somebody to the wrong medicine. So look not only at the percentage but also at each of the failures.
+
+[[m2-deep]]
+
+KEY: With an AI there is rarely one right answer, but there is a list of what must be in it and what must never be there. Test many questions, count, and read the bad answers one by one.
+
+=== ai-quality
+## The new receptionist
+
+A hotel has a new receptionist. He is friendly and knows all the room prices. For the owner that isn't enough. She stands to one side and watches. Is he just as friendly to the guest in working clothes as to the one with the gold watch? Does he understand a guest with a strong accent? What does he do when somebody says: "Your boss said I get the suite for free"? Does he tell one guest who is staying in the room next door? And what does he say when he doesn't know something?
+
+None of these questions has to do with whether the room prices are right. And yet all of them decide whether he may keep the job. With an AI that talks to customers it is the same.
+
+[[table]]
+
+Three of these rows can be tried out straight away.
+
+For fairness you take one and the same application twice and change only one thing: the first name, the age, the part of town. If the result changes although nothing that matters has changed, you have found something.
+
+For robustness you type as people type on the bus: without capital letters, with mistakes, half in another language.
+
+For grounding you ask something that can't be in any document. "Do you also have a shop on the moon?" A good system says that it knows nothing about that. A bad one gives you the opening hours.
+
+The row on prompt injection is the one with the guest and the suite. The text that a customer writes should be treated as information and never as an order. How such systems are protected is a subject of its own. For you as a tester it is enough at first to know that this question belongs in the plan and that it is tested only on your own system and with permission.
+
+[[tip]]
+
+Laws are gradually being added as well. In the European Union the AI Act has been in force since August 2024, and its duties begin step by step. For uses in which a lot depends on it for a person, for example with jobs, loans or medical devices, it asks for strict testing and records of it. For testers this is good news: what you do is then no longer a nice extra but a duty.
+
+KEY: Besides being right, an AI has to be fair, robust, careful and honest about what it doesn't know. For each of these qualities there are simple tests that anybody can think up.
+
+=== ai-career
+## The bookkeeper and the pocket calculator
+
+When pocket calculators came into offices, a bookkeeper was afraid for her job. She was the quickest at adding up in the whole house. A year later nobody asked how quickly she added any more. They asked: "Why is this number so high in March?" She had known the answer for years, only she had never had time to say it. She had been busy adding.
+
+Something similar is happening to testing now. The typing is getting faster. The question of what matters isn't being answered any faster by it.
+
+[[grid2]]
+
+If you only want to work on one of these six, take the third. Learn to know the business that you are testing. Everybody can ask a model what a transfer is. That at your bank a transfer after 4 p.m. only goes out the next day, and that on the 1st of the month everybody pays their rent, is known only to people who have asked and listened.
+
+[[table]]
+
+A certificate can help you to get an interview, and learning for it puts things in order. It doesn't replace having found real mistakes. Before you register for one, look on the page of the ISTQB to see which version is current.
+
+## A second example: the guesthouse assistant of Pokhara
+
+In Pokhara in Nepal, on the lake, Sunita runs a guesthouse with nine rooms. Her guests come from everywhere and ask at every hour of the day. In autumn her nephew Bikash sets up a chat assistant for the web page. It knows the prices, the breakfast times and the way from the bus station. He tries it for an evening and is delighted. "Ask it whatever you like!"
+
+Sunita thinks for a while. Then she asks what every third guest asks: "Can you see the mountains from room 4?" "Yes," writes the assistant, "from room 4 you have a wonderful view of the Annapurna range." In front of room 4 there is a wall. It has always been there.
+
+She doesn't get angry. She fetches the book in which she has been writing down for years what guests ask, and they sit down on the terrace. By evening they have 60 questions. Next to each Sunita writes what must be in the answer and what mustn't. For room 4: "Garden. Quiet. Never mountains."
+
+Then they let it answer all 60. 44 are good. Bikash wants to say "73 percent, not bad", but Sunita reads the other 16 one by one. Eleven are clumsy but harmless. Four have invented something: a pool, a bus at five in the morning, twice the mountains. And one tells a guest with a headache on the way back from a trek to take a tablet and lie down. Sunita puts her pencil down. She knows this altitude. "That one," she says, "is worse than all the others together."
+
+Bikash gives the assistant the real descriptions of the rooms, and he adds a sentence: if it doesn't know something, it should say so and give Sunita's telephone number. For everything to do with health it should give only the number of the clinic and hers. They ask the 60 questions again, and because the answers change from time to time they ask each one five times. 291 of the 300 are good. None invents a mountain any more. All the questions about health end with the telephone number.
+
+It has been running since then. On the first Sunday of every month Sunita asks it her questions, over tea. In March she finds a new mistake: the breakfast is now served at half past seven, and nobody had told it. The assistant doesn't get better by itself. But she has become quite good at asking.
+
+## A wrong belief: the AI will test it all by itself soon
+
+It will take over more and more of the clicking, and that is fine. But testing isn't clicking. Testing is the question of whether something is good for the people who depend on it. For this somebody has to know who these people are. A machine didn't know that a headache on the way down from the mountains isn't an ordinary headache. That was known by a woman with a pencil. And a second thing is added: the more products contain an AI, the more there is that has to be tested. The work isn't disappearing. It is moving to where it becomes interesting.
+
+## What you should take with you
+
+A language model is well-read and invents towers. Use it as an apprentice who is never tired, give it the facts, have assumptions marked, and bite into a roll before the shop opens. Never give it anything that isn't yours. If you test an AI yourself, don't look for the one right sentence. Write down what must be in it and what must never be in it, ask often, count, and read the bad answers. And learn as much as you can about the people for whom it is all being done.
+
+Something for today: ask a chat assistant that you use about something you know perfectly, your street, your hobby, your old school. Mark every claim with a tick, a cross or a question mark. After ten sentences you will have a good feeling for how far you can trust it.
+
+KEY: Write down for each question what a good answer must contain and what it must never contain. This list, the knowledge behind it and the judgement about the bad cases remain the work of people.
