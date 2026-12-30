@@ -54,38 +54,56 @@ print("true positives:", tp, " precision:", p, " recall:", round(r, 3), " F1:", 
 ''')
 
 K.lesson('chunks', 'What a chunk is', f'''
-<p>"Fast" is a word and "food" is a word, but "fast food" is one unit of meaning. So are "heavy rain", "the yellow dog" and "cats and dogs". Chunking finds these groups in a sentence. It is called shallow parsing because it finds flat, non overlapping pieces instead of a full tree.</p>
+<h3>Packing a removal van</h3>
+<p>When you move house, you don&rsquo;t carry each spoon down on its own. You put the spoons with the forks, the towels with the bed linen, and the lamp in a box with its cable. In the end there are twenty boxes instead of two thousand things. Nobody has to know yet which box goes in which room. They only have to know what belongs together.</p>
+<p>You do this with sentences too, without noticing. &ldquo;The yellow dog near the river ate my sandwich.&rdquo; You don&rsquo;t hear ten words. You hear: the yellow dog. Near the river. Ate. My sandwich. Four boxes.</p>
+<p>Such a box is called a chunk. The term simply means a piece. &ldquo;Fast&rdquo; is a word and &ldquo;food&rdquo; is a word, but &ldquo;fast food&rdquo; is one thing. Whoever cuts it in the middle has lost something.</p>
 {table(['', 'Chunk', 'Constituent'], [
     ['Shape', 'flat, never nested', 'nested inside a full tree'],
     ['Example', '[the yellow dog]', '[[the yellow dog] [in [the park]]]'],
     ['Defined by', 'any useful group, often base noun and verb phrases', 'grammar: noun phrase, verb phrase, adjective phrase'],
     ['Cost', 'fast and robust, a tagging problem', 'slower, needs a parser (chapter 5.5)']])}
-<p>In class: "A constituent is more grammatical, a syntactic category like a noun phrase. A chunk is any meaningful group of units that we may not always annotate grammatically."</p>
-<h3>A rule based chunker</h3>
-<p>The quickest chunker is a regular expression over POS tags. "An optional determiner, any number of adjectives, then one or more nouns" catches most base noun phrases. NLTK writes it as <code>NP: {{&lt;DT&gt;?&lt;JJ&gt;*&lt;NN.*&gt;+}}</code>.</p>
+<p>In the next chapter there will be something more precise, called a constituent, with boxes inside boxes inside boxes. Chunks are the simple version. They are next to each other, never inside each other, and some words are in no box at all. &ldquo;It is only half the work,&rdquo; you could say. But it is quickly done, it rarely goes wrong, and for many tasks it is enough. If you are looking for all the products in ten thousand complaints, you don&rsquo;t need the whole tree. You need the boxes.</p>
+<h3>A template made of labels</h3>
+<p>How does a machine find the boxes? The quickest way is a template. A box for a thing nearly always looks like this: perhaps an article at the front, then as many qualities as you like, and at the end one or more nouns. &ldquo;The yellow dog.&rdquo; &ldquo;Heavy rain clouds.&rdquo; &ldquo;A small old green wooden table.&rdquo;</p>
+<p>Notice that the words don&rsquo;t occur in the template at all. It only says article, quality, noun. This is why the labels from chapter 5.1 had to come first. If somebody has already stuck DT, JJ and NN on them, you only have to look for this sequence.</p>
 {code('regex')}
+<p>The program writes the labels of the sentence one after the other like a chain and lays the template on top. The question mark means &ldquo;may be missing&rdquo;, the star &ldquo;as many as you like&rdquo;, the plus &ldquo;at least one&rdquo;. It finds two boxes. &ldquo;We&rdquo; is not among them, because it has the label PRP, and nobody has allowed for that. A rule only ever finds what somebody has thought of.</p>
 {note('This is why POS tagging comes first. The chunker never looks at the words, only at the tags, so tagging errors flow straight into chunking errors.', 'tip')}
+<p>This note has a catch that is important in practice. If the tagger has made a mistake, the chunker makes one as well, and it doesn&rsquo;t know anything about it. If in &ldquo;book a room&rdquo; the &ldquo;book&rdquo; has been given the label for a thing, then all of a sudden there is a box around it. Mistakes go downstream, like dirt in a river. If the result looks odd, begin to look at the top.</p>
 ''', kw=['chunk', 'chunking', 'shallow parsing', 'base noun phrase', 'constituent', 'flat', 'nested', 'regular expression chunker', 'RegexpParser'])
 
 K.lesson('iob', 'IOB: spans as tags', f'''
-<p>Finding spans sounds like a new problem, but a small trick turns it into tagging, so every tagger from the last three chapters can do it. Give each word one of three kinds of label.</p>
+<h3>Brackets that are not brackets</h3>
+<p>You want to mark the boxes in a sentence. With a pencil you would draw brackets around them. But a tagger can&rsquo;t draw brackets. It can do one single thing: stick a label on each word.</p>
+<p>So somebody had an idea. If you can only stick labels, then let the labels say where the bracket is. There are three kinds. B means: here a box begins. I means: I am still in it. O means: I don&rsquo;t belong to any. And that is enough. From these three letters you can put every bracket back.</p>
+<p>It is like the carriages of a train. If on each carriage it says whether it is the first of a group, belongs to the group before it or is on its own, you know how they are coupled without seeing the couplings.</p>
 {fxs(fx('IOB tags', '<b>B-</b><i>X</i> begins a chunk of type <i>X</i> &nbsp; <b>I-</b><i>X</i> is inside it &nbsp; <b>O</b> is outside every chunk', 'With k chunk types there are 2k + 1 labels. The input can be the words and their POS tags.', key=True))}
-<p>"We saw the yellow dog ." becomes We/B-NP saw/B-VP the/B-NP yellow/I-NP dog/I-NP ./O, which is [NP We] [VP saw] [NP the yellow dog] in brackets. As the professor put it, "everything remains the same" as POS tagging: same models, new tag set.</p>
+<p>If there are several kinds of box, you hang the name on it. B-NP is the beginning of a box for a thing. B-VP that of one for an action. The I has a name as well. With five kinds that makes five B, five I and one O, eleven labels.</p>
+<p>The professor said: everything stays the same. That is the beauty of it. All the machines from chapters 5.1 to 5.3 go on working. The HMM, the grid, the way back along the arrows. You only give them new labels.</p>
 {viz('iob')}
+<p>Load the sentence about United and San Francisco. &ldquo;United&rdquo; is a B-ORG and stands alone. &ldquo;San&rdquo; is a B-LOC, and &ldquo;Francisco&rdquo; an I-LOC, so it still belongs to it. Then change the label at &ldquo;San&rdquo; to O. Now &ldquo;Francisco&rdquo; says &ldquo;I&rsquo;m still in it&rdquo;, but there is nothing that it could be in. A machine really does make such mistakes. The usual repair is to read the I as a B.</p>
+<p>You can also have the same thing shown in two other ways of writing. One has five letters instead of three and marks the end as well. The other shows real brackets.</p>
 {steps('Problem H4, both directions', [
     'Encode [NP The quick brown fox] [VP jumped] over [NP the lazy dog].',
     'The/B-NP quick/I-NP brown/I-NP fox/I-NP jumped/B-VP over/O the/B-NP lazy/I-NP dog/I-NP.',
     'over is outside every chunk, so it gets O. Each chunk starts with B and continues with I of the same type.',
     'Decode Sidharth/B-PER Ranjan/I-PER teaches/O at/O IIT/B-ORG Jodhpur/I-ORG.',
     'A span is one B-X plus the I-X tags that follow it: [Sidharth Ranjan] PER and [IIT Jodhpur] ORG.'])}
+<p>Practise this in both directions. From the brackets to the letters: walk along word by word and ask yourself, am I the first, am I still in it, or am I outside? &ldquo;Over&rdquo; is outside and gets the O. The other way round: at every B open a bracket, go on as long as there is an I with the same name, then close it.</p>
 {code('encode')}
 {code('decode')}
+<p>In the first program there are the brackets as numbers. From word 0 to before word 4 it is an NP. &ldquo;To before&rdquo; is how Python does it, and it is the most common reason for being off by one. The second goes back and gets &ldquo;Sidharth Ranjan&rdquo; and &ldquo;IIT Jodhpur&rdquo; in one piece.</p>
 {note('Why B at all? Two chunks of the same type can sit side by side: "gave [the girl] [a book]". With only I and O, the girl a book would merge into one span. B marks where the second one starts.', 'tip')}
+<p>A lot of people ask why you need the B at all. Wouldn&rsquo;t &ldquo;inside&rdquo; and &ldquo;outside&rdquo; be enough? As long as there is always something between the boxes, yes. But then somebody gives the girl a book. There two boxes are directly next to each other, and without a B it would become one single &ldquo;the girl a book&rdquo;. The B is the gap between two parked cars.</p>
 {deep('IOB1, IOB2 and BIOES', '<p>IOB2, used above, puts B on the first word of every chunk. The older IOB1 (Ramshaw and Marcus 1995) uses B only when a chunk directly follows another of the same type. BIOES, also called BILOU, adds E for the last word and S for a single word chunk, giving 4k + 1 labels. The extra labels give the model more precise targets and often help slightly for named entities. Ill formed sequences such as O then I-X are usually repaired by reading the I-X as B-X.</p>')}
 ''', kw=['IOB', 'BIO', 'B- tag', 'I- tag', 'O tag', 'span encoding', 'H4', 'IOB2', 'BIOES', 'BILOU', 'repair'])
 
 K.lesson('ner', 'Named entity tagging', f'''
-<p>Named entity recognition (NER) finds names of people, organisations, places, dates and amounts. It is chunking with entity types instead of phrase types.</p>
+<h3>The guest list in the letter</h3>
+<p>You get a long letter from a relative. While reading, you only want to know: who is coming, from where, and when? You fly over the lines, and your eye stays on &ldquo;Aunt Hilde&rdquo;, &ldquo;Hamburg&rdquo; and &ldquo;on Saturday&rdquo;. Everything else you hardly notice.</p>
+<p>This is one of the most used things in the whole of language processing. It is called named entity recognition. Find all the names of people, companies, places, and with them dates and sums of money. It is behind it when your mailbox suggests entering an appointment. It is behind it when a newspaper wants to know how often a minister was mentioned.</p>
+<p>And it is nothing but chunking with different boxes. Instead of &ldquo;thing&rdquo; and &ldquo;action&rdquo; they are now called &ldquo;person&rdquo; and &ldquo;place&rdquo;.</p>
 {steps('Reading the slide example', [
     'United/B-ORG cancelled/O the/O flight/O from/O San/B-LOC Francisco/I-LOC.',
     'A span starts at each B- and continues through the following I- tags of the same type.',
@@ -95,16 +113,36 @@ K.lesson('ner', 'Named entity tagging', f'''
     ['ORG (organisation)', 'United, IIT Jodhpur, the World Health Organization'],
     ['LOC or GPE (place)', 'San Francisco, the Falkland Islands, India'],
     ['DATE, MONEY, PERCENT', 'next Tuesday, 500 rupees, 12%']])}
-<h3>Models</h3>
-<p>The same families as POS tagging. Features matter even more: a capital letter, a title such as Dr., a word shape such as Xxxx, a gazetteer list of known cities, and the neighbouring words. The perceptron (Collins 2002) learns from its errors with these features. A conditional random field (CRF) normalises over the whole tag sequence, so it can learn that I-LOC never follows B-PER. Neural taggers, BiLSTM with a CRF layer or a fine tuned BERT, lead today.</p>
+<p>This looks easy until you try it. &ldquo;Washington&rdquo; is a man, a city, a state and, in the newspaper, a whole government. &ldquo;Apple&rdquo; is a fruit and a company. &ldquo;May&rdquo; is a month, a word and a surname. &ldquo;Jordan&rdquo; is a country, a river and a basketball player. A list with all the names in the world isn&rsquo;t enough, because the same name is in it three times.</p>
+<p>So as many clues as possible are needed. Is it written with a capital letter? Not of much use at the beginning of a sentence. Is there &ldquo;Dr.&rdquo; before it? Then a person. Does it say &ldquo;in&rdquo; before it? Then rather a place. What does the shape look like, large letter and then small ones, or only large ones, like NASA? Is it in a list of all the cities? Each clue on its own is weak. Together they are strong.</p>
+<p>There is one kind of model that is especially popular for this, the conditional random field. It is a bouncer in the sense of chapter 5.1, but one who looks at the whole row and not only at one guest. It can learn that after &ldquo;beginning of a person&rdquo; there never comes &ldquo;still inside a place&rdquo;. An I must fit the B in front of it.</p>
+<h3>How it is marked</h3>
+<p>Here is a trap into which whole companies have fallen. You count for how many words the label is right. 96 percent! Everybody is pleased.</p>
+<p>But in a normal text nine words out of ten are an O. If a program always says O, without even looking, it gets 90 percent. It hasn&rsquo;t found a single name.</p>
 {fxs(fx('Entity level F1', 'P = ' + frac('correct spans', 'predicted spans') + ' &nbsp; R = ' + frac('correct spans', 'gold spans') + ' &nbsp; F1 = ' + frac('2PR', 'P + R'), 'A predicted span counts only if its start, end and type all match. Token accuracy is misleading because most tokens are O.', key=True))}
+<p>So you don&rsquo;t count words but boxes. And strictly. A box is only right if beginning, end and kind are all right. &ldquo;Kotak&rdquo; instead of &ldquo;Kotak Mahindra Bank&rdquo; is wrong, not one third right. Two questions are asked: of the ones that you found, how many were real? And of the real ones, how many did you find? The first is called precision, the second recall. And F1 puts both into one number that only becomes large if both are large.</p>
 {code('spanf1')}
+<p>There are three real ones in the example. The program has offered four. Two of them fit exactly. At the ORG the end was one word too early, so it counts as wrong. And a place it simply made up. 2 out of 4 are 0.5, 2 out of 3 are 0.667, and together 0.571. Notice that the ORG costs you twice: a wrong one was offered, and a real one was missed.</p>
 {scene('a bank reading cheque requests', '<p>A bank\'s email system receives "Please transfer 25,000 rupees to Asha Verma at Kotak Mahindra Bank by Friday". An NER tagger marks MONEY, PER, ORG and DATE spans, and a form is filled in for a human to approve. A missed boundary, such as tagging only "Kotak" as ORG, would count as wrong under entity level scoring, which is exactly the strictness the bank needs.</p>')}
+<p>For the bank this strictness is right. If you send money to &ldquo;Kotak&rdquo;, it doesn&rsquo;t arrive.</p>
 {ladder(
     '<p>Mark groups of words that belong together, and names of people and places, by giving every word a small label: begin, inside or outside.</p>',
     '<p>IOB turns span finding into tagging with 2k + 1 labels. Rule chunkers use regular expressions over POS tags. NER uses the same taggers with richer features and is scored with entity level precision, recall and F1.</p>',
     '<p>Linear chain CRFs model P(Y | X) ∝ exp(Σ θ · f(y<sub>i−1</sub>, y<sub>i</sub>, X, i)) and decode with Viterbi. They avoid the label bias of left to right classifiers (MEMMs). Encoding choice (IOB2 or BIOES) changes what the transition weights can express.</p>',
     '<p>Nested NER (an organisation inside a location name) breaks flat IOB and uses span based or hypergraph models. Low resource NER uses cross lingual transfer, and large language models can extract entities from instructions with few or no examples.</p>')}
+<h3>A second example: the parish register of Kazimierz Dolny</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>In Kazimierz Dolny on the Vistula, Bogumiła is copying an old parish register onto a computer. Two hundred years of births, weddings and deaths, all in one handwriting that was in a hurry. Her nephew Olek is helping her. He has brought three highlighters. Yellow for people, green for places, blue for dates.</p>
+<p>At first it goes quickly. &ldquo;Jan Kowalski, from Janowiec, on the third of May.&rdquo; Yellow, green, blue. Then Olek marks a line: &ldquo;Anna Maria Zofia Nowak.&rdquo; All of it yellow, one long stripe. &ldquo;How many people is that?&rdquo; asks Bogumiła. &ldquo;One.&rdquo; &ldquo;It&rsquo;s a baptism. There are two.&rdquo; He looks at it again. Anna Maria is the child, and Zofia Nowak is the godmother. There is nothing between them, no comma, no &ldquo;and&rdquo;. In yellow it had looked like a single one.</p>
+<p>They think of something. At the beginning of every name he now makes a small vertical line with a pen. The line says: here somebody new begins. After that the page looks as if it had grown a hedge, but it can be read.</p>
+<p>In the evening Bogumiła checks his work. On the first page there were twelve names. He has marked eleven. &ldquo;Nearly everything!&rdquo; says Olek. She takes a ruler and goes through them. With two of them the surname is missing, because it is on the next line. One &ldquo;Rose&rdquo; isn&rsquo;t a woman but the inn. &ldquo;So I have eight,&rdquo; says Olek. &ldquo;Out of twelve,&rdquo; says Bogumiła. &ldquo;And you&rsquo;ve handed me eleven.&rdquo;</p>
+<p>&ldquo;But I&rsquo;ve coloured nearly every word correctly,&rdquo; he says. He counts. On the page there are three hundred words, and with 294 of them it is right. &ldquo;Yes,&rdquo; says his aunt. &ldquo;Because two hundred and seventy don&rsquo;t need any colour.&rdquo;</p>
+<p>The next day he does it more slowly. With &ldquo;Rose&rdquo; he now always looks at what is in front of it. If it says &ldquo;at the&rdquo;, he puts the highlighter down.</p>
+<h3>A wrong belief: a name is a name</h3>
+<p>It is tempting to think that names are something fixed that only has to be recognised. But whether something is a name, and which one, is decided by the sentence. &ldquo;The White House said&rdquo; isn&rsquo;t a building, because buildings don&rsquo;t speak. &ldquo;He walked past the White House&rdquo; is one. And who decides whether &ldquo;the Bavarian government&rdquo; is an organisation or only a description? Two people who mark the same newspaper don&rsquo;t agree on everything. Before you let a machine learn it, write down on one page what is supposed to count and what isn&rsquo;t. This page is often worth more than a better model.</p>
+<h3>What you should take with you</h3>
+<p>Chunks are groups of words that belong together, next to each other and never inside each other. You can find them with a template made of labels, or you turn the brackets into letters: B for the beginning, I for still inside, O for outside. Then every tagger can do it. If the boxes are called person, place and company, it is named entity recognition. And you count whole boxes, with exact beginning and end, because nearly every word is outside and it is easy to be right there.</p>
+<p>Something for today: take a short report from the newspaper and three coloured pencils. Mark people, places and dates. Then give it to somebody else who does the same without looking. Compare. Where you don&rsquo;t agree, it will be difficult for a machine as well.</p>
 ''', kw=['named entity recognition', 'NER', 'PER ORG LOC', 'gazetteer', 'perceptron', 'CRF', 'BiLSTM CRF', 'BERT', 'entity level F1', 'precision', 'recall'])
 
 # ---------------------------------------------------------------- quiz
