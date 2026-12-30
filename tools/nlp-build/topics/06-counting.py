@@ -68,7 +68,9 @@ print("P(Sam | <s>) =", round(bi[("<s>", "Sam")] / uni["<s>"], 3))
 ''')
 
 K.lesson('freqdist', 'Counting with FreqDist', f'''
-<p>Almost every method in this course starts by counting. How often does a word occur, how often does a tag occur, how often does one word follow another. NLTK gives you one class for all of it, <code>FreqDist</code>, which is a dictionary from each item to its count with a few helpful extras.</p>
+<h3>The tally sheet at the ice cream van</h3>
+<p>An ice cream seller would like to know what goes best. So a sheet hangs beside the till. For each scoop there is a stroke in the right row. In the evening they count. Vanilla has 40 strokes, lemon 12, liquorice 1. That is the entire science, and still the sheet tells them more than ten years of gut feeling.</p>
+<p>Nearly everything in this course begins with such a sheet. How often does a word occur? How often a verb? How often does &ldquo;am&rdquo; come after &ldquo;I&rdquo;? NLTK has a ready-made tool for this. It is called <code>FreqDist</code>, short for frequency distribution, and you give it a list and get the finished tally sheet.</p>
 {listing("""from nltk.probability import FreqDist
 tokens = ['a', 'b', 'a', 'a', 'c', 'b', 'a']
 fdist = FreqDist(tokens)
@@ -77,6 +79,7 @@ print(fdist['a'], fdist['d'], fdist.max())
 print(fdist.freq('a'), fdist.N(), fdist.B())""", """<FreqDist with 3 samples and 7 outcomes>
 4 0 a
 0.5714285714285714 7 3""", title='Python with NLTK, from the notebook (outputs combined)')}
+<p>There are seven letters in the list. Four times a, twice b, once c. Look at the line with the d. There is no d in the list, and still there isn&rsquo;t an error message, only a 0. That is as it should be. If nobody has ordered liquorice, there are no strokes in the row, but the row can still be asked about.</p>
 {table(['Call', 'Meaning', 'Value here'], [
     ['fdist[x]', 'Count of x. An unseen item gives 0, not an error', "fdist['a'] = 4, fdist['d'] = 0"],
     ['N()', 'Number of outcomes, which is every token counted', '7'],
@@ -84,18 +87,25 @@ print(fdist.freq('a'), fdist.N(), fdist.B())""", """<FreqDist with 3 samples and
     ['freq(x)', 'Relative frequency, count of x divided by N', '4 ÷ 7 = 0.5714'],
     ['max()', 'The most common sample', 'a'],
     ['most_common(k)', 'The k most common samples with counts', "[('a', 4), ('b', 2)] for k = 2"]])}
-<p>The words sample and outcome come from probability. Each token is one outcome of an experiment, and each type is a possible sample value. So N() is tokens and B() is types, the two numbers from chapter 2.1.</p>
+<p>Two of the names are easily mixed up. <code>N()</code> is the number of strokes, so all the scoops that were sold. <code>B()</code> is the number of rows that have at least one stroke, so the sorts. You already know both from chapter 2.1, there they were called tokens and types. In statistics they say outcomes and samples. Three pairs of words for the same two things. It isn&rsquo;t your fault if this is confusing.</p>
 {fxs(
     fx('Relative frequency', 'freq(<i>x</i>) = ' + frac('c(<i>x</i>)', '<i>N</i>'), 'This is also the maximum likelihood estimate of P(x). Chapter 4 builds language models from exactly this ratio.', key=True),
     fx('Check', '∑<sub><i>x</i></sub> freq(<i>x</i>) = 1', 'The relative frequencies of all samples always add to one, so they form a probability distribution.'))}
+<p>If you divide a row by all the strokes, you get its share. 4 out of 7 are 57 percent. If you add up the shares of all rows, 1 comes out, always. This is a good test when you have programmed something of your own. If the sum isn&rsquo;t 1, a stroke has got lost somewhere.</p>
+<p>And this share is more than a statistic. If tomorrow somebody comes to the van, how likely are they to want vanilla? Without any other information you would name the share of today. With this small thought counting turns into predicting, and in chapter 4 it becomes a language model.</p>
 {viz('freqdist')}
+<p>Type in your own text and watch the bars grow. First take the sentence that is already there. 12 tokens, 11 types. Then switch on lower case. &ldquo;This&rdquo; and &ldquo;this&rdquo; become one row, and there are only 10. It is worth thinking about whether you want that. In &ldquo;Us&rdquo; and &ldquo;US&rdquo; a lot gets lost with it.</p>
 {code('count')}
-<p>The notebook then counted the sentence "This is an example sentence to tell you how this example works". word_tokenize gave 12 tokens with 11 types, because This and this are different strings. After lower casing there were 10 types, since this and example each occur twice.</p>
+<p>This is what is under the bonnet. A dictionary with a number for each letter. For each stroke the program looks up what is there so far, or takes 0 if there is nothing yet, and adds one. In line 6 this happens in a single line. Everything after that only reads the sheet.</p>
 {note('An item seen once is called a hapax legomenon (Greek for "said once"). In real corpora about half of all types are hapaxes. They are the reason smoothing exists, which is the subject of chapter 4.', 'tip')}
+<p>Pay attention to the word in the note, because it is a lovely one. A hapax is something that was said only once. You would think that such words are rare. It is exactly the other way round. In a large collection about half of all the sorts have only a single stroke. Each one on its own hardly counts, but together they are a crowd. They will give us trouble throughout chapter 4.</p>
 ''', kw=['FreqDist', 'frequency distribution', 'counting', 'N()', 'B()', 'freq', 'most_common', 'relative frequency', 'hapax'])
 
 K.lesson('corpora', 'Corpora: Brown and the Penn Treebank', f'''
-<p>A corpus is a large, carefully chosen collection of text. A tagged corpus also stores a part of speech tag for every token, added by trained annotators. These tags are the gold standard that taggers learn from and are scored against.</p>
+<h3>What is in the jar</h3>
+<p>At the village fair there is a large jar with sweets. You may take out a handful and then say how many red ones are in the entire jar. If your hand only went in at the top, where somebody had just tipped in a bag of red ones, you will be badly wrong. It isn&rsquo;t enough to take many. You have to take them from all over the jar.</p>
+<p>A corpus is such a handful of language. Somebody has decided what goes into it. And whoever counts something in it counts at the same time what this person put in.</p>
+<p>If somebody has also written next to each word what kind of word it is, it is called a tagged corpus. This is an enormous amount of work. But without it a program would have nothing from which it could learn, and nothing against which you could check it.</p>
 {table(['', 'Brown corpus', 'Penn Treebank (NLTK sample)'], [
     ['Source', '500 samples of American English printed in 1961, from 15 genres such as news, fiction and science', 'Wall Street Journal news articles'],
     ['Built by', 'Francis and Kučera at Brown University', 'Marcus, Santorini and Marcinkiewicz at the University of Pennsylvania (1993)'],
@@ -103,67 +113,93 @@ K.lesson('corpora', 'Corpora: Brown and the Penn Treebank', f'''
     ['Types', '56,057', '12,408'],
     ['Most common word', 'the (62,713 times, 5.40%)', ', (4,885 times). the is second with 4,045 (4.02%)'],
     ['Distinct tags', '472 (compound tags counted separately)', '46 PTB tags, or 12 universal tags']])}
-<h3>What tagged text looks like</h3>
+<p>These two are the ones you will meet most often. The Brown corpus is the carefully mixed jar. 500 pieces from 15 kinds of text, from the newspaper to the love story, all of them printed in 1961. The Penn Treebank is a handful from a single corner: financial news from the Wall Street Journal. Both are good. They just answer different questions.</p>
 {listing("""from nltk.corpus import brown
 print(brown.tagged_sents()[0][:8])
 print(brown.tagged_sents(tagset='universal')[0][:8])""", """[('The', 'AT'), ('Fulton', 'NP-TL'), ('County', 'NN-TL'), ('Grand', 'JJ-TL'), ('Jury', 'NN-TL'), ('said', 'VBD'), ('Friday', 'NR'), ('an', 'AT')]
 [('The', 'DET'), ('Fulton', 'NOUN'), ('County', 'NOUN'), ('Grand', 'ADJ'), ('Jury', 'NOUN'), ('said', 'VERB'), ('Friday', 'NOUN'), ('an', 'DET')]""", title='Python with NLTK, from the notebook (first eight tokens shown)')}
-<p>On disk the class file brown.txt stores the same thing as text, one word/tag token after another: <code>The/at Fulton/np-tl County/nn-tl</code>. The suffix -tl marks a word in a title, so nn-tl is a common noun that is part of a name such as "Grand Jury".</p>
+<p>This is what the first sentence of Brown looks like, with the labels next to it. The first version uses fine labels, the second coarse ones. With &ldquo;Fulton&rdquo; it says that it is a name in a title. In the coarse one only that it is a noun.</p>
 {code('tagged')}
+<p>In the file everything is written one after another, a word, a slash, a label. The program separates the two. It looks for the slash from the right. If you search from the left, you stumble over words that have a slash in them themselves, such as &ldquo;and/or&rdquo;. A small detail that has already cost some people an afternoon.</p>
 {viz('tagcount')}
-<h3>Why Brown and PTB look different</h3>
-<ul>
-<li><b>Size.</b> Brown in NLTK is more than eleven times larger, so it has more types (56,057 against 12,408).</li>
-<li><b>Genre.</b> PTB is financial news, full of numbers and company names. Brown mixes fifteen genres.</li>
-<li><b>Empty elements.</b> PTB inserts placeholder tokens such as *-1 and 0 that mark moved or missing words in its syntax trees. They are tagged -NONE-. There are 6,592 of them, so only 94,084 tokens are real words, and two of the top ten "words" are placeholders.</li>
-<li><b>Commas.</b> In PTB the comma (4,885) beats the (4,045). Business writing uses many lists and clauses.</li>
-</ul>
+<p>Switch back and forth between the two. In Brown &ldquo;the&rdquo; is right at the top with more than five percent. In the newspaper the comma is in first place. Financial reports are full of lists and subordinate clauses. You can see from a table of numbers what somebody writes about, without having read a single sentence.</p>
+<h3>Explain the difference in words</h3>
+<p>This is a popular exam question: describe in your own words why the results are different. Then it isn&rsquo;t enough to repeat the numbers. You have to say where they come from. There are four reasons.</p>
+<ul><li>One is more than eleven times as large. So it contains more sorts.</li><li>One is a mixture, the other is only about money. This is why there are so many numbers and company names in it.</li><li>In the treebank there are placeholders. Where a word in a sentence has been moved or left out, there is a sign such as <code>*-1</code>. Nobody wrote it, and yet it is counted along with the rest. There are 6,592 of them, so there are only 94,084 real words.</li><li>And the comma that is in front of &ldquo;the&rdquo;.</li></ul>
 {note('Exam questions often ask you to "verbally describe how the results differ". Mention size, genre, tagset and the -NONE- tokens, and back each point with one number.', 'exam')}
 ''', kw=['corpus', 'Brown corpus', 'Penn Treebank', 'PTB', 'tagged corpus', 'gold standard', '-NONE-', 'empty element', 'word/tag'])
 
 K.lesson('tagsets', 'How many tags? Tagsets', f'''
-<p>A student in lecture 9 answered "eight, sir" when asked how many parts of speech there are. The professor's answer: it depends on the tagset. Finer distinctions mean more tags.</p>
+<h3>How many colours are there</h3>
+<p>Ask a child how many colours there are. Perhaps eight, as many as there are pens in the box. Ask a painter. They will laugh and show you a card with two hundred shades of white. Neither of them is wrong. They have different boxes.</p>
+<p>In lecture 9 somebody was asked how many kinds of words there are. &ldquo;Eight, sir.&rdquo; That is what you learn at school. The professor&rsquo;s answer was: it depends on which box you have. In linguistics the box is called a tagset.</p>
 {table(['Tagset', 'Size', 'Example distinctions'], [
     ['Traditional grammar', '8', 'noun, pronoun, verb, adjective, adverb, preposition, conjunction, interjection'],
     ['Universal (Petrov et al., 2012)', '12', 'NOUN VERB ADJ ADV PRON DET ADP NUM CONJ PRT . X'],
     ['Universal Dependencies UPOS', '17', 'adds PROPN, AUX, SCONJ, SYM, INTJ, PUNCT'],
     ['Penn Treebank', '45', 'NN NNS NNP NNPS, VB VBD VBG VBN VBP VBZ, JJ JJR JJS, RB RBR RBS'],
     ['Brown', 'about 87 base tags', 'plus compound forms such as NN-TL and NP$, which is why NLTK counts 472']])}
-<h3>Coarse and fine</h3>
-<p>A fine tagset can be mapped to a coarse one, never the other way. The notebook checked this on PTB adverbs:</p>
+<p>It goes from 8 to nearly 90. What becomes finer isn&rsquo;t the language but the way of looking at it. At school a noun is a noun. In the Penn Treebank there are four sorts, one or more than one, ordinary or a name. With verbs it even has six.</p>
+<h3>Blurring is easy, sharpening isn&rsquo;t</h3>
+<p>If you squint at the painter&rsquo;s card, two hundred shades become one white. The other way round doesn&rsquo;t work. From &ldquo;white&rdquo; you can&rsquo;t find out which one it was.</p>
+<p>It is the same with labels. From the fine ones you can make the coarse ones at any time. You only need a list that says where each belongs. And then the strokes are simply added up.</p>
 {fxs(
     fx('Merging tags adds their counts', 'c(ADV) = c(RB) + c(RBR) + c(RBS) + c(WRB)', 'Every universal tag count is the sum of the PTB tags mapped to it.', key=True),
     fx('Notebook numbers', '3,171 = 2,822 + 136 + 35 + 178', 'RB does not exist in the universal tagset, so fdist["RB"] gave 0 there.'))}
+<p>The notebook checked this with adverbs. There are four fine labels for them. 2,822 plus 136 plus 35 plus 178 make 3,171, and precisely this number is found under the coarse label. If you ask for <code>RB</code> in the coarse list, you get 0. Not because there aren&rsquo;t any adverbs, but because the row is called something else there. A 0 doesn&rsquo;t always mean &ldquo;there isn&rsquo;t any&rdquo;. Sometimes it means &ldquo;you have asked in the wrong drawer&rdquo;.</p>
 {listing("""fdist_univ_tag = FreqDist(tag for (word, tag) in treebank.tagged_words(tagset='universal'))
 print(sorted(fdist_univ_tag.keys()))
 print(fdist_univ_tag.most_common(4))""", """['.', 'ADJ', 'ADP', 'ADV', 'CONJ', 'DET', 'NOUN', 'NUM', 'PRON', 'PRT', 'VERB', 'X']
 [('NOUN', 28867), ('VERB', 13564), ('.', 11715), ('ADP', 9857)]""")}
 {code('universal')}
-<h3>Which tagset should you use</h3>
+<p>The small program does it for one sentence. Eight different fine labels turn into seven coarse ones. &ldquo;Went&rdquo; and &ldquo;sell&rdquo; fall together, one was in the past and one wasn&rsquo;t. Whether you mind depends on what you want to do.</p>
+<h3>Which one should you take</h3>
 {table(['Fine tagset (PTB, Brown)', 'Coarse tagset (universal)'], [
     ['More information: singular or plural, past or present', 'Less information'],
     ['Harder to tag, because there are more classes to confuse', 'Easier and more accurate'],
     ['Useful for parsing and grammar checking', 'Useful across languages, since the same 12 tags fit most languages']])}
+<p>The more drawers there are, the more often you reach into the wrong one. With twelve it is easy to be right. With 87 you have to look closely. On the other hand the coarse ones fit nearly every language, which is why they were invented.</p>
 {scene('a grammar checker for job applications', '<p>A tool flags "She have worked here for two years". It needs to know that She is third person singular and that have is a base form verb (VBP) where VBZ (has) is required. The universal tag VERB hides that difference, so this tool must use a fine tagset like PTB.</p>')}
+<p>The grammar checker is a fine example of when it has to be fine. &ldquo;She have worked here.&rdquo; For the coarse label &ldquo;have&rdquo; and &ldquo;has&rdquo; are both verbs, and everything is in order. The mistake can only be seen by somebody who distinguishes between the two forms. So first ask what you want to see, and then choose the box.</p>
 {deep('Tags and ambiguity in numbers', '<p>Jurafsky and Martin report that in Brown only about 11 percent of word types can take more than one tag, but they are the common words, so about 40 percent of tokens are ambiguous. Always choosing the most frequent tag for each word is right about 92 percent of the time. Context based taggers in chapter 5 push this past 97 percent.</p>')}
+<p>The numbers in the last box are worth remembering. Only about one word in nine can be several kinds of word. That sounds harmless. But it is just the common ones, &ldquo;that&rdquo;, &ldquo;like&rdquo;, &ldquo;back&rdquo;, and so in a real text about four words in ten are open. Still, somebody who always chooses the most common kind is right in about 92 out of a hundred cases. Whoever builds something clever has to beat this lazy method first.</p>
 ''', kw=['tagset', 'universal tagset', 'Penn Treebank tagset', 'Brown tagset', 'UPOS', 'coarse', 'fine', 'tag mapping', 'ADV', 'RB'])
 
 K.lesson('sequences', 'Counting pairs: towards language models', f'''
-<p>So far we counted single items. Counting pairs of neighbouring words, called bigrams, is the small step that turns counting into prediction. If "I am" occurs 2 times and "I" occurs 3 times, then after "I" the next word was "am" two times out of three.</p>
+<h3>Who comes after whom</h3>
+<p>The baker in the village knows more than her tally sheet. She knows that whoever buys a poppy seed roll nearly always takes a coffee as well. This isn&rsquo;t in the list with the rolls or in the one with the drinks. You only see it if you write down what comes together.</p>
+<p>Up to now we have counted single words. Now we count neighbours. Two words next to each other are called a bigram. It is the same tally sheet, only that each row now says &ldquo;I am&rdquo; or &ldquo;do not&rdquo;.</p>
 {code('bigrams')}
+<p>Three short sentences, with a sign for the beginning and one for the end. &ldquo;I&rdquo; is there three times. Twice it is followed by &ldquo;am&rdquo;, once by &ldquo;do&rdquo;. So after &ldquo;I&rdquo; comes &ldquo;am&rdquo; in two out of three cases. The last line asks how often a sentence begins with &ldquo;Sam&rdquo;. One out of three.</p>
+<p>Look at the condition in the loop. After the end of a sentence the next pair isn&rsquo;t counted. &ldquo;Sam&rdquo; at the end of one sentence and &ldquo;Sam&rdquo; at the start of the next have nothing to do with each other. They only happen to stand next to each other on paper.</p>
 {fxs(
     fx('Bigram probability by counting', 'P(<i>w</i><sub><i>i</i></sub> | <i>w</i><sub><i>i</i>−1</sub>) = ' + frac('c(<i>w</i><sub><i>i</i>−1</sub> <i>w</i><sub><i>i</i></sub>)', 'c(<i>w</i><sub><i>i</i>−1</sub>)'), 'The maximum likelihood estimate. Chapter 4 explains why it fails for pairs never seen.', key=True),
     fx('Most frequent tag baseline', 'tag(<i>w</i>) = argmax<sub><i>t</i></sub> c(<i>w</i>, <i>t</i>)', 'Counting word and tag pairs gives the simplest tagger. Chapter 5 adds context.'))}
+<p>Read the first formula aloud as a sentence: of all the times that the first word occurred, how often was the second behind it? With the baker: of all the people who bought a poppy seed roll, how many had a coffee? Below the line there isn&rsquo;t the number of all customers. This is the most common mistake. It is about those with the roll.</p>
+<p>The second formula is the lazy method from before, written properly. For each word you look at which label it had most often, and you take this one. Always. Without looking at the neighbours.</p>
 {steps('Using counts to answer a question from the notebook', [
     'Question: what share of PTB tokens are nouns of any kind?',
     'Under the universal tagset, NOUN = 28,867.',
     eq('28,867 ÷ 100,676 ≈ 0.2867 = 28.67%'),
     'Under the PTB tagset you would add NN, NNS, NNP and NNPS, which gives the same total because they all map to NOUN.'])}
+<p>Here you can see how a question becomes a calculation. Which share of the words are nouns? With the coarse labels it is a single division, 28,867 by 100,676. More than a quarter. With the fine ones you have to add up four rows beforehand and arrive at the same number. If it isn&rsquo;t the same, you have forgotten one, probably the names.</p>
 {ladder(
     '<p>Counting tells you which words and tags are common. Dividing a count by the total gives a share, which is a probability.</p>',
     '<p>FreqDist stores counts, N() is tokens and B() is types. Relative frequency is the maximum likelihood estimate. Tagged corpora like Brown and PTB give counts of words, tags and word tag pairs, and tagsets range from 12 to about 87 base tags.</p>',
     '<p>Counts from a sample estimate a population distribution. The estimate is unbiased for frequent items but unreliable for rare ones, and gives zero to anything unseen. Good Turing and Kneser Ney smoothing (chapter 4) correct this. Corpus design (balance across genres, as in Brown) decides which population the counts represent.</p>',
     '<p>Modern corpora reach trillions of tokens, and counting itself becomes a systems problem: count min sketches, suffix arrays and infini-gram style indices return n-gram counts over web scale text. Research also studies dataset documentation, contamination of test sets inside training data, and how tagset design affects cross lingual transfer.</p>')}
+<h3>A second example: the bird diary of Lunenburg</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>In Lunenburg, a harbour town in Nova Scotia, Winnifred has been writing down which birds come to her garden for forty years. Every morning over tea. Her grandson Angus is allowed to type it all up during the holidays. There are 31 exercise books.</p>
+<p>&ldquo;Which is the most common?&rdquo; he asks when he has finished. She doesn&rsquo;t hesitate for a second. &ldquo;The blue jay.&rdquo; He looks at the list. It is in fifth place. In first place is the chickadee, with nearly four times as many strokes. &ldquo;That can&rsquo;t be right,&rdquo; says Winnifred. Then she thinks about it. &ldquo;The jay makes such a noise,&rdquo; she says.</p>
+<p>In the list there is also a bird that is there only once. In fact there are 38 of them, nearly half of all the sorts. A snowy owl in January 1994. A bird with a question mark. &ldquo;They don&rsquo;t matter for the statistics, do they?&rdquo; asks Angus. &ldquo;They&rsquo;re the reason why I went on writing,&rdquo; says his grandmother.</p>
+<p>Then he notices something odd. From 2003 on there are suddenly no more &ldquo;sparrows&rdquo;. He is alarmed. &ldquo;Did they die out?&rdquo; She fetches the glasses, turns the pages and laughs. In the spring of 2003 somebody had given her a book about birds. From then on it says song sparrow, house sparrow, swamp sparrow. &ldquo;I learned to look more closely,&rdquo; she says. So Angus makes a second list in which all of these are called sparrow again. Now the line goes on. From the new entries he can work out the old name. From the old ones nobody will ever be able to find out which sparrow it was.</p>
+<p>On the last evening he shows her something that he had found by the way. On days with a crow the note &ldquo;no songbirds&rdquo; nearly always comes after it. She takes off her glasses. &ldquo;I knew that,&rdquo; she says. &ldquo;But I never noticed that I knew it.&rdquo;</p>
+<h3>A wrong belief: numbers speak for themselves</h3>
+<p>&ldquo;The word occurs 4,045 times.&rdquo; So what? In a heap of a hundred thousand it is a lot, in one of a hundred million it is next to nothing. In a mixed heap it says something about the language, in one with financial news something about banks. And whether capital letters were counted separately, whether the commas were in it, whether placeholders were counted, changes the ranking. A number without the heap that it comes from is half a sentence. When you read a statistic, always ask first who was allowed to put their hand in the jar and where.</p>
+<h3>What you should take with you</h3>
+<p><code>N()</code> counts the strokes and <code>B()</code> the rows. A share is a stroke count divided by all of them, and all the shares together are 1. A corpus is a handful, and what comes out depends on where it was taken. Labels can be made coarser at any time but never finer again. And as soon as you count neighbours instead of single words, you can say what will probably come next. The next step of the course is built on this.</p>
+<p>Something for today: count the first words of the last twenty messages that you have written. There is a good chance that one word is at the top that you would never have guessed.</p>
 ''', kw=['bigram', 'counting pairs', 'maximum likelihood', 'most frequent tag', 'language model', 'conditional probability'])
 
 # ---------------------------------------------------------------- quiz
